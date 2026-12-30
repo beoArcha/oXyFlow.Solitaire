@@ -3,7 +3,7 @@
 ## Abstract
 
 This document compares the rules of all 26 variants of the menu as the code plays them today, and designs the parts from which the game engine (`crates/core/src/games/`) can build them. It is the
-design of card O-194; no game has moved yet.
+design of card O-194. **Klondike and Yukon play on the shared parts of step 1 since 2026-12-30; no other game has moved.** The measurements of section 3 are from before.
 
 - The 26 variants run on 12 engines. Of the tokens in the `games` module, 46.6 % are duplicates by `cargo xtask lint` (the limit is 30 %).
 - The variants fall into three spaces: 19 build **columns**, 2 play a **chain** onto the waste, 5 remove **pairs**. The spaces share small parts, never one engine.
@@ -11,6 +11,7 @@ design of card O-194; no game has moved yet.
   where `R` is the type that holds the rules of the game.
 - **First family: Klondike, with Yukon in the same pull request**, because a part exists only when two games use it. The owner agreed on 2026-12-30.
 - The next parts come out of the ladder only when the next family needs them: one transfer check for the seven column engines, and one wrapper that closes a won game for all twelve.
+- The move took the pair from 999 to 749 lines and from a CCN of 234 to 155. The next family would gain less; section 11 has the proposal.
 - What a game does that no other game does stays its own code. Section 7 names the places where the answer is "leave it as it is".
 
 ## Contents
@@ -25,6 +26,7 @@ design of card O-194; no game has moved yet.
 - [8. Risks](#8-risks)
 - [9. Alternatives refused](#9-alternatives-refused)
 - [10. What was tried, and what is only an estimate](#10-what-was-tried-and-what-is-only-an-estimate)
+- [11. The result, and the proposal for the next family](#11-the-result-and-the-proposal-for-the-next-family)
 
 ## 1. How to read this document
 
@@ -258,7 +260,7 @@ once: whether the piles are shown, whether they exist for a transfer, whether `M
 stock both are `NoSuchPile`. Before, Australian Patience answered `NoSuchPile` although its stock lies on the table. The owner accepted the one answer on 2026-12-30: the player of Australian Patience reads that the cards cannot go
 there, no longer that there is no such pile. One assertion in `yukon/tests/australian.rs` changes with it.
 
-**The files.** One file would hold a CCN of about 80, and the limit is 30 for a file, so the ladder is a folder. The numbers are those of the trial (section 10):
+**The files.** One file would hold a CCN of about 80, and the limit is 30 for a file, so the ladder is a folder. Measured after the move:
 
 | File in `games/parts/ladder/` | What it holds | Lines | CCN |
 |---|---|---|---|
@@ -267,9 +269,9 @@ there, no longer that there is no such pile. One assertion in `yukon/tests/austr
 | `transfers.rs` | which cards may leave a pile, the check of a transfer, the transfer with the flip | 75 | 26 |
 | `moves.rs` | the legal moves in their order, the order of the hints, the take-back hint | 51 | 10 |
 | `hints.rs` | the hint predicates that both games rank | 17 | 7 |
-| `test_access.rs` | only for tests: an empty table, and access to its piles | 19 | 5 |
+| `test_support/mod.rs` | only for tests: an empty table, and access to its piles | 19 | 5 |
 
-The tests of a game lay out a table by hand. They reach the piles through `stock_mut`, `waste_mut`, `foundation_mut` and `set_recycles`, which the old engines get first and `test_access.rs` then offers under the same names; `Talon` gets
+The tests of a game lay out a table by hand. They reach the piles through `stock_mut`, `waste_mut`, `foundation_mut` and `set_recycles`, which the old engines get first and `test_support/mod.rs` then offers under the same names; `Talon` gets
 `stock_mut` and `set_recycles` for tests only.
 
 An alias of a generic type may have its own methods (`impl Ladder<KlondikeRules> { … }`), so the hint rules that only one game has stay in the module of that game.
@@ -402,7 +404,7 @@ The pair has 999 lines and a CCN of 234. Four files are over the CCN limit of 30
 only for tests. The sum must be at most **749 lines** and a CCN of at most **175**, a quarter less than 999 and 234. Both must hold, and no file may pass the limits for a file. If one fails, the move is not merged and the
 library stops there.
 
-The trial gives **749 lines (−25.0 %) and a CCN of 155 (−33.8 %)**. The lines pass with nothing to spare, for a reason: the two `family.rs` files, 186 lines, do not change, and 19 + 8 lines are access for tests that the old
+The move gives **749 lines (−25.0 %) and a CCN of 155 (−33.8 %)**. The lines pass with nothing to spare, for a reason: the two `family.rs` files, 186 lines, do not change, and 19 + 8 lines are access for tests that the old
 engines did not need. A third game on this table would add its rules and no table.
 
 **The order of work in part b**, one commit each, all tests green after each:
@@ -465,3 +467,32 @@ The signatures were compiled in a throwaway experiment that is not part of this 
 | A type in another crate that implements `Game` next to the blanket implementation | the compiler | it compiles and runs |
 
 Not tried: the parts of the table "Later".
+
+## 11. The result, and the proposal for the next family
+
+**The result**, with the counters of section 3 and, as the stop gate asks, with `ladder/test_support/`, which `cargo xtask lint` leaves out as test code (19 lines, CCN 5):
+
+| | Lines | CCN |
+|---|---|---|
+| Klondike, before and after | 513 → 211 | 129 → 42 |
+| Yukon, before and after | 486 → 182 | 105 → 29 |
+| `games/parts/`, before and after | 432 → 788 (+356) | 93 → 177 (+84) |
+| **The pair with what the parts gained** | **999 → 749 (−25.0 %)** | **234 → 155 (−33.8 %)** |
+
+- The duplicate tokens fell from 74.3 % to 18.5 % in Klondike, from 80.2 % to 40.3 % in Yukon, and from 46.6 % to about 35 % in the whole `games` module, which is still over its limit of 30 %.
+- No file of the two games or of the ladder is over the CCN limit of 30; four files were.
+- The recorded walks, the hints won on 200 seeds, and the node counts and verdicts of the solver are the same as before.
+- Most of the gain is in complexity, not in lines. A fault in the shared table now breaks two games, and is repaired once.
+
+**The proposal: Scorpion together with Spider, and only its first, small step.** They are the largest copy that is left: 936 lines, a CCN of 213, and 3,991 duplicate tokens of 7,739.
+
+| Step | Parts | Expected gain (estimate, not tried) | Advice |
+|---|---|---|---|
+| 1 | the existing `Column`, and the finish `join_runs` for whole runs | 40 to 50 lines, almost all of them true copies | do it when one of the two games is next changed |
+| 2 | `TransferTable` for the ladder, Scorpion and Spider | another 60 to 100 lines, and one place for the order of refusals | only if a column game is to be added; each new one then writes no check of its own |
+| 3 | `OpenGame` for all twelve engines | about 15 lines for each engine | a separate decision, because it touches every game at once |
+
+Steps 1 and 2 together stay near 15 % of the pair, below the quarter that was asked of Klondike and Yukon, because Scorpion and Spider share functions and not a table (section 7). As a way to save code the library has
+earned most of what it can; the reason to go on would be new games. Canfield and the FreeCell family gain less than these two, and Golf, TriPeaks and Pyramid would only replace a small stock by `Talon`.
+
+No further family moves without a decision of the owner.

@@ -1,161 +1,76 @@
-//! Yukon and its family: seven columns, four foundations; Australian Patience adds a one-pass
-//! stock. Any face-up card moves with every card above it, in or out of sequence; only the bottom
-//! card of the group must fit.
-//!
-//! The module follows the shared layout of the games: state and deal here, validation and
-//! execution in `rules`, move generation and the hint in `moves`, the forced win in `finish`.
-//!
-//! A deal with `Deal::stock` above 0 turns on the stock and the waste: [`Move::Stock`] draws one
-//! card, the waste top moves like a column card, and there is no redeal.
+//! Yukon and its family: the [`Ladder`] table with columns whose face-up cards lie in any order.
+//! Any of them moves with every card above it, in or out of sequence. Australian Patience adds a
+//! stock that is turned one card at a time in a single pass; the others have no stock.
 
 mod family;
-mod finish;
-mod moves;
-mod rules;
-mod setup;
+mod hints;
 #[cfg(test)]
 mod tests;
 
 use crate::card::Card;
-use crate::deck;
-use crate::game::{Game, HintKnowledge, SINGLE_DECK_SIZE, StockStatus, YukonRules};
-use crate::games::progress::{self, HintProfile};
-use crate::games::{index_ref, snapshot};
-use crate::moves::{Move, MoveError};
-use crate::pile::{PileRef, PileSnapshot};
+use crate::game::YukonRules;
+use crate::games::HintRule;
+#[cfg(test)]
+use crate::games::parts::Column;
+use crate::games::parts::{Deal, Ladder, LadderRules, Talon};
+use crate::moves::MoveError;
+use crate::rules::{BuildRule, EmptyColumn};
 
-const COLUMNS: usize = 7;
-const FOUNDATIONS: usize = 4;
-const DECK_SIZE: usize = SINGLE_DECK_SIZE as usize;
+/// Classic Yukon: column *i* has *i* face-down cards; column 1 one face-up card, the others five.
+const CLASSIC_DEAL: Deal = Deal {
+    down: [0, 1, 2, 3, 4, 5, 6],
+    up: [1, 5, 5, 5, 5, 5, 5],
+    stock: 0,
+};
 
-/// One tableau column. `up` holds the face-up cards in any order; it is empty only when `down`
-/// is empty too, because a face-down card is turned over as soon as it is exposed.
-#[derive(Debug, Clone, Default)]
-struct Column {
-    down: Vec<Card>,
-    up: Vec<Card>,
+/// Australian Patience: four face-up cards in every column, the other 24 cards in the stock.
+const AUSTRALIAN_DEAL: Deal = Deal {
+    down: [0; 7],
+    up: [4; 7],
+    stock: 24,
+};
+
+const _: () = assert!(CLASSIC_DEAL.uses_the_deck() && AUSTRALIAN_DEAL.uses_the_deck());
+
+/// A game of the Yukon family.
+pub(crate) type Yukon = Ladder<YukonRules>;
+
+impl LadderRules for YukonRules {
+    const HINT_RULES: &'static [HintRule<Yukon>] = &hints::RULES;
+
+    fn deal(self) -> Deal {
+        self.deal_plan()
+    }
+
+    fn talon(self, stock: Vec<Card>) -> Option<Talon> {
+        self.has_stock().then(|| Talon::new(stock, 1, Some(0)))
+    }
+
+    fn build(self) -> BuildRule {
+        Self::build(self)
+    }
+
+    fn empty_column(self) -> EmptyColumn {
+        EmptyColumn::KingOnly
+    }
+
+    /// There is no second pass to run out of, so an empty stock is just empty.
+    fn turn_stock(self, talon: &mut Talon) -> Result<(), MoveError> {
+        talon.draw()
+    }
+
+    fn hints_stock(_table: &Yukon) -> bool {
+        true
+    }
 }
 
-/// A game of the Yukon family. The top card of every pile is the last element of its vector.
-#[derive(Debug, Clone)]
-pub(crate) struct Yukon {
-    rules: YukonRules,
-    stock: Vec<Card>,
-    waste: Vec<Card>,
-    foundations: [Vec<Card>; FOUNDATIONS],
-    columns: [Column; COLUMNS],
-}
-
+#[cfg(test)]
 impl Yukon {
     fn empty(rules: YukonRules) -> Self {
-        Self {
-            rules,
-            stock: Vec::new(),
-            waste: Vec::new(),
-            foundations: Default::default(),
-            columns: Default::default(),
-        }
+        Self::cleared(rules)
     }
 
-    #[cfg(test)]
-    fn stock_mut(&mut self) -> &mut Vec<Card> {
-        &mut self.stock
-    }
-
-    #[cfg(test)]
-    fn waste_mut(&mut self) -> &mut Vec<Card> {
-        &mut self.waste
-    }
-
-    #[cfg(test)]
-    fn foundation_mut(&mut self, index: usize) -> &mut Vec<Card> {
-        &mut self.foundations[index]
-    }
-
-    /// Deals a shuffled deck from `seed` as the `setup::Deal` of `rules` describes.
-    pub(crate) fn deal(rules: YukonRules, seed: u64) -> Self {
-        let mut cards = deck::standard();
-        deck::shuffle_with_seed(&mut cards, seed);
-        let plan = rules.deal_plan();
-        let mut game = Self::empty(rules);
-        let mut rest = cards.into_iter();
-        let counts = plan.down.into_iter().zip(plan.up);
-        for (column, (down, up)) in game.columns.iter_mut().zip(counts) {
-            column.down = rest.by_ref().take(down).collect();
-            column.up = rest.by_ref().take(up).collect();
-        }
-        game.stock = rest.take(plan.stock).collect();
-        game
-    }
-}
-
-/// The hint profile of this game: the one that won the most deals played by hints only.
-const HINT_PROFILE: HintProfile = HintProfile::Lookahead;
-
-impl Game for Yukon {
-    fn apply(&mut self, mv: Move) -> Result<(), MoveError> {
-        if self.is_won() {
-            return Err(MoveError::Unsupported);
-        }
-        self.execute(mv)
-    }
-
-    fn legal_moves(&self) -> Vec<Move> {
-        if self.is_won() {
-            return Vec::new();
-        }
-        self.enumerate_moves()
-    }
-
-    fn hint_candidates(&self, knowledge: HintKnowledge) -> Vec<Move> {
-        if self.is_won() {
-            return Vec::new();
-        }
-        progress::candidates(self, HINT_PROFILE, knowledge, || self.suggestions())
-    }
-
-    fn fork(&self) -> Box<dyn Game> {
-        Box::new(self.clone())
-    }
-
-    fn is_won(&self) -> bool {
-        self.foundations.iter().map(Vec::len).sum::<usize>() == DECK_SIZE
-    }
-
-    fn piles(&self) -> Vec<PileSnapshot> {
-        let foundations = self
-            .foundations
-            .iter()
-            .enumerate()
-            .map(|(i, cards)| snapshot(PileRef::Foundation(index_ref(i)), &[], cards));
-        let columns = self
-            .columns
-            .iter()
-            .enumerate()
-            .map(|(i, c)| snapshot(PileRef::Tableau(index_ref(i)), &c.down, &c.up));
-        let stock = self.rules.has_stock().then(|| {
-            [
-                snapshot(PileRef::Stock, &self.stock, &[]),
-                snapshot(PileRef::Waste, &[], &self.waste),
-            ]
-        });
-        stock
-            .into_iter()
-            .flatten()
-            .chain(foundations)
-            .chain(columns)
-            .collect()
-    }
-
-    fn stock_status(&self) -> Option<StockStatus> {
-        self.rules.has_stock().then_some(StockStatus {
-            recycles: 0,
-            recycles_left: Some(0),
-            deals_left: None,
-        })
-    }
-
-    fn forced_finish(&self) -> Option<Vec<Move>> {
-        self.finishing_moves()
+    fn deal(rules: YukonRules, seed: u64) -> Self {
+        Self::dealt(rules, seed)
     }
 }

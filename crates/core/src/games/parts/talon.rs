@@ -50,6 +50,16 @@ impl Talon {
         &mut self.waste
     }
 
+    #[cfg(test)]
+    pub(crate) fn stock_mut(&mut self) -> &mut Vec<Card> {
+        &mut self.stock
+    }
+
+    #[cfg(test)]
+    pub(crate) fn set_recycles(&mut self, recycles: u32) {
+        self.recycles = recycles;
+    }
+
     /// Number of waste-to-stock recycles completed so far.
     pub(crate) fn recycles(&self) -> u32 {
         self.recycles
@@ -90,6 +100,16 @@ impl Talon {
             self.stock.reverse();
             self.recycles = self.recycles.saturating_add(1);
             return Ok(());
+        }
+        self.draw()
+    }
+
+    /// Moves up to `draw_size` cards from the stock to the waste. An empty stock is
+    /// [`MoveError::StockEmpty`] even with cards in the waste, for a game that has only one pass
+    /// and never speaks of the next.
+    pub(crate) fn draw(&mut self) -> Result<(), MoveError> {
+        if self.stock.is_empty() {
+            return Err(MoveError::StockEmpty);
         }
         let from = self.stock.len().saturating_sub(self.draw_size);
         let mut drawn = self.stock.split_off(from);

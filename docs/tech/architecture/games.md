@@ -40,8 +40,11 @@ crates/core/src/
   table_shape.rs               table constants that the rules and the solver model of a game share (Golf, TriPeaks)
   games/<family>/
     family.rs                  GameRules impl, Plan/budget constants, family OptionDef constants
-    setup.rs                   deals and setup that only the family uses (Yukon, Scorpion, FreeCell)
+    setup.rs                   deals and setup that only the family uses (Scorpion, FreeCell)
     mod.rs rules.rs moves.rs finish.rs  game state, move rules and forced finish (reads only its own options)
+    mod.rs hints.rs            Klondike and Yukon instead: the rules they pass to the ladder, and their own hint rules
+  games/parts/                 what games are built from: Column, Talon, BaseFoundations, Reserve, Fans, Grid and others
+    ladder/                    Ladder<R> and LadderRules, the whole table of Klondike and Yukon
   solver/
     mod.rs                     public solver API (delegates to Variant::rules().solver())
     position_search.rs         the search of one position, given as piles

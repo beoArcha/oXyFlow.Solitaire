@@ -9,6 +9,7 @@ solvers: everything that decides what a move does. Part of the [architecture con
 - [The `Game` contract](#the-game-contract)
 - [Game families](#game-families)
   - [Rules shared with the solver (P8-60)](#rules-shared-with-the-solver-p8-60)
+  - [The ladder: the table of Klondike and Yukon](#the-ladder-the-table-of-klondike-and-yukon)
   - [The Yukon family (P4-10a)](#the-yukon-family-p4-10a)
   - [The Scorpion family (P7-05, P7-57)](#the-scorpion-family-p7-05-p7-57)
   - [Golf (P5-04)](#golf-p5-04)
@@ -191,14 +192,27 @@ solver both need, on plain suit and rank numbers: `fits_by_rule` with a `BuildRu
 same for two `Card`s), `freecell_run_capacity` with an `EmptyColumn` and a `RunTarget`, and `rank_plays_onto`
 with a `RankWrap`. A solver family never writes such a rule again.
 
+### The ladder: the table of Klondike and Yukon
+
+`games/parts/ladder/` holds one generic type, `Ladder<R>`, for every game with seven columns under four foundations
+that start with the aces, with or without a stock and a waste. It does all that these games share: the deal, the
+legal moves in their order, the check and the execution of a transfer with the flip, the take-back hint, the finish
+and `impl Game`. `R: LadderRules` says what differs: `deal`, `talon` (`None` for a game without a stock), `build`,
+`empty_column`, `turn_stock`, `hints_stock` and the ranked `HINT_RULES`. `Klondike` is `Ladder<KlondikeRules>`, a small
+value with the draw and the two options of the player, and `Yukon` is `Ladder<YukonRules>`. No call below `Game` is dynamic.
+
+The stock is a pile of the table exactly when the game has one. A transfer from it is then `MoveError::Unsupported` and a
+transfer onto it `MoveError::TargetRejects`; in a game without a stock both are `MoveError::NoSuchPile`.
+The design and its reasons are in [game-parts.md](../game-parts.md).
+
 ### The Yukon family (P4-10a)
 
-`games/yukon/` plays every rule set with one move code. A rule set is a
+`games/yukon/` is the ladder with columns whose face-up cards lie in any order. A rule set is a
 `YukonRules` value. `variant/parameters.rs` maps it to its building rule (`YukonRules::build` →
 `BuildRule`, checked by `BuildRule::fits(top, card)`) and `games/yukon/family.rs` to its deal
 (`YukonRules::deal_plan` → `Deal { down: [usize; 7], up: [usize; 7], stock: usize }`, face-down and
-face-up cards per column and the cards left for the stock; the deal uses the whole deck).
-`games/yukon/setup.rs` holds the deals. Any face-up card moves with every card above it, in or out of sequence; only the bottom
+face-up cards per column and the cards left for the stock; an assertion at compile time holds that it uses the
+whole deck). `games/yukon/mod.rs` holds the deals. Any face-up card moves with every card above it, in or out of sequence; only the bottom
 card of the group is checked (`BuildRule::fits` on a column top, a king on an empty column, one card
 to a foundation). A foundation card may come back to a column. Classic: `BuildRule::DownAlternating`,
 `down = [0, 1, 2, 3, 4, 5, 6]`, `up = [1, 5, 5, 5, 5, 5, 5]`. Russian Solitaire: the same deal with

@@ -110,7 +110,7 @@ fn nothing_goes_onto_the_waste_or_the_stock() {
     assert_rejected(
         &game,
         transfer(tab(0), PileRef::Stock, 1),
-        MoveError::NoSuchPile(PileRef::Stock),
+        MoveError::TargetRejects,
     );
 }
 

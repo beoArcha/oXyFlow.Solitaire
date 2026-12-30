@@ -1,12 +1,12 @@
 //! Description of the Yukon family: every variant is one [`Plan`] composed from a deal layout
 //! and a solver budget.
 
-use super::Yukon;
-use super::setup::{AUSTRALIAN_DEAL, CLASSIC_DEAL, Deal};
+use super::{AUSTRALIAN_DEAL, CLASSIC_DEAL};
 use crate::game::{
     Facts, FoundationOrder, Game, GameFamily, GameOptions, GameRules, OptionDef, PyramidKind,
     SINGLE_DECK_SIZE, StockKind, YukonRules,
 };
+use crate::games::parts::{Deal, Ladder};
 use crate::solver_models::{self, recipe::SolverRecipe};
 
 /// Default solver budget for Yukon variants without a stock: packed best-first with a 5,000-node
@@ -109,7 +109,7 @@ impl GameRules for YukonRules {
     }
 
     fn deal(&self, seed: u64, _options: GameOptions) -> Box<dyn Game> {
-        Box::new(Yukon::deal(*self, seed))
+        Box::new(Ladder::dealt(*self, seed))
     }
 
     fn solver(&self) -> Option<SolverRecipe> {
