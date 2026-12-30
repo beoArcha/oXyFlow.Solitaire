@@ -4,7 +4,9 @@
 use super::grid::{ADJACENT_PAIR_COUNT, ADJACENT_PAIRS, GRID_SIZE};
 use super::layout::Layout;
 use super::position::Position;
-use super::reference_tests::{CLASSIC, CLASSIC_VERDICTS, ReferenceTable, search_reference};
+use super::reference_tests::{
+    CLASSIC, CLASSIC_RULES, CLASSIC_VERDICTS, ReferenceTable, RuleSet, search_reference,
+};
 use super::steps::Step;
 use crate::card::{Card, CardId, Rank, Suit};
 use crate::game::{GameOptions, MonteCarloRules, Variant, deal, deal_with};
@@ -14,7 +16,7 @@ use crate::solver_models::search::{
     Model, Outcome, StepBuf, Strategy, VisitedKey, run, run_best_first_table, run_stored,
 };
 use crate::solver_models::tests::{
-    CodecContract, Faults, NO_HOOKS, Picks, Tally, advanced, same_moves, walk, walk_with,
+    CodecContract, Faults, NO_HOOKS, Picks, Tally, advanced, same_moves, walk_with,
 };
 
 pub(super) const COMPARE_BUDGET: u64 = 100_000;
@@ -138,9 +140,9 @@ pub(super) fn constructed_board(
     shuffle_and_deal_small(&mut deck, 4, seed % 2 == 1, &mut rng)
 }
 
-pub(super) fn check_direct_and_replay(variant: Variant, rules: MonteCarloRules) {
-    walk(variant, |game, seed, history| {
-        let position = Position::from_piles(rules, &game.piles()).unwrap();
+pub(super) fn check_direct_and_replay(set: RuleSet) {
+    walk_with(set.variant(), set.options(), |game, seed, history| {
+        let position = set.position(&game.piles());
         let mut direct = StepBuf::new();
         position.direct(&mut direct);
         let model = direct
@@ -150,7 +152,7 @@ pub(super) fn check_direct_and_replay(variant: Variant, rules: MonteCarloRules) 
         same_moves(
             model,
             game.legal_moves(),
-            &format!("{rules:?} seed {seed} after {} moves", history.len()),
+            &format!("{set:?} seed {seed} after {} moves", history.len()),
         );
 
         let mut steps = StepBuf::new();
@@ -166,13 +168,13 @@ pub(super) fn check_direct_and_replay(variant: Variant, rules: MonteCarloRules) 
             assert_eq!(
                 hot.key(),
                 cold.key(),
-                "{rules:?} seed {seed} after {}",
+                "{set:?} seed {seed} after {}",
                 history.len()
             );
             assert!(hot.same_exact(&cold));
             let next = advanced(game, &moves);
             assert_eq!(cold.is_won(), next.is_won());
-            let from_engine = Position::from_piles(rules, &next.piles()).unwrap();
+            let from_engine = set.position(&next.piles());
             assert!(cold.same_state(&from_engine));
             let mut after_direct = StepBuf::new();
             cold.direct(&mut after_direct);
@@ -216,25 +218,25 @@ pub(super) fn check_mid_game_positions_for<M, B>(
     tally.assert_at_least(least, label);
 }
 
-pub(super) fn check_mid_game_positions(variant: Variant, rules: MonteCarloRules, least: Tally) {
+pub(super) fn check_mid_game_positions(set: RuleSet, stride: usize, least: Tally) {
     check_mid_game_positions_for(
-        variant,
-        GameOptions::DEFAULT,
-        5,
-        |piles| Position::from_piles(rules, piles).unwrap(),
-        |piles| ReferenceTable::from_piles_for(rules, piles),
+        set.variant(),
+        set.options(),
+        stride,
+        |piles| set.position(piles),
+        |piles| set.table(piles),
         least,
-        &format!("{rules:?} mid-game positions"),
+        &format!("{set:?} mid-game positions"),
     );
 }
 
-pub(super) struct PinnedSpec {
+pub(super) struct PinnedSpec<'a> {
     pub(super) variant: Variant,
     pub(super) options: GameOptions,
     pub(super) dfs_total: u64,
     pub(super) dfs_max: u64,
     pub(super) require_root_dead: bool,
-    pub(super) label: &'static str,
+    pub(super) label: &'a str,
 }
 
 pub(super) fn check_all_200_pinned_seeds_for<M>(
@@ -304,34 +306,29 @@ pub(super) fn check_all_200_pinned_seeds_for<M>(
 }
 
 pub(super) fn check_all_200_pinned_seeds(
-    variant: Variant,
-    rules: MonteCarloRules,
+    set: RuleSet,
     verdicts: &[bool; 200],
-    expected_dfs_total: u64,
-    expected_dfs_max: u64,
+    dfs_total: u64,
+    dfs_max: u64,
     require_root_dead: bool,
 ) {
-    let label = match rules {
-        MonteCarloRules::Classic => "Classic",
-        MonteCarloRules::Thirteens => "Thirteens",
-    };
     check_all_200_pinned_seeds_for(
         PinnedSpec {
-            variant,
-            options: GameOptions::DEFAULT,
-            dfs_total: expected_dfs_total,
-            dfs_max: expected_dfs_max,
+            variant: set.variant(),
+            options: set.options(),
+            dfs_total,
+            dfs_max,
             require_root_dead,
-            label,
+            label: &format!("{set:?}"),
         },
         verdicts,
-        |piles| Position::from_piles(rules, piles).unwrap(),
+        |piles| set.position(piles),
     );
 }
 
 #[test]
 fn direct_steps_and_apply_replay_match_engine_on_random_games() {
-    check_direct_and_replay(CLASSIC, MonteCarloRules::Classic);
+    check_direct_and_replay(CLASSIC_RULES);
 }
 
 #[test]
@@ -563,8 +560,8 @@ fn layout_codec_round_trips_and_matches_whole_best_first() {
 #[test]
 fn mid_game_positions_with_gaps_agree_with_reference() {
     check_mid_game_positions(
-        CLASSIC,
-        MonteCarloRules::Classic,
+        CLASSIC_RULES,
+        5,
         Tally {
             won: 10,
             lost: 10,
@@ -575,12 +572,5 @@ fn mid_game_positions_with_gaps_agree_with_reference() {
 
 #[test]
 fn all_200_pinned_seeds_match_reference_on_depth_first_and_best_first() {
-    check_all_200_pinned_seeds(
-        CLASSIC,
-        MonteCarloRules::Classic,
-        &CLASSIC_VERDICTS,
-        43_964,
-        15_446,
-        true,
-    );
+    check_all_200_pinned_seeds(CLASSIC_RULES, &CLASSIC_VERDICTS, 43_964, 15_446, true);
 }

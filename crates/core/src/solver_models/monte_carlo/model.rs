@@ -1,4 +1,5 @@
-//! Shared-engine `Model` and `FromStart` implementation for Monte Carlo Classic.
+//! Shared-engine `Model` and `FromStart` implementation for Monte Carlo and Monte Carlo
+//! Thirteens.
 
 use super::layout::Layout;
 use super::position::Position;
@@ -83,9 +84,6 @@ impl FromStart for Position {
         let Variant::MonteCarlo(rules) = start.variant else {
             return None;
         };
-        if !start.options.is_default() {
-            return None;
-        }
-        Self::from_piles(rules, start.piles)
+        Self::from_piles_with(rules, start.options.monte_carlo_auto_close, start.piles)
     }
 }

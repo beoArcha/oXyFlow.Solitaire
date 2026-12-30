@@ -3,8 +3,8 @@
 //! mistake in a model cannot hide in both. Each family keeps its own tables and positions.
 
 use super::engine::advanced;
-use super::walk::walk;
-use crate::game::{Game, Variant};
+use super::walk::walk_with;
+use crate::game::{Game, GameOptions, Variant};
 use crate::pile::{PileRef, PileSnapshot};
 use crate::solver::Verdict;
 use crate::solver_models::search::{Model, Outcome};
@@ -60,8 +60,17 @@ pub(in crate::solver_models) fn check_table_rules<T: Table>(
     variant: Variant,
     read: impl Fn(&[PileSnapshot]) -> T,
 ) {
+    check_table_rules_with(variant, GameOptions::DEFAULT, read);
+}
+
+/// Like [`check_table_rules`], dealing with `options`.
+pub(in crate::solver_models) fn check_table_rules_with<T: Table>(
+    variant: Variant,
+    options: GameOptions,
+    read: impl Fn(&[PileSnapshot]) -> T,
+) {
     let key = |table: T| table.key_and_cards_left().0;
-    walk(variant, |game, seed, history| {
+    walk_with(variant, options, |game, seed, history| {
         let naive: HashSet<T::Key> = read(&game.piles()).successors().map(key).collect();
         let engine: HashSet<T::Key> = game
             .legal_moves()
@@ -70,7 +79,7 @@ pub(in crate::solver_models) fn check_table_rules<T: Table>(
             .collect();
         assert!(
             naive == engine,
-            "{variant:?} seed {seed} after {} moves",
+            "{variant:?} {options:?} seed {seed} after {} moves",
             history.len()
         );
     });

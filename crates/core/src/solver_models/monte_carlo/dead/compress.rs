@@ -112,7 +112,7 @@ fn fill_thirteens(buckets: &RankBuckets, can_close: bool, out: &mut Compressed) 
 
 pub(super) fn compress(pos: &Position) -> Option<Compressed> {
     let buckets = group_by_rank(pos)?;
-    let can_close = pos.can_consolidate();
+    let can_close = pos.has_unpacked_grid();
     let empty_pair = MatchPair {
         first: 0,
         second: 0,
