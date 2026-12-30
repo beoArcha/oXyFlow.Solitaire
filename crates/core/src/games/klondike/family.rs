@@ -1,11 +1,12 @@
 //! Description of the Klondike family: draw-1 and draw-3 variants sharing two rule options and a
 //! multi-stage depth-first + packed best-first solver.
 
-use super::Klondike;
+use super::KlondikeRules;
 use crate::game::{
     DrawCount, Facts, FoundationOrder, Game, GameFamily, GameOptions, GameRules, OptionDef,
     OptionId, PyramidKind, SINGLE_DECK_SIZE, StockKind, StockPasses,
 };
+use crate::games::parts::Ladder;
 use crate::solver_models::{self, recipe::SolverRecipe};
 
 /// Default solver budget for Klondike draw 1 and draw 3: a 5,000-position depth-first pass then
@@ -100,7 +101,7 @@ impl GameRules for DrawCount {
     }
 
     fn deal(&self, seed: u64, options: GameOptions) -> Box<dyn Game> {
-        Box::new(Klondike::deal_with(*self, seed, options))
+        Box::new(Ladder::dealt(KlondikeRules::new(*self, options), seed))
     }
 
     fn solver(&self) -> Option<SolverRecipe> {

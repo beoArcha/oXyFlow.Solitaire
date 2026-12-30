@@ -1,4 +1,4 @@
-use super::{BaseFoundations, Fans, Grid, PairRule, RedealPool, Reserve, Talon};
+use super::{BaseFoundations, Column, Fans, Grid, PairRule, RedealPool, Reserve, Talon};
 use crate::card::{Card, CardId, Rank, Suit};
 use crate::moves::MoveError;
 use crate::pile::PileRef;
@@ -271,4 +271,71 @@ fn grid_adjacent_pairs_lists_each_pair_once_in_reading_order() {
         .map(|(first, _, second, _)| (first, second))
         .collect();
     assert_eq!(pairs, vec![(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]);
+}
+
+#[test]
+fn a_column_turns_its_top_hidden_card_only_when_no_face_up_card_is_left() {
+    let bottom = card(0, Suit::Clubs, Rank::Three);
+    let hidden = card(1, Suit::Hearts, Rank::Nine);
+    let open = card(2, Suit::Spades, Rank::Eight);
+    let mut column = Column {
+        down: vec![bottom, hidden],
+        up: vec![open],
+    };
+
+    column.turn_exposed();
+    assert_eq!((column.down.len(), &column.up), (2, &vec![open]));
+
+    column.up.clear();
+    column.turn_exposed();
+    assert_eq!((&column.down, &column.up), (&vec![bottom], &vec![hidden]));
+    assert!(column.hides_card());
+
+    column.up.clear();
+    column.turn_exposed();
+    assert!(!column.hides_card());
+
+    column.up.clear();
+    column.turn_exposed();
+    assert!(column.up.is_empty());
+}
+
+#[test]
+fn a_column_shows_its_hidden_cards_under_the_open_ones() {
+    let hidden = card(0, Suit::Clubs, Rank::Three);
+    let open = card(1, Suit::Hearts, Rank::Nine);
+    let column = Column {
+        down: vec![hidden],
+        up: vec![open],
+    };
+
+    let snapshot = column.snapshot(4);
+    assert_eq!(snapshot.pile, PileRef::Tableau(4));
+    let shown: Vec<_> = snapshot.cards.iter().map(|c| (c.card, c.face_up)).collect();
+    assert_eq!(shown, vec![(hidden, false), (open, true)]);
+}
+
+#[test]
+fn draw_turns_cards_and_never_takes_the_waste_back() {
+    let cards = [Rank::Ace, Rank::Two, Rank::Three].map(|rank| card(0, Suit::Clubs, rank));
+    let mut talon = Talon::new(cards.to_vec(), 2, None);
+
+    assert_eq!(talon.draw(), Ok(()));
+    assert_eq!(talon.waste(), &[cards[2], cards[1]]);
+    assert_eq!(talon.draw(), Ok(()));
+    assert_eq!(talon.waste(), &[cards[2], cards[1], cards[0]]);
+
+    assert_eq!(talon.draw(), Err(MoveError::StockEmpty));
+    assert_eq!(talon.waste().len(), 3);
+    assert_eq!(talon.recycles(), 0);
+}
+
+#[test]
+fn an_empty_stock_is_named_by_draw_and_exhausted_passes_by_draw_or_recycle() {
+    let mut talon = Talon::new(vec![card(0, Suit::Clubs, Rank::Ace)], 1, Some(0));
+    assert_eq!(talon.draw(), Ok(()));
+
+    assert!(!talon.can_draw_or_recycle());
+    assert_eq!(talon.draw(), Err(MoveError::StockEmpty));
+    assert_eq!(talon.draw_or_recycle(), Err(MoveError::PassesExhausted));
 }
