@@ -64,6 +64,6 @@ fn cards_of(game: &Klondike, pile: PileRef) -> Vec<Card> {
 fn full_foundations(game: &mut Klondike) {
     for (index, suit) in SUITS.chars().enumerate() {
         let codes: Vec<String> = RANKS.iter().map(|r| format!("{r}{suit}")).collect();
-        game.foundations[index] = cards(&codes.join(" "));
+        *game.foundation_mut(index) = cards(&codes.join(" "));
     }
 }

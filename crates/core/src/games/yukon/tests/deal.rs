@@ -4,8 +4,8 @@ use crate::game::{Variant, deal};
 #[test]
 fn the_classic_deal_uses_the_whole_deck() {
     let plan = YukonRules::Classic.deal_plan();
-    let dealt: usize = plan.down.iter().chain(&plan.up).sum();
-    assert_eq!(dealt, super::super::DECK_SIZE);
+    let dealt: usize = plan.down.iter().chain(plan.up.iter()).sum();
+    assert_eq!(dealt, usize::from(crate::game::SINGLE_DECK_SIZE));
     assert_eq!(plan.down.iter().sum::<usize>(), 21);
     assert_eq!(plan.up.iter().sum::<usize>(), 31);
 }
