@@ -73,7 +73,7 @@ fn turning_the_console_font_on_uses_it_and_switches_the_symbols_to_font() {
     apply(&mut h, |s| s.console_font = true);
     assert_eq!(*asked.borrow(), [true]);
     assert_eq!(h.app.settings().glyph_mode, GlyphMode::Font);
-    assert!(h.app.glyphs.font);
+    assert!(h.app.view.glyphs.font);
     assert!(h.app.modal().is_none());
 }
 
@@ -99,8 +99,8 @@ fn turning_it_off_restores_the_console_and_falls_back_to_unicode() {
     apply(&mut h, |s| s.console_font = false);
     assert_eq!(*asked.borrow(), [true, false]);
     assert_eq!(h.app.settings().glyph_mode, GlyphMode::Font);
-    assert!(!h.app.glyphs.font);
-    assert_eq!(h.app.glyphs.mode(), GlyphMode::Unicode);
+    assert!(!h.app.view.glyphs.font);
+    assert_eq!(h.app.view.glyphs.mode(), GlyphMode::Unicode);
 }
 
 #[test]
@@ -109,7 +109,7 @@ fn a_font_that_is_not_registered_leaves_the_mode_alone_and_the_row_says_so() {
     apply(&mut h, |s| s.console_font = true);
     assert_eq!(*asked.borrow(), [true]);
     assert_eq!(h.app.settings().glyph_mode, GlyphMode::Unicode);
-    assert!(!h.app.glyphs.font);
+    assert!(!h.app.view.glyphs.font);
     assert_eq!(h.app.font_facts().card_font, CardFontState::NotRegistered);
     let facts = h.app.font_facts();
     let text = Field::ConsoleFont.describe(facts);
@@ -121,7 +121,7 @@ fn a_console_that_refuses_the_font_is_reported_and_unicode_stays() {
     let (mut h, _asked) = classic(CardFontState::Refused);
     apply(&mut h, |s| s.console_font = true);
     assert_eq!(h.app.font_facts().card_font, CardFontState::Refused);
-    assert_eq!(h.app.glyphs.mode(), GlyphMode::Unicode);
+    assert_eq!(h.app.view.glyphs.mode(), GlyphMode::Unicode);
     apply(&mut h, |s| s.console_font = false);
     assert_eq!(h.app.font_facts().card_font, CardFontState::Off);
 }
@@ -141,9 +141,9 @@ fn the_saved_option_is_applied_at_start_and_a_missing_font_falls_back_to_unicode
         });
         let (h, asked) = with_storage(TerminalKind::ClassicConsole, answer, storage);
         assert_eq!(*asked.borrow(), [true], "{answer:?}");
-        assert_eq!(h.app.glyphs.font, font, "{answer:?}");
+        assert_eq!(h.app.view.glyphs.font, font, "{answer:?}");
         if !font {
-            assert_eq!(h.app.glyphs.mode(), GlyphMode::Unicode, "{answer:?}");
+            assert_eq!(h.app.view.glyphs.mode(), GlyphMode::Unicode, "{answer:?}");
         }
     }
 }
@@ -157,8 +157,8 @@ fn font_mode_without_a_confirmation_or_a_console_font_draws_unicode() {
     });
     let (h, asked) = with_storage(TerminalKind::Linux, CardFontState::Active, storage);
     assert!(asked.borrow().is_empty());
-    assert!(!h.app.glyphs.font);
-    assert_eq!(h.app.glyphs.mode(), GlyphMode::Unicode);
+    assert!(!h.app.view.glyphs.font);
+    assert_eq!(h.app.view.glyphs.mode(), GlyphMode::Unicode);
 }
 
 #[test]
@@ -195,7 +195,7 @@ fn yes_in_the_graphics_check_switches_to_font_and_remembers_it() {
     assert!(h.app.modal().is_none());
     assert_eq!(h.app.settings().glyph_mode, GlyphMode::Font);
     assert!(h.app.settings().font_confirmed);
-    assert!(h.app.glyphs.font);
+    assert!(h.app.view.glyphs.font);
     assert_eq!(
         h.storage
             .borrow()
@@ -239,7 +239,7 @@ fn a_confirmed_font_is_chosen_without_asking_again() {
     apply(&mut h, |s| s.font_confirmed = true);
     apply(&mut h, |s| s.glyph_mode = GlyphMode::Font);
     assert!(h.app.modal().is_none());
-    assert!(h.app.glyphs.font);
+    assert!(h.app.view.glyphs.font);
 }
 
 fn check_text(kind: TerminalKind) -> String {
@@ -289,7 +289,7 @@ fn the_graphics_check_opened_from_ascii_mode_shows_its_samples_unchanged() {
         s.front_style = "spanish".to_owned();
         s.back_style = "snowman".to_owned();
     });
-    assert!(!h.app.glyphs.unicode);
+    assert!(!h.app.view.glyphs.unicode);
     apply(&mut h, |s| s.glyph_mode = GlyphMode::Font);
     let Some(Modal::Text(TextDialog::GraphicsCheck(check))) = h.app.modal() else {
         unreachable!("choosing Font opens the graphics check")

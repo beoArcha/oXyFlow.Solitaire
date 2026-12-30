@@ -191,7 +191,7 @@ fn a_pointer_outside_the_frame_after_a_resize_is_ignored() {
 
     h.resize(60, 20);
     let resized = frame(&mut h);
-    h.app.mouse_cell = None;
+    h.app.view.mouse_cell = None;
     assert_eq!(frame(&mut h), resized);
     assert_eq!(resized.area, ratatui::layout::Rect::new(0, 0, 60, 20));
 }

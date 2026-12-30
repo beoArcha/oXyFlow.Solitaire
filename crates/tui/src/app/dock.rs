@@ -17,11 +17,7 @@ impl App {
     /// The docked window's rectangle and the screen beside it, when the open modal is a help
     /// window that docks at the current size.
     pub(super) fn dock_split(&self) -> Option<(Rect, Rect)> {
-        let modal = self.modal.as_ref()?;
-        if !overlay::dock::dock_view::is_dockable(modal) {
-            return None;
-        }
-        overlay::dock::split_for(
+        self.overlays.dock_split(
             self.screen_rect(),
             self.settings.help_dock,
             self.settings.interface_size,
@@ -31,13 +27,17 @@ impl App {
     /// Whether the open modal takes the keys: a centred modal always does, a docked one only
     /// while it has the focus. The board takes them otherwise.
     pub(super) fn modal_takes_keys(&self) -> bool {
-        self.modal.is_some() && (self.dock_split().is_none() || self.dock.focused)
+        self.overlays.modal_takes_keys(
+            self.screen_rect(),
+            self.settings.help_dock,
+            self.settings.interface_size,
+        )
     }
 
     /// Gives the keys to the docked window (`true`) or back to the board, and keeps the clock in
     /// step: it stops while a modal takes the keys and runs while the board does.
     pub(super) fn focus_dock(&mut self, focused: bool) {
-        self.dock.focused = focused;
+        self.overlays.dock.focused = focused;
         self.sync_clock();
     }
 
@@ -46,7 +46,7 @@ impl App {
     pub(super) fn sync_clock(&mut self) {
         let playable = self.screen == Screen::Board
             && !self.modal_takes_keys()
-            && self.quit_asked.is_none()
+            && self.overlays.quit_asked.is_none()
             && !self.too_small();
         if playable {
             self.screens.board.resume_clock(self.now);
@@ -69,7 +69,7 @@ impl App {
             Input::Resize(..) => false,
         };
         if !goes_on {
-            self.dock.holds_press = false;
+            self.overlays.dock.holds_press = false;
             self.screens.board.forget_drag();
         }
     }
@@ -77,10 +77,10 @@ impl App {
     /// Moves the help window to the next side (centre, right, left) and remembers the choice.
     pub(super) fn cycle_dock(&mut self) {
         self.settings.help_dock = self.settings.help_dock.next();
-        self.dock.tells_why = false;
+        self.overlays.dock.tells_why = false;
         let docked = self.dock_split().map(|(rect, _)| rect);
         let area = self.screen_rect();
-        if let Some(Modal::Help(help)) = &mut self.modal {
+        if let Some(Modal::Help(help)) = &mut self.overlays.modal {
             help.reanchor(area, self.settings.interface_size, docked);
         }
         self.sync_clock();
@@ -91,7 +91,7 @@ impl App {
     /// it, `None` when the board does (a docked window without the focus). From the board, `?`
     /// closes a docked window, and so does Esc when no card is picked up.
     pub(super) fn dock_route(&mut self, key: &KeyEvent, action: Option<Action>) -> Option<Effect> {
-        self.modal.as_ref()?;
+        self.overlays.modal.as_ref()?;
         if let Some(effect) = self.dock_key(action) {
             return Some(effect);
         }
@@ -111,6 +111,7 @@ impl App {
     /// focus between the board and a docked window. `None` leaves the key to the rest.
     pub(super) fn dock_key(&mut self, action: Option<Action>) -> Option<Effect> {
         let dockable = self
+            .overlays
             .modal
             .as_ref()
             .is_some_and(overlay::dock::dock_view::is_dockable);
@@ -120,7 +121,7 @@ impl App {
                 Some(Effect::None)
             }
             Action::Dock(DockCommand::Focus) if self.dock_split().is_some() => {
-                let focused = !self.dock.focused;
+                let focused = !self.overlays.dock.focused;
                 self.focus_dock(focused);
                 Some(Effect::None)
             }
@@ -145,13 +146,13 @@ impl App {
         if self.dock_fits() {
             self.cycle_dock();
         } else {
-            self.dock.tells_why = true;
+            self.overlays.dock.tells_why = true;
         }
     }
 
     /// The placement button of the open help window, docked or centred.
     pub(super) fn dock_button_rect(&self) -> Option<Rect> {
-        let modal = self.modal.as_ref()?;
+        let modal = self.overlays.modal.as_ref()?;
         let (frame, side) = match self.dock_split() {
             Some((rect, _)) => (Some(rect), self.settings.help_dock),
             None => (
@@ -168,11 +169,11 @@ impl App {
 
     /// Handles a mouse event of the docked window at `rect`: a click gives it the keys.
     pub(super) fn on_docked_mouse(&mut self, event: &MouseEvent, rect: Rect) -> Effect {
-        if left_press(event).is_some() && !self.dock.focused {
+        if left_press(event).is_some() && !self.overlays.dock.focused {
             self.focus_dock(true);
         }
         let scope = self.input_scope();
-        let outcome = match self.modal.as_mut() {
+        let outcome = match self.overlays.modal.as_mut() {
             Some(Modal::Help(help)) => {
                 help.set_scope(scope);
                 overlay::dock::handle_mouse(help, rect, event)
@@ -197,11 +198,13 @@ impl App {
         let is_over = mouse::contains(rect, (event.column, event.row));
         match event.kind {
             MouseEventKind::Down(MouseButton::Left) => {
-                self.dock.holds_press = is_over;
+                self.overlays.dock.holds_press = is_over;
                 is_over
             }
-            MouseEventKind::Drag(MouseButton::Left) => self.dock.holds_press,
-            MouseEventKind::Up(MouseButton::Left) => std::mem::take(&mut self.dock.holds_press),
+            MouseEventKind::Drag(MouseButton::Left) => self.overlays.dock.holds_press,
+            MouseEventKind::Up(MouseButton::Left) => {
+                std::mem::take(&mut self.overlays.dock.holds_press)
+            }
             _ => is_over,
         }
     }
@@ -210,7 +213,7 @@ impl App {
     /// centred modal takes every event, a docked help window those of [`Self::dock_takes`]. `None`
     /// lets the event through to the board, which stays under a docked window without the focus.
     pub(super) fn dock_mouse(&mut self, event: &MouseEvent) -> Option<Effect> {
-        self.modal.as_ref()?;
+        self.overlays.modal.as_ref()?;
         let on_button = |cell| {
             self.dock_button_rect()
                 .is_some_and(|rect| mouse::contains(rect, cell))
@@ -225,7 +228,7 @@ impl App {
         if self.dock_takes(event, rect) {
             return Some(self.on_docked_mouse(event, rect));
         }
-        if left_press(event).is_some() && self.dock.focused {
+        if left_press(event).is_some() && self.overlays.dock.focused {
             self.focus_dock(false);
         }
         None
@@ -237,7 +240,7 @@ impl App {
         let docked = self.dock_split().map(|(rect, _)| rect);
         let area = self.screen_rect();
         let scope = self.input_scope();
-        let outcome = match (self.modal.as_mut(), docked) {
+        let outcome = match (self.overlays.modal.as_mut(), docked) {
             (Some(Modal::Help(help)), Some(rect)) => {
                 help.set_scope(scope);
                 overlay::dock::handle_key(help, rect, key, action.and_then(Action::nav))

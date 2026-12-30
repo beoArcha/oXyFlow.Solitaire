@@ -81,7 +81,7 @@ fn the_end_of_the_sample_returns_the_icon_without_any_input() {
     assert!(line_of(&mut h, music).contains("[■]"));
     spy.borrow_mut().playing = None;
     h.send(Input::Tick);
-    assert_eq!(h.app.sample, None);
+    assert_eq!(h.app.view.sample, None);
     assert!(line_of(&mut h, music).contains("[♪]"));
 }
 

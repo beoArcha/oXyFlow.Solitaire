@@ -80,14 +80,14 @@ fn the_line_disappears_when_the_sample_ends_and_when_it_stops() {
 
     spy.borrow_mut().playing = None;
     h.send(Input::Tick);
-    assert_eq!(h.app.sample, None);
+    assert_eq!(h.app.view.sample, None);
     assert!(!h.text().contains(&expected));
 
     press_listen(&mut h);
     assert!(h.text().contains(&expected));
     press_listen(&mut h);
     assert_eq!(spy.borrow().playing, None);
-    assert_eq!(h.app.sample, None);
+    assert_eq!(h.app.view.sample, None);
     assert!(!h.text().contains(&expected));
 }
 

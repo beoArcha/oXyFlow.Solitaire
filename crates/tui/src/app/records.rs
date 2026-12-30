@@ -6,7 +6,6 @@ use oxysol_core::Variant;
 use super::persist::{millis, move_count};
 use super::{App, Modal};
 use crate::storage::GameId;
-use crate::view::SavedSummary;
 use crate::widgets::overlay::PersonalBest;
 
 /// The game that was won, as the personal bests compare it.
@@ -30,11 +29,6 @@ pub fn personal_best(best: (Option<u64>, Option<u32>), game: WonGame) -> Persona
 }
 
 impl App {
-    /// The saved game as the Resume row names it; `None` without a save.
-    pub(super) fn saved_summary(&self) -> Option<SavedSummary> {
-        self.saves.summary()
-    }
-
     /// Fills the personal bests into a win dialog. Other dialogs pass through.
     pub(super) fn with_personal_best(&self, modal: Modal) -> Modal {
         let Modal::Win(mut dialog) = modal else {

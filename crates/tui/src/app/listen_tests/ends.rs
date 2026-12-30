@@ -70,7 +70,7 @@ fn every_way_out_of_the_row_ends_the_sample_once() {
         way(&mut h);
         assert_eq!(spy.borrow().playing, None, "{name}");
         assert_eq!(spy.borrow().stopped, 1, "{name}");
-        assert_eq!(h.app.sample, None, "{name}");
+        assert_eq!(h.app.view.sample, None, "{name}");
         h.send(Input::Tick);
         assert_eq!(spy.borrow().started.len(), 1, "{name}");
     }
@@ -84,7 +84,7 @@ fn stepping_the_music_level_to_zero_ends_the_sample() {
     assert_eq!(h.app.settings().audio.game_music.level, 0);
     assert_eq!(spy.borrow().playing, None);
     assert_eq!(spy.borrow().stopped, 1);
-    assert_eq!(h.app.sample, None);
+    assert_eq!(h.app.view.sample, None);
     assert!(h.text().contains(&*t("settings.audio.level_zero")));
 }
 
@@ -102,7 +102,7 @@ fn setting_the_master_level_to_zero_by_mouse_ends_the_sample() {
     assert_eq!(h.app.settings().audio.master, 0);
     assert_eq!(spy.borrow().playing, None);
     assert_eq!(spy.borrow().stopped, 1);
-    assert_eq!(h.app.sample, None);
+    assert_eq!(h.app.view.sample, None);
     h.send(Input::Tick);
     assert_eq!(spy.borrow().started.len(), 1);
 }
@@ -116,7 +116,7 @@ fn a_lost_device_ends_the_sample_and_a_reopened_one_starts_none() {
             spy.borrow_mut().playing = None;
         }
         h.send(Input::Tick);
-        assert_eq!(h.app.sample, None);
+        assert_eq!(h.app.view.sample, None);
         spy.borrow_mut().status = AudioStatus::Ready;
         h.send(Input::Tick);
         assert_eq!(spy.borrow().playing, None);
@@ -131,7 +131,7 @@ fn after_a_sample_that_ended_by_itself_p_starts_the_next_one() {
         spy.borrow_mut().playing = None;
         if ticked {
             h.send(Input::Tick);
-            assert_eq!(h.app.sample, None);
+            assert_eq!(h.app.view.sample, None);
         }
         press_listen(&mut h);
         assert!(spy.borrow().playing.is_some());

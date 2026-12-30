@@ -40,7 +40,7 @@ fn pick_up_a_card(h: &mut Harness) -> bool {
 }
 
 fn quit_question(h: &mut Harness) -> bool {
-    h.app.quit_asked.is_some() && h.text().contains("Quit oXySol?")
+    h.app.overlays.quit_asked.is_some() && h.text().contains("Quit oXySol?")
 }
 
 #[test]
@@ -171,7 +171,7 @@ fn a_click_on_no_closes_the_quit_question_and_a_click_on_yes_quits() {
     let no = h.find("No").unwrap_or_default();
     h.click(no.0, no.1);
     assert!(!h.app.should_quit());
-    assert!(h.app.quit_asked.is_none());
+    assert!(h.app.overlays.quit_asked.is_none());
     assert!(h.app.modal().is_none());
     ctrl_c(&mut h);
     let yes = h.find("Yes").unwrap_or_default();
@@ -201,17 +201,17 @@ fn q_under_the_notice_asks_before_it_quits() {
     assert!(text.contains("Press q to quit."));
     h.type_char('q');
     assert!(!h.app.should_quit());
-    assert_eq!(h.app.quit_asked, Some(NO));
+    assert_eq!(h.app.overlays.quit_asked, Some(NO));
     let text = h.text();
     assert!(text.contains("Quit oXySol?"));
     assert!(text.contains("► No ◄"), "{text}");
     assert!(!text.contains("► Yes"), "{text}");
     h.press(KeyCode::Enter);
     assert!(!h.app.should_quit());
-    assert!(h.app.quit_asked.is_none());
+    assert!(h.app.overlays.quit_asked.is_none());
     h.type_char('q');
     h.press(KeyCode::Tab);
-    assert_eq!(h.app.quit_asked, Some(0));
+    assert_eq!(h.app.overlays.quit_asked, Some(0));
     h.press(KeyCode::Enter);
     assert!(h.app.should_quit());
 }
@@ -271,11 +271,11 @@ fn esc_and_n_keep_running_under_the_notice() {
     assert!(quit_question(&mut h));
     h.press(KeyCode::Esc);
     assert!(!h.app.should_quit());
-    assert!(h.app.quit_asked.is_none());
+    assert!(h.app.overlays.quit_asked.is_none());
     h.type_char('q');
     h.type_char('n');
     assert!(!h.app.should_quit());
-    assert!(h.app.quit_asked.is_none());
+    assert!(h.app.overlays.quit_asked.is_none());
 }
 
 #[test]
@@ -286,7 +286,7 @@ fn a_click_on_each_button_under_the_notice_chooses_it() {
     let no = h.find("No").unwrap_or_default();
     h.click(no.0, no.1);
     assert!(!h.app.should_quit());
-    assert!(h.app.quit_asked.is_none());
+    assert!(h.app.overlays.quit_asked.is_none());
     h.type_char('q');
     let yes = h.find("Yes").unwrap_or_default();
     h.click(yes.0, yes.1);
@@ -326,7 +326,7 @@ fn the_question_and_its_buttons_fit_a_short_terminal() {
         assert_eq!(no.1, question.1 + 1, "{width} x {height}: {text}");
         h.click(no.0, no.1);
         assert!(!h.app.should_quit());
-        assert!(h.app.quit_asked.is_none());
+        assert!(h.app.overlays.quit_asked.is_none());
         h.type_char('q');
         let yes = h.find("Yes").unwrap_or_default();
         h.click(yes.0, yes.1);
@@ -376,13 +376,13 @@ fn a_window_that_grows_shows_the_dialog_with_the_same_focus() {
     assert!(h.text().contains("Terminal too small"));
     h.type_char('q');
     h.press(KeyCode::Tab);
-    assert_eq!(h.app.quit_asked, Some(0));
+    assert_eq!(h.app.overlays.quit_asked, Some(0));
     h.resize(120, 40);
     let text = h.text();
     assert!(!text.contains("Terminal too small"), "{text}");
     assert!(text.contains("Quit oXySol?"), "{text}");
     assert!(text.contains("► Yes"), "{text}");
-    assert_eq!(h.app.quit_asked, Some(0));
+    assert_eq!(h.app.overlays.quit_asked, Some(0));
     h.press(KeyCode::Enter);
     assert!(h.app.should_quit());
 }
@@ -416,7 +416,7 @@ fn q_asks_before_quitting_on_every_screen_with_the_same_question_as_ctrl_c() {
         );
         h.press(KeyCode::Esc);
         assert_eq!(h.app.screen(), screen);
-        assert!(h.app.quit_asked.is_none());
+        assert!(h.app.overlays.quit_asked.is_none());
 
         h.type_char('q');
         assert!(quit_question(&mut h), "{screen:?}");
@@ -504,7 +504,7 @@ fn assert_q_asks_over_the_window(h: &mut Harness, name: &str) {
     assert!(quit_question(h), "{name}");
     assert!(!h.app.should_quit(), "{name}");
     h.type_char('n');
-    assert!(h.app.quit_asked.is_none(), "{name}");
+    assert!(h.app.overlays.quit_asked.is_none(), "{name}");
     assert_eq!(h.app.modal().cloned(), before);
     h.type_char('q');
     h.press(KeyCode::Tab);
@@ -586,7 +586,7 @@ fn q_does_not_ask_a_second_time_in_the_question_of_the_main_menu() {
     h.press(KeyCode::Esc);
     assert!(h.text().contains("Quit oXySol?"));
     h.type_char('q');
-    assert!(h.app.quit_asked.is_none());
+    assert!(h.app.overlays.quit_asked.is_none());
     h.press(KeyCode::Esc);
     assert!(h.app.modal().is_none());
     assert!(!h.app.should_quit());

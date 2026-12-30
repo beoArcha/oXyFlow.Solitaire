@@ -31,12 +31,15 @@ impl App {
     /// the graphics check: its samples are signs of the card font for the player to judge.
     pub fn draw(&mut self, frame: &mut Frame) {
         self.draw_layers(frame);
-        let shows_samples = matches!(&self.modal, Some(Modal::Text(TextDialog::GraphicsCheck(_))));
-        if !self.glyphs.unicode && !shows_samples {
+        let shows_samples = matches!(
+            &self.overlays.modal,
+            Some(Modal::Text(TextDialog::GraphicsCheck(_)))
+        );
+        if !self.view.glyphs.unicode && !shows_samples {
             glyphs::make_signs_plain(frame.buffer_mut());
         }
         if self.settings.mouse_pointer == MousePointer::Block {
-            block_pointer::draw(frame.buffer_mut(), self.mouse_cell);
+            block_pointer::draw(frame.buffer_mut(), self.view.mouse_cell);
         }
     }
 
@@ -45,13 +48,21 @@ impl App {
     fn draw_layers(&mut self, frame: &mut Frame) {
         let area = frame.area();
         self.set_area(area.width, area.height);
-        let mut ctx = view_ctx!(self);
+        let mut ctx = self.view.ctx(
+            &self.settings,
+            &self.services,
+            &self.saves,
+            &self.events,
+            self.now,
+        );
         frame.render_widget(Block::new().style(ctx.theme.base()), area);
         if is_too_small(area) {
-            too_small::draw(frame, area, &ctx, self.quit_asked);
+            too_small::draw(frame, area, &ctx, self.overlays.quit_asked);
             return;
         }
-        let split = self.dock_split();
+        let split =
+            self.overlays
+                .dock_split(area, self.settings.help_dock, self.settings.interface_size);
         let screen = split.map_or(area, |(_, rest)| rest);
         if self.screen == Screen::Settings {
             let board_scale = self
@@ -61,42 +72,48 @@ impl App {
                 .map(|used| (self.settings.interface_size, used));
             self.screens.settings.set_board_scale(board_scale);
         }
-        ctx.keys_covered = self.quit_asked.is_some() || self.modal_takes_keys();
-        let other_focused = split.is_some() && self.dock.focused;
+        ctx.keys_covered = self.overlays.quit_asked.is_some()
+            || self.overlays.modal_takes_keys(
+                area,
+                self.settings.help_dock,
+                self.settings.interface_size,
+            );
+        let other_focused = split.is_some() && self.overlays.dock.focused;
         self.screens
             .active_mut(self.screen)
             .draw(frame, screen, other_focused, &ctx);
-        ctx.keys_covered = self.quit_asked.is_some();
-        if let Some(modal) = &self.modal {
+        ctx.keys_covered = self.overlays.quit_asked.is_some();
+        if let Some(modal) = &self.overlays.modal {
             match split {
                 Some((rect, _)) => {
-                    self.modal_footer = overlay::dock::dock_view::draw(
+                    self.overlays.modal_footer = overlay::dock::dock_view::draw(
                         frame,
                         rect,
                         modal,
-                        &self.dock,
+                        &self.overlays.dock,
                         self.settings.help_dock,
                         &ctx,
                     );
                 }
                 None => {
                     let view = view_for(modal, &self.screens.board, &ctx);
-                    self.modal_footer = overlay::draw(frame, area, modal, &view, &ctx);
+                    self.overlays.modal_footer = overlay::draw(frame, area, modal, &view, &ctx);
                     overlay::dock::dock_view::draw_placement(
                         frame,
                         area,
                         modal,
-                        &self.dock,
+                        &self.overlays.dock,
                         self.settings.help_dock,
                         &ctx,
                     );
                 }
             }
         }
-        if let Some(focus) = self.quit_asked {
+        if let Some(focus) = self.overlays.quit_asked {
             let question = self.quit_question(focus);
             ctx.keys_covered = false;
-            self.modal_footer = overlay::draw(frame, area, &question, &BoardView::None, &ctx);
+            self.overlays.modal_footer =
+                overlay::draw(frame, area, &question, &BoardView::None, &ctx);
         }
     }
 }

@@ -63,15 +63,21 @@ fn valid_user_theme_does_not_replace_active_theme_until_chosen_and_renders_with_
     let mut h = Harness::with_user_theme(MemoryStorage::new(), UserTheme::Valid(palette));
     assert!(h.app.modal().is_none());
     assert_eq!(h.app.settings().theme, ThemeId::Dark);
-    assert_eq!(h.app.theme.color(Token::Background), Color::Rgb(24, 28, 38));
+    assert_eq!(
+        h.app.view.theme.color(Token::Background),
+        Color::Rgb(24, 28, 38)
+    );
 
     h.app.apply(Effect::Apply(Settings {
         theme: ThemeId::Custom,
         ..Settings::default()
     }));
     assert_eq!(h.app.settings().theme, ThemeId::Custom);
-    assert_eq!(h.app.theme.id(), ThemeId::Custom);
-    assert_eq!(h.app.theme.color(Token::Background), Color::Rgb(14, 18, 28));
+    assert_eq!(h.app.view.theme.id(), ThemeId::Custom);
+    assert_eq!(
+        h.app.view.theme.color(Token::Background),
+        Color::Rgb(14, 18, 28)
+    );
     h.lines();
     let cell = &h.terminal.backend().buffer()[(0, 0)];
     assert_eq!(cell.bg, Color::Rgb(14, 18, 28));
@@ -138,7 +144,7 @@ fn saved_custom_theme_with_missing_or_invalid_file_falls_back_to_default_and_ale
         missing.app.settings().low_vision_saved.map(|b| b.theme),
         Some(ThemeId::Dark)
     );
-    assert_eq!(missing.app.theme.id(), ThemeId::Dark);
+    assert_eq!(missing.app.view.theme.id(), ThemeId::Dark);
     assert_eq!(
         missing.app.modal(),
         Some(&Modal::Text(TextDialog::Alert {

@@ -4,7 +4,9 @@
 use super::App;
 use super::font::{ConsoleFont, NullConsoleFont, fitted_font_size};
 use super::priority::PriorityDeps;
-use crate::console::{CardFontState, FontFacts};
+use crate::console::CardFontState;
+#[cfg(test)]
+use crate::console::FontFacts;
 use crate::effect::Effect;
 use crate::settings::{Decision, GlyphMode, Settings, TerminalKind, decide};
 use crate::widgets::overlay::{GraphicsCheck, TextDialog};
@@ -331,23 +333,15 @@ impl App {
     pub(super) fn console_font_setting_changed(&mut self) {
         self.sync_console_look();
         let shows_card_font = self.settings.console_font && self.console_shows_card_font();
-        if shows_card_font && self.ascii_run.is_none() {
+        if shows_card_font && !self.view.has_ascii_run() {
             self.settings.glyph_mode = GlyphMode::Font;
         }
     }
 
     /// What the screens know about the console font and window state.
+    #[cfg(test)]
     pub(super) fn font_facts(&self) -> FontFacts {
-        FontFacts {
-            terminal: self.services.full_screen.facts.kind,
-            card_font: self.services.full_screen.card_font,
-            face: self.services.full_screen.face,
-            cell_px: self.services.full_screen.font.cell_size(),
-            size_fitted: self.services.full_screen.size_fitted,
-            priority: self.services.priority_outcome(),
-            owns_window: self.services.full_screen.facts.owns_window,
-            full_screen_active: self.services.full_screen.active,
-        }
+        self.services.font_facts()
     }
 
     /// Whether the card font is in use because the console shows it.

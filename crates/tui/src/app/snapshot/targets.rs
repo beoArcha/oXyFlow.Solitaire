@@ -2,7 +2,6 @@ use super::super::screen::Active;
 use super::super::{App, Modal};
 use crate::click_targets::Regions;
 use crate::click_targets::Target;
-use crate::view::ViewCtx;
 use crate::widgets::overlay::targets::{Shown, dev_regions, docked_regions};
 use crate::widgets::too_small;
 
@@ -11,7 +10,7 @@ impl App {
     /// takes through the application: nothing under a window that takes the mouse is listed.
     pub fn targets(&self) -> Vec<Target> {
         let mut regions = Regions::default();
-        if let Some(focus) = self.quit_asked {
+        if let Some(focus) = self.overlays.quit_asked {
             self.quit_regions(focus, &mut regions);
             return regions.targets();
         }
@@ -20,7 +19,7 @@ impl App {
         }
         let active = self.active();
         let footer = if self.modal_takes_keys() {
-            Some(&self.modal_footer)
+            Some(&self.overlays.modal_footer)
         } else {
             active.dev_footer()
         };
@@ -30,7 +29,14 @@ impl App {
         if self.window_regions(&mut regions) {
             return regions.targets();
         }
-        active.dev_regions(&view_ctx!(self), &mut regions);
+        let ctx = self.view.ctx(
+            &self.settings,
+            &self.services,
+            &self.saves,
+            &self.events,
+            self.now,
+        );
+        active.dev_regions(&ctx, &mut regions);
         let mut targets = match active {
             Active::Board(board) => board.dev_targets(),
             Active::MainMenu(_)
@@ -46,7 +52,7 @@ impl App {
     /// Whether the mouse does nothing now: below the minimum size, or while a search without its
     /// progress dialog owns the input.
     fn mouse_waits(&self) -> bool {
-        self.too_small() || (self.solver.search.is_some() && self.modal.is_none())
+        self.too_small() || (self.solver.search.is_some() && self.overlays.modal.is_none())
     }
 
     fn quit_regions(&self, focus: usize, regions: &mut Regions) {
@@ -62,7 +68,7 @@ impl App {
     /// Names the places of the open window. Returns whether it takes every mouse event; a docked
     /// one leaves the screen beside it.
     fn window_regions(&self, regions: &mut Regions) -> bool {
-        let Some(modal) = &self.modal else {
+        let Some(modal) = &self.overlays.modal else {
             return false;
         };
         if let Some(rect) = self.dock_button_rect() {

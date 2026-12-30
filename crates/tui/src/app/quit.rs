@@ -4,9 +4,9 @@
 
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseEvent};
 
+use super::overlays::Overlays;
 use super::{App, Modal};
 use crate::action::{Action, Nav};
-use crate::dialog::QUIT_PROMPT;
 use crate::effect::Effect;
 use crate::input::{action_for_overlay_key, without_caps_lock};
 use crate::mouse::{contains, left_press};
@@ -18,17 +18,13 @@ use crate::widgets::too_small;
 pub(super) const NO: usize = 1;
 
 /// The index of the "Yes" button, which quits.
-const YES: usize = 0;
+pub(super) const YES: usize = 0;
 
 impl App {
     /// The question as the confirm dialog draws and answers it, built for the layer: it is never
     /// stored, so the modal layer below it keeps its own state.
     pub(super) fn quit_question(&self, focus: usize) -> Modal {
-        let mut modal = Modal::confirm(QUIT_PROMPT, Effect::Quit);
-        if let Modal::Text(TextDialog::Confirm { yes_focused, .. }) = &mut modal {
-            *yes_focused = focus == YES;
-        }
-        modal
+        Overlays::quit_question(focus)
     }
 
     /// Handles a key while the quit question is open: it takes every key, so only its own answers
@@ -45,7 +41,7 @@ impl App {
         if action == Some(Action::Nav(Nav::ForceQuit)) {
             return Effect::Quit;
         }
-        let Some(focus) = self.quit_asked else {
+        let Some(focus) = self.overlays.quit_asked else {
             return Effect::None;
         };
         let mut modal = self.quit_question(focus);
@@ -63,7 +59,7 @@ impl App {
     /// Handles a mouse event while the quit question is open: only a click on one of its buttons
     /// does anything. Under the size notice the buttons are the ones drawn inside the notice.
     pub(super) fn on_quit_mouse(&mut self, event: &MouseEvent) -> Effect {
-        let Some(focus) = self.quit_asked else {
+        let Some(focus) = self.overlays.quit_asked else {
             return Effect::None;
         };
         if self.too_small() {
@@ -103,7 +99,7 @@ impl App {
 
     fn follow_quit_focus(&mut self, modal: &Modal) {
         if let Modal::Text(TextDialog::Confirm { yes_focused, .. }) = modal {
-            self.quit_asked = Some(if *yes_focused { YES } else { NO });
+            self.overlays.quit_asked = Some(if *yes_focused { YES } else { NO });
         }
     }
 
@@ -115,7 +111,7 @@ impl App {
         if effect == Effect::Quit {
             return Effect::Quit;
         }
-        self.quit_asked = None;
+        self.overlays.quit_asked = None;
         self.sync_clock();
         Effect::None
     }

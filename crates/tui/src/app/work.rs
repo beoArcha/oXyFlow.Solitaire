@@ -15,17 +15,20 @@ impl App {
             return false;
         }
         if self.solver.search.is_some()
-            && (self.modal.is_none()
-                || matches!(self.modal, Some(Modal::Text(TextDialog::Search(_)))))
+            && (self.overlays.modal.is_none()
+                || matches!(
+                    self.overlays.modal,
+                    Some(Modal::Text(TextDialog::Search(_)))
+                ))
         {
-            if self.modal.is_some() {
+            if self.overlays.modal.is_some() {
                 self.close_modal();
             }
             self.cancel_search();
             return true;
         }
         match self.screen {
-            Screen::Board => match &self.modal {
+            Screen::Board => match &self.overlays.modal {
                 None | Some(Modal::Quick(_)) => self.stop_board_work(),
                 Some(
                     Modal::Help(_)
@@ -36,7 +39,7 @@ impl App {
                     | Modal::Text(_),
                 ) => false,
             },
-            Screen::Stats => match &self.modal {
+            Screen::Stats => match &self.overlays.modal {
                 None => {
                     if !self.screens.stats.running() {
                         return false;
@@ -71,7 +74,7 @@ impl App {
         if self.screens.stats.take_stop_request() {
             self.stop_stats_check();
         }
-        let quick_stop = match &mut self.modal {
+        let quick_stop = match &mut self.overlays.modal {
             Some(Modal::Quick(state)) => state.take_stop_request(),
             Some(
                 Modal::Help(_)

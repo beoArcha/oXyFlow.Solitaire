@@ -82,7 +82,7 @@ impl Player {
     }
 
     fn is_open(&self) -> bool {
-        matches!(self.h.app.modal, Some(Modal::Player(_)))
+        matches!(self.h.app.overlays.modal, Some(Modal::Player(_)))
     }
 
     fn on_player_row(&mut self) -> bool {

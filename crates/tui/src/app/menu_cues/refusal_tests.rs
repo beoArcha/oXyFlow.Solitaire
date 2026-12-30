@@ -82,7 +82,7 @@ fn moves_window() -> Harness {
 fn win_without_sound() -> Harness {
     let mut h = playing();
     h.app.apply(Effect::Open(DialogRequest::Win));
-    if let Some(Modal::Win(dialog)) = &mut h.app.modal {
+    if let Some(Modal::Win(dialog)) = &mut h.app.overlays.modal {
         let win = &mut dialog.win;
         *win = WinState {
             audio_status: win.audio_status,

@@ -157,9 +157,12 @@ impl App {
             Some((question, proof)) => {
                 self.screens
                     .board
-                    .announce_answer(question, proof, self.now, &self.glyphs);
+                    .announce_answer(question, proof, self.now, &self.view.glyphs);
             }
-            None => self.screens.board.announce_asked(self.now, &self.glyphs),
+            None => self
+                .screens
+                .board
+                .announce_asked(self.now, &self.view.glyphs),
         }
     }
 
@@ -268,7 +271,7 @@ impl App {
         self.show_here();
         self.screens
             .board
-            .announce_answer(Question::Here, proof, self.now, &self.glyphs);
+            .announce_answer(Question::Here, proof, self.now, &self.view.glyphs);
         if self.solver.best_move_wanted {
             self.deliver_best_move(proof, &moves);
         }
@@ -305,12 +308,12 @@ impl App {
         if stage == Stage::AtDeal {
             self.screens
                 .board
-                .announce_answer(Question::Deal, proof, self.now, &self.glyphs);
+                .announce_answer(Question::Deal, proof, self.now, &self.view.glyphs);
         }
         if refutes {
             self.screens
                 .board
-                .announce_answer(Question::Here, proof, self.now, &self.glyphs);
+                .announce_answer(Question::Here, proof, self.now, &self.view.glyphs);
         }
         if self.solver.best_move_wanted && (stage == Stage::AtDeal || refutes) {
             self.deliver_best_move(proof, moves);

@@ -299,7 +299,7 @@ fn under_the_quit_question_no_window_looks_focused() {
     for (name, open) in windows {
         let mut h = open();
         h.type_char('q');
-        assert!(h.app.quit_asked.is_some(), "{name}\n{}", h.text());
+        assert!(h.app.overlays.quit_asked.is_some(), "{name}\n{}", h.text());
         let cells = focused_cells_beside_the_question(&mut h);
         if let Some(first) = cells.first() {
             wrong.push(format!("{name}: {} cells from {first:?}", cells.len()));
@@ -393,7 +393,7 @@ fn under_the_quit_question_no_screen_looks_focused() {
             KeyCode::Char('c'),
             KeyModifiers::CONTROL,
         )));
-        assert!(h.app.quit_asked.is_some(), "{name}\n{}", h.text());
+        assert!(h.app.overlays.quit_asked.is_some(), "{name}\n{}", h.text());
         let cells = focused_cells_beside_the_question(&mut h);
         if let Some(first) = cells.first() {
             wrong.push(format!("{name}: {} cells from {first:?}", cells.len()));

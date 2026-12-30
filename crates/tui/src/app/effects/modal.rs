@@ -11,20 +11,15 @@ use crate::widgets::overlay::{
 
 impl App {
     pub(in crate::app) fn push_alert(&mut self, modal: Modal) {
-        if self.modal.as_ref() == Some(&modal) || self.pending_alerts.contains(&modal) {
-            return;
-        }
-        if !self.modal_takes_keys() && self.pending_alerts.is_empty() {
+        let takes_keys = self.modal_takes_keys();
+        if self.overlays.queue_unless_free(&modal, takes_keys) {
             self.open_modal(modal);
-        } else {
-            self.pending_alerts.push_back(modal);
         }
     }
 
     pub(in crate::app) fn show_next_alert(&mut self) {
-        if !self.modal_takes_keys()
-            && let Some(modal) = self.pending_alerts.pop_front()
-        {
+        let takes_keys = self.modal_takes_keys();
+        if let Some(modal) = self.overlays.take_next_alert(takes_keys) {
             self.open_modal(modal);
         }
     }
@@ -44,13 +39,13 @@ impl App {
             help.set_best_move(self.settings.best_move);
         }
         let modal = self.with_win_celebration(modal);
-        self.dock = DockState::default();
+        self.overlays.dock = DockState::default();
         self.screens
             .board
             .set_covered(matches!(modal, Modal::Text(TextDialog::Pause { .. })));
 
         self.screens.menu.window_opened();
-        self.modal = Some(modal);
+        self.overlays.modal = Some(modal);
         self.settle_player();
         self.sync_clock();
     }
@@ -93,12 +88,12 @@ impl App {
     }
 
     pub(in crate::app) fn close_modal(&mut self) {
-        if matches!(self.modal, Some(Modal::Win(_))) {
+        if matches!(self.overlays.modal, Some(Modal::Win(_))) {
             self.services.audio.stop(AudioChannel::WinMusic);
         }
-        self.modal = None;
+        self.overlays.modal = None;
         self.settle_player();
-        self.dock = DockState::default();
+        self.overlays.dock = DockState::default();
         self.screens.board.set_covered(false);
         self.sync_clock();
     }

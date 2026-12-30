@@ -139,7 +139,11 @@ impl App {
 
     fn take_refused(&mut self) -> bool {
         if self.modal_takes_keys() {
-            return self.modal.as_mut().is_some_and(overlay::take_refused);
+            return self
+                .overlays
+                .modal
+                .as_mut()
+                .is_some_and(overlay::take_refused);
         }
         self.active_mut().take_refused()
     }
@@ -159,7 +163,7 @@ impl App {
     }
 
     fn place(&self) -> Place {
-        let win_playing = match &self.modal {
+        let win_playing = match &self.overlays.modal {
             Some(Modal::Win(dialog)) => Some((dialog.win.is_animating(), dialog.win.muted_now)),
             Some(
                 Modal::Help(_)
@@ -172,7 +176,12 @@ impl App {
             | None => None,
         };
         let active = self.active();
-        let focus = if let Some(modal) = self.modal.as_ref().filter(|_| self.modal_takes_keys()) {
+        let focus = if let Some(modal) = self
+            .overlays
+            .modal
+            .as_ref()
+            .filter(|_| self.modal_takes_keys())
+        {
             (0, overlay::focus_index(modal))
         } else {
             active.focus_place(&self.settings.favourites, &self.settings.folded_families)
@@ -180,7 +189,7 @@ impl App {
         Place {
             screen: self.screen,
             cues: active.cues(),
-            modal: self.modal.as_ref().map(modal_kind),
+            modal: self.overlays.modal.as_ref().map(modal_kind),
             win_playing,
             field_open: active.field_open(),
             modal_takes_keys: self.modal_takes_keys(),
