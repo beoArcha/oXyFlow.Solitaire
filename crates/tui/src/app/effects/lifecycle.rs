@@ -75,7 +75,7 @@ impl App {
             | Effect::Board(_)
             | Effect::HowToPlay
             | Effect::Listen
-            | Effect::CopySeed(_)
+            | Effect::CopySeed { .. }
             | Effect::Export
             | Effect::Winnable
             | Effect::BestMove

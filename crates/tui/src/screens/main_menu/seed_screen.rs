@@ -303,8 +303,8 @@ impl SeedScreen {
         match step {
             Step::Stay => Outcome::Stay,
             Step::Back => self.back(),
-            Step::Submit(seed) => Outcome::Start {
-                variant: self.variant,
+            Step::Submit { variant, seed } => Outcome::Start {
+                variant: variant.unwrap_or(self.variant),
                 seed,
             },
         }

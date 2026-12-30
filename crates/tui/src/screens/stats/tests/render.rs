@@ -40,7 +40,7 @@ fn the_list_scrolls_by_key_page_and_wheel_and_a_click_selects_a_row() {
     h.click(column + 2, header + 3);
     assert!(h.text().contains("Game 3 of 60"));
     h.type_char('c');
-    assert_eq!(h.clipboard.borrow().copies, ["638"]);
+    assert_eq!(h.clipboard.borrow().copies, ["klondike_one 638"]);
 }
 
 #[test]

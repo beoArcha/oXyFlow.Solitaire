@@ -78,8 +78,11 @@ pub enum Effect {
     HowToPlay,
     /// Play the sample of the focused Sound row, or stop the one that plays.
     Listen,
-    /// Copy the seed to the clipboard and announce the result.
-    CopySeed(u64),
+    /// Copy the game and seed to the clipboard and announce the result.
+    CopySeed {
+        variant: Variant,
+        seed: u64,
+    },
     /// Write the export of the running game and announce the file it wrote.
     Export,
     /// Ask the solver whether the running deal and the position in play can be won.
@@ -121,7 +124,7 @@ impl Effect {
             | Effect::CardSize(_)
             | Effect::Board(_)
             | Effect::HowToPlay
-            | Effect::CopySeed(_)
+            | Effect::CopySeed { .. }
             | Effect::Export
             | Effect::Winnable
             | Effect::BestMove

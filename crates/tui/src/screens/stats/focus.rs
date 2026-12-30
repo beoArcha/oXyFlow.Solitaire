@@ -35,7 +35,10 @@ impl StatsScreen {
 
     pub(super) fn copy(&mut self) -> Effect {
         match self.selected() {
-            Some(record) => Effect::CopySeed(record.seed),
+            Some(record) => Effect::CopySeed {
+                variant: record.variant,
+                seed: record.seed,
+            },
             None => self.refuse(),
         }
     }

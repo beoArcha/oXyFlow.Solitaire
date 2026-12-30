@@ -15,10 +15,11 @@ pub use table::{
 };
 
 /// One terminal event, already translated from the backend's event type.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Input {
     Key(KeyEvent),
     Mouse(MouseEvent),
+    Paste(String),
     Resize(u16, u16),
     Tick,
 }

@@ -5,8 +5,8 @@ empty = "Nie rozegrano jeszcze żadnej gry. Rozpocznij nową w menu głównym."
 load_failed = "Nie można odczytać historii gier."
 position = "Gra {current} z {total}"
 position_note = "Gry w toku nie są liczone."
-copied = "Skopiowano ziarno {seed}"
-copy_failed = "Nie udało się skopiować ziarna: {seed}"
+copied = "Skopiowano: {deal}"
+copy_failed = "Nie udało się skopiować rozdania — oto ono: {deal}"
 
 [mode]
 undo = "z cofaniem"

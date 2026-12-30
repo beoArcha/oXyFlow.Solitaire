@@ -233,7 +233,11 @@ fn the_seed_is_a_click_target_in_the_header_and_in_the_game_box() {
         h.click(column, row);
         assert!(h.clipboard.borrow().copies.is_empty(), "{size:?}: the word");
         h.click(column + 5, row);
-        assert_eq!(h.clipboard.borrow().copies, ["5"], "{size:?}");
+        assert_eq!(
+            h.clipboard.borrow().copies,
+            ["klondike_three 5"],
+            "{size:?}"
+        );
     }
 }
 
@@ -249,7 +253,7 @@ fn hiding_the_panel_brings_the_header_row_back() {
         unreachable!("the header shows the seed")
     };
     h.click(column + 5, row);
-    assert_eq!(h.clipboard.borrow().copies, ["5"]);
+    assert_eq!(h.clipboard.borrow().copies, ["klondike_three 5"]);
 }
 
 #[test]

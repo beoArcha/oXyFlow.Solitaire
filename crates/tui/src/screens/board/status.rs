@@ -153,8 +153,8 @@ pub(super) enum StatusNote {
     Message(&'static str),
     /// How hard or how long the win is that the solver found.
     Win(WinNote),
-    /// A seed copied to the clipboard, or a copy that failed.
-    SeedCopy { seed: u64, copied: bool },
+    /// A game and seed copied to the clipboard, or a copy that failed.
+    SeedCopy { deal: String, copied: bool },
     /// The name of the file an export wrote.
     Exported(String),
     /// An export that could not be written.
@@ -236,8 +236,8 @@ impl BoardScreen {
             }
             StatusNote::Message(key) => Event::new(t(key).into_owned(), tone_of(key)),
             StatusNote::Win(note) => Event::new(note.text(), Tone::Success),
-            StatusNote::SeedCopy { seed, copied: true } => Event::new(
-                tf("board.status.seed_copied", &[("seed", &seed.to_string())]),
+            StatusNote::SeedCopy { deal, copied: true } => Event::new(
+                tf("board.status.seed_copied", &[("deal", deal.as_str())]),
                 Tone::Success,
             ),
             StatusNote::SeedCopy { copied: false, .. } => {

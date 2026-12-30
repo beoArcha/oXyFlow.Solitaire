@@ -42,12 +42,18 @@ impl StatsScreen {
             return;
         };
         let (text, token) = match notice {
-            Notice::Copied(seed) => (
-                tf("stats.copied", &[("seed", &seed.to_string())]),
+            Notice::Copied(variant, seed) => (
+                tf(
+                    "stats.copied",
+                    &[("deal", &crate::clipboard::format_deal(variant, seed))],
+                ),
                 Token::Accent,
             ),
-            Notice::CopyFailed(seed) => (
-                tf("stats.copy_failed", &[("seed", &seed.to_string())]),
+            Notice::CopyFailed(variant, seed) => (
+                tf(
+                    "stats.copy_failed",
+                    &[("deal", &crate::clipboard::format_deal(variant, seed))],
+                ),
                 Token::Error,
             ),
             Notice::AlreadyChecked => (t("stats.check.already").into_owned(), Token::Accent),

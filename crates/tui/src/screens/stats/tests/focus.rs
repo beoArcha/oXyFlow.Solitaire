@@ -79,7 +79,10 @@ fn space_on_copy_seed_copies_the_selected_seed() {
     h.press(KeyCode::Tab);
     h.press(KeyCode::Tab);
     h.type_char(' ');
-    assert_eq!(h.clipboard.borrow().copies, vec!["33".to_owned()]);
+    assert_eq!(
+        h.clipboard.borrow().copies,
+        vec!["klondike_one 33".to_owned()]
+    );
     assert_eq!(h.app.screen(), Screen::Stats);
 }
 

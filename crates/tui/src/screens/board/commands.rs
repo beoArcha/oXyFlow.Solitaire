@@ -120,10 +120,14 @@ impl BoardScreen {
                 BoardCommand::Pause => Effect::Open(DialogRequest::Pause),
                 BoardCommand::Restart => self.restart_or_ask(),
                 BoardCommand::NewGame => self.new_game(),
-                BoardCommand::CopySeed => self
-                    .session
-                    .as_ref()
-                    .map_or(Effect::None, |session| Effect::CopySeed(session.seed())),
+                BoardCommand::CopySeed => {
+                    self.session
+                        .as_ref()
+                        .map_or(Effect::None, |session| Effect::CopySeed {
+                            variant: session.variant(),
+                            seed: session.seed(),
+                        })
+                }
                 BoardCommand::Export => Effect::Export,
                 BoardCommand::Guide | BoardCommand::Moves | BoardCommand::Options => Effect::None,
             },

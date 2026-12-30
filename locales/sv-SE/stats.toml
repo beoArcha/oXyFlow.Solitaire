@@ -5,8 +5,8 @@ empty = "Inga spel spelade ännu. Starta ett från huvudmenyn."
 load_failed = "Spelhistoriken kunde inte läsas."
 position = "Spel {current} av {total}"
 position_note = "Pågående spel räknas inte."
-copied = "Seed {seed} kopierad"
-copy_failed = "Seeden kunde inte kopieras — den visas här: {seed}"
+copied = "Kopierad: {deal}"
+copy_failed = "Kunde inte kopiera given — den visas här: {deal}"
 
 [mode]
 undo = "med ångra"

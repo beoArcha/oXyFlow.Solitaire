@@ -252,6 +252,18 @@ impl ActiveMut<'_> {
         }
     }
 
+    pub(super) fn handle_paste(&mut self, text: &str) {
+        if let ActiveMut::MainMenu(menu) = self {
+            menu.handle_paste(text);
+        }
+    }
+
+    pub(super) fn on_tick(&mut self, now: Instant) {
+        if let ActiveMut::MainMenu(menu) = self {
+            menu.on_tick(now);
+        }
+    }
+
     pub(super) fn draw(
         &mut self,
         frame: &mut Frame,

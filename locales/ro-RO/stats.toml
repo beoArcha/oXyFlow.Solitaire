@@ -5,8 +5,8 @@ empty = "Niciun joc jucat încă. Începe unul din meniul principal."
 load_failed = "Istoricul jocurilor nu a putut fi citit."
 position = "Jocul {current} din {total}"
 position_note = "Jocurile în curs nu sunt numărate."
-copied = "Sămânța {seed} copiată"
-copy_failed = "Nu s-a putut copia sămânța — este afișată aici: {seed}"
+copied = "Copiată: {deal}"
+copy_failed = "Nu s-a putut copia mâna — este afișată aici: {deal}"
 
 [mode]
 undo = "anulare"

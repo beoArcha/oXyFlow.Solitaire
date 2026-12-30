@@ -63,8 +63,13 @@ impl Services {
         (self.seeds)()
     }
 
-    pub(super) fn copy_seed(&mut self, seed: u64) -> Result<(), ClipboardError> {
-        self.clipboard.copy(&seed.to_string())
+    pub(super) fn copy_deal(
+        &mut self,
+        variant: oxysol_core::Variant,
+        seed: u64,
+    ) -> Result<(), ClipboardError> {
+        self.clipboard
+            .copy(&crate::clipboard::format_deal(variant, seed))
     }
 
     pub(super) fn export(&mut self, request: ExportRequest<'_>) -> Result<String, ExportError> {

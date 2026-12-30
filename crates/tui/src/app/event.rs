@@ -64,11 +64,21 @@ impl App {
                     self.on_mouse(&event)
                 }
             }
+            Input::Paste(text) => {
+                if !self.too_small()
+                    && !self.modal_takes_keys()
+                    && self.overlays.quit_asked.is_none()
+                {
+                    self.screens.active_mut(self.screen).handle_paste(&text);
+                }
+                Effect::None
+            }
             Input::Resize(width, height) => {
                 self.after_resize(width, height);
                 Effect::None
             }
             Input::Tick => {
+                self.screens.active_mut(self.screen).on_tick(now);
                 self.services.audio.tick(now);
                 let audio_status = self.services.audio.status();
                 if let Some(Modal::Win(dialog)) = &mut self.overlays.modal {

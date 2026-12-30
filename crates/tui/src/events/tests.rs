@@ -60,7 +60,7 @@ fn notice_is_not_shown_inside_observer_on_event() {
     let queue = Rc::new(RefCell::new(NoticeQueue::default()));
     let mut dispatcher = Dispatcher::new();
     dispatcher.register(Box::new(NoticeEmitter {
-        notice: Notice::new(ICON_A, "board.status.seed_copied").with_arg("seed", "7"),
+        notice: Notice::new(ICON_A, "board.status.seed_copied").with_arg("deal", "7"),
         seen_inside: Rc::clone(&seen_inside),
         queue: Rc::clone(&queue),
     }));
@@ -78,8 +78,8 @@ fn notice_is_not_shown_inside_observer_on_event() {
 fn two_notices_show_in_order_and_end_after_their_duration() {
     let start = Instant::now();
     let mut queue = NoticeQueue::default();
-    let first = Notice::new(ICON_A, "board.status.seed_copied").with_arg("seed", "1");
-    let second = Notice::new(ICON_B, "board.status.seed_copied").with_arg("seed", "2");
+    let first = Notice::new(ICON_A, "board.status.seed_copied").with_arg("deal", "1");
+    let second = Notice::new(ICON_B, "board.status.seed_copied").with_arg("deal", "2");
     queue.push(first.clone(), start);
     queue.push(second.clone(), start);
     assert_eq!(queue.current(), Some(&first));

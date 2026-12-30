@@ -115,4 +115,10 @@ priority and the clipboard. Part of the [architecture contract](README.md).
 - **Clipboard (T-27):** `src/clipboard.rs` implements `Clipboard` with `SystemClipboard`: the native clipboard
   through `arboard` (kept alive between copies), else, or when the session is remote, the OSC 52 escape
   sequence written to standard output. A terminal does not answer OSC 52, so that path reports "sent".
+  The TUI copies a deal as `<variant key> <seed>` (`clipboard::format_deal`, for example `klondike_one 42`), the same
+  line in every language; a player can paste it into the seed field of "New game from seed" to deal the same game.
+  The TUI enables bracketed pasting where crossterm reports a paste as `Event::Paste` (not on Windows) when game mode
+  begins, and the terminal restore steps there switch it off on normal exit, on an error and from the panic hook; a
+  refused enable is logged and the game goes on. `Event::Paste` becomes `Input::Paste(String)`, accepted only by the
+  seed field; Windows uses the key-by-key way without the mode.
 - **Audio:** the sound runtime (`oxysol-music`, `oxysol-audio`, the root `build.rs` and `src/audio/`) is described in [audio.md](audio.md#runtime-contract).

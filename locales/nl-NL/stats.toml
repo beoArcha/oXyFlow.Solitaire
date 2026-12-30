@@ -5,8 +5,8 @@ empty = "Nog geen spellen gespeeld. Start er een in het hoofdmenu."
 load_failed = "De spelgeschiedenis kon niet worden gelezen."
 position = "Spel {current} van {total}"
 position_note = "Spellen die bezig zijn, tellen niet mee."
-copied = "Seed {seed} gekopieerd"
-copy_failed = "Kon seed niet kopiëren — deze staat hier: {seed}"
+copied = "Gekopieerd: {deal}"
+copy_failed = "Kon het spel niet kopiëren — het staat hier: {deal}"
 
 [mode]
 undo = "met onged."

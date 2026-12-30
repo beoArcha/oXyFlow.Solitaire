@@ -2,6 +2,7 @@ use oxysol_core::{DrawCount, PyramidRules, StockStatus, SuitCount, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use super::*;
+use crate::action::Screen;
 use crate::dialog::DialogRequest;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::screens::board::counters::{stock_text, stock_text_of};
@@ -303,13 +304,13 @@ fn a_new_game_from_the_board_keeps_the_undo_mode_of_the_game() {
 }
 
 #[test]
-fn the_copy_key_puts_the_seed_on_the_clipboard_and_announces_it() {
+fn the_copy_key_puts_the_deal_on_the_clipboard_and_announces_it() {
     let mut h = start(KLONDIKE, SEED);
     h.type_char('c');
-    assert_eq!(h.clipboard.borrow().copies, ["5"]);
-    assert!(h.text().contains("Seed 5 copied"));
+    assert_eq!(h.clipboard.borrow().copies, ["klondike_one 5"]);
+    assert!(h.text().contains("Copied klondike_one 5"));
     h.type_char('s');
-    assert!(!h.text().contains("Seed 5 copied"));
+    assert!(!h.text().contains("Copied klondike_one 5"));
 }
 
 #[test]
@@ -318,7 +319,7 @@ fn a_failed_copy_still_shows_the_seed() {
     h.clipboard.borrow_mut().failing = true;
     h.type_char('c');
     assert!(h.clipboard.borrow().copies.is_empty());
-    assert!(h.text().contains("Could not copy the seed"));
+    assert!(h.text().contains("Could not copy the deal"));
     assert!(header_row(&mut h).contains("seed 5"));
 }
 
@@ -331,9 +332,44 @@ fn a_click_on_the_seed_in_the_header_copies_it() {
     };
     let column = u16::try_from(cell_width(&header[..byte]) + cell_width("seed ")).unwrap_or(0);
     h.click(column, 0);
-    assert_eq!(h.clipboard.borrow().copies, ["5"]);
+    assert_eq!(h.clipboard.borrow().copies, ["klondike_one 5"]);
     h.click(column + 20, 0);
     assert_eq!(h.clipboard.borrow().copies.len(), 1);
+}
+
+#[test]
+fn the_copy_key_works_in_every_locale_in_ascii_and_high_contrast_at_100_by_30() {
+    for locale in Locale::offered() {
+        for (caps, theme) in [
+            (PLAIN, crate::theme::ThemeId::Dark),
+            (TRUE_COLOR, crate::theme::ThemeId::HighContrast),
+        ] {
+            set_locale(locale);
+            let settings = Settings {
+                locale,
+                theme,
+                ..Settings::for_caps(&caps)
+            };
+            let storage = MemoryStorage {
+                settings: Some(settings),
+                ..MemoryStorage::default()
+            };
+            let mut h = Harness::with(storage, caps, 100, 30);
+            h.app.apply(Effect::Start {
+                variant: KLONDIKE,
+                seed: Some(SEED),
+                undo_allowed: true,
+            });
+            h.type_char('c');
+            assert_eq!(
+                h.clipboard.borrow().copies,
+                ["klondike_one 5"],
+                "{locale:?} {caps:?}"
+            );
+            assert_eq!(h.app.screen(), Screen::Board, "{locale:?} {caps:?}");
+        }
+    }
+    set_locale(Locale::EnUs);
 }
 
 #[test]

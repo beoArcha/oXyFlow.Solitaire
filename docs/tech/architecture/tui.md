@@ -107,7 +107,7 @@ pub struct Deps {
     pub zone: Zone,                       // statistics history (O-97): `Zone::Local { minutes }` = the system's offset from UTC, or `Zone::Utc` when it is unknown
     pub catalog: Catalog,                 // the families the menu and the statistics walk over (P8-85); the binary hands in `Catalog::STANDARD`
 }
-pub enum Input { Key(KeyEvent), Mouse(MouseEvent), Resize(u16, u16), Tick }
+pub enum Input { Key(KeyEvent), Mouse(MouseEvent), Paste(String), Resize(u16, u16), Tick }
 pub enum Screen { MainMenu, GameSelect, Board, Settings, Stats, Achievements }
 pub enum Modal { Help(HelpWindow), Guide(GuideWindow), Moves(MovesWindow), Quick(QuickOptions), Player(PlayerWindow), Win(WinDialog), Text(TextDialog) }
 pub enum TextDialog { Pause { restart_focused: bool }, Confirm { prompt, on_yes: Box<Effect>, on_no: Option<Box<Effect>>, yes_focused }, GraphicsCheck(GraphicsCheck), Alert { message }, Search(SearchProgress), NoMoves { can_undo: bool, focus: usize }, NoWin { can_undo: bool, focus: usize } }
@@ -123,8 +123,8 @@ impl App {
     pub fn snapshot(&self) -> UiSnapshot;                    // read-only, serializable UI state snapshot (T-42)
 }
 pub trait Clock { fn now(&self) -> Instant; }                // `SystemClock` in every build; `VirtualClock` under `dev`
-pub fn run(deps: Deps, on_game_mode: impl FnOnce()) -> Result<(), TuiError>;   // terminal.rs: raw mode, alternate screen, mouse, event loop with `SystemClock`; `on_game_mode` is called once in game mode, before the first frame
-pub fn restore_terminal() -> Vec<RestoreFailure>;   // best effort, only in game mode and only once; returns the failed steps and logs nothing; the panic hook calls it, a Drop guard does the same on every exit path of `run`
+pub fn run(deps: Deps, on_game_mode: impl FnOnce()) -> Result<(), TuiError>;   // terminal.rs: raw mode, alternate screen, mouse, bracketed paste where crossterm reads it (not Windows), event loop with `SystemClock`; `on_game_mode` is called once in game mode, before the first frame
+pub fn restore_terminal() -> Vec<RestoreFailure>;   // best effort, only in game mode and only once; turns bracketed paste (where it was on), mouse capture, the alternate screen and raw mode off; returns the failed steps and logs nothing; the panic hook calls it, a Drop guard does the same on every exit path of `run`
 pub enum TuiError { Io(std::io::Error) }
 pub struct RestoreFailure { pub step: &'static str, pub error: std::io::Error }
 
@@ -274,7 +274,7 @@ value in the reader of the saves.
 
 Terminal event → `input` maps it to a semantic `Action` → `App` hands key and action to the
 current screen (or to the open modal) → the screen returns an `Effect` (`effect.rs`: `None`, `Goto`, `Start`, `Replay`, `SearchStep`, `Resume`,
-`Restart`, `SameSeed`, `GiveUp(Box<Effect>)` (the player agreed to lose the unfinished game), `Apply(Settings)`, `ResetSettings`, `Open(DialogRequest<Effect>)`, `CardSize(CardSizeSetting)`, `Board(BoardInput)`, `HowToPlay`, `Listen`, `CopySeed(u64)`, `Export`, `Winnable`, `CheckWinnable(Vec<CheckTarget>)`, `ClearHistory`, `Quit`; `Start` is
+`Restart`, `SameSeed`, `GiveUp(Box<Effect>)` (the player agreed to lose the unfinished game), `Apply(Settings)`, `ResetSettings`, `Open(DialogRequest<Effect>)`, `CardSize(CardSizeSetting)`, `Board(BoardInput)`, `HowToPlay`, `Listen`, `CopySeed { variant, seed }`, `Export`, `Winnable`, `CheckWinnable(Vec<CheckTarget>)`, `ClearHistory`, `Quit`; `Start` is
 `{ variant, seed: Option<u64>, undo_allowed: bool }`; `Replay` is `{ variant, seed, options, undo_allowed }`) → `App` applies it, turning each `DialogRequest` (`dialog.rs`: `Help`, `Guide`, `Moves`, `QuickOptions`, `Player`, `Win`, `Pause`, `Confirm`, `Alert`, `NoMoves`, `NoWin`) into a `Modal` (`widgets::overlay::Modal`) without screens or dialogs building modal state themselves. Screens read a `ViewCtx` (`view.rs`: `theme`, `glyphs`,
 `settings`, `caps`, `audio_status`, `sound_styles`, `saved: Option<SavedSummary>` (variant, elapsed, moves of the most recently saved game, for the Resume row), `waiting_games: &'a [Variant]` (all variants with a waiting deal, for the game list mark), `pointer`, clock instant `now`, `font: FontFacts`, active `notice`, `latest_achievement`, `playing_sample: Option<PlayingSample>`) and never change shared state or call `Storage` themselves.
 
@@ -299,6 +299,20 @@ as `R`, `W` and `X` (O-156).
 A screen that types text reports it through `captures_text` (the typing page of the seed screen, and the game search): then a typed
 character is text and not a global shortcut (`?` Help, `i` Rules), while F1 and Ctrl+C still work. Settings does
 the same while a sound row's typed field is open.
+`terminal::translate` maps `Event::Paste(text)` to `Input::Paste(String)`. `App::handle` hands a paste only to the
+main menu's seed typing page while the field has the focus, no modal holds the keys, the quit question is closed and the
+terminal is large enough; every other screen ignores it. A bracketed paste is parsed as one deal or plain seed, and on
+Windows (where crossterm never reports `Event::Paste`) a key-by-key paste is the only way: it builds the same text
+through a 500 ms wait, letters that can begin a variant key stay in an unseen pending buffer until the line completes or
+the wait ends, and `Input::Tick` calls `on_tick(now)` on the active screen so the timeout message is drawn without
+another key. Enter, Tab, arrow keys, a click or a timeout end the wait; Backspace removes the last waiting letter.
+Control characters, several lines, text longer than 64 characters and unknown game names are refused with
+`menu.seed.error_not_numeric` (or `menu.seed.error_out_of_range`), change nothing and start nothing. A key-by-key deal
+replaces the field text as a bracketed paste does; after a refused key-by-key letter the rest of that fast key burst
+(keys within 100 ms of each other) is dropped and the message stays, while keys typed later work as before, and a fast
+line end after a key-by-key deal is refused like a pasted control character. Bracketed paste is switched on where
+crossterm reads it (not Windows) when game mode begins; a refused enable is logged and the game goes on, and the restore
+steps switch the mode off there on every way out: normal exit, error and panic.
 `App` tells the board the terminal size (`BoardScreen::resize`) so cursor movement uses the drawn geometry.
 
 ### Modals
@@ -514,7 +528,15 @@ digits at the caret and rejects any other character with `menu.seed.error_not_nu
 Control and Alt combinations are ignored; the next accepted edit clears the message; Backspace and Delete remove around
 the caret; a click in the field focuses it and places the caret at the clicked column; Continue and Back keep their Tab
 order and Left/Right still switch between the buttons; Continue returns `Effect::Start` with `Some(seed)`, as a typed
-seed always did); **Played seeds** (`seed_played.rs`: the games of that
+seed always did. The field also accepts a copied deal `<variant key> <seed>` by bracketed paste or key by key; the
+line is shown in the field in its canonical form, with `menu.seed.pasted_deal` under it naming the game, and Enter
+starts that game and seed, even when it differs from the game chosen before. A plain pasted seed is accepted too.
+Letters that can begin a variant key wait unseen for up to 500 ms; after the wait, or on Enter, Tab, an arrow or a
+click, the field says `menu.seed.error_not_numeric` and starts nothing. Pasted control characters, several lines,
+very long text and unknown game names are refused the same way; a key-by-key deal replaces the field text, and after
+a refused key-by-key letter the rest of its fast key burst (within 100 ms) is dropped with the message kept. The prompt is `menu.seed.prompt`, which names pasting
+a copied deal, and `clipboard.rs` holds `format_deal`, `parse_deal` and `is_deal_prefix`); **Played seeds**
+(`seed_played.rs`: the games of that
 variant in the history, newest first, one row per game named `1970-01-01 00:01 · Won · seed 10` in the statistics'
 zone, under the prompt `menu.seed.played_prompt`, "Deals you have played, newest first." in English; with no game, or an unreadable history, the options show `menu.seed.played_none` or
 `menu.seed.history_unreadable` and start nothing); **Random replay** (one of those played seeds, picked by
@@ -941,8 +963,10 @@ saved game keeps the mode: `SavedGame::undo_allowed` has a serde default of `tru
 reads it from the `games` row of the saved game's id (a left join), so the database schema is unchanged.
 *Copy the seed:* `BoardCommand::CopySeed`, key `c` (help group Game; `StatsCommand::CopySeed` on the statistics screen is the same
 key and the same effect), and a click on the seed (underlined, in the header row or in the `Game` compartment), return
-`Effect::CopySeed`; `App::copy_seed` announces the result on the statistics screen and as the last event of
-the board ("Seed N copied", or "Could not copy the seed"; the seed is always visible as text). The statistics summary has one group per variant and mode with a finished game
+`Effect::CopySeed { variant, seed }`; `App::copy_deal` copies `<variant key> <seed>` (for example `klondike_one 42`,
+through `clipboard::format_deal`) and announces the result on the statistics screen and as the last event of
+the board (`board.status.seed_copied` / `stats.copied` with `{deal}`, or `seed_copy_failed` / `stats.copy_failed`
+when the clipboard fails; the deal is always visible as text, and a copy failure names it). The statistics summary has one group per variant and mode with a finished game
 and leaves the history list at least 4 rows at the minimum size (`MIN_LIST_ROWS`).
 
 ### Winnable deals (P3-20)
@@ -1093,11 +1117,11 @@ count are skipped for "fewest moves") sits above the history list, newest first:
 time, moves, restarts (P4-05: the count for a game without undo, `-` with undo). The heading says "local time" when `Deps::zone` is `Zone::Local` and "times in UTC" when it is `Zone::Utc`, so the label is always true. The binary (`src/main.rs`) reads the system offset with the `time` crate (feature `local-offset`, the O-97 dependency) as the first step of `start`, before any thread exists, and falls back to `Zone::Utc` with one INFO log; the TUI never depends on `time`. The status line under the buttons shows the
 assist line of the selected game (P4-06; `stats/assist.rs`): the share of automatic moves, the failed quick moves, the longest
 run of quick moves, the auto-finish moves and the tag "assisted game"; the line is empty for a row without counted
-moves. The summary has an "Assisted" column (finished games above the threshold) from 110 columns. Enter replays the selected row (`Effect::Replay` with its variant, seed, rule options and undo mode), `c` copies the seed
-(`Effect::CopySeed`); both are buttons too, as is Back; Up/Down/PgUp/PgDn/Home/End and the wheel move the
+moves. The summary has an "Assisted" column (finished games above the threshold) from 110 columns. Enter replays the selected row (`Effect::Replay` with its variant, seed, rule options and undo mode), `c` copies the deal
+(`Effect::CopySeed { variant, seed }`); both are buttons too, as is Back; Up/Down/PgUp/PgDn/Home/End and the wheel move the
 selection; the selected row is marked with the focus glyphs. The buttons name their keys, and the key line names the others: Up/Down when there is more than one game, Tab, Enter and Help. `Left` and `Right` move between the buttons while a button has the focus (wrapping at both ends and leaving the list alone). While a button has the focus, the selected history row keeps a non-color mark (`●`, `*` in ASCII). The footer's `Enter` label matches what `Enter` does at the focused element (`Play again`, `Copy seed`, `Check`, `Check all`, or `Back`). `App::copy_seed` calls `Clipboard::copy` and tells
-the screen, which announces "Seed N copied" or "Could not copy the seed — it is shown here: N" on its status
-line; the seed is always visible as text. Move count rule: a game's `moves` is `Session::moves_made()` when it
+the screen, which announces `stats.copied` with the deal (`Copied klondike_one 42`) or `stats.copy_failed` with the
+deal it could not copy on its status line; the deal is always visible as text. Move count rule: a game's `moves` is `Session::moves_made()` when it
 ends — each executed move counts once, an undo takes one back, a redo puts it again, a restart resets it. The list takes as
 many rows as it shows games and scrolls beyond them; the legend, the buttons and the status line follow it directly. The
 rows it does not need go first to the air around the table, in this order: one free row between the note (or the summary)

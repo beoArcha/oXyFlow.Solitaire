@@ -81,7 +81,7 @@ fn two_headless_runs_with_same_inputs_give_identical_buffers_and_snapshots() {
     ];
 
     for input in script {
-        first.step(input).unwrap();
+        first.step(input.clone()).unwrap();
         second.step(input).unwrap();
         assert_eq!(first.frame_id(), second.frame_id());
         assert_buffers_equal(first.buffer(), second.buffer());
@@ -117,7 +117,7 @@ fn headless_frame_equals_harness_frame_for_same_inputs() {
     ];
 
     for input in inputs {
-        harness.send(input);
+        harness.send(input.clone());
         headless.step(input).unwrap();
         assert_eq!(headless.text_frame(), harness.text());
     }
@@ -206,7 +206,10 @@ fn snapshot_is_read_only_and_reports_screen_overlay_focus_hover_and_game_stats()
     assert!(snap_refusal.last_error.is_some());
 
     headless.step(char_key('c')).unwrap();
-    assert_eq!(headless.clipboard_copies(), vec!["123".to_owned()]);
+    assert_eq!(
+        headless.clipboard_copies(),
+        vec!["klondike_one 123".to_owned()]
+    );
     let _ = MouseButton::Left;
 }
 

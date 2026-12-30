@@ -44,5 +44,5 @@ fn a_click_on_the_seed_in_the_header_copies_it_at_120_columns() {
     };
     let column = u16::try_from(cell_width(&header[..byte]) + cell_width("seed ")).unwrap_or(0);
     h.click(column, 0);
-    assert_eq!(h.clipboard.borrow().copies, ["5"]);
+    assert_eq!(h.clipboard.borrow().copies, ["free_cell 5"]);
 }

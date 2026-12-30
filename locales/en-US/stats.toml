@@ -5,8 +5,8 @@ empty = "No games played yet. Start one from the main menu."
 load_failed = "The game history could not be read."
 position = "Game {current} of {total}"
 position_note = "Games in progress are not counted."
-copied = "Seed {seed} copied"
-copy_failed = "Could not copy the seed — it is shown here: {seed}"
+copied = "Copied {deal}"
+copy_failed = "Could not copy the deal — it is shown here: {deal}"
 
 [mode]
 undo = "undo"

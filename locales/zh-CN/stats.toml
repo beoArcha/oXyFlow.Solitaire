@@ -5,8 +5,8 @@ empty = "还没有玩过任何牌局。请从主菜单开始一局。"
 load_failed = "无法读取游戏历史记录。"
 position = "第 {current}/{total} 局"
 position_note = "进行中的牌局不计入。"
-copied = "已复制种子 {seed}"
-copy_failed = "无法复制种子 — 种子显示在这里：{seed}"
+copied = "已复制：{deal}"
+copy_failed = "无法复制牌局 — 在此显示：{deal}"
 
 [mode]
 undo = "撤销"

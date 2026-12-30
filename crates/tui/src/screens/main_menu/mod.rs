@@ -230,7 +230,7 @@ impl MainMenu {
                 let outcome = if nav == Some(Nav::Back) {
                     screen.back()
                 } else {
-                    screen.handle(key, nav, ctx.settings.game_options)
+                    screen.handle(key, nav, ctx.settings.game_options, ctx.now)
                 };
                 self.after_seed(outcome, ctx)
             }
@@ -250,6 +250,20 @@ impl MainMenu {
                 let outcome = screen.handle_mouse(event, ctx.settings.game_options);
                 self.after_seed(outcome, ctx)
             }
+        }
+    }
+
+    /// Handles a bracketed paste event when the seed typing field has the focus.
+    pub fn handle_paste(&mut self, text: &str) {
+        if let Stage::Seed(screen) = &mut self.stage {
+            screen.handle_paste(text);
+        }
+    }
+
+    /// Advances the timeout for an incomplete single-key deal paste in the seed field.
+    pub fn on_tick(&mut self, now: crate::clock::Instant) {
+        if let Stage::Seed(screen) = &mut self.stage {
+            screen.on_tick(now);
         }
     }
 

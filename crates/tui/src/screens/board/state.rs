@@ -4,7 +4,7 @@
 
 use std::time::Duration;
 
-use oxysol_core::{HintKnowledge, Move, PileRef, Session};
+use oxysol_core::{HintKnowledge, Move, PileRef, Session, Variant};
 use ratatui::layout::Rect;
 
 use super::assist::AssistTally;
@@ -245,9 +245,12 @@ impl BoardScreen {
         self.restarts = restarts;
     }
 
-    /// Records how copying the seed ended, for the status line, until the next action.
-    pub fn announce_copy(&mut self, seed: u64, copied: bool) {
-        self.status = Some(super::status::StatusNote::SeedCopy { seed, copied });
+    /// Records how copying the deal ended, for the status line, until the next action.
+    pub fn announce_copy(&mut self, variant: Variant, seed: u64, copied: bool) {
+        self.status = Some(super::status::StatusNote::SeedCopy {
+            deal: crate::clipboard::format_deal(variant, seed),
+            copied,
+        });
     }
 
     /// Records how exporting the game ended, for the status line, until the next action. A failure
