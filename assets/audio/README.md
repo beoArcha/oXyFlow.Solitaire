@@ -58,6 +58,8 @@ celebration file fails a test, and a music genre without an in-game piece fails 
 A piece for the main menu (tag `main-menu`) may have a genre too: the menu then plays it only while that genre is on, and
 it does not count as the in-game piece of its genre.
 
+A new piece may be inspired by a style, never copied from a protected work, and no file names a band or a song as its model.
+
 ### `[role.<name>]`
 
 Defines the timbre of one pitched instrument role. Every style must define all twelve: `lead`, `answer`, `brass`,

@@ -33,6 +33,7 @@ never enable auto-merge live in [AGENTS.md](../../AGENTS.md#workflow).
   `@coderabbitai review` on a PR, so its open-source allowance (1 to 10 reviews an hour) is not spent on
   documentation PRs, and auto-merge never waits for it. Its settings and per-path instructions are in
   `.coderabbit.yaml`.
+- Who reviews whom, and which changed tests the owner sees before the merge, is in T-127.
 - Nothing is pushed to `main` or `release` by hand (only the `promote` job pushes to `release`).
 
 ### When `main` is red
@@ -50,12 +51,14 @@ orchestrator builds and merges stacks; an agent opens its pull request to `main`
 1. Review each pull request first. Squash its branch by hand to **one commit**, titled like the pull request, and rebase it
    on the branch below: `git rebase --onto <branch below> <old base>`. With one commit per branch, git recognises a change
    that is already in `main` and skips it, so a squash merge breaks nothing above it.
-2. Run the tests on the new top **before** pushing it, then push with `--force-with-lease`.
+2. Push with `--force-with-lease` at once and run the tests on the new top beside CI (T-127).
 3. Set the base of the pull request to the branch below and register the stack, bottom first:
    `gh api --method POST repos/{owner}/{repo}/stacks --input -` with `{"pull_requests": [1, 2]}`. A later one goes on top with
    `POST .../stacks/<number>/add`. GitHub then runs `pr.yml` for every layer as if it targeted `main`.
-4. When the required checks of every layer are green, merge the top one with the squash method: GitHub merges it and everything
-   below it at once, or nothing. Auto-merge does not work for a stack. Merging only a lower part sends the layers above
+   A layer that was opened before the stack and shows no run gets one after `gh pr close` and `gh pr reopen`.
+4. When the required checks of every layer are green, merge the top one with the squash method:
+   `gh api --method PUT repos/{owner}/{repo}/pulls/<top>/merge-async -f merge_method=squash -f sha=<head>` (`gh pr merge` refuses a
+   stack). GitHub merges it and everything below it at once, or nothing. A cancelled run beside a green one blocks the merge: rerun it. Auto-merge does not work for a stack. Merging only a lower part sends the layers above
    through CI again.
 
 ## Local checks
