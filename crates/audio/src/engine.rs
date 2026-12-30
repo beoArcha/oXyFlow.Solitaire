@@ -4,6 +4,7 @@
 mod audition;
 mod command;
 mod control;
+mod equalizer;
 mod listen;
 mod playlist;
 mod render;
@@ -12,6 +13,8 @@ mod render;
 mod audition_tests;
 #[cfg(test)]
 mod edge_tests;
+#[cfg(test)]
+mod equalizer_tests;
 #[cfg(test)]
 mod fade_tests;
 #[cfg(test)]
@@ -36,6 +39,7 @@ use crate::library::{Library, Mix, Tag};
 use audition::AuditionVoice;
 pub use audition::{Audition, MAX_CLIPS, SeekAudition};
 pub use command::Command;
+use equalizer::Equalizer;
 use listen::ListenVoice;
 pub use listen::{Listen, ListenPlan};
 use playlist::Playlist;
@@ -79,6 +83,7 @@ pub struct Engine {
     listen: ListenVoice,
     effects: [EffectVoice; EFFECT_VOICES],
     next_steal: usize,
+    equalizer: Equalizer,
     scratch: [f32; INTERNAL_BLOCK],
 }
 
@@ -121,6 +126,7 @@ impl Engine {
             listen: ListenVoice::default(),
             effects,
             next_steal: 0,
+            equalizer: Equalizer::new(sample_rate),
             scratch: [0.0; INTERNAL_BLOCK],
         }
     }
@@ -197,9 +203,11 @@ impl Engine {
         if !self.configured {
             self.configured = true;
             self.master_gain.snap(mix.master());
+            self.equalizer.snap(mix.equalizer());
         } else {
             self.master_gain
                 .ramp_to(mix.master(), self.gain_ramp_samples);
+            self.equalizer.set_targets(mix.equalizer());
         }
         let Some(style_idx) = mix.style() else {
             self.silence_all();

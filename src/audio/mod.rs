@@ -19,9 +19,9 @@ use std::time::{Duration, Instant};
 
 #[cfg(feature = "audio")]
 use oxysol_audio::player::{AudioOpener, AudioStream, CpalStream};
+use oxysol_audio::{EQ_FLAT, MAX_LEVEL, Rule, Settings};
 #[cfg(feature = "audio")]
 use oxysol_audio::{Loader, Player};
-use oxysol_audio::{MAX_LEVEL, Rule, Settings};
 #[cfg(any(feature = "audio", test))]
 use oxysol_tui::SoundCue;
 #[cfg(any(feature = "audio", test))]
@@ -174,6 +174,7 @@ pub fn to_runner_settings(settings: &AudioSettings) -> Settings {
         style: settings.style.clone(),
         master,
         fades_on_win: opts.fades_on_win,
+        equalizer: EQ_FLAT,
         rules,
     }
 }

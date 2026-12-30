@@ -58,6 +58,7 @@ fn player_callback_does_not_allocate_or_free_including_overflow() {
         style: "retro".to_owned(),
         master: 80,
         fades_on_win: true,
+        equalizer: oxysol_audio::EQ_FLAT,
         rules: BTreeMap::new(),
     });
     player.stop("board");

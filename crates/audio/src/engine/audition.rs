@@ -36,6 +36,7 @@ pub(super) struct AuditionVoice {
     synth: Synth,
     gain: GainRamp,
     entry: Option<usize>,
+    is_effect: bool,
     clip_limit: u32,
     frames_left: u32,
     cut_fade_frames: f32,
@@ -51,6 +52,7 @@ impl AuditionVoice {
             synth: Synth::new(sample_rate, kit),
             gain: GainRamp::new(0.0),
             entry: None,
+            is_effect: false,
             clip_limit: 0,
             frames_left: 0,
             cut_fade_frames: (CUT_FADE_SECONDS * sample_rate as f32).max(1.0),
@@ -63,6 +65,10 @@ impl AuditionVoice {
 
     pub(super) fn is_active(&self) -> bool {
         self.entry.is_some()
+    }
+
+    pub(super) fn is_effect(&self) -> bool {
+        self.is_effect
     }
 
     pub(super) fn set_kit(&mut self, kit: Kit) {
@@ -153,10 +159,18 @@ impl Engine {
     }
 
     pub(super) fn render_audition(&mut self, block: &mut [f32]) {
+        self.prepare_audition();
+        self.render_audition_audio(block);
+    }
+
+    pub(super) fn prepare_audition(&mut self) {
         if self.audition.is_active() && self.audition.clip_is_over() {
             self.start_next_clip();
         }
         self.audition.stop_before_limit();
+    }
+
+    pub(super) fn render_audition_audio(&mut self, block: &mut [f32]) {
         if !self.audition.synth.is_finished() {
             let scratch = &mut self.scratch[..block.len()];
             self.audition.mix_into(block, scratch);
@@ -185,6 +199,7 @@ impl Engine {
         let gain = self.clip_gain(entry);
         self.audition.gain.snap(gain);
         self.audition.entry = Some(entry);
+        self.audition.is_effect = self.library.entry_is_effect(entry);
         self.audition.clip_limit = clip.frames;
         self.audition.frames_left = clip.frames;
         true

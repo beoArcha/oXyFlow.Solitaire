@@ -12,7 +12,8 @@ use std::time::Duration;
 
 use counting_alloc::{CountingAllocator, measure};
 use oxysol_audio::{
-    Assets, Audition, Command, Engine, FileAsset, Library, LibraryError, Rule, Settings, StyleAsset,
+    Assets, Audition, Command, EQ_FLAT, EQ_MAX_DB, EQ_MIN_DB, Engine, FileAsset, Library,
+    LibraryError, Rule, Settings, StyleAsset,
 };
 use oxysol_music::{Hit, Role};
 
@@ -167,6 +168,7 @@ fn apply_and_fill_do_not_allocate_or_free_across_transitions() {
         style: "retro".to_owned(),
         master: 100,
         fades_on_win: true,
+        equalizer: [EQ_MAX_DB, 0, EQ_MIN_DB, 0, EQ_MAX_DB],
         rules: BTreeMap::new(),
     });
     let mut only_calm_rules = BTreeMap::new();
@@ -181,12 +183,14 @@ fn apply_and_fill_do_not_allocate_or_free_across_transitions() {
         style: "retro".to_owned(),
         master: 100,
         fades_on_win: true,
+        equalizer: EQ_FLAT,
         rules: only_calm_rules,
     });
     let unknown_mix = lib.mix(&Settings {
         style: "missing".to_owned(),
         master: 100,
         fades_on_win: true,
+        equalizer: EQ_FLAT,
         rules: BTreeMap::new(),
     });
 

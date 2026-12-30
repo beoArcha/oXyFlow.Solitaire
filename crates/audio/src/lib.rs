@@ -22,5 +22,8 @@ pub use library::{
 };
 #[cfg(feature = "device")]
 pub use player::{Loader, Player, PlayerError};
-pub use settings::{MAX_LEVEL, Rule, Settings};
+pub use settings::{
+    EQ_BANDS, EQ_FLAT, EQ_FREQUENCIES_HZ, EQ_MAX_DB, EQ_MIN_DB, MAX_LEVEL, Rule, Settings,
+    clamp_equalizer,
+};
 pub use style::{Style, StyleError};

@@ -82,6 +82,21 @@ impl Engine {
         block.fill(0.0);
         let count = block.len();
         self.advance_listen();
+        self.render_effects(block, count);
+        if self.equalizer.is_flat() {
+            self.render_win(block, count);
+            self.render_audition(block);
+            self.render_music(block);
+        } else {
+            self.render_equalized_sources(block, count);
+        }
+        for sample in block.iter_mut() {
+            *sample = (*sample * self.master_gain.next()).tanh();
+        }
+        self.count_listen(u32::try_from(count).unwrap_or(u32::MAX));
+    }
+
+    fn render_effects(&mut self, block: &mut [f32], count: usize) {
         for voice in &mut self.effects {
             if voice.synth.is_finished() {
                 voice.entry = None;
@@ -94,22 +109,36 @@ impl Engine {
                 &mut voice.gain,
             );
         }
+    }
+
+    fn render_win(&mut self, dst: &mut [f32], count: usize) {
         if self.win.is_finished() {
             self.win_entry = None;
         } else {
             mix_synth(
                 &mut self.win,
                 &mut self.scratch[..count],
-                block,
+                dst,
                 &mut self.win_gain,
             );
         }
-        self.render_audition(block);
-        self.render_music(block);
-        for sample in block.iter_mut() {
-            *sample = (*sample * self.master_gain.next()).tanh();
+    }
+
+    fn render_equalized_sources(&mut self, block: &mut [f32], count: usize) {
+        let mut eq_buf = [0.0_f32; super::INTERNAL_BLOCK];
+        let eq_slice = &mut eq_buf[..count];
+        self.render_win(eq_slice, count);
+        self.prepare_audition();
+        if self.audition.is_effect() {
+            self.render_audition_audio(block);
+        } else {
+            self.render_audition_audio(eq_slice);
         }
-        self.count_listen(u32::try_from(count).unwrap_or(u32::MAX));
+        self.render_music(eq_slice);
+        self.equalizer.process(eq_slice);
+        for (dst, src) in block.iter_mut().zip(eq_slice.iter()) {
+            *dst += *src;
+        }
     }
 
     fn render_music(&mut self, block: &mut [f32]) {
