@@ -27,6 +27,7 @@ Ta bort alla 52 kort i par. Monte Carlo tar bort par med samma valör; Monte Car
 - **a** — Skicka korten under markören till bästa målet.
 - **u / Ctrl+Z** — Ta tillbaka det sista draget.
 - **h** — Markera ett drag du kan göra.
+- **w** — Fråga lösaren om given, och spelet härifrån, går att vinna när varje kort är känt.
 
 Med musen: klicka på ett kort och sedan på ett passande kort; dubbelklick tar bort ett par när bara ett kort passar, och i Monte Carlo Tretton försvinner en kung med ett klick. Monte Carlo och Monte Carlo Tretton: klicka på talongen eller knappen Skjut ihop för att skjuta ihop korten.
 

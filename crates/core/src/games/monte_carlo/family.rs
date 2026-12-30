@@ -1,12 +1,17 @@
-//! Description of the Monte Carlo family: classic Monte Carlo on the shared game contract, with
-//! no solver model yet.
+//! Description of the Monte Carlo family: Monte Carlo and Monte Carlo Thirteens on the shared
+//! game contract, with a depth-first solver.
 
 use super::MonteCarlo;
 use crate::game::{
     Facts, FoundationOrder, Game, GameFamily, GameOptions, GameRules, MonteCarloRules, OptionDef,
     OptionId, PyramidKind, SINGLE_DECK_SIZE, StockKind,
 };
-use crate::solver_models::recipe::SolverRecipe;
+use crate::solver_models::{self, recipe::SolverRecipe};
+
+/// Default solver budget. The table of visited positions takes 23 bytes for each, so this is close
+/// to the most that keeps a search below the limit of a heavy one. Seeds 0-29,999 stay open twice
+/// in Monte Carlo and twice in Thirteens, and never when gaps close by themselves.
+const SOLVER_BUDGET: u64 = 400_000;
 
 const AUTO_CLOSE: OptionDef = OptionDef::bool(
     OptionId::MonteCarloAutoClose,
@@ -75,6 +80,6 @@ impl GameRules for MonteCarloRules {
     }
 
     fn solver(&self) -> Option<SolverRecipe> {
-        None
+        Some(solver_models::monte_carlo::recipe(SOLVER_BUDGET))
     }
 }

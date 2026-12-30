@@ -14,6 +14,7 @@ use crate::rng::SplitMix64;
 use crate::solver::tests::api::WINNABLE;
 use crate::solver::{SolveBudget, Verdict, has_model, solve, solve_from};
 use crate::solver_models::face::{Face, fits_alternating};
+use crate::solver_models::monte_carlo::reference_tests::can_win_on_engine;
 use crate::solver_models::search::Model;
 use std::fmt::Debug;
 
@@ -69,8 +70,10 @@ fn truth(variant: Variant, game: &dyn Game) -> Option<bool> {
         | Variant::Scorpion(_)
         | Variant::Golf
         | Variant::TriPeaks
-        | Variant::Canfield => can_win(game.fork(), EXHAUSTIVE_LIMIT),
-        Variant::BelleLucie | Variant::MonteCarlo(_) | Variant::Nestor => None,
+        | Variant::Canfield
+        | Variant::Nestor => can_win(game.fork(), EXHAUSTIVE_LIMIT),
+        Variant::MonteCarlo(rules) => can_win_on_engine(rules, game, EXHAUSTIVE_LIMIT),
+        Variant::BelleLucie => None,
     }
 }
 
@@ -251,4 +254,9 @@ fn late_canfield_positions_are_judged_as_the_oracle_judges_them() {
 #[test]
 fn late_scorpion_positions_are_judged_as_the_oracle_judges_them() {
     check_family(GameFamily::Scorpion, 20, 0);
+}
+
+#[test]
+fn late_monte_carlo_positions_are_judged_as_the_oracle_judges_them() {
+    check_family(GameFamily::MonteCarlo, 30, 30);
 }

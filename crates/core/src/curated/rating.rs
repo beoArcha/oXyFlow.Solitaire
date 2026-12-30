@@ -77,8 +77,8 @@ pub struct Limits {
 
 impl Limits {
     /// The limits measured for `variant` under `options`, or `None` when these rules were not
-    /// measured: a variant without a solver, or rules under which too few deals are proven
-    /// winnable. Limits of other rules are never used instead.
+    /// measured: a variant without a solver, or rules under which the wins are too few or too much
+    /// alike for five levels. Limits of other rules are never used instead.
     pub fn of(variant: Variant, options: GameOptions) -> Option<Self> {
         limits::find(variant.rules().key(), &changed_options(variant, options))
     }

@@ -1,13 +1,17 @@
 //! Description of Nestor on the shared game contract: belongs to the Monte Carlo family, has no
-//! stock, holds four single open reserve cards, removes same-rank pairs, and has no solver model
-//! yet.
+//! stock, holds four single open reserve cards, removes same-rank pairs, and has a depth-first
+//! solver.
 
 use super::Nestor;
 use crate::game::{
     Facts, FoundationOrder, Game, GameFamily, GameOptions, GameRules, NestorRules, OptionDef,
     OptionId, PyramidKind, SINGLE_DECK_SIZE, StockKind,
 };
-use crate::solver_models::recipe::SolverRecipe;
+use crate::solver_models::{self, recipe::SolverRecipe};
+
+/// Default solver budget: every deal of seeds 0-29,999 is decided, with either value of the option,
+/// and the largest needs 1,153 positions. The rest is room for deals not measured.
+const SOLVER_BUDGET: u64 = 50_000;
 
 const RESERVE_ROW: OptionDef = OptionDef::bool(
     OptionId::NestorReserveRow,
@@ -52,6 +56,6 @@ impl GameRules for NestorRules {
     }
 
     fn solver(&self) -> Option<SolverRecipe> {
-        None
+        Some(solver_models::monte_carlo::nestor::recipe(SOLVER_BUDGET))
     }
 }

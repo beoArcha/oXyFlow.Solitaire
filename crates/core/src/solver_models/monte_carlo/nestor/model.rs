@@ -27,11 +27,12 @@ use super::layout::Layout;
 use super::position::{COLUMNS, FREE_CARDS, Position};
 use super::steps::Step;
 use crate::moves::Move;
-use crate::solver_models::recipe::{FromStart, Start};
+use crate::solver_models::recipe::{FromStart, SolverRecipe, Start};
 use crate::solver_models::search::{
-    BestFirstVisited, Hooks, Model, MoveSink, NoMoves, Searched, StepBuf, run_depth_first_table,
+    BestFirstVisited, Hooks, Model, MoveSink, NoMoves, Searched, StepBuf, Strategy,
+    run_depth_first_table,
 };
-use crate::variant::Variant;
+use crate::variant::{GameOptions, Variant};
 
 fn buried_ranks(pos: &Position) -> u16 {
     let mut buried = 0u16;
@@ -147,4 +148,17 @@ impl FromStart for Position {
         matches!(start.variant, Variant::Nestor).then_some(())?;
         Self::from_piles_with(start.options.nestor_reserve_row, start.piles)
     }
+}
+
+fn covers(options: GameOptions) -> bool {
+    GameOptions {
+        nestor_reserve_row: false,
+        ..options
+    }
+    .is_default()
+}
+
+/// Depth-first recipe with default node budget `budget`.
+pub(crate) const fn recipe(budget: u64) -> SolverRecipe {
+    SolverRecipe::complete::<Position>(Strategy::DepthFirst, budget).with_covers(covers)
 }

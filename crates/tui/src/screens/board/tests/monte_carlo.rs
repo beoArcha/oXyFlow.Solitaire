@@ -329,7 +329,7 @@ fn quick_move_drag_and_hints_work_like_pyramid() {
 }
 
 #[test]
-fn guide_moves_panel_and_winnable_off_are_consistent() {
+fn guide_and_moves_panel_offer_the_same_moves_and_the_winnable_check() {
     let mut h = wide(SEED);
     let text = h.text();
     assert!(
@@ -351,21 +351,14 @@ fn guide_moves_panel_and_winnable_off_are_consistent() {
         .iter()
         .find(|entry| entry.label == "Winnable?")
         .expect("Winnable entry");
-    assert!(!winnable.active);
-    assert_eq!(winnable.reason.as_deref(), Some("No check for this game"));
+    assert!(winnable.active);
+    assert_eq!(winnable.reason, None);
     h.type_char('g');
     let moves_only = h.text();
     assert!(
         moves_only.contains("No gaps to close"),
         "full-height moves panel draws inactive reason:\n{moves_only}"
     );
-    assert!(
-        moves_only.contains("No check for this game"),
-        "full-height moves panel draws winnable off:\n{moves_only}"
-    );
-    h.type_char('w');
-    assert_eq!(status(&h), Some("board.status.winnable_off"));
-    assert!(h.text().contains("No winnable check for this game."));
 }
 
 #[test]

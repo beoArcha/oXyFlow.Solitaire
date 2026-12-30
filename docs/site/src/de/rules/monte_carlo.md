@@ -27,6 +27,7 @@ Räume alle 52 Karten paarweise ab. Monte Carlo räumt Paare gleichen Rangs ab, 
 - **a** — Bringe die Karten unter dem Cursor auf das beste Ziel.
 - **u / Ctrl+Z** — Nimm den letzten Zug zurück.
 - **h** — Hebe einen möglichen Zug hervor.
+- **w** — Fragt den Löser, ob sich das Spiel und die Lage von hier aus bei bekannten Karten gewinnen lässt.
 
 Mit der Maus: Klicke eine Karte an und dann eine passende Karte; Doppelklick räumt das Paar ab, wenn nur eine Karte passt, und in Monte Carlo 13 geht ein König mit einem Klick. Monte Carlo und Monte Carlo 13: Klick auf Talon oder Aufrücken rückt die Karten auf.
 

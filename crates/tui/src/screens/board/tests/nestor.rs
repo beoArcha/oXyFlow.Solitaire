@@ -151,8 +151,6 @@ fn the_panels_name_the_goal_and_offer_no_gaps_to_close() {
         assert!(text.contains(row), "{text}");
     }
     assert!(!text.to_lowercase().contains("close gaps"), "{text}");
-    h.type_char('w');
-    assert_eq!(status(&h), Some("board.status.winnable_off"));
     h.type_char('h');
     assert!(board(&h).shown_hint().is_some());
 }

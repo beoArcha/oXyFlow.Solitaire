@@ -33,9 +33,12 @@ const THREE_BLIND_MICE: Variant = Variant::Scorpion(ScorpionRules::ThreeBlindMic
 const GOLF: Variant = Variant::Golf;
 const TRIPEAKS: Variant = Variant::TriPeaks;
 const CANFIELD: Variant = Variant::Canfield;
+const MONTE_CARLO: Variant = Variant::MonteCarlo(MonteCarloRules::Classic);
+const THIRTEENS: Variant = Variant::MonteCarlo(MonteCarloRules::Thirteens);
+const NESTOR: Variant = Variant::Nestor;
 
 /// Deals the solver wins, with the positions that win them.
-pub(crate) const WINNABLE: [(Variant, u64, u64); 30] = [
+pub(crate) const WINNABLE: [(Variant, u64, u64); 36] = [
     (KLONDIKE_1, 71, 42),
     (KLONDIKE_1, 111, 63),
     (KLONDIKE_3, 156, 45),
@@ -66,11 +69,17 @@ pub(crate) const WINNABLE: [(Variant, u64, u64); 30] = [
     (TRIPEAKS, 8, 915),
     (CANFIELD, 2, 210),
     (CANFIELD, 1, 3679),
+    (MONTE_CARLO, 1, 100),
+    (MONTE_CARLO, 21, 1232),
+    (THIRTEENS, 18, 87),
+    (THIRTEENS, 16, 8529),
+    (NESTOR, 1, 53),
+    (NESTOR, 22, 222),
 ];
 
 /// Deals whose search space the solver exhausts without a win. No Moosehide deal among seeds 0 to
 /// 999 is proven unwinnable; its dead position is pinned in the Yukon model tests.
-const UNWINNABLE: [(Variant, u64); 18] = [
+const UNWINNABLE: [(Variant, u64); 24] = [
     (KLONDIKE_1, 20),
     (KLONDIKE_3, 163),
     (KLONDIKE_3, 274),
@@ -89,6 +98,12 @@ const UNWINNABLE: [(Variant, u64); 18] = [
     (TRIPEAKS, 14),
     (CANFIELD, 14),
     (CANFIELD, 17),
+    (MONTE_CARLO, 2),
+    (MONTE_CARLO, 9),
+    (THIRTEENS, 291),
+    (THIRTEENS, 444),
+    (NESTOR, 0),
+    (NESTOR, 5),
 ];
 
 fn budget(variant: Variant) -> SolveBudget {
@@ -221,12 +236,7 @@ fn default_budgets_are_set_for_every_variant_with_a_model() {
 
 #[test]
 fn variants_without_a_model_answer_unknown_at_zero_nodes_and_modeled_spend_nodes() {
-    let unmodeled = [
-        Variant::BelleLucie,
-        Variant::MonteCarlo(crate::MonteCarloRules::Classic),
-        Variant::MonteCarlo(crate::MonteCarloRules::Thirteens),
-        Variant::Nestor,
-    ];
+    let unmodeled = [Variant::BelleLucie];
     for variant in unmodeled {
         assert!(!has_model(variant), "{variant:?}");
         assert_eq!(SolveBudget::default_for(variant).nodes, 0, "{variant:?}");
@@ -308,6 +318,9 @@ fn verdicts_and_node_counts_are_pinned_after_moves_and_under_a_cap() {
         (EIGHT_OFF, 0, 2, 443),
         (SEAHAVEN_TOWERS, 0, 2, 661),
         (CANFIELD, 1, 2, 3689),
+        (MONTE_CARLO, 21, 2, 1230),
+        (THIRTEENS, 18, 2, 85),
+        (NESTOR, 22, 2, 220),
     ];
     for (variant, seed, prefix_len, expected_nodes) in after_moves {
         let Verdict::Winnable { moves } = solve(variant, seed, budget(variant)) else {
@@ -356,6 +369,9 @@ fn verdicts_and_node_counts_are_pinned_after_moves_and_under_a_cap() {
         (WASP, 88, 500),
         (THREE_BLIND_MICE, 13, 500),
         (CANFIELD, 1, 500),
+        (MONTE_CARLO, 192, 500),
+        (THIRTEENS, 16, 500),
+        (NESTOR, 144, 200),
     ];
     for (variant, seed, cap) in bounded {
         let report = solve_report(variant, seed, SolveBudget::nodes(cap));
@@ -656,37 +672,30 @@ fn heavy_searches_match_the_memory_budget_list_across_variants_and_options() {
     }
 }
 
+/// Deals that the option alone decides, asked in both orders: an answer for one value of the
+/// option is never given for the other.
 #[test]
-fn nestor_has_no_solver_model_yet() {
-    let variant = Variant::Nestor;
-    assert!(!has_model(variant));
-    assert_eq!(default_budget(variant), None);
-    assert_eq!(default_budget_with(variant, GameOptions::DEFAULT), None);
-    assert!(!is_heavy_search(variant, GameOptions::DEFAULT));
-    let report = solve_report(variant, 42, SolveBudget::default_for(variant));
-    assert_eq!(report.verdict, Verdict::Unknown);
-    assert_eq!(report.nodes, 0);
-}
-
-#[test]
-fn monte_carlo_has_no_solver_model_yet() {
-    for variant in [
-        Variant::MonteCarlo(MonteCarloRules::Classic),
-        Variant::MonteCarlo(MonteCarloRules::Thirteens),
-    ] {
-        assert!(!has_model(variant), "{variant:?}");
-        assert_eq!(default_budget(variant), None, "{variant:?}");
-        assert_eq!(
-            default_budget_with(variant, GameOptions::DEFAULT),
-            None,
-            "{variant:?}"
-        );
-        assert!(
-            !is_heavy_search(variant, GameOptions::DEFAULT),
-            "{variant:?}"
-        );
-        let report = solve_report(variant, 42, SolveBudget::default_for(variant));
-        assert_eq!(report.verdict, Verdict::Unknown, "{variant:?}");
-        assert_eq!(report.nodes, 0, "{variant:?}");
+fn the_options_of_the_monte_carlo_family_have_answers_of_their_own() {
+    let on = GameOptions {
+        monte_carlo_auto_close: true,
+        nestor_reserve_row: true,
+        ..GameOptions::DEFAULT
+    };
+    for (variant, seed) in [(MONTE_CARLO, 126), (MONTE_CARLO, 140), (NESTOR, 1)] {
+        for order in [[GameOptions::DEFAULT, on], [on, GameOptions::DEFAULT]] {
+            for options in order {
+                let budget = SolveBudget::default_for_with(variant, options);
+                match solve_with(variant, seed, options, budget) {
+                    Verdict::Winnable { moves } => {
+                        assert!(options.is_default(), "{variant:?} seed {seed}");
+                        assert!(replays_to_win_with(variant, seed, options, &moves));
+                    }
+                    verdict => {
+                        assert_eq!(verdict, Verdict::Unwinnable, "{variant:?} seed {seed}");
+                        assert!(!options.is_default(), "{variant:?} seed {seed}");
+                    }
+                }
+            }
+        }
     }
 }

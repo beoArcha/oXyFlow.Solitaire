@@ -1,7 +1,9 @@
 use super::hint::HINT_BUDGET;
 use super::vote::{VOTE_QUORUM, quorum_winner, tally_vote};
 use super::*;
-use crate::game::{DrawCount, FreeCellRules, HintKnowledge, ScorpionRules, Variant, deal_with};
+use crate::game::{
+    DrawCount, FreeCellRules, HintKnowledge, MonteCarloRules, ScorpionRules, Variant, deal_with,
+};
 use crate::pile::{PileRef, PileSnapshot};
 use crate::solver::{self, Verdict};
 
@@ -75,7 +77,7 @@ impl Game for SwappedStockTop {
     }
 }
 
-fn swapped_klondike_dealer(variant: Variant, seed: u64, options: GameOptions) -> Box<dyn Game> {
+fn swapped_stock_dealer(variant: Variant, seed: u64, options: GameOptions) -> Box<dyn Game> {
     let base = deal_with(variant, 3, options);
     if seed == 0 {
         return base;
@@ -187,9 +189,8 @@ fn player_knowledge_with_hidden_cards_samples_and_full_may_differ() {
 #[test]
 fn player_knowledge_does_not_leak_hidden_cards_or_undone_stock_draws() {
     let variant = Variant::Klondike(DrawCount::One);
-    let mut first = Session::with_dealer(variant, 0, GameOptions::DEFAULT, swapped_klondike_dealer);
-    let mut second =
-        Session::with_dealer(variant, 999, GameOptions::DEFAULT, swapped_klondike_dealer);
+    let mut first = Session::with_dealer(variant, 0, GameOptions::DEFAULT, swapped_stock_dealer);
+    let mut second = Session::with_dealer(variant, 999, GameOptions::DEFAULT, swapped_stock_dealer);
     let initial_hint = first.hint();
     assert_eq!(initial_hint, second.hint());
     assert_eq!(
@@ -227,6 +228,44 @@ fn player_knowledge_does_not_leak_hidden_cards_or_undone_stock_draws() {
     );
     assert_eq!(first.hint(), initial_hint);
     assert_eq!(second.hint(), initial_hint);
+}
+
+/// Two deals with the same grid and another stock: the hint of the player's view is the same, and
+/// where gaps close by themselves each hint moves on without a look at the cards that come.
+#[test]
+fn monte_carlo_hints_of_the_players_view_do_not_look_into_the_stock() {
+    for rules in [MonteCarloRules::Classic, MonteCarloRules::Thirteens] {
+        for monte_carlo_auto_close in [false, true] {
+            let options = GameOptions {
+                monte_carlo_auto_close,
+                ..GameOptions::DEFAULT
+            };
+            let variant = Variant::MonteCarlo(rules);
+            let [own, other] = [0, 999]
+                .map(|seed| Session::with_dealer(variant, seed, options, swapped_stock_dealer));
+            assert_ne!(own.game().piles(), other.game().piles());
+            assert!(own.hint().is_some());
+            assert_eq!(own.hint(), other.hint(), "{variant:?} {options:?}");
+        }
+    }
+}
+
+#[test]
+fn full_knowledge_hints_of_the_monte_carlo_family_follow_the_solver() {
+    for (variant, seed) in [
+        (Variant::MonteCarlo(MonteCarloRules::Classic), 1),
+        (Variant::MonteCarlo(MonteCarloRules::Thirteens), 18),
+        (Variant::Nestor, 1),
+    ] {
+        let mut session = Session::new(variant, seed);
+        session.set_hint_knowledge(HintKnowledge::Full).unwrap();
+        while !session.game().is_won() {
+            let mv = session.hint().unwrap();
+            let solved = solver_first(variant, seed, session.options(), session.played());
+            assert_eq!(Some(mv), solved, "{variant:?}");
+            assert_eq!(session.apply(mv), Ok(()));
+        }
+    }
 }
 
 #[test]

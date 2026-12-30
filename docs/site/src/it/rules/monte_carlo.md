@@ -27,6 +27,7 @@ Elimina tutte le 52 carte a coppie. Monte Carlo elimina coppie dello stesso grad
 - **a** — Invia le carte sotto il cursore alla meta migliore.
 - **u / Ctrl+Z** — Annulla l'ultima mossa.
 - **h** — Evidenzia una mossa disponibile.
+- **w** — Chiede al risolutore se la partita si può vincere da qui conoscendo tutte le carte.
 
 Con il mouse: clicca su una carta, poi su una carta compatibile; doppio clic elimina una coppia se c'è una sola scelta, e in Monte Carlo Tredici un re va via con un clic. Monte Carlo e Monte Carlo Tredici: clicca sul mazzo o su Compatta per compattare le carte.
 
