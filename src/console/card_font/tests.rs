@@ -2,7 +2,7 @@ use std::cell::RefCell;
 use std::io;
 use std::rc::Rc;
 
-use oxysol_tui::app::{ConsoleFont, FontStep};
+use oxysol_tui::{ConsoleFont, FontStep};
 
 use super::super::font::FontZoom;
 use super::super::font::tests::capture_font_logs;

@@ -1,6 +1,6 @@
 use oxysol_snapshot::{ANSI16_PALETTE, CELL_HEIGHT, CELL_WIDTH, Canvas, SnapshotError, SvgTree};
 use oxysol_tui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
-use oxysol_tui::theme::ansi::ANSI16_REFERENCE;
+use oxysol_tui::theme::ANSI16_REFERENCE;
 use oxysol_tui::{Headless, HeadlessConfig, Input};
 
 use super::images::{self, ImageError};

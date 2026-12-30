@@ -8,7 +8,7 @@ use std::cell::Cell;
 use std::io;
 
 use super::card_font;
-use oxysol_tui::app::{CardFontState, ConsoleFont, FontStep, fitted_font_size};
+use oxysol_tui::{CardFontState, ConsoleFont, FontStep, fitted_font_size};
 
 /// The pixels a larger or a smaller font differs by.
 pub const STEP: i16 = 2;

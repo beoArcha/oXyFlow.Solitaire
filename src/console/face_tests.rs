@@ -5,7 +5,7 @@ use std::cell::RefCell;
 use std::io;
 use std::rc::Rc;
 
-use oxysol_tui::app::{CardFontState, ConsoleFont, FontStep};
+use oxysol_tui::{CardFontState, ConsoleFont, FontStep};
 
 use super::card_font::{CARD_FACE, face_name, face_units};
 use super::font::{Console, FontInfo, FontZoom};

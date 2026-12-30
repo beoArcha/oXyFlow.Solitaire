@@ -3,11 +3,11 @@
 use std::collections::BTreeSet;
 
 use oxysol_core::GameFamily;
-use oxysol_tui::action::HelpGroup;
 use oxysol_tui::crossterm::event::KeyCode;
 use oxysol_tui::i18n::{self, Locale};
-use oxysol_tui::input::KeySpec;
-use oxysol_tui::widgets::overlay::SiteKeyRow;
+use oxysol_tui::site::HelpGroup;
+use oxysol_tui::site::KeySpec;
+use oxysol_tui::site::SiteKeyRow;
 
 use super::{SITE_SRC, controls, markdown, render, summary};
 

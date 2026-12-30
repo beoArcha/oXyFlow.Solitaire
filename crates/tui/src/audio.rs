@@ -7,7 +7,8 @@ mod sample;
 #[cfg(any(test, feature = "dev"))]
 pub(crate) mod simulated;
 pub use genres::{MusicGenre, MusicGenres};
-pub use options::{AudioOptions, AudioSettings, ChannelSettings, SILENT};
+pub(crate) use options::SILENT;
+pub use options::{AudioOptions, AudioSettings, ChannelSettings};
 pub use sample::SoundSample;
 
 use std::time::Duration;

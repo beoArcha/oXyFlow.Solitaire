@@ -3,7 +3,7 @@
 
 use oxysol_core::{DrawCount, PyramidRules, Variant};
 use oxysol_tui::crossterm::event::KeyCode;
-use oxysol_tui::layout::InterfaceSize;
+use oxysol_tui::settings::InterfaceSize;
 use oxysol_tui::settings::{AuraSize, CardSizeSetting};
 use oxysol_tui::theme::{TableColour, ThemeId};
 use oxysol_tui::{Modal, Screen, Settings};

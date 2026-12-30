@@ -11,7 +11,7 @@ use std::time::{Duration, Instant};
 use oxysol::snapshot::FileExporter;
 use oxysol::storage::SqliteStorage;
 use oxysol_core::{Session, Variant};
-use oxysol_tui::app::DisplayDeps;
+use oxysol_tui::DisplayDeps;
 use oxysol_tui::audio::PieceInfo;
 use oxysol_tui::caps::{ColorDepth, TerminalCaps};
 use oxysol_tui::crossterm::event::{
@@ -19,7 +19,7 @@ use oxysol_tui::crossterm::event::{
 };
 use oxysol_tui::i18n::Locale;
 use oxysol_tui::settings::TerminalKind;
-use oxysol_tui::text::width;
+use oxysol_tui::text_width as width;
 use oxysol_tui::theme::UserTheme;
 use oxysol_tui::{
     App, AudioStatus, Clipboard, ClipboardError, Deps, Exporter, Input, Modal, NullClipboard,

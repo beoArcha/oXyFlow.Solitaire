@@ -314,7 +314,7 @@ pub static TOKEN_DATA: [TokenData; Token::ALL.len()] = [
 ];
 
 impl Token {
-    /// Every token, in the order of [`TOKEN_DATA`].
+    /// Every token, in the order of `TOKEN_DATA`.
     pub const ALL: [Token; 24] = [
         Token::Background,
         Token::Surface,

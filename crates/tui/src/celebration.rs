@@ -31,7 +31,9 @@ use self::fireworks::FIREWORKS;
 
 pub use family::{CelebrationFamilies, CelebrationFamily};
 pub use picker::CelebrationPicker;
-pub use playback::{FRAME_STEP, MAX_DURATION, duration, frame_at};
+pub use playback::frame_at;
+#[cfg(test)]
+pub use playback::{FRAME_STEP, MAX_DURATION, duration};
 pub use scene::SceneArea;
 
 /// One of the win celebrations shared by visuals and audio.
@@ -142,15 +144,9 @@ impl CelebrationSpec {
     }
 
     /// Zero-based index of [`Self::static_frame`].
+    #[cfg(test)]
     pub const fn static_index(&self) -> usize {
         self.frames.len().saturating_sub(1)
-    }
-
-    /// The frame at `index`, falling back to [`Self::static_frame`] if out of bounds.
-    pub fn frame(&self, index: usize) -> &'static CelebrationFrame {
-        self.frames
-            .get(index)
-            .unwrap_or_else(|| self.static_frame())
     }
 }
 

@@ -4,8 +4,8 @@
 use oxysol::storage::SqliteStorage;
 use oxysol_core::achievements::{CounterChange, Counters};
 use oxysol_core::{GameOptions, Variant};
+use oxysol_tui::EarnedAchievement;
 use oxysol_tui::settings::seasons::Seasons;
-use oxysol_tui::storage::EarnedAchievement;
 use oxysol_tui::{
     AssistCounters, GameCounters, GameId, GameRecord, Outcome, Proof, SavedGame, Settings, Storage,
     StorageError,

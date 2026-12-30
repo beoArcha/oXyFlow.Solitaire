@@ -1,5 +1,5 @@
 //! Player settings. Stored through `Storage` as one value. Every default value stands in
-//! [`defaults`]; what a save without a field loads as is decided by its reader in `file`, so an
+//! `defaults`; what a save without a field loads as is decided by its reader in `file`, so an
 //! older save keeps loading after the struct grows.
 
 use serde::{Deserialize, Serialize};
@@ -22,30 +22,40 @@ mod sound_field;
 mod waste_key;
 mod window_size;
 mod wrong_drop;
-pub use crate::celebration::{CelebrationFamilies, CelebrationFamily};
+pub use crate::celebration::CelebrationFamilies;
+pub(crate) use crate::celebration::CelebrationFamily;
 pub use crate::glyph_mode::GlyphMode;
-pub use crate::theme::{CardBack, CardFaceTint, ColorVision, TableColour, TableFeel};
-pub(crate) use aids::AidBlocker;
-pub use aids::{Aid, Aids};
-pub use card_size::{CardSizeSetting, Zoom, Zoomed, step as zoom_step};
+pub use crate::theme::TableColour;
+pub use crate::theme::card_back::CardBack;
+pub use crate::theme::card_face::CardFaceTint;
+pub use crate::theme::color_vision::ColorVision;
+pub use crate::theme::table_feel::TableFeel;
+pub(crate) use aids::{Aid, AidBlocker, Aids};
+pub use card_size::CardSizeSetting;
+pub(crate) use card_size::{Zoom, Zoomed, step as zoom_step};
 pub use celebration::CelebrationChoice;
-pub use console_face::{CONSOLE_FONT_SIZES, ConsoleFace};
+pub(crate) use console_face::{CONSOLE_FONT_SIZES, ConsoleFace};
 pub use dock::DockSide;
-pub use full_screen::{Decision, FullScreen, TerminalKind, decide};
+pub use full_screen::TerminalKind;
+pub(crate) use full_screen::{Decision, FullScreen, decide};
 pub use hint_mode::HintMode;
 pub(crate) use hint_mode::{clamp_stock_memory, step_stock_memory};
-pub use interface::{AuraColour, AuraSize, AuraStyle, InterfaceSize};
-pub use low_vision::{LOW_VISION_MIN_FONT_SIZE, LowVisionBackup};
-pub use modes::{AuraMode, ColorMode, GameGroup, MousePointer};
+pub(crate) use interface::{AuraColour, AuraStyle};
+pub use interface::{AuraSize, InterfaceSize};
+#[cfg(test)]
+pub(crate) use low_vision::LOW_VISION_MIN_FONT_SIZE;
+pub(crate) use low_vision::LowVisionBackup;
+pub(crate) use modes::{AuraMode, MousePointer};
+pub use modes::{ColorMode, GameGroup};
 pub use priority::ProcessPriority;
 pub(crate) use sound_field::{SoundField, SoundSlider};
+pub use waste_key::WasteKey;
 pub(crate) use waste_key::{
     QUICK_ACTION_KEY, QUICK_FOUNDATION_ACTION_KEY, QUICK_GUIDE_KEY, QUICK_MOVES_KEY,
     QUICK_RULES_KEY, WASTE_QUICK_RULES_KEY,
 };
-pub use waste_key::{WasteKey, WasteKeyDisplay};
-pub use window_size::WindowSize;
-pub use wrong_drop::WrongDrop;
+pub(crate) use window_size::WindowSize;
+pub(crate) use wrong_drop::WrongDrop;
 
 use crate::audio::{AudioOptions, AudioSettings, SILENT};
 use crate::caps::{ColorDepth, TerminalCaps};

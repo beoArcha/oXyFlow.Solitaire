@@ -3,7 +3,7 @@
 use std::sync::LazyLock;
 
 use oxysol_core::achievements::{CounterChange, CounterOp, Counters};
-use oxysol_tui::storage::EarnedAchievement;
+use oxysol_tui::EarnedAchievement;
 use rusqlite::{Connection, Transaction, params};
 
 use super::error::Fault;
@@ -133,7 +133,7 @@ mod tests {
 
     use oxysol_core::achievements::{CounterChange, check, ids, keys, won_key};
     use oxysol_core::{DrawCount, FreeCellRules, GameOptions, Variant};
-    use oxysol_tui::storage::EarnedAchievement;
+    use oxysol_tui::EarnedAchievement;
     use oxysol_tui::{Outcome, Storage, StorageError};
     use rusqlite::{Connection, params};
 

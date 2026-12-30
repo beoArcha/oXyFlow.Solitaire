@@ -27,6 +27,7 @@ use crate::widgets::scrollbar::{self, Metrics};
 /// Text rows of the window at the default scale, below which it scrolls.
 pub const TEXT_ROWS: usize = InterfaceSize::M.scale().guide_window.text_rows;
 /// Columns the window text is laid out in at the default scale.
+#[cfg(test)]
 pub const TEXT_WIDTH: usize = InterfaceSize::M.scale().guide_window.text_width;
 const PAGE_LINES: i32 = 15;
 
@@ -131,6 +132,7 @@ pub fn text_rows_in(area: Rect, size: InterfaceSize) -> u16 {
 }
 
 /// The box of the window, centered in `area` at the default interface scale.
+#[cfg(test)]
 pub fn geometry(area: Rect) -> Geometry {
     geometry_for(area, InterfaceSize::default())
 }
@@ -229,12 +231,6 @@ pub fn handle(state: &mut GuideWindow, key: &KeyEvent, action: Option<Nav>) -> O
         },
     }
     None
-}
-
-/// Handles a mouse event at the default scale.
-#[cfg(test)]
-pub fn handle_mouse(state: &mut GuideWindow, area: Rect, event: &MouseEvent) -> Option<Effect> {
-    handle_mouse_for(state, area, event, InterfaceSize::default())
 }
 
 /// Handles a mouse event: the wheel and scroll bar scroll, and a click on Close closes the

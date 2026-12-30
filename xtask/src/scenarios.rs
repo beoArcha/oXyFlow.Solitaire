@@ -14,7 +14,7 @@ use std::path::{Path, PathBuf};
 
 use runner::{build_dev_binary, print_table, run_one};
 
-use oxysol_tui::widgets::too_small::{MIN_HEIGHT, MIN_WIDTH};
+use oxysol_tui::{MIN_HEIGHT, MIN_WIDTH};
 
 use crate::error::XtaskError;
 

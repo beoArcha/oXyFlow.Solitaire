@@ -3,7 +3,7 @@
 //! history.
 
 use oxysol_core::{DrawCount, FreeCellRules, GameOptions, Variant};
-use oxysol_tui::storage::memory::MemoryStorage;
+use oxysol_tui::MemoryStorage;
 use oxysol_tui::{AssistCounters, GameCounters, GameId, Outcome, Storage};
 
 use super::support::home::TempHome;

@@ -11,6 +11,7 @@ use ratatui::layout::{Position, Rect};
 use ratatui::style::{Modifier, Style};
 
 use super::pile::{CardPos, Marks};
+#[cfg(test)]
 use crate::glyphs::Glyphs;
 use crate::layout::BoardGeometry;
 use crate::settings::{AuraMode, AuraStyle};
@@ -41,6 +42,7 @@ const CARRY_FRAME_ASCII: [&str; FRAME_PARTS] = ["#", "#", "#", "#", "=", "H"];
 const THINNEST: u16 = 1;
 
 /// The three halos of the board.
+#[cfg(test)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Role {
     Focus,
@@ -48,19 +50,9 @@ pub enum Role {
     Target,
 }
 
-impl Role {
-    /// The token the halo is drawn in when the colour setting is the theme's own.
-    pub const fn token(self) -> Token {
-        match self {
-            Role::Focus => Token::AuraFocus,
-            Role::Carry => Token::AuraCarry,
-            Role::Target => Token::Target,
-        }
-    }
-}
-
 /// The symbol a halo of `role` shows on the side of a card in `style`, for a sample; `None` when
 /// the style draws no halo.
+#[cfg(test)]
 pub fn side_symbol(glyphs: &Glyphs, style: AuraStyle, role: Role) -> Option<&'static str> {
     let halo = match role {
         Role::Focus => glyphs.aura_focus,
@@ -118,6 +110,7 @@ fn ring_at(rect: Rect, clip: Rect, depth: u16) -> impl Iterator<Item = (u16, u16
 }
 
 /// The cells of the halo of `rect`: its one-cell ring.
+#[cfg(test)]
 pub fn ring(rect: Rect, clip: Rect) -> impl Iterator<Item = (u16, u16)> {
     ring_at(rect, clip, 1).map(|(x, y, _)| (x, y))
 }

@@ -1,10 +1,10 @@
 //! The main menu: its items, the low-vision offer of a first start and the language selector.
 
+use oxysol_tui::TextDialog;
 use oxysol_tui::crossterm::event::{KeyCode, MouseEventKind};
 use oxysol_tui::i18n::Locale;
 use oxysol_tui::settings::{AuraSize, CardSizeSetting, ColorMode, GlyphMode};
 use oxysol_tui::theme::ThemeId;
-use oxysol_tui::widgets::overlay::TextDialog;
 use oxysol_tui::{Modal, Screen, Settings};
 
 use crate::support::board::{play_seed_five_move, start_klondike};

@@ -149,7 +149,7 @@ fn the_preview_picture_has_the_name_above_a_game_under_way() {
 /// the same shift a new entry causes.
 fn saved_game() -> oxysol_tui::SavedGame {
     oxysol_tui::SavedGame {
-        id: oxysol_tui::storage::GameId(1),
+        id: oxysol_tui::GameId(1),
         record: oxysol_core::Session::new(
             oxysol_core::Variant::Klondike(oxysol_core::DrawCount::One),
             7,
@@ -222,5 +222,5 @@ fn the_finish_scene_ends_in_a_win_the_store_keeps() {
         .iter()
         .filter_map(|row| row.finished.map(|(outcome, _)| outcome))
         .collect();
-    assert_eq!(results, [oxysol_tui::storage::Outcome::Won]);
+    assert_eq!(results, [oxysol_tui::Outcome::Won]);
 }

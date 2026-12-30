@@ -103,12 +103,6 @@ impl PanelLayout {
     }
 }
 
-/// Whether every inactive entry can show its wrapped reason in `rows` rows, with the labels
-/// wrapped when all of them fit.
-pub fn reasons_fit(entries: &[MoveEntry], rows: usize, width: usize, ctx: &ViewCtx<'_>) -> bool {
-    PanelLayout::new(entries, rows, width, ctx).reasons
-}
-
 fn draw_row(buf: &mut Buffer, row: Rect, text: &str, style: Style) {
     Span::styled(text.to_owned(), style).render(row, buf);
 }

@@ -90,8 +90,8 @@ impl AssistCounters {
         Some(u32::try_from(share).unwrap_or(PERCENT_FULL))
     }
 
-    /// Whether the quick moves are more than [`ASSISTED_ABOVE_PERCENT`] of at least
-    /// [`ASSISTED_MIN_MOVES`] decided moves. The share is compared unrounded.
+    /// Whether the quick moves are more than `ASSISTED_ABOVE_PERCENT` of at least
+    /// `ASSISTED_MIN_MOVES` decided moves. The share is compared unrounded.
     pub fn is_assisted(&self) -> bool {
         let decided = u64::from(self.decided());
         decided >= u64::from(ASSISTED_MIN_MOVES)

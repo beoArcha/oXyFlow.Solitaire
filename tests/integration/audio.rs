@@ -4,9 +4,9 @@
 use std::time::{Duration, Instant};
 
 use oxysol::audio;
+use oxysol_tui::MemoryStorage;
 use oxysol_tui::caps::{ColorDepth, TerminalCaps};
 use oxysol_tui::crossterm::event::KeyCode;
-use oxysol_tui::storage::memory::MemoryStorage;
 use oxysol_tui::{Audio, AudioStatus};
 
 use super::support::app::TestApp;

@@ -85,6 +85,7 @@ fn shifted(current: Locale, forward: bool) -> Locale {
 
 impl LanguagePicker {
     /// A closed selector.
+    #[cfg(test)]
     pub fn new() -> Self {
         Self::default()
     }
@@ -92,11 +93,6 @@ impl LanguagePicker {
     /// Whether the list of languages is open.
     pub fn is_open(&self) -> bool {
         self.open.is_some()
-    }
-
-    /// Closes the list without choosing.
-    pub fn close(&mut self) {
-        self.open = None;
     }
 
     /// Forgets the pointer over the selector, so that its tooltip waits for the next hover.

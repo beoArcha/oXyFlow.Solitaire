@@ -1,28 +1,28 @@
 //! Semantic color themes. A [`Theme`] resolves the tokens of one palette for one color depth;
 //! components use tokens only.
 
-pub mod ansi;
+pub(crate) mod ansi;
 mod builder;
 mod candidates;
-mod card_back;
-mod card_face;
+pub(crate) mod card_back;
+pub(crate) mod card_face;
 mod card_frame;
-mod color_vision;
-pub mod contrast;
+pub(crate) mod color_vision;
+pub(crate) mod contrast;
 #[cfg(test)]
 mod exceptions_tests;
-pub mod face;
+mod face;
 mod grounds;
 mod last_felt;
-pub mod low_vision;
-pub mod manifest;
+mod low_vision;
+mod manifest;
 mod named_felt;
-pub mod palette;
+pub(crate) mod palette;
 mod resolve;
-pub mod table;
-pub mod table_feel;
-pub mod token_data;
-pub mod vision;
+pub(crate) mod table;
+pub(crate) mod table_feel;
+mod token_data;
+pub(crate) mod vision;
 mod vision_marks;
 
 use builder::{assemble, back_theme, fades_into, text_target, tint_index};
@@ -32,13 +32,21 @@ use oxysol_core::{Color as SuitColor, Suit};
 use ratatui::style::{Color, Modifier, Style};
 use serde::{Deserialize, Serialize};
 
-pub use card_back::CardBack;
-pub use card_face::CardFaceTint;
-pub use color_vision::ColorVision;
-pub use manifest::{ThemeError, UserTheme, parse_palette, validate_contrast};
-pub use palette::{GRAPHIC_PAIRS, MARK_PAIRS, Palette, Swatch, TEXT_PAIRS, Token};
+#[cfg(feature = "dev")]
+pub use ansi::ANSI16_REFERENCE;
+pub(crate) use card_back::CardBack;
+pub(crate) use card_face::CardFaceTint;
+pub(crate) use color_vision::ColorVision;
+#[cfg(test)]
+pub(crate) use manifest::ThemeError;
+pub use manifest::UserTheme;
+pub(crate) use manifest::validate_contrast;
+pub use palette::Token;
+#[cfg(test)]
+pub(crate) use palette::{GRAPHIC_PAIRS, MARK_PAIRS, TEXT_PAIRS};
+pub(crate) use palette::{Palette, Swatch};
 pub use table::TableColour;
-pub use table_feel::TableFeel;
+pub(crate) use table_feel::TableFeel;
 
 use crate::caps::ColorDepth;
 
@@ -113,7 +121,7 @@ impl ThemeId {
         }
     }
 
-    /// The minimum WCAG contrast ratio of every pair in [`TEXT_PAIRS`].
+    /// The minimum WCAG contrast ratio of every checked text pair.
     pub const fn contrast_target(self) -> f32 {
         match self {
             ThemeId::Dark
