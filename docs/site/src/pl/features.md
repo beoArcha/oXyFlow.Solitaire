@@ -43,7 +43,7 @@ stronie [Sterowanie](controls.md).
 
 ## Wygląd i dźwięk
 
-Dziewięć stylów awersów, jedenaście motywów, muzyka w pięciu gatunkach i czcionka kart: zobacz
+Dziewięć stylów awersów, trzynaście motywów, muzyka w pięciu gatunkach i czcionka kart: zobacz
 [Karty, motywy i dźwięk](looks.md).
 
 ## Ułatwienia dostępu

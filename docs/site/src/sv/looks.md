@@ -21,8 +21,8 @@ standardvärdet genom att trycka på <kbd>Backsteg</kbd> på den raden eller kli
 
 ## Teman
 
-Ett tema är en uppsättning färger för hela spelet. Det finns elva: Mörkt, Ljust, Hög kontrast, Monokai, Dracula, Nord,
-Gruvbox, Snöiga helger, Fyrverkerikväll, Tokyo Night och Miami-dag. Alla finns i [bilderna](gallery.md#themes).
+Ett tema är en uppsättning färger för hela spelet. Det finns tretton: Mörkt, Ljust, Hög kontrast, Monokai, Dracula, Nord,
+Gruvbox, Snöiga helger, Fyrverkerikväll, Tokyo Night, Miami-dag, Rio på dagen och Venedig på natten. De flesta finns i [bilderna](gallery.md#themes).
 
 Du kan också göra ditt eget: lägg en fil med namnet `theme.toml` i
 [spelets mapp](questions.md#files). Den visas då i listan som **Eget**, om dess färger är tillräckligt läsbara.

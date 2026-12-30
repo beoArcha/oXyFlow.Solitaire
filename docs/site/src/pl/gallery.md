@@ -94,7 +94,7 @@ Jeśli system prosi o ograniczenie ruchu, animacje pokazują swoją ostatnią kl
 
 ## Motywy {#themes}
 
-Wszystkie jedenaście motywów, każdy z tymi samymi kartami:
+Jedenaście z trzynastu motywów, każdy z tymi samymi kartami:
 
 ![Motyw Ciemny](../img/pl/theme-dark.svg)
 
@@ -117,3 +117,5 @@ Wszystkie jedenaście motywów, każdy z tymi samymi kartami:
 ![Motyw Tokyo Night](../img/pl/theme-tokyo-night.svg)
 
 ![Motyw Dzień w Miami](../img/pl/theme-miami-day.svg)
+
+Rio za dnia i Wenecja w nocy są też w Ustawieniach.

@@ -94,7 +94,7 @@
 
 ## テーマ {#themes}
 
-11のテーマすべてを、同じカードで示します:
+13のテーマのうち11個を、同じカードで示します:
 
 ![ダークテーマ](../img/ja/theme-dark.svg)
 
@@ -117,3 +117,5 @@
 ![Tokyo Nightテーマ](../img/ja/theme-tokyo-night.svg)
 
 ![マイアミデイテーマ](../img/ja/theme-miami-day.svg)
+
+リオの昼とヴェネツィアの夜は設定にもあります。

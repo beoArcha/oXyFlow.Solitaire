@@ -94,7 +94,7 @@ Dacă sistemul cere mișcare redusă, animațiile arată ultimul cadru în loc s
 
 ## Teme {#themes}
 
-Toate cele unsprezece teme, fiecare cu aceleași cărți:
+Unsprezece dintre cele treisprezece teme, fiecare cu aceleași cărți:
 
 ![Tema Întunecat](../img/ro/theme-dark.svg)
 
@@ -117,3 +117,5 @@ Toate cele unsprezece teme, fiecare cu aceleași cărți:
 ![Tema Tokyo Night](../img/ro/theme-tokyo-night.svg)
 
 ![Tema Ziua Miami](../img/ro/theme-miami-day.svg)
+
+Rio ziua și Veneția noaptea sunt și în Setări.

@@ -336,6 +336,66 @@ fn expected_miami_day() -> Palette {
     }
 }
 
+fn expected_rio_by_day() -> Palette {
+    Palette {
+        background: swatch(255, 245, 214, Color::White),
+        surface: swatch(255, 253, 243, Color::White),
+        text: swatch(18, 46, 42, Color::Black),
+        text_muted: swatch(88, 88, 62, Color::DarkGray),
+        accent: swatch(0, 104, 60, Color::Blue),
+        border: swatch(138, 116, 58, Color::DarkGray),
+        border_focus: swatch(168, 30, 98, Color::DarkGray),
+        focus_fg: swatch(28, 26, 6, Color::Black),
+        focus_bg: swatch(255, 200, 20, Color::LightYellow),
+        error: swatch(178, 28, 28, Color::Red),
+        success: swatch(0, 108, 64, Color::Blue),
+        table: swatch(0, 108, 122, Color::Black),
+        table_text: swatch(248, 255, 250, Color::White),
+        slot: swatch(190, 236, 228, Color::White),
+        card_face: swatch(255, 255, 255, Color::White),
+        card_back: swatch(255, 206, 48, Color::Blue),
+        card_back_mark: swatch(0, 92, 58, Color::White),
+        card_red: swatch(188, 20, 62, Color::Red),
+        card_black: swatch(16, 40, 44, Color::Black),
+        target: swatch(255, 226, 110, Color::Yellow),
+        selection: swatch(160, 240, 255, Color::LightCyan),
+        hint: swatch(255, 186, 206, Color::LightYellow),
+        aura_focus: swatch(255, 244, 180, Color::LightYellow),
+        aura_carry: swatch(196, 248, 255, Color::LightCyan),
+        field_edge: false,
+    }
+}
+
+fn expected_venice_by_night() -> Palette {
+    Palette {
+        background: swatch(18, 8, 20, Color::Black),
+        surface: swatch(40, 18, 40, Color::Black),
+        text: swatch(252, 242, 228, Color::White),
+        text_muted: swatch(208, 184, 198, Color::Gray),
+        accent: swatch(238, 198, 112, Color::LightYellow),
+        border: swatch(152, 112, 140, Color::Gray),
+        border_focus: swatch(246, 208, 120, Color::LightYellow),
+        focus_fg: swatch(32, 12, 26, Color::Black),
+        focus_bg: swatch(246, 208, 120, Color::LightYellow),
+        error: swatch(255, 142, 132, Color::LightRed),
+        success: swatch(134, 224, 176, Color::LightGreen),
+        table: swatch(92, 20, 48, Color::Black),
+        table_text: swatch(255, 242, 234, Color::White),
+        slot: swatch(222, 168, 158, Color::LightCyan),
+        card_face: swatch(253, 247, 235, Color::White),
+        card_back: swatch(104, 190, 184, Color::DarkGray),
+        card_back_mark: swatch(46, 10, 38, Color::White),
+        card_red: swatch(180, 20, 44, Color::Red),
+        card_black: swatch(34, 18, 36, Color::Black),
+        target: swatch(250, 212, 110, Color::LightYellow),
+        selection: swatch(142, 228, 250, Color::LightCyan),
+        hint: swatch(255, 170, 214, Color::LightMagenta),
+        aura_focus: swatch(255, 238, 184, Color::LightYellow),
+        aura_carry: swatch(192, 242, 255, Color::LightCyan),
+        field_edge: true,
+    }
+}
+
 #[test]
 fn every_builtin_toml_parses_passes_contrast_and_matches_previous_table_token_by_token() {
     let expected = [
@@ -350,6 +410,8 @@ fn every_builtin_toml_parses_passes_contrast_and_matches_previous_table_token_by
         (ThemeId::FireworksEve, expected_fireworks_eve()),
         (ThemeId::TokyoNight, expected_tokyo_night()),
         (ThemeId::MiamiDay, expected_miami_day()),
+        (ThemeId::RioByDay, expected_rio_by_day()),
+        (ThemeId::VeniceByNight, expected_venice_by_night()),
     ];
     for (id, prev) in expected {
         let parsed = parse_palette(builtin_toml(id));

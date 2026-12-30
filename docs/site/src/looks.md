@@ -21,8 +21,9 @@ Your language, low vision, favorites, statistics, achievements and saved game st
 
 ## Themes
 
-A theme is a set of colors for the whole game. There are eleven: Dark, Light, High contrast, Monokai, Dracula, Nord,
-Gruvbox, Snowy Holidays, Fireworks Eve, Tokyo Night and Miami Day. You can see all of them in the [pictures](gallery.md#themes).
+A theme is a set of colors for the whole game. There are thirteen: Dark, Light, High contrast, Monokai, Dracula, Nord,
+Gruvbox, Snowy Holidays, Fireworks Eve, Tokyo Night, Miami Day, Rio by Day and Venice by Night. You can see most of them in the
+[pictures](gallery.md#themes).
 
 You can also make your own: put a file named `theme.toml` into the
 [folder of the game](questions.md#files). It then appears in the list as **Custom**, if its

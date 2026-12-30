@@ -45,7 +45,7 @@ Bantuan lainnya bisa diubah atau dimatikan di Pengaturan, Permainan. Semua tombo
 
 ## Tampilan dan suara
 
-Sembilan gaya kartu, sebelas tema, musik dalam lima genre dan font kartu: lihat [Kartu, tema dan suara](looks.md).
+Sembilan gaya kartu, tiga belas tema, musik dalam lima genre dan font kartu: lihat [Kartu, tema dan suara](looks.md).
 
 ## Aksesibilitas
 

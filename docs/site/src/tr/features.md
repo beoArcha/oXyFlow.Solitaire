@@ -42,7 +42,7 @@ sayfasındadır.
 
 ## Görünüm ve ses
 
-Dokuz kart yüzü stili, on bir tema, beş türde müzik ve bir kart yazı tipi: [Kartlar, temalar ve ses](looks.md)
+Dokuz kart yüzü stili, on üç tema, beş türde müzik ve bir kart yazı tipi: [Kartlar, temalar ve ses](looks.md)
 sayfasına bakın.
 
 ## Erişilebilirlik

@@ -43,7 +43,7 @@ Seite [Steuerung](controls.md).
 
 ## Aussehen und Ton
 
-Neun Kartenstile, elf Designs, Musik in fünf Genres und eine Kartenschrift: Sieh dir
+Neun Kartenstile, dreizehn Designs, Musik in fünf Genres und eine Kartenschrift: Sieh dir
 [Karten, Designs und Ton](looks.md) an.
 
 ## Barrierefreiheit

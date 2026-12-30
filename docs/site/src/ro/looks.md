@@ -21,9 +21,8 @@ face asta pentru toate. Rămân limba, vederea scăzută, favoritele, statistici
 
 ## Teme
 
-O temă este o colecție de culori pentru tot jocul. Sunt unsprezece: Întunecat, Luminos, Contrast mare, Monokai,
-Dracula, Nord,
-Gruvbox, Sărbători înzăpezite, Noaptea artificiilor, Tokyo Night și Ziua Miami. Le vezi pe toate în
+O temă este o colecție de culori pentru tot jocul. Sunt treisprezece: Întunecat, Luminos, Contrast mare, Monokai,
+Dracula, Nord, Gruvbox, Sărbători înzăpezite, Noaptea artificiilor, Tokyo Night, Ziua Miami, Rio ziua și Veneția noaptea. Le vezi pe cele mai multe în
 [Imagini din joc](gallery.md#themes).
 
 Poți să îți faci și una proprie: pune un fișier numit `theme.toml` în

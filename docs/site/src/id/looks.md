@@ -23,8 +23,8 @@ mengembalikan nilai bawaannya, tekan <kbd>Backspace</kbd> di baris itu atau klik
 
 ## Tema
 
-Tema adalah kumpulan warna untuk seluruh permainan. Ada sebelas: Gelap, Terang, Kontras tinggi, Monokai, Dracula, Nord,
-Gruvbox, Liburan Bersalju, Malam Kembang Api, Tokyo Night dan Siang Miami. Semuanya ada di
+Tema adalah kumpulan warna untuk seluruh permainan. Ada tiga belas: Gelap, Terang, Kontras tinggi, Monokai, Dracula, Nord,
+Gruvbox, Liburan Bersalju, Malam Kembang Api, Tokyo Night, Siang Miami, Rio Siang dan Venesia Malam. Sebagian besar ada di
 [gambar](gallery.md#themes).
 
 Anda juga bisa membuat sendiri: taruh sebuah berkas bernama `theme.toml` ke dalam

@@ -22,8 +22,8 @@ opgeslagen spel blijven staan.
 
 ## Thema's
 
-Een thema is een set kleuren voor het hele spel. Er zijn er elf: Donker, Licht, Hoog contrast, Monokai, Dracula, Nord,
-Gruvbox, Besneeuwde feestdagen, Vuurwerkavond, Tokyo Night en Miami-dag. Je ziet ze allemaal bij de
+Een thema is een set kleuren voor het hele spel. Er zijn er dertien: Donker, Licht, Hoog contrast, Monokai, Dracula, Nord,
+Gruvbox, Besneeuwde feestdagen, Vuurwerkavond, Tokyo Night, Miami-dag, Rio overdag en Venetië 's nachts. Je ziet de meeste bij de
 [afbeeldingen](gallery.md#themes).
 
 Je kunt ook zelf een thema maken: zet een bestand met de naam `theme.toml` in de

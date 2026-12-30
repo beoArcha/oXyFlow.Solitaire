@@ -39,7 +39,7 @@ Las demás ayudas se pueden cambiar o desactivar en Ajustes, Juego. Todas las te
 
 ## Apariencia y sonido
 
-Nueve estilos de cartas, once temas, música en cinco géneros y una fuente de cartas: consulta [Cartas, temas y sonido](looks.md).
+Nueve estilos de cartas, trece temas, música en cinco géneros y una fuente de cartas: consulta [Cartas, temas y sonido](looks.md).
 
 ## Accesibilidad
 

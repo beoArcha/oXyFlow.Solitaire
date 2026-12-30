@@ -20,8 +20,8 @@ hepsi için yapar. Dil, az görme, favoriler, istatistikler, başarımlar ve kay
 
 ## Temalar
 
-Bir tema, tüm oyun için bir renkler bütünüdür. On bir tane vardır: Koyu, Açık, Yüksek karşıtlık, Monokai, Dracula, Nord,
-Gruvbox, Karlı Tatiller, Havai Fişek Gecesi, Tokyo Night ve Miami Günü. Hepsi [resimlerde](gallery.md#themes) yer alır.
+Bir tema, tüm oyun için bir renkler bütünüdür. On üç tane vardır: Koyu, Açık, Yüksek karşıtlık, Monokai, Dracula, Nord,
+Gruvbox, Karlı Tatiller, Havai Fişek Gecesi, Tokyo Night, Miami Günü, Gündüz Rio ve Gece Venedik. Çoğu [resimlerde](gallery.md#themes) yer alır.
 
 Kendi temanızı da yapabilirsiniz: `theme.toml` adlı bir dosyayı [oyunun klasörüne](questions.md#files) koyun. Renkleri
 yeterince okunaklıysa listede **Özel** olarak görünür.

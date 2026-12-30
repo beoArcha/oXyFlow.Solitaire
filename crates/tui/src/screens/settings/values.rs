@@ -46,6 +46,8 @@ pub(super) const fn theme_key(theme: ThemeId) -> &'static str {
         ThemeId::FireworksEve => "settings.theme.fireworks_eve",
         ThemeId::TokyoNight => "settings.theme.tokyo_night",
         ThemeId::MiamiDay => "settings.theme.miami_day",
+        ThemeId::RioByDay => "settings.theme.rio_by_day",
+        ThemeId::VeniceByNight => "settings.theme.venice_by_night",
         ThemeId::Custom => "settings.theme.custom",
     }
 }

@@ -94,7 +94,7 @@ Si ton système demande de réduire les animations, celles-ci affichent leur der
 
 ## Thèmes {#themes}
 
-Les onze thèmes, chacun avec les mêmes cartes :
+Onze des treize thèmes, chacun avec les mêmes cartes :
 
 ![Le thème Sombre](../img/fr/theme-dark.svg)
 
@@ -117,3 +117,5 @@ Les onze thèmes, chacun avec les mêmes cartes :
 ![Le thème Tokyo Night](../img/fr/theme-tokyo-night.svg)
 
 ![Le thème Jour de Miami](../img/fr/theme-miami-day.svg)
+
+Rio le jour et Venise la nuit sont aussi dans les réglages.

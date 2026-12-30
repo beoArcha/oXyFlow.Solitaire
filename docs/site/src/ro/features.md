@@ -44,7 +44,7 @@ Celelalte ajutoare pot fi schimbate sau oprite în Setări, Joc. Toate tastele s
 
 ## Aspect și sunet
 
-Nouă stiluri de cărți, unsprezece teme, muzică în cinci genuri și un font pentru cărți: vezi
+Nouă stiluri de cărți, treisprezece teme, muzică în cinci genuri și un font pentru cărți: vezi
 [Cărți, teme și sunet](looks.md).
 
 ## Accesibilitate

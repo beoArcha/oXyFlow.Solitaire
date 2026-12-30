@@ -28,7 +28,7 @@ const TRIPEAKS: Variant = Variant::TriPeaks;
 const CANFIELD: Variant = Variant::Canfield;
 const LA_BELLE_LUCIE: Variant = Variant::BelleLucie;
 
-const THEMES: [(&str, ThemeId); 11] = [
+const THEMES: [(&str, ThemeId); 13] = [
     ("theme-dark", ThemeId::Dark),
     ("theme-light", ThemeId::Light),
     ("theme-high-contrast", ThemeId::HighContrast),
@@ -40,6 +40,8 @@ const THEMES: [(&str, ThemeId); 11] = [
     ("theme-fireworks-eve", ThemeId::FireworksEve),
     ("theme-tokyo-night", ThemeId::TokyoNight),
     ("theme-miami-day", ThemeId::MiamiDay),
+    ("theme-rio-by-day", ThemeId::RioByDay),
+    ("theme-venice-by-night", ThemeId::VeniceByNight),
 ];
 
 pub fn all(locale: Locale) -> Result<Vec<Image>, ScreenshotError> {

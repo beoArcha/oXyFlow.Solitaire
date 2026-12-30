@@ -94,7 +94,7 @@ Als je systeem om minder beweging vraagt, tonen de animaties hun laatste beeld i
 
 ## Thema's {#themes}
 
-Alle elf thema's, elk met dezelfde kaarten:
+Elf van de dertien thema's, elk met dezelfde kaarten:
 
 ![Het thema Donker](../img/nl/theme-dark.svg)
 
@@ -117,3 +117,5 @@ Alle elf thema's, elk met dezelfde kaarten:
 ![Het thema Tokyo Night](../img/nl/theme-tokyo-night.svg)
 
 ![Het thema Miami-dag](../img/nl/theme-miami-day.svg)
+
+Rio overdag en Venetië 's nachts staan ook in Instellingen.
