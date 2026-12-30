@@ -69,13 +69,13 @@ fn j_ply_01_a_piece_shows_its_genre_place_permission_and_length() {
         cells.map(str::to_owned).collect::<Vec<_>>()
     };
     for (title, cells) in [
-        ("Quiet Foundation", ["Calm", "In the game", "On"]),
+        ("Quiet Foundation", ["Calm", "In the game", "Yes"]),
         (
             "Wśród nocnej ciszy",
-            ["Winter holidays", "In the game", "Off"],
+            ["Winter holidays", "In the game", "No"],
         ),
-        ("First Deal", ["–", "Main menu", "On"]),
-        ("Full Table", ["Drum roll", "After a win", "On"]),
+        ("First Deal", ["–", "Main menu", "Yes"]),
+        ("Full Table", ["Drum roll", "After a win", "Yes"]),
     ] {
         let shown = row(&mut h, title);
         let shown: Vec<&str> = shown
@@ -92,7 +92,7 @@ fn j_ply_01_a_piece_shows_its_genre_place_permission_and_length() {
     );
     assert_shown(&mut h, &now);
     assert_shown(&mut h, "Title");
-    for heading in ["Genre", "Where it plays", "Allowed", "Length"] {
+    for heading in ["Genre", "Where it plays", "Game picks", "Length"] {
         assert_shown(&mut h, heading);
     }
 }
@@ -119,10 +119,10 @@ fn j_ply_01_the_labels_name_their_keys() {
         h.press(KeyCode::Enter);
         assert_shown(&mut h, "p: Stop");
         if symbols == GlyphMode::Ascii {
-            for sign in ['►', '◄', '↑', '↓', '■', '–', '█', '║'] {
+            for sign in ['►', '◄', '↑', '↓', '■', '♫', '–', '█', '║'] {
                 assert!(!h.text().contains(sign), "{sign}");
             }
-            assert_shown(&mut h, ">#");
+            assert_shown(&mut h, ">~");
         }
     }
 }
@@ -146,6 +146,7 @@ fn j_ply_02_the_arrows_choose_while_nothing_plays_and_play_the_neighbour_else() 
 
     h.press(KeyCode::Enter);
     assert_plays(&mut h, &second);
+    assert_eq!(key_line(&mut h), format!("{TAB}   Enter: Restart"));
     h.advance_secs(1);
     h.advance_secs(4);
     assert_shown(&mut h, &time(&second, 4));

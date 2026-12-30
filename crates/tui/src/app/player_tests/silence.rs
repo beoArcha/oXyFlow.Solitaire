@@ -21,13 +21,43 @@ fn a_piece_whose_genre_is_off_says_so_and_plays_to_its_end() {
     let mut player = Player::open_with(settings.clone(), AudioStatus::Ready, sound_pieces());
     let calm = player.line_of("Quiet Foundation").expect("drawn");
     let jazz = player.line_of("Blue Tableau").expect("drawn");
-    assert!(calm.contains(" Off "), "{calm}");
-    assert!(jazz.contains(" On "), "{jazz}");
+    assert!(calm.contains(" No "), "{calm}");
+    assert!(jazz.contains(" Yes "), "{jazz}");
+    assert!(player.has_line("Not picked by game: Calm is off."));
     player.press(KeyCode::Enter);
     player.h.advance(0);
     player.h.advance(FIRST_SECONDS - 1);
     assert_eq!(player.playing().as_deref(), Some(FIRST));
     assert_eq!(*player.h.app.settings(), settings);
+}
+
+#[test]
+fn a_piece_explains_when_music_or_sound_as_a_whole_is_off() {
+    let mut game_off = music_on();
+    game_off.audio.game_music.enabled = false;
+    let mut player = Player::open_with(game_off, AudioStatus::Ready, sound_pieces());
+    assert!(
+        player
+            .line_of("Quiet Foundation")
+            .expect("drawn")
+            .contains(" No ")
+    );
+    assert!(player.has_line("Not picked by game: Game music is off."));
+    player.press(KeyCode::Enter);
+    assert_eq!(player.playing().as_deref(), Some(FIRST));
+    assert!(player.has_line("Not picked by game: Game music is off."));
+    assert!(player.has_line("Enter: Restart"));
+
+    let mut sound_off = music_on();
+    sound_off.audio.enabled = false;
+    let mut player = Player::open_with(sound_off, AudioStatus::Ready, sound_pieces());
+    assert!(
+        player
+            .line_of("Quiet Foundation")
+            .expect("drawn")
+            .contains(" No ")
+    );
+    assert!(player.has_line("Not picked by game: sound is off."));
 }
 
 #[test]
@@ -40,13 +70,13 @@ fn a_win_piece_is_allowed_by_its_family_and_the_win_switch() {
         player
             .line_of("Full Table")
             .expect("drawn")
-            .contains(" Off ")
+            .contains(" No ")
     );
     assert!(
         player
             .line_of("Royal Finish")
             .expect("drawn")
-            .contains(" On ")
+            .contains(" Yes ")
     );
     settings.audio.win_music.enabled = false;
     let mut player = Player::open_with(settings, AudioStatus::Ready, sound_pieces());
@@ -54,10 +84,11 @@ fn a_win_piece_is_allowed_by_its_family_and_the_win_switch() {
         player
             .line_of("Royal Finish")
             .expect("drawn")
-            .contains(" Off ")
+            .contains(" No ")
     );
     player.click_text("Royal Finish");
     assert_eq!(player.playing().as_deref(), Some(LAST));
+    assert!(player.has_line("Not picked by game: Win music is off."));
 }
 
 #[test]
@@ -158,10 +189,10 @@ fn winter_and_classic_win_pieces_are_allowed_when_the_celebration_may_take_them(
         .chain(winter_win_pieces())
         .collect();
     for (settings, trumpets, winter) in [
-        (random, " On ", " Off "),
-        (with_genre, " On ", " On "),
-        (chosen, " Off ", " On "),
-        (drums, " Off ", " Off "),
+        (random, " Yes ", " No "),
+        (with_genre, " Yes ", " Yes "),
+        (chosen, " No ", " Yes "),
+        (drums, " No ", " No "),
     ] {
         let mut player = Player::open_with(settings, AudioStatus::Ready, pieces.clone());
         for (title, group, allowed) in [

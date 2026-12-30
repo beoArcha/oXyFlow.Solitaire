@@ -4,8 +4,10 @@ use std::time::Duration;
 
 use super::PieceRow;
 use crate::i18n::t;
-use crate::settings::{VALUE_OFF_KEY, VALUE_ON_KEY};
 use crate::text::{pad_left, pad_right, width as text_width};
+
+const YES_KEY: &str = "common.dialog.yes";
+const NO_KEY: &str = "common.dialog.no";
 
 /// Columns of the sign of the chosen piece, the sign of the playing one and the space after them.
 pub(super) const SIGN_COLUMNS: usize = 3;
@@ -42,10 +44,10 @@ pub(super) fn cells(row: &PieceRow, no_group: &str) -> Cells {
     let group = row
         .group_key
         .map_or_else(|| no_group.to_owned(), |key| t(key).into_owned());
-    let allowed = if row.allowed {
-        VALUE_ON_KEY
+    let allowed = if row.not_picked.is_none() {
+        YES_KEY
     } else {
-        VALUE_OFF_KEY
+        NO_KEY
     };
     [
         row.title.clone(),

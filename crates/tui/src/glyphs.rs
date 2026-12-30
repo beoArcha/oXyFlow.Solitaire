@@ -82,6 +82,8 @@ pub struct Glyphs {
     pub listen_play: &'static str,
     /// The listen button of a playing sample, inside its brackets.
     pub listen_stop: &'static str,
+    /// Sign of the piece that plays now in the player window.
+    pub now_playing: &'static str,
     pub border: BorderType,
 }
 
@@ -119,6 +121,7 @@ const UNICODE: Glyphs = Glyphs {
     achievement_unearned: "·",
     listen_play: "♪",
     listen_stop: "■",
+    now_playing: "♫",
     border: BorderType::Plain,
 };
 
@@ -159,6 +162,7 @@ const ASCII: Glyphs = Glyphs {
     achievement_unearned: "-",
     listen_play: "p",
     listen_stop: "#",
+    now_playing: "~",
     border: BorderType::Plain,
 };
 

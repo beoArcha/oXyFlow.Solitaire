@@ -9,7 +9,7 @@ use crate::app::listen::PieceGroup;
 use crate::audio::{AudioStatus, MusicGenre, PieceInfo};
 use crate::screens::settings::{LEVEL_ZERO_KEY, output_silence};
 use crate::settings::{Settings, SoundField, Step};
-use crate::widgets::overlay::{NowPlaying, PieceRow, PlayerRequest, PlayerSound};
+use crate::widgets::overlay::{NotPicked, NowPlaying, PieceRow, PlayerRequest, PlayerSound};
 
 const TAG_WIN: &str = "win";
 const TAG_MAIN_MENU: &str = "main-menu";
@@ -110,7 +110,7 @@ fn has_tag(piece: &PieceInfo, wanted: &str) -> bool {
 }
 
 fn piece_row(piece: &PieceInfo, settings: &Settings, status: AudioStatus) -> PieceRow {
-    let (place_key, allowed) = place_of(piece, settings);
+    let (place_key, not_picked) = place_of(piece, settings);
     let level = if has_tag(piece, TAG_WIN) {
         settings.audio.win_music.level
     } else if has_tag(piece, TAG_MAIN_MENU) {
@@ -123,31 +123,90 @@ fn piece_row(piece: &PieceInfo, settings: &Settings, status: AudioStatus) -> Pie
         title: piece.title.clone(),
         group_key: PieceGroup::of(piece).map(PieceGroup::label_key),
         place_key,
-        allowed,
+        not_picked,
         length: piece.length,
         silence: output_silence(settings, status).or((level == 0).then_some(LEVEL_ZERO_KEY)),
     }
 }
 
-/// The localization key of the place where the game plays `piece`, and whether `settings` let it.
-fn place_of(piece: &PieceInfo, settings: &Settings) -> (&'static str, bool) {
+const OFF_SOUND_KEY: &str = "settings.player.off_sound";
+const OFF_GROUP_KEY: &str = "settings.player.off_group";
+
+const fn off_sound() -> NotPicked {
+    NotPicked {
+        key: OFF_SOUND_KEY,
+        name: None,
+    }
+}
+
+const fn off_group(name: &'static str) -> NotPicked {
+    NotPicked {
+        key: OFF_GROUP_KEY,
+        name: Some(name),
+    }
+}
+
+/// The localization key of the place where the game plays `piece`, and why `settings` do not let
+/// it choose `piece` by itself, if so.
+fn place_of(piece: &PieceInfo, settings: &Settings) -> (&'static str, Option<NotPicked>) {
     let audio = &settings.audio;
-    if has_tag(piece, TAG_WIN) {
-        let allowed = audio.win_music.enabled && family_is_chosen(piece, settings);
-        return ("settings.player.after_win", allowed);
+    let (place_key, reason) = if has_tag(piece, TAG_WIN) {
+        ("settings.player.after_win", win_reason(piece, settings))
+    } else if has_tag(piece, TAG_MAIN_MENU) {
+        (
+            "settings.player.main_menu",
+            music_reason(
+                piece,
+                settings,
+                audio.menu_music.enabled,
+                "settings.row.menu_music",
+            ),
+        )
+    } else {
+        (
+            "settings.player.in_game",
+            music_reason(
+                piece,
+                settings,
+                audio.game_music.enabled,
+                "settings.row.game_music",
+            ),
+        )
+    };
+    let not_picked = if audio.enabled {
+        reason
+    } else {
+        Some(off_sound())
+    };
+    (place_key, not_picked)
+}
+
+fn win_reason(piece: &PieceInfo, settings: &Settings) -> Option<NotPicked> {
+    if !settings.audio.win_music.enabled {
+        return Some(off_group("settings.row.win_music"));
+    }
+    if !family_is_chosen(piece, settings) {
+        return Some(NotPicked {
+            key: OFF_GROUP_KEY,
+            name: PieceGroup::of(piece).map(PieceGroup::label_key),
+        });
+    }
+    None
+}
+
+fn music_reason(
+    piece: &PieceInfo,
+    settings: &Settings,
+    channel_on: bool,
+    channel_key: &'static str,
+) -> Option<NotPicked> {
+    if !channel_on {
+        return Some(off_group(channel_key));
     }
     let genre = piece.tags.iter().find_map(|tag| MusicGenre::from_id(tag));
-    let genre_ok = genre.is_none_or(|genre| audio.genres.contains(genre));
-    if has_tag(piece, TAG_MAIN_MENU) {
-        return (
-            "settings.player.main_menu",
-            audio.menu_music.enabled && genre_ok,
-        );
-    }
-    (
-        "settings.player.in_game",
-        audio.game_music.enabled && genre_ok,
-    )
+    genre
+        .filter(|genre| !settings.audio.genres.contains(*genre))
+        .map(|genre| off_group(genre.label_key()))
 }
 
 /// Whether the win celebration may take the family of `piece`.

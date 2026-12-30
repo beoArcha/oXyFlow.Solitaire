@@ -27,6 +27,15 @@ use crate::settings::Step;
 use crate::widgets::scrollbar::Metrics;
 use crate::widgets::sound_row::SoundRow;
 
+/// Why the game does not choose a piece by itself.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct NotPicked {
+    /// Localization key of the reason template.
+    pub key: &'static str,
+    /// Localization key of the switch, genre or celebration named by `key`, if any.
+    pub name: Option<&'static str>,
+}
+
 /// One piece as the list shows it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct PieceRow {
@@ -36,8 +45,8 @@ pub(crate) struct PieceRow {
     pub group_key: Option<&'static str>,
     /// Localization key of the place where the game plays it.
     pub place_key: &'static str,
-    /// Whether the settings let the game choose it by itself.
-    pub allowed: bool,
+    /// Why the settings keep the game from choosing it by itself; `None` when it may choose it.
+    pub not_picked: Option<NotPicked>,
     pub length: Duration,
     /// Localization key of the reason why it cannot be heard now, if it cannot.
     pub silence: Option<&'static str>,
@@ -207,6 +216,13 @@ impl PlayerWindow {
     fn playing_index(&self) -> Option<usize> {
         let playing = self.playing.as_ref()?;
         self.rows.iter().position(|row| row.id == playing.id)
+    }
+
+    fn chosen_is_playing(&self) -> bool {
+        self.rows
+            .get(self.chosen)
+            .zip(self.playing.as_ref())
+            .is_some_and(|(row, playing)| row.id == playing.id)
     }
 
     fn has_playable_chosen(&self) -> bool {

@@ -132,7 +132,7 @@ pub(crate) fn chosen(h: &mut Harness) -> String {
 }
 
 pub(crate) fn playing(h: &mut Harness) -> Option<String> {
-    Some(signed_piece(&h.lines(), PLAYING_COLUMN, '■')?.0)
+    Some(signed_piece(&h.lines(), PLAYING_COLUMN, '♫')?.0)
 }
 
 /// The field that is drawn with the focus: a marker stands before a row or a button, and the chosen
