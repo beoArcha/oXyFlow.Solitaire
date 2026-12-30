@@ -23,7 +23,7 @@ DRAFT and IN PROGRESS). Micro cards in `micro.md` are not counted here; the Inde
 | 7 | 0.6.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | done | 108 | 0 |
 | 8 | 0.7.x | Faster checks, better hints, Russian cards | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian and Portuguese suits, two themes, the first part of five languages, code review | done | 109 | 0 |
 | 9 | 0.8.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.8 release with the new player site | done | 90 | 0 |
-| 10 | 0.9.x | Seasons, comfort and clean-up | Clean-up, small fixes and better tests after the stable release (T-84), the cards of the architecture review of 2026-12-18, four features: equalizer, seeking, speed, menu music (T-109), three cards that make the code ready for another terminal, the look of the board, the settings and the windows (O-213 to O-223, O-226), the Monte Carlo family with its solver (O-195, O-275 to O-279), comfort of playing (O-259 to O-264, P10-01 to P10-03), the international seasons (O-225, O-230, O-232 to O-236, O-239 to O-244), a block mouse pointer (O-231), five sound sliders (O-229), the storage (O-224, O-228), and at the end six reviews, a new site in sixteen languages, the plan of phase 11 and the stable 0.9 release (O-265 to O-274, T-113) | in progress (now) | 37 | 43 |
+| 10 | 0.9.x | Seasons, comfort and clean-up | Clean-up, small fixes and better tests after the stable release (T-84), the cards of the architecture review of 2026-12-18, four features: equalizer, seeking, speed, menu music (T-109), three cards that make the code ready for another terminal, the look of the board, the settings and the windows (O-213 to O-223, O-226), the Monte Carlo family with its solver (O-195, O-275 to O-279), comfort of playing (O-259 to O-264, P10-01 to P10-03), the international seasons (O-225, O-230, O-232 to O-236, O-239 to O-244), a block mouse pointer (O-231), five sound sliders (O-229), the storage (O-224, O-228), and at the end six reviews, a new site in sixteen languages, the plan of phase 11 and the stable 0.9 release (O-265 to O-274, T-113) | in progress (now) | 43 | 37 |
 | 11 | 0.10.x | Repairs and the seasons of one language | What the reviews of phase 10 and the players find, with cards written by O-273, and the sixteen seasons of one language (O-237, O-238, O-245 to O-258, T-119); O-291, a small repair of the menu | planned in part | 0 | 17 |
 
 ## Roles
@@ -714,16 +714,16 @@ Status: DONE, TODO, IN PROGRESS (some parts of the card are merged; the card say
 | O-194 | Game engine: a library of parts, with the rules of each game passed in | Large + Medium | P8-05, P9-06, O-193 | TODO |
 | O-195 | Monte Carlo: the game | Medium | O-228 | DONE |
 | O-198 | One place for the dependency direction, and a layout by directory | Small | — | DONE |
-| O-199 | `oxysol-tui` shows only what `oxysol` uses | Small | P8-16, P9-36b, P9-37, P9-38 | TODO |
-| O-200 | `App` keeps its state in a few named parts | Medium | O-199, P8-16, P9-38 | TODO |
+| O-199 | `oxysol-tui` shows only what `oxysol` uses | Small | P8-16, P9-36b, P9-37, P9-38 | DONE |
+| O-200 | `App` keeps its state in a few named parts | Medium | O-199, P8-16, P9-38 | DONE |
 | O-201 | A failed replay in undo and redo is not "nothing to undo" | Small | P9-34 | DONE |
 | O-202 | Solver: every model gives the moves of the engine, in every variant and option | Medium | O-193, P8-14 | TODO |
 | O-203 | Analysis: split the application out of `oxysol-tui` | Large | O-199, O-200, P9-39 | DRAFT |
 | O-204 | What the clean-code review of 0.8 left | Small | P8-17 | TODO |
 | O-205 | Equalizer | Medium + Small | P9-81, O-229 | TODO |
-| O-206 | Move inside a piece with Left and Right | Medium + Small | P9-81 | TODO |
+| O-206 | Move inside a piece with Left and Right | Medium + Small | P9-81 | DONE |
 | O-207 | Speed of a piece on a slider | Medium | O-206 | TODO |
-| O-208 | Four pieces for the main menu | Medium | P9-83 | TODO |
+| O-208 | Four pieces for the main menu | Medium | P9-83 | DONE |
 | O-210 | The time comes from one place | Small | P9-48 | DONE |
 | O-211 | Key and mouse types of our own | Medium + Small | P9-48 | TODO |
 | O-212 | The real terminal behind a Cargo feature | Small | O-211 | TODO |
@@ -732,7 +732,7 @@ Status: DONE, TODO, IN PROGRESS (some parts of the card are merged; the card say
 | O-215 | One face-down card has its number too | Small | — | DONE |
 | O-216 | A message is shown once | Small | — | DONE |
 | O-217 | One style of key lines, buttons and headings | Medium + Small | — | DONE |
-| O-219 | Player window: what plays, what is allowed, what Enter does | Small | O-217 | TODO |
+| O-219 | Player window: what plays, what is allowed, what Enter does | Small | O-217 | DONE |
 | O-220 | Help, guide, possible moves, quick options and pause: air and useful content | Small | O-217 | TODO |
 | O-221 | The win window celebrates first | Medium | O-217 | TODO |
 | O-222 | Statistics, titles and large windows | Small | O-217 | TODO |
@@ -781,7 +781,7 @@ Status: DONE, TODO, IN PROGRESS (some parts of the card are merged; the card say
 | O-259 | Fewer keys for a move in Golf, TriPeaks, Pyramid, FreeCell and La Belle Lucie | Medium | — | TODO |
 | O-260 | Carrying a card and the hint lead to the target | Medium | — | TODO |
 | O-261 | Windows, questions and the way out behave alike | Small | O-217 | TODO |
-| O-262 | Find a game, type a seed, share a deal | Small | — | TODO |
+| O-262 | Find a game, type a seed, share a deal | Small | — | IN PROGRESS |
 | O-263 | Player and possible moves within reach, and a fair clock | Small | O-210 | TODO |
 | O-264 | One unfinished deal for each game | Medium | O-224 | TODO |
 | O-265 | Review: code and architecture, from above | Large | the cards it looks at | TODO |
@@ -805,7 +805,7 @@ Status: DONE, TODO, IN PROGRESS (some parts of the card are merged; the card say
 | O-288 | The build says nothing about a card back that is only drawn | Small | O-232 | DONE |
 | O-289 | A build from source accepts a newer Rust and prints no warnings of Cargo | Small | — | DONE |
 | O-290 | The language selector of the main menu names the way back | Small | — | DONE |
-| O-292 | An icon that starts the game, on Windows and macOS | Medium | O-234 | TODO |
+| O-292 | An icon that starts the game, on Windows and macOS | Medium | O-234 | DONE |
 | O-291 | The description of every game fits the menu | Small | O-276 | TODO |
 
 Micro cards (`micro.md`, not in this index): the list is closed, no new ones are added. Two are open, both

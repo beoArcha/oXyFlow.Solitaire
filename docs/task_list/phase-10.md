@@ -298,6 +298,8 @@ O-200 → O-203, O-201 and O-202 on their own.
   integration tests really use. An item that is then dead is removed in the same PR, or the PR says why it stays.
   `screens` still re-exports `Effect` and `ViewCtx` for its own code and for tests; both are imported from `effect` and `view`, and the
   re-exports go.
+- **Pull requests (done):** the re-exports of `Effect` and `ViewCtx` (#1017); the smaller surface, and the dead code it showed (#1018), with the test of
+  `text::fit`, which nothing used any more.
 - **Acceptance:** `lib.rs` has no `pub mod` that only exists for re-exports; the workspace builds with every feature; the
   PR lists the items that became private and those it removed.
 
@@ -315,7 +317,8 @@ O-200 → O-203, O-201 and O-202 on their own.
 - **Scope:** the fields go into a few structs named after what they hold, for example services, solver state, save
   status and view; each `app/*.rs` file takes the part it needs where that is possible without new traits. No behavior
   change (the rules of P8-14 to P8-17 in `phase-08.md`). More than about 400 changed lines become several PRs, one part each.
-- **Pull requests (estimate):** **a** services; **b** solver state; **c** save status; **d** view.
+- **Pull requests (done):** **a** services (#1026); **b** solver state (#1027); **c** save status (#1029); **d** view, overlays and events (#1031).
+  `App` has 11 fields; the tests changed only in the paths to the fields and in imports.
 - **Acceptance:** all tests pass unchanged; `App` has at most about 12 direct fields; the real screens over `--dev-bridge`
   look as before.
 
@@ -454,6 +457,9 @@ keys, mouse, colour and ASCII hold for each new control, and each shows its keys
     bar; on Timbre, Sound and the buttons they keep their present meaning. A click or a drag on the bar goes to that place.
     The key line names the keys. Before the start it stops at 0:00; past the end the piece ends as if it had played to its end.
 - **Out of scope:** moving inside the music of the game outside the window.
+- **Pull requests (done):** **a** the engine (#1028); **b** the interface (#1032).
+- **Changed by the owner (2026-12-30):** the bar stands in a row of its own, Position, under Maximum volume, and not beside the time: beside the time it made the window
+  up to 17 columns wider. A click or a drag moves in steps of 5 % of the piece.
 - **Acceptance:** engine tests for the start, the middle, the end and a held note; interface tests by key, click and drag, with nothing
   playing, and with a key held down; no click at the jump.
 
@@ -479,9 +485,11 @@ keys, mouse, colour and ASCII hold for each new control, and each shows its keys
 - **Files:** `assets/audio/music/menu_*.{mst,mid}`, `assets/audio/manifest.toml`
 - **Problem:** P9-83 lets the menu draw a piece from the genres that are on, but only the holiday genre has pieces of its own there. Whoever
   leaves that genre off still hears only "First Deal".
-- **Scope:** one piece for each of the other genres, one pull request each: **a** Pop, **b** Jazz, **c** Electro, **d** Calm.
+- **Scope:** one piece for each of the other genres, one pull request each.
   Each piece carries the tag of its genre in the manifest, so the menu draws it only while that genre is on. The rules of "Every
   piece" (`phase-07.md`) hold, and each may be calmer than a piece for the game: it stands behind reading and choosing.
+- **Pull requests (done):** **a** Electro, "Standby" (#1022); **b** Calm, "Still in the Box" (#1023); **c** Jazz, "Before the Doors Open" (#1024); **d** Pop,
+  "Pull Up a Chair" (#1025). The owner heard samples of all four, and a second round of them, before the full pieces were written.
 - **Acceptance:** with only one of the four genres on, the menu plays the piece of that genre (a test for each); `mst check` passes; each sheet is
   reviewed before it is built; WAV files in both timbres for the owner; the PR states the size change.
 
@@ -666,6 +674,7 @@ Rules for each card of this section:
 - **Scope:** a sign that means "plays now"; Enter says what it does on the piece that plays; the column says in words what it is about (whether the
   game may choose this piece by itself), and why it is Off when music as a whole is off. The title of the settings does not look out above the
   window.
+- **Pull request (done):** #1020
 - **Acceptance:** tests for a piece that plays, one that is stopped and one that is not allowed; by key and by mouse; fits in all languages.
 
 ### O-220 — Help, guide, possible moves, quick options and pause: air and useful content
@@ -810,7 +819,8 @@ From two reviews of the whole game without its settings, by Opus and Neon. The f
   without the game, the export does not say where its file is, and played deals of a level have no mark.
 - **Scope:** a favorite can be set from the search by key; the search is empty after a start. The seed field has a caret (Left, Right, Home, End, Delete) and takes
   digits only. The copy holds game and seed, and the seed field accepts it. The export shows the folder. Levels mark played and won deals.
-- **Pull requests (estimate):** **a** the search and the seed field; **b** the copy, the export and the marks.
+- **Pull requests:** **a** the search and the seed field (done, #1035); **b** the copy, the export and the marks (open).
+- **Accepted by the owner (2026-12-30):** `Ctrl+F` sets a favorite from the search. The terminal inside VS Code keeps that key for its own search.
 - **Acceptance:** each part by key and by mouse; a copied deal pasted into the seed field starts the same deal; paths show no more than the player needs.
 
 ### O-263 — Player and possible moves within reach, and a fair clock
@@ -1342,7 +1352,9 @@ only what is special to it.
   - **macOS:** `oXySol.app` in the folder Applications, with the icon of the game, opens Terminal with the game in it. No icon on the desktop: a player can drag it there or to the Dock.
     The command `oxysol` stays. The documented way to remove the game removes the app too.
 - **Out of scope:** Linux, whose packages already have an entry in the application menu; signing and notarization.
-- **Pull requests:** **a** Windows; **b** macOS.
+- **Pull requests (done):** **a** Windows (#1016); **b** macOS (#1021). An upgrade removes a shortcut only if the installer made it: one that the player made stays.
+- **Not checked:** the look of `oXySol.app` and its start in Terminal on a real Mac. The owner has none; the package test on GitHub passed.
+- **Test release:** a dry run on 2026-12-30 built and tested the packages of all seven targets.
 - **Acceptance:** the test of the Windows installer covers a silent install without the shortcut, one with it, an upgrade and the removal; the test of the macOS package checks the
   app, its icon and its start command, and that nothing is left after the removal; a dry run of the release passes. The look on a real Mac is checked by a person, or the card says that nobody did.
 
