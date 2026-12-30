@@ -47,7 +47,7 @@ impl App {
     /// sample of another row that plays.
     pub(super) fn toggle_sample(&mut self) {
         let wanted = self.wanted_sample();
-        if self.audio.sample_playing() {
+        if self.services.audio.sample_playing() {
             let playing = self.sample;
             self.end_sample();
             if wanted == playing {
@@ -56,7 +56,7 @@ impl App {
         }
         self.sample = wanted;
         if let Some((_, sample)) = self.sample {
-            self.audio.start_sample(sample);
+            self.services.audio.start_sample(sample);
             self.refresh_sample_piece();
         }
     }
@@ -67,7 +67,7 @@ impl App {
             self.sample_piece = None;
             return;
         }
-        if !self.audio.sample_playing() {
+        if !self.services.audio.sample_playing() {
             self.sample = None;
             self.sample_piece = None;
         } else if self.wanted_sample() != self.sample {
@@ -80,7 +80,7 @@ impl App {
     fn end_sample(&mut self) {
         self.sample = None;
         self.sample_piece = None;
-        self.audio.stop_sample();
+        self.services.audio.stop_sample();
     }
 
     fn refresh_sample_piece(&mut self) {
@@ -92,11 +92,11 @@ impl App {
             self.sample_piece = None;
             return;
         }
-        let Some(id) = self.audio.playing_piece().map(str::to_owned) else {
+        let Some(id) = self.services.audio.playing_piece().map(str::to_owned) else {
             self.sample_piece = None;
             return;
         };
-        let pieces = self.audio.pieces();
+        let pieces = self.services.audio.pieces();
         self.sample_piece = pieces
             .iter()
             .find(|piece| piece.id == id)
@@ -112,7 +112,7 @@ impl App {
             .then(|| {
                 self.screens
                     .settings
-                    .sample(&self.settings, self.audio.status())
+                    .sample(&self.settings, self.services.audio.status())
             })
             .flatten()
     }

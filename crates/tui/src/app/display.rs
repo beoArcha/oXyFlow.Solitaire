@@ -157,7 +157,7 @@ impl App {
     /// Brings the console in line with the setting: enters or leaves full screen, or names the
     /// terminal's own key once. A refused switch is a hint, never an error.
     pub(super) fn sync_full_screen(&mut self) {
-        let state = &mut self.full_screen;
+        let state = &mut self.services.full_screen;
         let facts = state.facts;
         match decide(
             self.settings.full_screen,
@@ -203,14 +203,14 @@ impl App {
 
     /// The player changed the setting: a flag was only for the start, so it stops applying.
     pub(super) fn full_screen_setting_changed(&mut self) {
-        self.full_screen.facts.flag = None;
+        self.services.full_screen.facts.flag = None;
         self.sync_full_screen();
     }
 
     /// Requests the configured window size when the console is owned, windowed, and resizable by
     /// the game (`ClassicConsole`).
     pub(super) fn sync_window_size(&mut self) {
-        let state = &mut self.full_screen;
+        let state = &mut self.services.full_screen;
         if state.active
             || !state.facts.owns_window
             || state.facts.kind != TerminalKind::ClassicConsole
@@ -228,14 +228,14 @@ impl App {
 
     /// Remembers the size of a cell the console starts with, which its window already fits.
     pub(super) fn note_cell_size(&mut self) {
-        self.full_screen.fitted_cell = self.full_screen.font.cell_size();
+        self.services.full_screen.fitted_cell = self.services.full_screen.font.cell_size();
     }
 
     /// Fits the window when the size of a cell is not the one it was last fitted to. The size is
     /// read, not taken from the game's own changes: the classic console handles Ctrl and the wheel
     /// itself and tells the game nothing.
     pub(super) fn follow_cell_size(&mut self) {
-        let state = &mut self.full_screen;
+        let state = &mut self.services.full_screen;
         let cell = state.font.cell_size();
         if cell.is_none() || cell == state.fitted_cell {
             return;
@@ -250,7 +250,7 @@ impl App {
     /// Whether the next frame must be drawn whole, because the console may have cut what was on the
     /// screen. Asking takes the request.
     pub(crate) fn take_redraw_all(&mut self) -> bool {
-        std::mem::take(&mut self.full_screen.redraw_all)
+        std::mem::take(&mut self.services.full_screen.redraw_all)
     }
 
     /// Brings the console font in line with the option "Use the oXySol font in this console": asks
@@ -258,7 +258,7 @@ impl App {
     /// state the Settings row shows, never an error.
     pub(super) fn sync_card_font(&mut self) {
         let wanted = self.settings.console_font;
-        let state = &mut self.full_screen;
+        let state = &mut self.services.full_screen;
         state.card_font = match (wanted, state.card_font) {
             (true, CardFontState::Active) => CardFontState::Active,
             (true, _) => state.font.use_card_font(true),
@@ -279,7 +279,7 @@ impl App {
 
     fn sync_face(&mut self) {
         let wanted = self.settings.console_face.name();
-        let state = &mut self.full_screen;
+        let state = &mut self.services.full_screen;
         state.face = match (wanted, state.face, state.card_font) {
             (_, CardFontState::Unavailable, _) => CardFontState::Unavailable,
             (_, _, CardFontState::Active) => CardFontState::Off,
@@ -290,31 +290,31 @@ impl App {
     }
 
     fn sync_size(&mut self) {
-        if self.full_screen.card_font == CardFontState::Unavailable {
+        if self.services.full_screen.card_font == CardFontState::Unavailable {
             return;
         }
         let fitted = self.fit_console_font_size();
-        if fitted == self.full_screen.size_asked {
+        if fitted == self.services.full_screen.size_asked {
             return;
         }
         let height = (fitted > 0).then_some(u16::from(fitted));
-        if self.full_screen.font.use_size(height) {
-            self.full_screen.size_asked = fitted;
+        if self.services.full_screen.font.use_size(height) {
+            self.services.full_screen.size_asked = fitted;
         }
     }
 
     fn fit_console_font_size(&mut self) -> u8 {
         let wanted = self.settings.console_font_size;
-        let already_applied = wanted == self.full_screen.size_asked;
+        let already_applied = wanted == self.services.full_screen.size_asked;
         let fitted_height = fitted_font_size(u16::from(wanted), |height| {
-            self.full_screen.font.cells_for_height(height)
+            self.services.full_screen.font.cells_for_height(height)
         });
         let fitted = u8::try_from(fitted_height).unwrap_or(wanted);
         if !already_applied {
-            self.full_screen.size_fitted = false;
+            self.services.full_screen.size_fitted = false;
         }
         if fitted != wanted {
-            self.full_screen.size_fitted = true;
+            self.services.full_screen.size_fitted = true;
             tracing::info!(
                 asked = wanted,
                 fitted,
@@ -339,20 +339,20 @@ impl App {
     /// What the screens know about the console font and window state.
     pub(super) fn font_facts(&self) -> FontFacts {
         FontFacts {
-            terminal: self.full_screen.facts.kind,
-            card_font: self.full_screen.card_font,
-            face: self.full_screen.face,
-            cell_px: self.full_screen.font.cell_size(),
-            size_fitted: self.full_screen.size_fitted,
-            priority: self.priority.outcome,
-            owns_window: self.full_screen.facts.owns_window,
-            full_screen_active: self.full_screen.active,
+            terminal: self.services.full_screen.facts.kind,
+            card_font: self.services.full_screen.card_font,
+            face: self.services.full_screen.face,
+            cell_px: self.services.full_screen.font.cell_size(),
+            size_fitted: self.services.full_screen.size_fitted,
+            priority: self.services.priority_outcome(),
+            owns_window: self.services.full_screen.facts.owns_window,
+            full_screen_active: self.services.full_screen.active,
         }
     }
 
     /// Whether the card font is in use because the console shows it.
     pub(super) fn console_shows_card_font(&self) -> bool {
-        self.full_screen.card_font == CardFontState::Active
+        self.services.full_screen.card_font == CardFontState::Active
     }
 
     /// Whether the settings ask for the Font glyphs although nothing yet shows that the font is
@@ -372,14 +372,15 @@ impl App {
             font_confirmed: true,
             ..self.settings.clone()
         };
-        let windows_terminal = self.full_screen.facts.kind == TerminalKind::WindowsTerminal;
+        let windows_terminal =
+            self.services.full_screen.facts.kind == TerminalKind::WindowsTerminal;
         let check = GraphicsCheck::new(&self.settings, windows_terminal, Effect::Apply(confirmed));
         self.open_modal(super::Modal::Text(TextDialog::GraphicsCheck(check)));
     }
 
     /// Puts the waiting hint, if any, into the `Now:` event slot of the board.
     pub(super) fn show_full_screen_hint(&mut self) {
-        if let Some(key) = self.full_screen.hint.take() {
+        if let Some(key) = self.services.full_screen.hint.take() {
             self.screens.board.announce_full_screen_hint(key);
         }
     }

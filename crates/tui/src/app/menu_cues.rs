@@ -133,7 +133,7 @@ impl App {
             refused: self.take_refused(),
         };
         if let Some(cue) = menu_cue(before, &self.place(), outcome) {
-            self.audio.play(cue);
+            self.services.audio.play(cue);
         }
     }
 
@@ -186,7 +186,7 @@ impl App {
             modal_takes_keys: self.modal_takes_keys(),
             focus,
             settings: self.settings.clone(),
-            sample_playing: self.audio.sample_playing(),
+            sample_playing: self.services.audio.sample_playing(),
         }
     }
 }

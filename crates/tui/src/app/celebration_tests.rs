@@ -4,7 +4,7 @@ use std::rc::Rc;
 use oxysol_core::{DrawCount, Variant};
 
 use super::*;
-use crate::audio::{AudioChannel, AudioStatus, MusicGenre, NullAudio, SoundCue};
+use crate::audio::{Audio, AudioChannel, AudioStatus, MusicGenre, NullAudio, SoundCue};
 use crate::celebration::{CelebrationId, CelebrationPicker};
 use crate::clipboard::NullClipboard;
 use crate::dialog::DialogRequest;

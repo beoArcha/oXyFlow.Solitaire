@@ -60,14 +60,14 @@ impl App {
             return modal;
         };
         self.play_board_cues();
-        let celebration = self.celebrations.pick(self.settings.win_families());
-        self.audio.play(SoundCue::Celebration(celebration));
+        let celebration = self.services.pick_celebration(self.settings.win_families());
+        self.services.audio.play(SoundCue::Celebration(celebration));
         dialog.celebration = celebration;
         dialog.win = WinState::open(
             celebration::spec(celebration).frames,
             self.now,
             &self.settings,
-            self.audio.status(),
+            self.services.audio.status(),
         );
         Modal::Win(dialog)
     }
@@ -94,7 +94,7 @@ impl App {
 
     pub(in crate::app) fn close_modal(&mut self) {
         if matches!(self.modal, Some(Modal::Win(_))) {
-            self.audio.stop(AudioChannel::WinMusic);
+            self.services.audio.stop(AudioChannel::WinMusic);
         }
         self.modal = None;
         self.settle_player();

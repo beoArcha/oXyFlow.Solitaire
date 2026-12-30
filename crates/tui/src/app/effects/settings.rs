@@ -60,7 +60,7 @@ impl App {
         if self.settings.glyph_mode != settings.glyph_mode {
             self.end_ascii_run();
         }
-        let was_full_screen = self.full_screen.active;
+        let was_full_screen = self.services.full_screen.active;
         self.settings = match &self.own_look {
             Some(own) => follow(&self.settings, own, settings),
             None => settings,
@@ -74,7 +74,7 @@ impl App {
         if full_screen_changed {
             self.full_screen_setting_changed();
         }
-        let left_full_screen = was_full_screen && !self.full_screen.active;
+        let left_full_screen = was_full_screen && !self.services.full_screen.active;
         if window_size_changed || left_full_screen {
             self.sync_window_size();
         }
@@ -109,7 +109,7 @@ impl App {
         if let Some(run) = &self.ascii_run {
             saved.glyph_mode = run.stored;
         }
-        let save_result = self.storage.borrow_mut().save_settings(&saved);
+        let save_result = self.services.storage.borrow_mut().save_settings(&saved);
         let Err(error) = save_result else {
             self.settings_write_failed = false;
             return;

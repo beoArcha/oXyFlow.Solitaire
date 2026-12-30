@@ -91,7 +91,7 @@ fn the_settings_title_does_not_show_above_the_player_window() {
     for (width, height) in [(100, 30), (130, 40)] {
         let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, width, height);
         let audio = SimulatedAudio::new(AudioStatus::Ready, library());
-        h.app.audio = Box::new(audio);
+        h.app.services.audio = Box::new(audio);
         h.app.apply(Effect::Goto(Screen::Settings));
         let title = t("common.settings.title").into_owned();
         assert!(h.lines()[0].contains(&title), "{width}x{height}");

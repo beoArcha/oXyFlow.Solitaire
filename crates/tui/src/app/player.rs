@@ -24,10 +24,10 @@ impl App {
             self.player_open = is_open;
             if is_open {
                 self.settle_sample();
-            } else if self.audio.sample_playing() {
-                self.audio.stop_sample();
+            } else if self.services.audio.sample_playing() {
+                self.services.audio.stop_sample();
             }
-            self.audio.hold_music(is_open);
+            self.services.audio.hold_music(is_open);
         }
         let Some(Modal::Player(window)) = &mut self.modal else {
             return;
@@ -36,8 +36,8 @@ impl App {
         let request = window.take_request();
         let by_request = matches!(request, Some(PlayerRequest::Play(_) | PlayerRequest::Stop));
         match request {
-            Some(PlayerRequest::Play(id)) => self.audio.play_piece(&id),
-            Some(PlayerRequest::Stop) => self.audio.stop_sample(),
+            Some(PlayerRequest::Play(id)) => self.services.audio.play_piece(&id),
+            Some(PlayerRequest::Stop) => self.services.audio.stop_sample(),
             Some(PlayerRequest::Timbre(step)) => self.step_timbre(step),
             Some(PlayerRequest::Sound(sound)) => {
                 let mut settings = self.settings.clone();
@@ -55,7 +55,7 @@ impl App {
     /// A piece that fell silent while the output works ended by itself; a lost output or a failed
     /// style is no end.
     fn has_piece_ended(&self) -> bool {
-        self.audio.playing_piece().is_none() && self.audio.status().is_ready()
+        self.services.audio.playing_piece().is_none() && self.services.audio.status().is_ready()
     }
 
     fn play_next(&mut self, finished: &str) {
@@ -68,7 +68,7 @@ impl App {
         if let Some((width, height)) = self.area {
             window.reveal(Rect::new(0, 0, width, height));
         }
-        self.audio.play_piece(&id);
+        self.services.audio.play_piece(&id);
         self.refresh_player();
     }
 
@@ -78,17 +78,19 @@ impl App {
     }
 
     fn refresh_player(&mut self) {
-        let status = self.audio.status();
+        let status = self.services.audio.status();
         let rows = self
+            .services
             .audio
             .pieces()
             .iter()
             .map(|piece| piece_row(piece, &self.settings, status))
             .collect();
         let playing = self
+            .services
             .audio
             .playing_piece()
-            .zip(self.audio.piece_position())
+            .zip(self.services.audio.piece_position())
             .map(|(id, position)| NowPlaying {
                 id: id.to_owned(),
                 position,

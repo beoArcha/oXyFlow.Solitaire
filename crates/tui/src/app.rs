@@ -12,33 +12,29 @@ use ratatui::crossterm::event::KeyEventKind;
 
 use self::best_move::{BestLine, DealMoves};
 use self::deals::Check;
-use self::display::FullScreenState;
-use self::priority::PriorityState;
 use self::screen::{Active, ActiveMut, Screens};
 use self::search::Search;
+use self::services::Services;
 use self::winnable::Asked;
 use crate::action::Screen;
-use crate::audio::{Audio, SoundSample, StyleInfo};
+use crate::audio::{SoundSample, StyleInfo};
 use crate::caps::TerminalCaps;
-use crate::celebration::CelebrationPicker;
-use crate::clipboard::Clipboard;
 use crate::clock::Instant;
-use crate::events::{AppEvent, Dispatcher, LatestAchievement, NoticeQueue, Outbox, SharedStorage};
+use crate::events::{AppEvent, Dispatcher, LatestAchievement, NoticeQueue, Outbox};
 #[cfg(test)]
 use crate::events::{Notice, Observer};
-use crate::export::Exporter;
 use crate::glyphs::Glyphs;
 use crate::i18n::{self, Locale};
 use crate::screens::board::BoardScreen;
 use crate::settings::seasons::Look;
 use crate::settings::{Settings, SoundField};
-use crate::solver::Solver;
 use crate::storage::{AssistCounters, GameId, SavedGame};
 use crate::theme::{Theme, UserTheme};
 use crate::view::PlayingPiece;
 use crate::widgets::footer::FooterMap;
 use crate::widgets::overlay::{self, Modal};
 
+#[cfg(test)]
 pub use crate::clock::Zone;
 #[cfg(test)]
 pub use crate::console::FontFacts;
@@ -59,7 +55,7 @@ macro_rules! view_ctx {
             glyphs: &$app.glyphs,
             settings: &$app.settings,
             caps: &$app.caps,
-            audio_status: $app.audio.status(),
+            audio_status: $app.services.audio.status(),
             sound_styles: &$app.sound_styles,
             saved: $app.saved_summary(),
             pointer: $app.pointer,
@@ -81,15 +77,7 @@ macro_rules! view_ctx {
 
 /// The whole application state.
 pub struct App {
-    storage: SharedStorage,
-    audio: Box<dyn Audio>,
-    clipboard: Box<dyn Clipboard>,
-    exporter: Box<dyn Exporter>,
-    seeds: Box<dyn FnMut() -> u64>,
-    celebrations: CelebrationPicker,
-    solver: Box<dyn Solver>,
-    full_screen: FullScreenState,
-    priority: PriorityState,
+    services: Services,
     search: Option<Search>,
     check: Option<Check>,
     winnable: Option<Asked>,
@@ -103,7 +91,6 @@ pub struct App {
     settings: Settings,
     /// The look of the player below the seasons, while one is on.
     own_look: Option<Look>,
-    calendar: seasons::Calendar,
     locale_baseline: Option<Locale>,
     ascii_run: Option<ascii_run::AsciiRun>,
     theme: Theme,
@@ -120,7 +107,6 @@ pub struct App {
     /// a layer of its own, so the screen, the modal and the board below it stay untouched.
     quit_asked: Option<usize>,
     dock: overlay::dock::DockState,
-    zone: Zone,
     sample: Option<(SoundField, SoundSample)>,
     sample_piece: Option<PlayingPiece>,
     /// Whether the background music is held silent for the open player window.
@@ -159,8 +145,10 @@ impl App {
             &self.settings.back_style,
         );
         i18n::set_locale(self.settings.locale);
-        self.audio.set_in_game(self.screen == Screen::Board);
-        self.audio.configure(&self.settings.audio());
+        self.services
+            .audio
+            .set_in_game(self.screen == Screen::Board);
+        self.services.audio.configure(&self.settings.audio());
     }
 
     /// The screen behind the modal layer.
@@ -313,6 +301,7 @@ mod records;
 mod screen;
 mod search;
 mod seasons;
+mod services;
 #[cfg(feature = "dev")]
 pub mod snapshot;
 mod winnable;

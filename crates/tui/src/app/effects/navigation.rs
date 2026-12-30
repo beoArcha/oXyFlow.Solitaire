@@ -23,7 +23,7 @@ impl App {
         self.screen = screen;
         let in_game = self.screen == Screen::Board;
         if in_game != was_in_game {
-            self.audio.set_in_game(in_game);
+            self.services.audio.set_in_game(in_game);
         }
         if in_game {
             self.screens.menu.show_items();
@@ -41,7 +41,7 @@ impl App {
     }
 
     fn refresh_stats(&mut self) {
-        let result = self.storage.borrow().history();
+        let result = self.services.storage.borrow().history();
         match result {
             Ok(records) => self.screens.stats.show(records),
             Err(error) => {
@@ -55,7 +55,7 @@ impl App {
     }
 
     fn refresh_achievements(&mut self) {
-        let result = self.storage.borrow().earned_achievements();
+        let result = self.services.storage.borrow().earned_achievements();
         match result {
             Ok(earned) => self.screens.achievements.show(earned),
             Err(error) => {
@@ -69,7 +69,7 @@ impl App {
     }
 
     pub(super) fn clear_history(&mut self) {
-        let result = self.storage.borrow_mut().clear_history();
+        let result = self.services.storage.borrow_mut().clear_history();
         if let Err(error) = result {
             tracing::warn!(
                 error = &error as &dyn std::error::Error,
@@ -88,7 +88,7 @@ impl App {
     /// A fresh seed is drawn only while there is a game to replay, so the seeds of new games do not
     /// move on an empty history.
     pub(in crate::app) fn refresh_menu_history(&mut self) {
-        let history = self.storage.borrow().history();
+        let history = self.services.storage.borrow().history();
         match &history {
             Ok(_) => self.menu_history_read_failed = false,
             Err(error) => {
@@ -102,18 +102,18 @@ impl App {
             }
         }
         let fresh_seed = match &history {
-            Ok(games) if !games.is_empty() => (self.seeds)(),
+            Ok(games) if !games.is_empty() => self.services.next_seed(),
             Ok(_) | Err(_) => 0,
         };
         self.screens
             .menu
-            .set_history(history, self.zone, fresh_seed);
+            .set_history(history, self.services.zone(), fresh_seed);
     }
 
     /// Copies a seed to the clipboard and announces the result on the statistics and board
     /// screens. A failure is logged here, once per attempt, and the seed stays visible as text.
     pub(super) fn copy_seed(&mut self, seed: u64) {
-        let copied = match self.clipboard.copy(&seed.to_string()) {
+        let copied = match self.services.copy_seed(seed) {
             Ok(()) => true,
             Err(error) => {
                 tracing::warn!(
@@ -140,7 +140,7 @@ impl App {
             format: self.settings.export_format,
             elapsed_seconds,
         };
-        let outcome = match self.exporter.export(request) {
+        let outcome = match self.services.export(request) {
             Ok(name) => Some(name),
             Err(error) => {
                 tracing::warn!(

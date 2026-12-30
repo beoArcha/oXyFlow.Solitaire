@@ -65,10 +65,11 @@ impl App {
             elapsed_ms: millis(self.screens.board.elapsed(self.now)),
             moves: move_count(session.moves_made()),
         };
-        let best = self
-            .storage
-            .borrow()
-            .best_win(game.variant, game.undo_allowed, game.id);
+        let best =
+            self.services
+                .storage
+                .borrow()
+                .best_win(game.variant, game.undo_allowed, game.id);
         match best {
             Ok(best) => personal_best(best, game),
             Err(error) => {

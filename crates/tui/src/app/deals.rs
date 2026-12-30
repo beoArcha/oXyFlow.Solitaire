@@ -55,10 +55,11 @@ impl App {
             return;
         };
         let first_id = self.next_query;
-        let seeds: Vec<u64> = (0..SEED_CAP).map(|_| (self.seeds)()).collect();
+        let seeds: Vec<u64> = (0..SEED_CAP).map(|_| self.services.next_seed()).collect();
         for seed in &seeds {
             let id = self.next_query_id();
-            self.solver
+            self.services
+                .solver
                 .submit(Query::deal_with(id, variant, *seed, options));
         }
         if let Some(search) = self.search.as_mut() {
@@ -75,7 +76,7 @@ impl App {
         undo_allowed: bool,
     ) {
         let options = options.for_variant(variant);
-        self.solver.cancel(Lane::Deals);
+        self.services.solver.cancel(Lane::Deals);
         self.check = None;
         self.search = Some(Search::new(variant, options, undo_allowed, self.now));
         self.submit_batch();
@@ -229,14 +230,14 @@ impl App {
     }
 
     fn end_search(&mut self) {
-        self.solver.cancel(Lane::Deals);
+        self.services.solver.cancel(Lane::Deals);
         self.search = None;
     }
 
     /// Collects what the solver has answered; called on every input, so
     /// [`crate::clock::INTERFACE_TICK`] also advances a search.
     pub(super) fn poll_solver(&mut self) {
-        for answer in self.solver.poll() {
+        for answer in self.services.solver.poll() {
             self.on_answer(answer);
         }
         self.advance_search();
@@ -272,7 +273,7 @@ impl App {
             .into_iter()
             .map(|target| {
                 let id = self.next_query_id();
-                self.solver.submit(Query::deal_with(
+                self.services.solver.submit(Query::deal_with(
                     id,
                     target.variant,
                     target.seed,
@@ -287,7 +288,7 @@ impl App {
     /// Ends the checks of the statistics screen and drops the queries the solver has not started.
     pub(super) fn stop_stats_check(&mut self) {
         if self.screens.stats.end_run() {
-            self.solver.cancel(Lane::Deals);
+            self.services.solver.cancel(Lane::Deals);
         }
     }
 
@@ -299,7 +300,7 @@ impl App {
         let step = search.record(answer);
         match step {
             Step::Found(seed) => {
-                self.solver.cancel(Lane::Deals);
+                self.services.solver.cancel(Lane::Deals);
                 if let Some(search) = self.search.as_mut() {
                     search.found = Some(seed);
                     search.found_moves = moves;
@@ -321,14 +322,15 @@ impl App {
         self.check = Some(Check { id, seed });
         self.screens.board.start_deal_work(self.now);
         self.screens.board.set_deal(DealCheck::Checking);
-        self.solver
+        self.services
+            .solver
             .submit(Query::deal_with(id, variant, seed, options));
     }
 
     /// Stops the chosen-deal check and clears "This deal"; a late answer is ignored.
     pub(super) fn stop_deal_check(&mut self) {
         if self.check.take().is_some() {
-            self.solver.cancel(Lane::Deals);
+            self.services.solver.cancel(Lane::Deals);
         }
         if self.screens.board.deal() == DealCheck::Checking {
             self.screens.board.set_deal(DealCheck::Unchecked);
@@ -368,7 +370,7 @@ impl App {
 
     /// Writes the proof of a game to its history row; a failure is logged, never alerted.
     pub(super) fn store_proof(&mut self, id: GameId, proof: Proof) {
-        let result = self.storage.borrow_mut().record_proof(id, proof);
+        let result = self.services.storage.borrow_mut().record_proof(id, proof);
         if let Err(error) = result {
             tracing::warn!(
                 error = &error as &dyn std::error::Error,
