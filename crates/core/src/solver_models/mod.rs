@@ -9,6 +9,7 @@ pub(crate) mod freecell;
 pub(crate) mod golf;
 mod hash;
 pub(crate) mod klondike;
+pub(crate) mod monte_carlo;
 mod packed;
 pub(crate) mod pyramid;
 pub(crate) mod recipe;
