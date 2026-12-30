@@ -121,4 +121,12 @@ priority and the clipboard. Part of the [architecture contract](README.md).
   begins, and the terminal restore steps there switch it off on normal exit, on an error and from the panic hook; a
   refused enable is logged and the game goes on. `Event::Paste` becomes `Input::Paste(String)`, accepted only by the
   seed field; Windows uses the key-by-key way without the mode.
+- **Exports (P8-40, O-262):** `src/snapshot/file.rs` implements `oxysol_tui::Exporter` with `FileExporter`, writing the
+  export into `snapshots` beside the database and returning the short path of the folder and file instead of the file
+  name alone. `main` passes `AppPaths::mode()` to `FileExporter::new_in`; `short_folder(folder, home, mode)` prints a
+  path under the player's home as `~/...`, a portable copy's folder as `data/snapshots`, and a folder outside home as
+  its last two folder names, skipping the user folders of any profile (`Users`/`home`/`Documents and Settings`) and the
+  current account name, so no user name of the player or another person appears. When the path is too long for its row
+  the board drops the file name and says `Saved in <folder>` (`board.status.exported_folder`); only when the folder does
+  not fit either does it fold the folder and keep the file's end (`clip_export` in the TUI).
 - **Audio:** the sound runtime (`oxysol-music`, `oxysol-audio`, the root `build.rs` and `src/audio/`) is described in [audio.md](audio.md#runtime-contract).

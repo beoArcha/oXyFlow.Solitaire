@@ -170,7 +170,7 @@ fn start(args: &Cli) -> Result<(), AppError> {
         storage: Box::new(storage),
         audio: audio::create_with_seed(&caps, seed::fresh()),
         clipboard: Box::new(SystemClipboard::new(caps.remote)),
-        exporter: Box::new(FileExporter::new(paths.data_dir(), zone)),
+        exporter: Box::new(FileExporter::new_in(paths.data_dir(), zone, paths.mode())),
         caps,
         seeds: Box::new(seed::fresh),
         unix_ms: Box::new(oxysol::storage::now_millis),

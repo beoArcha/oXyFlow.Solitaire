@@ -42,7 +42,7 @@ fn the_exporter_writes_the_bytes_of_the_pure_export_into_its_folder() {
     let session = fresh(Variant::Klondike(DrawCount::One));
     let dir = tempfile::tempdir().expect("temporary folder");
     let mut exporter = FileExporter::new(dir.path(), Zone::Utc);
-    let name = exporter
+    let shown = exporter
         .export(ExportRequest {
             session: &session,
             view: ExportView::Player,
@@ -50,11 +50,13 @@ fn the_exporter_writes_the_bytes_of_the_pure_export_into_its_folder() {
             elapsed_seconds: 0,
         })
         .expect("the export is written");
+    let name = shown.rsplit('/').next().unwrap_or_default();
     assert!(
         name.starts_with("klondike_one-") && name.ends_with(".json"),
-        "{name}"
+        "{shown}"
     );
-    let written = std::fs::read_to_string(dir.path().join("snapshots").join(&name))
+    assert!(shown.contains("snapshots/"), "{shown}");
+    let written = std::fs::read_to_string(dir.path().join("snapshots").join(name))
         .expect("the file is readable");
     let expected = export(&session, View::Player, Format::Json, 0).expect("the export is made");
     assert_eq!(written, expected);

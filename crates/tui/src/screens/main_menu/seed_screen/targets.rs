@@ -16,7 +16,7 @@ impl SeedScreen {
             Page::Played => (1..=self.played.len())
                 .map(|place| format!("game.{place}"))
                 .collect(),
-            Page::Levels(entries) => entries
+            Page::Levels { entries, .. } => entries
                 .iter()
                 .map(|entry| format!("seed.{}", entry.seed))
                 .collect(),

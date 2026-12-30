@@ -6,7 +6,7 @@ use std::time::Instant;
 
 use ratatui::crossterm::event::{KeyCode, KeyEvent};
 
-use super::seed_played::Played;
+use super::seed_played::{DealMark, Played};
 use super::seed_screen::{Outcome, SeedScreen};
 use crate::action::Nav;
 use crate::app::Zone;
@@ -97,6 +97,55 @@ fn the_played_seeds_of_a_variant_are_listed_newest_first() {
     assert_eq!(played.game_at(0).map(|game| game.seed), Some(30));
     assert_eq!(played.game_at(1).map(|game| game.seed), Some(10));
     assert_eq!(played.game_at(2).map(|game| game.seed), None);
+}
+
+#[test]
+fn seed_marks_keep_the_best_outcome_for_each_seed() {
+    let records = vec![
+        GameRecord {
+            seed: 10,
+            outcome: Some(GameOutcome::Abandoned),
+            ..game(1, GOLF, 10)
+        },
+        GameRecord {
+            seed: 10,
+            outcome: Some(GameOutcome::Won),
+            ..game(2, GOLF, 10)
+        },
+        GameRecord {
+            seed: 20,
+            outcome: None,
+            ..game(3, GOLF, 20)
+        },
+        GameRecord {
+            seed: 30,
+            outcome: Some(GameOutcome::Abandoned),
+            ..game(4, GOLF, 30)
+        },
+        GameRecord {
+            seed: 30,
+            outcome: Some(GameOutcome::Won),
+            ..game(5, GOLF, 30)
+        },
+    ];
+    let marks = Played::read(Ok(records), Zone::Utc, 7).seed_marks();
+    assert_eq!(marks.get(&10), Some(&DealMark::Won));
+    assert_eq!(marks.get(&20), Some(&DealMark::Played));
+    assert_eq!(marks.get(&30), Some(&DealMark::Won));
+    assert_eq!(marks.get(&40), None);
+    let mut only_abandoned = Played::read(
+        Ok(vec![GameRecord {
+            seed: 50,
+            outcome: Some(GameOutcome::Abandoned),
+            ..game(6, GOLF, 50)
+        }]),
+        Zone::Utc,
+        7,
+    )
+    .seed_marks();
+    assert_eq!(only_abandoned.get(&50), Some(&DealMark::Played));
+    only_abandoned.remove(&50);
+    assert!(only_abandoned.is_empty());
 }
 
 #[test]

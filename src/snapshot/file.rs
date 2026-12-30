@@ -11,6 +11,7 @@ use oxysol_tui::{ExportError, ExportFormat, ExportRequest, Exporter, Zone};
 use time::{OffsetDateTime, UtcOffset};
 
 use super::export;
+use crate::paths::StorageMode;
 /// The folder of the exports, beside the database.
 const FOLDER: &str = "snapshots";
 
@@ -24,16 +25,126 @@ const SECONDS_PER_MINUTE: i32 = 60;
 pub struct FileExporter {
     folder: PathBuf,
     zone: Zone,
+    mode: StorageMode,
 }
 
 impl FileExporter {
     /// An exporter that writes into `snapshots` under `data_dir`, in the zone of the history.
     pub fn new(data_dir: &Path, zone: Zone) -> Self {
+        Self::new_in(data_dir, zone, StorageMode::HomeOverride)
+    }
+
+    /// An exporter that knows the [`StorageMode`] so the announced folder stays short and private.
+    pub fn new_in(data_dir: &Path, zone: Zone, mode: StorageMode) -> Self {
         Self {
             folder: data_dir.join(FOLDER),
             zone,
+            mode,
         }
     }
+}
+
+/// Short, privacy-safe folder name for the export status line: `~` inside the home folder,
+/// `data/snapshots` for a portable copy, or the last two folder names without the user name.
+pub fn short_folder(folder: &Path, home: Option<&Path>, mode: StorageMode) -> String {
+    if mode == StorageMode::Portable {
+        return format!("data/{FOLDER}");
+    }
+    let parts = path_parts(folder);
+    let home_parts = home.map(path_parts).unwrap_or_default();
+    if !home_parts.is_empty() && starts_with(&parts, &home_parts) {
+        let relative = &parts[home_parts.len()..];
+        return if relative.is_empty() {
+            "~".to_owned()
+        } else {
+            format!("~/{}", relative.join("/"))
+        };
+    }
+    let hidden = hidden_names(&parts, &home_parts);
+    let visible: Vec<&str> = parts
+        .iter()
+        .map(String::as_str)
+        .filter(|part| !is_drive(part))
+        .filter(|part| !is_profile_root(part))
+        .filter(|part| !hidden.iter().any(|name| same_name(part, name)))
+        .collect();
+    let start = visible.len().saturating_sub(2);
+    let tail = &visible[start..];
+    if tail.is_empty() {
+        FOLDER.to_owned()
+    } else {
+        tail.join("/")
+    }
+}
+
+fn hidden_names(parts: &[String], home_parts: &[String]) -> Vec<String> {
+    let mut hidden: Vec<String> = home_parts.last().cloned().into_iter().collect();
+    for (index, part) in parts.iter().enumerate() {
+        if is_profile_root(part)
+            && let Some(name) = parts.get(index + 1)
+        {
+            hidden.push(name.clone());
+        }
+    }
+    hidden
+}
+
+fn is_profile_root(part: &str) -> bool {
+    ["users", "home", "documents and settings"]
+        .iter()
+        .any(|root| same_name(part, root))
+}
+
+fn path_parts(path: &Path) -> Vec<String> {
+    path.to_string_lossy()
+        .replace('\\', "/")
+        .split('/')
+        .filter(|part| !part.is_empty() && *part != ".")
+        .map(str::to_owned)
+        .collect()
+}
+
+fn starts_with(parts: &[String], prefix: &[String]) -> bool {
+    parts.len() >= prefix.len()
+        && parts
+            .iter()
+            .zip(prefix)
+            .all(|(part, expected)| same_component(part, expected))
+}
+
+fn same_component(left: &str, right: &str) -> bool {
+    if cfg!(windows) {
+        left.eq_ignore_ascii_case(right)
+    } else {
+        left == right
+    }
+}
+
+fn same_name(left: &str, right: &str) -> bool {
+    left.to_lowercase() == right.to_lowercase()
+}
+
+fn is_drive(part: &str) -> bool {
+    let mut chars = part.chars();
+    matches!(
+        (chars.next(), chars.next(), chars.next()),
+        (Some(letter), Some(':'), None) if letter.is_ascii_alphabetic()
+    )
+}
+
+fn home_dir() -> Option<PathBuf> {
+    directories::BaseDirs::new()
+        .map(|dirs| dirs.home_dir().to_path_buf())
+        .or_else(|| {
+            std::env::var_os("HOME")
+                .filter(|value| !value.is_empty())
+                .map(PathBuf::from)
+        })
+        .or_else(|| {
+            std::env::var_os("USERPROFILE")
+                .filter(|value| !value.is_empty())
+                .map(PathBuf::from)
+        })
 }
 
 impl Exporter for FileExporter {
@@ -46,13 +157,15 @@ impl Exporter for FileExporter {
         )
         .map_err(|error| ExportError::Io(std::io::Error::other(error)))?;
         let game = request.session.variant().spec().name;
-        write(
+        let name = write(
             &self.folder,
             game,
             now(self.zone),
             extension(request.format),
             &text,
-        )
+        )?;
+        let dir = short_folder(&self.folder, home_dir().as_deref(), self.mode);
+        Ok(format!("{dir}/{name}"))
     }
 }
 
@@ -185,6 +298,88 @@ mod tests {
         assert_eq!(name, "golf-20261212-101530.json");
         let path = folder.join(&name);
         assert_eq!(fs::read_to_string(&path).expect("read"), "{\n}\n");
+    }
+
+    #[test]
+    fn short_folders_use_home_portable_and_never_the_user_name() {
+        let home = Path::new(r"C:\Users\Anna");
+        let folder = Path::new(r"C:\Users\Anna\AppData\Roaming\oXyFlow\oXySol\snapshots");
+        assert_eq!(
+            short_folder(folder, Some(home), StorageMode::Standard),
+            "~/AppData/Roaming/oXyFlow/oXySol/snapshots"
+        );
+        assert_eq!(
+            short_folder(folder, Some(home), StorageMode::Portable),
+            "data/snapshots"
+        );
+        assert_eq!(short_folder(home, Some(home), StorageMode::Standard), "~");
+        assert_eq!(
+            short_folder(
+                Path::new("/home/anna/.local/share/oXySol/snapshots"),
+                Some(Path::new("/home/anna")),
+                StorageMode::Standard
+            ),
+            "~/.local/share/oXySol/snapshots"
+        );
+        assert_eq!(
+            short_folder(
+                Path::new(r"D:\Anna\Backups\snapshots"),
+                Some(Path::new(r"C:\Users\Anna")),
+                StorageMode::Standard
+            ),
+            "Backups/snapshots"
+        );
+        assert_eq!(
+            short_folder(
+                Path::new("/tmp/other/snapshots"),
+                Some(Path::new("/home/anna")),
+                StorageMode::Standard
+            ),
+            "other/snapshots"
+        );
+        assert_eq!(
+            short_folder(
+                Path::new(r"C:\Users\Kasia\snapshots"),
+                Some(home),
+                StorageMode::Standard
+            ),
+            "snapshots"
+        );
+        assert_eq!(
+            short_folder(
+                Path::new(r"C:\Users\Kasia\Documents\snapshots"),
+                Some(home),
+                StorageMode::Standard
+            ),
+            "Documents/snapshots"
+        );
+        assert_eq!(
+            short_folder(
+                Path::new("/home/kasia/snapshots"),
+                Some(home),
+                StorageMode::Standard
+            ),
+            "snapshots"
+        );
+        assert_eq!(
+            short_folder(
+                Path::new(r"C:\Users\Kasia\AppData\Roaming\oXyFlow\oXySol\snapshots"),
+                Some(home),
+                StorageMode::Standard
+            ),
+            "oXySol/snapshots"
+        );
+        for folder in [
+            Path::new(r"D:\Anna\Backups\snapshots"),
+            Path::new("/tmp/other/snapshots"),
+            Path::new("/home/anna/.local/share/oXySol/snapshots"),
+            Path::new(r"C:\Users\Kasia\snapshots"),
+            Path::new("/home/kasia/snapshots"),
+        ] {
+            let shown = short_folder(folder, Some(home), StorageMode::Standard);
+            assert!(!shown.to_lowercase().contains("anna"), "{shown}");
+            assert!(!shown.to_lowercase().contains("kasia"), "{shown}");
+        }
     }
 
     #[test]

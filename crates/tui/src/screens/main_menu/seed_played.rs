@@ -2,6 +2,7 @@
 //! each row with its result and local time) and the random replay, which picks one of them.
 
 use std::cmp::Reverse;
+use std::collections::HashMap;
 
 use oxysol_core::{SplitMix64, Variant};
 
@@ -9,8 +10,16 @@ use super::list;
 use crate::clock::Zone;
 use crate::i18n::tf;
 use crate::screens::stats::{format_date_time, outcome_label};
-use crate::storage::{GameRecord, StorageError};
+use crate::storage::{GameRecord, Outcome, StorageError};
 use crate::widgets::menu_list::Row;
+
+/// Whether a seed appears in the player's history, and whether it was ever won.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DealMark {
+    Unplayed,
+    Played,
+    Won,
+}
 
 /// The games the seed screens read, newest first, or the fact that the history could not be read.
 /// `fresh_seed` is the source of the random replay pick, so one menu visit picks one game.
@@ -90,6 +99,18 @@ impl Played {
         let count = u64::try_from(self.games.len()).ok()?;
         let index = usize::try_from(SplitMix64::new(self.fresh_seed).below(count)).ok()?;
         self.game_at(index)
+    }
+
+    /// Best outcome recorded for each seed in memory (`Won` beats `Played`).
+    pub fn seed_marks(&self) -> HashMap<u64, DealMark> {
+        let mut marks = HashMap::new();
+        for game in &self.games {
+            let entry = marks.entry(game.seed).or_insert(DealMark::Played);
+            if game.outcome == Some(Outcome::Won) {
+                *entry = DealMark::Won;
+            }
+        }
+        marks
     }
 
     /// One row per game: `2026-11-20 18:04 · Won · seed 1234`.

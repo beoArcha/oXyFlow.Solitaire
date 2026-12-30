@@ -542,8 +542,11 @@ zone, under the prompt `menu.seed.played_prompt`, "Deals you have played, newest
 `menu.seed.history_unreadable` and start nothing); **Random replay** (one of those played seeds, picked by
 `SplitMix64` from a fresh seed, starts at once; with no game the same message, nothing starts); and **Difficulty
 levels** (`seed_levels.rs`: the five levels of `oxysol_core::curated::seeds`, three seeds each, easiest first, one row
-per seed named `Very easy: 1234`; while the table has no entry for the variant the page says `menu.seed.levels_none`
-and starts nothing). Enter on a played seed or a level seed starts it. Esc or Back steps one page back: typing,
+per seed named `Very easy: 1234` with a mark before it: `Glyphs::proof_winnable` for a seed ever won, `Glyphs::entry_on`
+for a seed played, and a blank column otherwise; the marks are read once from the game history when the page opens
+(`Played::seed_marks`, a win beats a played deal) and the heading shows the legend `menu.seed.levels_legend` with the same
+two signs. While the table has no entry for the variant the page says `menu.seed.levels_none` and starts nothing).
+Enter on a played seed or a level seed starts it. Esc or Back steps one page back: typing,
 played seeds and levels to the options, the options to the game list, the game list to the menu items. The key line names
 what Enter does on the focused row, and leaves Enter out where it can do nothing: on a page without a row and on levels that are not
 offered. On the typing page `?` is text while the field has the focus, so the line names `F1: Help` there. The seeds
@@ -618,15 +621,19 @@ and the session answers the first two once per position and keeps them (T-85), s
 again asks the game nothing, and the `h` entry appears exactly when `Session::rule_hint` has an answer; `h` itself asks `Session::hint_answer`,
 which may use the solver (T-102), so with full knowledge `h` can answer where the entry is not shown. A move that opens the "No moves left" window is not announced on the `Now:` row (`BoardScreen::announce_change`), so its success stands neither under the window nor on the board after it closes. `HintAnswer::Move(mv)` marks the move as before; `NoMove` opens the no-moves dialog when no legal move is left, whatever its switch says, else it says `board.status.no_hint`; `NoWinPossible` marks no card, plays the illegal cue, and always shows the `board.no_win.title` / `board.no_win.body` dialog with undo (when allowed and possible), restart, new game and menu (the no-moves dialog switch gates only a dialog opened by itself after a move, never this hint answer); the guide keeps that no-win state and its undo, restart and new game actions until the position changes, and a redraw never asks for a hint answer.
 `BoardCommand::Export` (key `x`, help group Game, P8-40) writes the export of the running game through
-`Deps::exporter` (`oxysol_tui::Exporter`, which hands back the file name only; `oxysol` implements it as
-`snapshot::FileExporter`) with `Settings::export_view` and `Settings::export_format` (the two rows of the
-System tab) and puts that name in the event slot as `board.status.exported`; a failed export
+`Deps::exporter` (`oxysol_tui::Exporter`, which hands back the short path of the folder and file; `oxysol` implements
+it as `snapshot::FileExporter`) with `Settings::export_view` and `Settings::export_format` (the two rows of the
+System tab) and puts that path in the event slot as `board.status.exported` with `{path}`; a failed export
 says `board.status.export_failed` and the log keeps the cause, and the game goes on. Its mouse button is
-its row of the Possible moves list, in the side panel and in the window of a narrow screen. The event slot
-holds one note (`screens/board/status.rs`, `StatusNote`), so the last writer wins: a refusal, an answer of
-the solver or a hint replaces the export's note and the other way round, and the event row keeps the end
-of a long name (`clip_start` in `text.rs`, one cell of `…` in Unicode and `...` in ASCII), so the
-date, the time and the extension stay readable.
+its row of the Possible moves list, in the side panel and in the window of a narrow screen. The short path
+(`snapshot::file::short_folder`) is relative to home with `~` for a standard copy (`~/...`), `data/snapshots` for a
+portable copy, and the last two folder names outside home, never showing a user name. The event slot holds one note
+(`screens/board/status.rs`, `StatusNote`), so the last writer wins: a refusal, an answer of the solver or a hint
+replaces the export's note and the other way round. An export event uses the room left beside the full `Now:` text
+(`clip_export` in `controls.rs`): when the whole path does not fit it first drops the file name and shows
+`board.status.exported_folder` with `{folder}` (`Saved in ~/AppData/Roaming/oXyFlow/oXySol/snapshots`); only when the
+folder does not fit either does it fold the folder to its last name and keep the date, time and extension of the file
+(`…` in Unicode and `...` in ASCII, `-YYYYMMDD-HHMMSS.ext` while the width allows).
 `BoardCommand::WasteQuickMove` (key `e`, help group Board) obeys `Settings::waste_key` (`WasteKey { Off, SemiAutomatic, Automatic }`
 in `settings/waste_key.rs`; `Settings::effective_waste_key()` is `Off` while `quick_move` is
 false, and the board keeps that effective value). With `quick_move` off, `e` refuses with `board.status.quick_off`;
