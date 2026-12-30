@@ -10,7 +10,6 @@ quit = "Çık"
 
 [select]
 title = "Bir oyun seç"
-undo_hint = "{key} veya tıklama, sonraki oyun için geri almayı açar veya kapatır"
 slow_search = "{variant}  (arama uzun sürebilir)"
 no_search = "{variant}  (kazanılabilir el araması yok)"
 

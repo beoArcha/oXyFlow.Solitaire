@@ -121,11 +121,9 @@ fn an_empty_row_separates_the_favorites_from_the_first_family() {
 fn the_w_key_switches_the_winnable_deals_option() {
     let mut h = select(Locale::EnUs);
     assert!(h.text().contains(&winnable_button(false)));
-    assert!(h.text().contains(t("menu.winnable.off_hint").as_ref()));
     h.type_char('w');
     assert!(h.app.settings().winnable_only);
     assert!(h.text().contains(&winnable_button(true)));
-    assert!(h.text().contains(t("menu.winnable.on_hint").as_ref()));
     assert!(
         h.storage
             .borrow()
@@ -163,7 +161,6 @@ fn the_screen_fits_at_100_by_30_in_every_locale() {
         let text = h.text();
         let mut needles = key_entries();
         needles.push(winnable_button(false));
-        needles.push(t("menu.winnable.off_hint").into_owned());
         needles.push(description_of_first_variant());
         for needle in needles {
             assert!(

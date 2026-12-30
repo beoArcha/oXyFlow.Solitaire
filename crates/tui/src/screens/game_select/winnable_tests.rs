@@ -38,7 +38,7 @@ fn stored_winnable(h: &Harness) -> bool {
 fn the_option_is_visible_and_starts_off() {
     let mut h = select();
     assert!(h.text().contains(&off()));
-    assert!(h.text().contains(t("menu.winnable.off_hint").as_ref()));
+    assert!(!h.text().contains(&*t("menu.winnable.no_search_hint")));
 }
 
 #[test]
@@ -87,13 +87,13 @@ fn a_click_on_an_answer_sets_it_and_a_click_on_the_chosen_one_keeps_it() {
     let mut h = select();
     let off_word = t("settings.value.off").into_owned();
     let on_word = t("settings.value.on").into_owned();
-    click_in_switch_line(&mut h, &format!(" {on_word} "), 1);
+    click_in_switch_line(&mut h, &on_word, 1);
     assert!(h.text().contains(&on()));
     assert!(h.app.settings().winnable_only);
-    click_in_switch_line(&mut h, &format!("[{on_word}]"), 1);
+    click_in_switch_line(&mut h, &format!("● {on_word}"), 1);
     assert!(h.text().contains(&on()));
     assert!(h.app.settings().winnable_only);
-    click_in_switch_line(&mut h, &format!(" {off_word}"), 2);
+    click_in_switch_line(&mut h, &off_word, 1);
     assert!(h.text().contains(&off()));
     assert!(!h.app.settings().winnable_only);
     assert_eq!(h.app.screen(), Screen::GameSelect);
@@ -113,7 +113,9 @@ fn the_switch_uses_the_same_words_in_ascii() {
     assert_eq!(h.app.screen(), Screen::GameSelect);
     let label = t("settings.row.winnable_only").into_owned();
     assert!(h.text().contains(&format!("w: {label}")), "{}", h.text());
-    assert!(h.text().contains(&on()), "{}", h.text());
+    let mark = crate::glyphs::Glyphs::new(crate::settings::GlyphMode::Ascii).selected;
+    let ascii_on = super::expected_switch_line_mark("settings.row.winnable_only", "w", true, mark);
+    assert!(h.text().contains(&ascii_on), "{}", h.text());
     h.press(KeyCode::Tab);
     h.press(KeyCode::Tab);
     assert!(
@@ -124,7 +126,7 @@ fn the_switch_uses_the_same_words_in_ascii() {
 }
 
 #[test]
-fn scorpion_is_searched_when_winnable_only_is_on_and_shows_the_on_hint() {
+fn scorpion_is_searched_when_winnable_only_is_on() {
     let storage = MemoryStorage {
         settings: Some(Settings {
             winnable_only: true,
@@ -138,11 +140,7 @@ fn scorpion_is_searched_when_winnable_only_is_on_and_shows_the_on_hint() {
     assert_eq!(h.app.screen(), Screen::GameSelect);
     let variant = Variant::Scorpion(ScorpionRules::Classic);
     h.focus_game_variant(variant);
-    assert!(
-        h.text().contains(t("menu.winnable.on_hint").as_ref()),
-        "{}",
-        h.text()
-    );
+    assert!(h.text().contains(&on()), "{}", h.text());
     h.press(KeyCode::Enter);
     assert_eq!(h.app.screen(), Screen::Board);
     assert_eq!(h.app.board().session().map(|s| s.variant()), Some(variant));
@@ -421,7 +419,7 @@ fn modeled_variants_carry_no_without_search_mark() {
 }
 
 #[test]
-fn the_note_promises_a_search_for_modeled_games() {
+fn modeled_games_keep_the_switch_on_without_the_no_search_note() {
     let mut h = scorpion_selected();
     for variant in [
         Variant::Scorpion(ScorpionRules::Classic),
@@ -429,15 +427,24 @@ fn the_note_promises_a_search_for_modeled_games() {
     ] {
         h.focus_game_variant(variant);
         let text = h.text();
-        assert!(
-            text.contains(t("menu.winnable.on_hint").as_ref()),
-            "{variant:?} focused: the note promises the search\n{text}"
-        );
+        assert!(text.contains(&on()), "{variant:?} focused\n{text}");
         assert!(
             !text.contains(t("menu.winnable.no_search_hint").as_ref()),
             "{variant:?} focused: the note does not warn about no search\n{text}"
         );
     }
+}
+
+#[test]
+fn a_game_without_search_shows_the_no_search_note_only_while_winnable_only_is_on() {
+    let note = t("menu.winnable.no_search_hint").into_owned();
+    let variant = Variant::BelleLucie;
+    let mut on = scorpion_selected();
+    on.focus_game_variant(variant);
+    assert!(on.text().contains(&note), "{}", on.text());
+    let mut off = select();
+    off.focus_game_variant(variant);
+    assert!(!off.text().contains(&note), "{}", off.text());
 }
 
 #[test]
@@ -451,6 +458,20 @@ fn the_no_search_note_fits_at_100_by_30_in_every_locale() {
         );
     }
     set_locale(Locale::EnUs);
+}
+
+#[test]
+fn a_focused_switch_keeps_the_no_search_note_of_the_last_focused_game() {
+    let note = t("menu.winnable.no_search_hint").into_owned();
+    let mut h = scorpion_selected();
+    h.focus_game_variant(Variant::BelleLucie);
+    assert!(h.text().contains(&note), "{}", h.text());
+    h.press(KeyCode::Tab);
+    assert!(h.text().contains(&note), "{}", h.text());
+    h.press(KeyCode::Tab);
+    assert!(h.text().contains(&note), "{}", h.text());
+    h.press(KeyCode::Tab);
+    assert!(h.text().contains(&note), "{}", h.text());
 }
 
 #[test]
@@ -470,20 +491,25 @@ fn moving_focus_between_scorpion_and_klondike_moves_no_chrome_row() {
 }
 
 #[test]
-fn a_focused_switch_keeps_the_note_of_the_last_game() {
+fn a_focused_switch_shows_its_key_line() {
     let mut h = scorpion_selected();
     h.focus_game_variant(Variant::Scorpion(ScorpionRules::Classic));
     h.press(KeyCode::Tab);
     let text = h.text();
-    assert!(text.contains(t("menu.winnable.on_hint").as_ref()), "{text}");
+    assert!(text.contains("Left/Right: Change"), "{text}");
+    assert!(text.contains("Enter: On/Off"), "{text}");
 }
 
 #[test]
-fn a_family_heading_shows_the_general_note() {
+fn a_family_heading_shows_the_fold_hint() {
     let mut h = scorpion_selected();
     h.focus_game_variant(Variant::Scorpion(ScorpionRules::Classic));
     h.press(KeyCode::Up);
     assert_eq!(h.app.game_select_focused_variant(), None, "the heading");
     let text = h.text();
-    assert!(text.contains(t("menu.winnable.on_hint").as_ref()), "{text}");
+    assert!(text.contains(t("menu.heading_hint").as_ref()), "{text}");
+    assert!(
+        !text.contains(t("menu.winnable.no_search_hint").as_ref()),
+        "{text}"
+    );
 }

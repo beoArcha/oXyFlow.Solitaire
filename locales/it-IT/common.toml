@@ -10,7 +10,6 @@ quit = "Esci"
 
 [select]
 title = "Scegli una partita"
-undo_hint = "{key} o un clic attiva o disattiva l'annullo per la prossima partita"
 slow_search = "{variant}  (la ricerca può richiedere tempo)"
 no_search = "{variant}  (nessuna ricerca di partite vincibili)"
 

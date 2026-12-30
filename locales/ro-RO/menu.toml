@@ -108,9 +108,6 @@ monte_carlo = "Familia Monte Carlo"
 label = "Caută"
 
 [winnable]
-on_hint = "Pornit: un joc nou caută o mână dovedită câștigabilă; o sămânță introdusă se împarte cum este"
-off_hint = "Oprit: un joc nou împarte orice mână, câștigabilă sau nu"
-options_hint = "Pornit: un joc nou caută o mână dovedită câștigabilă, și cu reguli schimbate (Setări)"
 no_search_hint = "Pornit, dar acest joc nu are căutare: poate apărea orice mână"
 
 [low_vision]

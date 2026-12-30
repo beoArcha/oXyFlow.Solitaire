@@ -74,8 +74,6 @@ pub struct Glyphs {
     pub star: &'static str,
     /// Mark of a game in the favourites.
     pub favourite: &'static str,
-    /// Mark of a game that is not in the favourites.
-    pub not_favourite: &'static str,
     /// Sign of an achievement that has not been earned yet.
     pub achievement_unearned: &'static str,
     /// The listen button of a silent sample, inside its brackets.
@@ -117,7 +115,6 @@ const UNICODE: Glyphs = Glyphs {
     title_separator: "·",
     star: "*",
     favourite: "♥",
-    not_favourite: "·",
     achievement_unearned: "·",
     listen_play: "♪",
     listen_stop: "■",
@@ -158,7 +155,6 @@ const ASCII: Glyphs = Glyphs {
     title_separator: "-",
     star: "*",
     favourite: "!",
-    not_favourite: ".",
     achievement_unearned: "-",
     listen_play: "p",
     listen_stop: "#",

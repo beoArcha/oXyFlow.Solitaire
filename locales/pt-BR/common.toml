@@ -10,7 +10,6 @@ quit = "Sair"
 
 [select]
 title = "Selecione um jogo"
-undo_hint = "{key} ou clique ativa ou desativa o desfazer no próximo jogo"
 slow_search = "{variant}  (a busca pode demorar)"
 no_search = "{variant}  (sem busca de partidas vencíveis)"
 

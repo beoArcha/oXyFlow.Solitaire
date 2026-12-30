@@ -10,7 +10,6 @@ quit = "Ieșire"
 
 [select]
 title = "Alege un joc"
-undo_hint = "{key} sau un clic activează ori dezactivează anularea pentru jocul următor"
 slow_search = "{variant}  (căutarea poate dura mult)"
 no_search = "{variant}  (fără căutare de mâini câștigabile)"
 

@@ -9,7 +9,6 @@ use crate::i18n::t;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
 use crate::widgets::controls::keys::keyed;
-use crate::widgets::focus::marked_text;
 
 fn label_of(variant: Variant) -> String {
     t(&variant_label_key(variant)).into_owned()
@@ -40,15 +39,7 @@ fn shown(h: &mut Harness) -> Vec<Variant> {
 }
 
 fn focused_label(h: &mut Harness) -> Option<String> {
-    marked_text(&h.lines(), "►").and_then(|text| {
-        text.splitn(3, ' ').nth(2).map(|label| {
-            let trimmed = label.trim();
-            trimmed
-                .strip_suffix(['█', '░', '#', ':'])
-                .map_or(trimmed, str::trim_end)
-                .to_owned()
-        })
-    })
+    h.app.game_select_focused_variant().map(label_of)
 }
 
 #[test]
@@ -221,10 +212,9 @@ fn a_click_on_the_field_opens_the_search_and_a_click_on_a_match_starts_it() {
     assert!(h.text().contains(&t("menu.footer.clear").into_owned()));
     let target = Variant::ALL[Variant::ALL.len() - 1];
     type_text(&mut h, &label_of(target));
-    let (column, row) = h
-        .find(&format!("·   {}", label_of(target)))
-        .unwrap_or_default();
-    h.click(column + 4, row);
+    let needle = format!(" {} ", label_of(target));
+    let (column, row) = h.find(&needle).unwrap_or_default();
+    h.click(column + 1, row);
     assert_eq!(h.app.screen(), Screen::Board);
     assert_eq!(h.app.board().session().map(|s| s.variant()), Some(target));
 }
@@ -235,10 +225,9 @@ fn a_favourite_set_by_click_inside_a_search_keeps_the_filter_and_the_focus() {
     h.type_char('/');
     let target = Variant::ALL[Variant::ALL.len() - 1];
     type_text(&mut h, &label_of(target));
-    let (column, row) = h
-        .find(&format!("·   {}", label_of(target)))
-        .unwrap_or_default();
-    h.click(column + 2, row);
+    let needle = format!(" {} ", label_of(target));
+    let (column, row) = h.find(&needle).unwrap_or_default();
+    h.click(column.saturating_sub(1), row);
     assert_eq!(h.app.screen(), Screen::GameSelect);
     assert_eq!(h.app.settings().favourites, vec![target]);
     assert_eq!(shown(&mut h), vec![target]);
@@ -392,10 +381,9 @@ fn starting_a_game_by_mouse_from_search_empties_and_closes_search() {
     let target = Variant::ALL[Variant::ALL.len() - 1];
     h.type_char('/');
     type_text(&mut h, &label_of(target));
-    let (column, row) = h
-        .find(&format!("·   {}", label_of(target)))
-        .unwrap_or_default();
-    h.click(column + 4, row);
+    let needle = format!(" {} ", label_of(target));
+    let (column, row) = h.find(&needle).unwrap_or_default();
+    h.click(column + 1, row);
     assert_eq!(h.app.screen(), Screen::Board);
     h.app.apply(Effect::Goto(Screen::GameSelect));
     assert!(h.text().contains(&closed_search_field()), "{}", h.text());

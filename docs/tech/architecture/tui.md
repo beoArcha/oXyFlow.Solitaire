@@ -892,8 +892,8 @@ refuses `BoardCommand::Undo` and `BoardCommand::Redo` (status `board.status.undo
 them out of the `Do:` row and the guide panel and adds a "No undo" badge to the game information.
 `Settings::undo_allowed` is the last
 choice; the game selection (also the first step of "New game from seed", and of `--seed`) shows the undo switch
-`u: Undo  [On]  Off` or `u: Undo   On  [Off]` (chosen answer bracketed; the key and `menu.undo_label` in the form of rule 15,
-without the key while the search field takes the letters),
+`u: Undo  ● On    Off` or `u: Undo    On  ● Off` (chosen answer marked by `Glyphs::selected`, not bracketed; the key and
+`menu.undo_label` in the form of rule 15, without the key while the search field takes the letters),
 switched by `GameSelectCommand::ToggleUndo` (`u`), the editing keys, a click on an answer (which sets it) or a click
 on the label (which flips it), through `Effect::Apply`. A new game from the board keeps
 the mode of the running game; "Play again" in the statistics replays the row's own mode.
@@ -902,10 +902,10 @@ its catalog (`Deps::catalog`, handed in as `Catalog::STANDARD`, which holds `Gam
 (`game_ui.rs::family_title_key(family)` names the heading, `family_ui(family).popular`
 marks the star), the favourites group first; a favourite appears only
 there. A folded or unfolded group is a `GameGroup` — `Favourites` or `Family(GameFamily)` — saved as `favourites` or
-the `GameFamily::key()` of the family, so the saved settings of an older version read back unchanged. A star (`Glyphs::star`, `*` in ASCII) marks the popular games (`family_ui(family).popular`, exhaustive on `GameFamily`). `Settings::favourites` (a list of
+the `GameFamily::key()` of the family, so the saved settings of an older version read back unchanged. A star (`Glyphs::star`, `*` in ASCII) marks the popular games (`family_ui(family).popular`, exhaustive on `GameFamily`), a favourite carries `Glyphs::favourite`, and no other game carries a mark. `Settings::favourites` (a list of
 variants, an older value without the field loads as empty) is toggled by `GameSelectCommand::ToggleFavourite` (`f`, or
 `Ctrl+F` while typing in the search) or a click on the
-marks, through `Effect::Apply`. Headings also take the focus and carry `[-]` (open) or `[+]` (folded, with the game
+marks, through `Effect::Apply`. The undo and winnable switches show the chosen answer with `Glyphs::selected` (`● On`, `* On` in ASCII); one muted line under them is always reserved and shows `menu.winnable.no_search_hint` only while `winnable_only` is on and the focused game has no search for the current options (a focused switch keeps the note of the last focused game; a heading shows none). A free row stands between the search field with its legend and the first family, every row is padded so the focus bar spans the list, and the list stays one column on large windows. Headings also take the focus and carry `[-]` (open) or `[+]` (folded, with the game
 count) in both Unicode and ASCII modes; Enter, Space or a click on a heading, and Left/Right on a heading or any
 variant of it, fold and unfold the group (`Settings::folded_families`; a family
 that is not in it is open). `/` or a click on the field opens a search that filters by variant name while typing
@@ -969,9 +969,9 @@ check of O-115) show one `SolverWorkWidget` (`widgets/solver_work.rs`): a sign b
 turning with the tick (`▲ ► ▼ ◄`, ASCII `| / - \`) and still with reduced motion (`●`, ASCII `*`). After
 `STOP_HINT_AFTER` (1 s) the line adds the seconds worked and how to stop: `Esc` in the search dialog, elsewhere the stop
 key `t` of the key table or a click on the line; stopping works at any time and starts nothing in its place.
-`Settings::winnable_only` is the option `w: Winnable deals only  [On]  Off` / `…  On  [Off]` of the game selection
+`Settings::winnable_only` is the option `w: Winnable deals only  ● On    Off` / `w: Winnable deals only    On  ● Off` of the game selection
 and the `Winnable deals only` row of Settings `Rules` — one label key (`settings.row.winnable_only`) and one pair of
-state words (`settings.value.on`/`off`) for both screens, the chosen answer bracketed so the state reads by shape
+state words (`settings.value.on`/`off`) for both screens, the chosen answer marked by `Glyphs::selected` so the state reads by shape
 (focus ring: list, undo switch, this switch; a click on an answer sets it, a click on the label flips it), remembered
 through `Effect::Apply`. *Search:* a new game whose
 seed is `None` (`Effect::Start`, from the selection or from the board's "new game") with the option on starts a

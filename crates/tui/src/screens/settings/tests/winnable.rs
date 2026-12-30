@@ -12,17 +12,18 @@ use crate::widgets::controls::keys::keyed;
 fn switch_line(on: bool) -> String {
     let on_word = t("settings.value.on").into_owned();
     let off_word = t("settings.value.off").into_owned();
+    let mark = crate::glyphs::Glyphs::new(crate::settings::GlyphMode::Unicode).selected;
     let (on_shown, off_shown) = if on {
-        (format!("[{on_word}]"), format!(" {off_word} "))
+        (format!("{mark} {on_word}"), format!("  {off_word}"))
     } else {
-        (format!(" {on_word} "), format!("[{off_word}]"))
+        (format!("  {on_word}"), format!("{mark} {off_word}"))
     };
     let label = keyed(
         GameSelectCommand::ToggleWinnable,
         &t("settings.row.winnable_only"),
     );
     format!("{label}  {on_shown}  {off_shown}")
-        .trim()
+        .trim_end()
         .to_owned()
 }
 

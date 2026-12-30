@@ -10,7 +10,6 @@ quit = "Quit"
 
 [select]
 title = "Choose a game"
-undo_hint = "{key} or a click switches undo on or off for the next game"
 slow_search = "{variant}  (the search can take long)"
 no_search = "{variant}  (no search for winnable deals)"
 

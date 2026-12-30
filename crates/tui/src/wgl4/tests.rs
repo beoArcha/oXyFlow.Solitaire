@@ -91,7 +91,6 @@ fn every_unicode_glyph_field_is_wgl4() {
         ("title_separator", glyphs.title_separator),
         ("star", glyphs.star),
         ("favourite", glyphs.favourite),
-        ("not_favourite", glyphs.not_favourite),
         ("achievement_unearned", glyphs.achievement_unearned),
     ] {
         for ch in symbol.chars() {

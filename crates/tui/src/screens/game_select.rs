@@ -47,19 +47,19 @@ const SEARCH_ROWS: u16 = 1;
 const LEGEND_ROWS: u16 = 1;
 const HINT_ROWS: u16 = 1;
 const TOGGLE_ROWS: u16 = 1;
-const TOGGLE_HINT_ROWS: u16 = 1;
+const NOTE_ROWS: u16 = 1;
 const FOOTER_ROWS: u16 = 1;
 
-/// The rows of the screen that are not the list: title, gap, search, legend, gap, hint, gap, two
-/// toggles, two toggle hints and the footer.
+/// The rows of the screen that are not the list: title, search, legend, the gaps, the hint under
+/// the list, the two toggles, the note under them and the footer.
 const CHROME_ROWS: u16 = TITLE_ROWS
     + SEARCH_ROWS
     + LEGEND_ROWS
     + HINT_ROWS
     + 2 * TOGGLE_ROWS
-    + 2 * TOGGLE_HINT_ROWS
+    + NOTE_ROWS
     + FOOTER_ROWS
-    + 3 * GAP_ROWS;
+    + 4 * GAP_ROWS;
 
 /// Rows of the menu sounds that are not list rows: the undo and the winnable toggle have no row of
 /// their own.
@@ -129,16 +129,27 @@ pub(crate) struct DevGameSelect {
 
 #[cfg(test)]
 pub(super) fn expected_switch_line(label_key: &str, key: &str, chosen_on: bool) -> String {
+    let mark = crate::glyphs::Glyphs::new(crate::settings::GlyphMode::Unicode).selected;
+    expected_switch_line_mark(label_key, key, chosen_on, mark)
+}
+
+#[cfg(test)]
+pub(super) fn expected_switch_line_mark(
+    label_key: &str,
+    key: &str,
+    chosen_on: bool,
+    mark: &str,
+) -> String {
     let on_word = t(VALUE_ON_KEY).into_owned();
     let off_word = t(VALUE_OFF_KEY).into_owned();
     let (on_shown, off_shown) = if chosen_on {
-        (format!("[{on_word}]"), format!(" {off_word} "))
+        (format!("{mark} {on_word}"), format!("  {off_word}"))
     } else {
-        (format!(" {on_word} "), format!("[{off_word}]"))
+        (format!("  {on_word}"), format!("{mark} {off_word}"))
     };
     let label = crate::widgets::controls::keys::labelled(key, &t(label_key));
     format!("{label}  {on_shown}  {off_shown}")
-        .trim()
+        .trim_end()
         .to_owned()
 }
 

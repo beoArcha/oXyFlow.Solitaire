@@ -10,7 +10,6 @@ quit = "Ukončit"
 
 [select]
 title = "Vyberte hru"
-undo_hint = "{key} nebo kliknutí zapíná či vypíná vracení tahů pro příští hru"
 slow_search = "{variant}  (hledání může trvat dlouho)"
 no_search = "{variant}  (vyhratelná rozdání se nehledají)"
 

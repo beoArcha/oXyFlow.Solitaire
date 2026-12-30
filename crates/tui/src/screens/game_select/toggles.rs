@@ -1,20 +1,15 @@
-//! The two switches under the variants list and the hints that explain them. Each switch shows both
-//! answers; the chosen one is bracketed, so the state reads by shape in both glyph modes too.
+//! The two switches under the variants list. Each shows the mark of the chosen answer before its
+//! word, so the state reads by shape and the words do not look like buttons.
 
-use oxysol_core::solver::has_model;
-use oxysol_core::{GameOptions, Variant};
 use ratatui::Frame;
-use ratatui::layout::{Alignment, Rect};
-use ratatui::style::Style;
+use ratatui::layout::Rect;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::Paragraph;
 
 use crate::action::GameSelectCommand;
-use crate::i18n::{t, tf};
-use crate::input::primary_key;
+use crate::i18n::t;
 use crate::mouse::contains;
 use crate::settings::{Settings, VALUE_OFF_KEY, VALUE_ON_KEY};
-use crate::solver::solver_covers;
 use crate::text::columns_of as width_of;
 use crate::theme::Token;
 use crate::view::ViewCtx;
@@ -80,15 +75,16 @@ fn draw_switch(frame: &mut Frame, area: Rect, switch: Switch, ctx: &ViewCtx<'_>)
     let head = format!("{lead}{label}  ");
     let on_word = t(VALUE_ON_KEY).into_owned();
     let off_word = t(VALUE_OFF_KEY).into_owned();
+    let mark = ctx.glyphs.selected;
     let on_text = if switch.on {
-        format!("[{on_word}]")
+        format!("{mark} {on_word}")
     } else {
-        format!(" {on_word} ")
+        format!("  {on_word}")
     };
     let off_text = if switch.on {
-        format!(" {off_word} ")
+        format!("  {off_word}")
     } else {
-        format!("[{off_word}]")
+        format!("{mark} {off_word}")
     };
     let gap = "  ";
     let style = match switch.highlight {
@@ -168,54 +164,6 @@ pub(super) fn draw_winnable(
         },
         ctx,
     )
-}
-
-/// The hint under the winnable toggle, of the focused game.
-fn winnable_hint(on: bool, focused: Option<Variant>, options: GameOptions) -> String {
-    let key = match (on, focused) {
-        (false, _) => "menu.winnable.off_hint",
-        (true, None) => "menu.winnable.on_hint",
-        (true, Some(variant)) if solver_covers(variant, options) => "menu.winnable.on_hint",
-        (true, Some(variant)) if has_model(variant) => "menu.winnable.options_hint",
-        (true, Some(_)) => "menu.winnable.no_search_hint",
-    };
-    t(key).into_owned()
-}
-
-/// Draws the line under each switch that has an `area` for it. The one of the undo switch names its key,
-/// so it has none while that key is text or a window has the keys.
-pub(super) fn draw_hints(
-    frame: &mut Frame,
-    undo_area: Option<Rect>,
-    winnable_area: Option<Rect>,
-    focused: Option<Variant>,
-    ctx: &ViewCtx<'_>,
-) {
-    let muted = ctx.theme.style(Token::TextMuted, Token::Background);
-    if let Some(area) = undo_area {
-        let key = primary_key(GameSelectCommand::ToggleUndo).unwrap_or_default();
-        let undo = tf("common.select.undo_hint", &[("key", &key)]);
-        draw_centered(frame, area, undo, muted);
-    }
-    if let Some(area) = winnable_area {
-        draw_centered(
-            frame,
-            area,
-            winnable_hint(
-                ctx.settings.winnable_only,
-                focused,
-                ctx.settings.game_options,
-            ),
-            muted,
-        );
-    }
-}
-
-fn draw_centered(frame: &mut Frame, area: Rect, text: String, style: Style) {
-    frame.render_widget(
-        Paragraph::new(Line::styled(text, style)).alignment(Alignment::Center),
-        area,
-    );
 }
 
 impl GameSelect {

@@ -10,7 +10,6 @@ quit = "終了"
 
 [select]
 title = "ゲームを選択"
-undo_hint = "{key}またはクリックで次のゲームの「元に戻す」を切り替えます"
 slow_search = "{variant}  (検索に時間がかかる場合があります)"
 no_search = "{variant}  (勝てるディール検索なし)"
 

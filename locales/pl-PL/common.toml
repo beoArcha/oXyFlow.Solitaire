@@ -10,7 +10,6 @@ quit = "Zakończ"
 
 [select]
 title = "Wybierz grę"
-undo_hint = "{key} lub kliknięcie przełącza cofanie w następnej grze"
 slow_search = "{variant}  (szukanie może długo trwać)"
 no_search = "{variant}  (bez szukania rozdań do wygrania)"
 

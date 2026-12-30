@@ -13,48 +13,48 @@ use crate::support::harness::{Harness, Setup};
 /// Every row of the list: eleven families, their games, and a star before the popular ones.
 const ROWS: [&str; 37] = [
     "[-] Klondike family",
-    "· * Klondike, Draw 1",
-    "· * Klondike, Draw 3",
+    "* Klondike, Draw 1",
+    "* Klondike, Draw 3",
     "[-] Spider family",
-    "· * Spider, 1 suit",
-    "· * Spider, 2 suits",
-    "· * Spider, 4 suits",
+    "* Spider, 1 suit",
+    "* Spider, 2 suits",
+    "* Spider, 4 suits",
     "[-] FreeCell family",
-    "· * FreeCell",
-    "· * Baker's Game",
-    "· * Eight Off",
-    "· * Seahaven Towers",
+    "* FreeCell",
+    "* Baker's Game",
+    "* Eight Off",
+    "* Seahaven Towers",
     "[-] Pyramid family",
-    "· * Pyramid, Relaxed",
-    "· * Pyramid, Classic",
+    "* Pyramid, Relaxed",
+    "* Pyramid, Classic",
     "[-] Yukon family",
-    "· Yukon",
-    "· Russian Solitaire",
-    "· Alaska",
-    "· Moosehide",
-    "· Australian Patience",
+    "Yukon",
+    "Russian Solitaire",
+    "Alaska",
+    "Moosehide",
+    "Australian Patience",
     "[-] Scorpion family",
-    "· Scorpion",
-    "· Wasp",
-    "· Three Blind Mice",
+    "Scorpion",
+    "Wasp",
+    "Three Blind Mice",
     "[-] Golf family",
-    "· Golf",
+    "Golf",
     "[-] TriPeaks family",
-    "· TriPeaks",
+    "TriPeaks",
     "[-] Canfield family",
-    "· Canfield",
+    "Canfield",
     "[-] La Belle Lucie family",
-    "· La Belle Lucie",
+    "La Belle Lucie",
     "[-] Monte Carlo family",
-    "· Monte Carlo",
-    "· Monte Carlo Thirteens",
-    "· Nestor",
+    "Monte Carlo",
+    "Monte Carlo Thirteens",
+    "Nestor",
 ];
 
-const UNDO_ON: &str = "u: Undo [On] Off";
-const UNDO_OFF: &str = "u: Undo On [Off]";
-const WINNABLE_ON: &str = "w: Winnable deals only [On] Off";
-const WINNABLE_OFF: &str = "w: Winnable deals only On [Off]";
+const UNDO_ON: &str = "u: Undo ● On Off";
+const UNDO_OFF: &str = "u: Undo On ● Off";
+const WINNABLE_ON: &str = "w: Winnable deals only ● On Off";
+const WINNABLE_OFF: &str = "w: Winnable deals only On ● Off";
 
 const KLONDIKE_FAMILY: GameGroup = GameGroup::Family(GameFamily::Klondike);
 
@@ -101,9 +101,9 @@ fn shown_rows(h: &mut Harness) -> Vec<String> {
         .iter()
         .map(|line| plain(&line.replace('►', " ")))
         .filter(|line| {
-            ["[-] ", "[+] ", "· "]
-                .iter()
-                .any(|mark| line.starts_with(mark))
+            line.starts_with("[-] ")
+                || line.starts_with("[+] ")
+                || ROWS[1..].contains(&line.as_str())
         })
         .collect()
 }
@@ -244,7 +244,7 @@ fn j_gsl_03_a_favorite_moves_to_its_own_group_and_back() {
                 h.type_char('f');
             }
         };
-        toggle(&mut h, "· * Spider, 2 suits");
+        toggle(&mut h, "* Spider, 2 suits");
         assert_eq!(h.screen(), Screen::GameSelect);
         assert_eq!(h.saved_settings().favourites, [two_suits]);
         let starred = ["[-] Favorites", "♥ * Spider, 2 suits"];

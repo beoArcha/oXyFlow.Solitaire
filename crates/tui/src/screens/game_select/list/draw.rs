@@ -2,7 +2,7 @@ use oxysol_core::Variant;
 use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::Modifier;
-use ratatui::text::Line;
+use ratatui::text::{Line, Span};
 use ratatui::widgets::Paragraph;
 
 use super::super::rows::{Row, heading_text};
@@ -40,6 +40,11 @@ pub(super) fn block_width(content: &Content<'_>) -> u16 {
     u16::try_from(widest + BAR_RESERVE_COLUMNS).unwrap_or(u16::MAX)
 }
 
+fn filled(text: String, width: u16, style: ratatui::style::Style) -> Line<'static> {
+    let filler = " ".repeat(usize::from(width).saturating_sub(text_width(&text)));
+    Line::from(vec![Span::styled(text, style), Span::styled(filler, style)])
+}
+
 pub(super) fn draw_heading(
     frame: &mut Frame,
     line: Rect,
@@ -69,7 +74,7 @@ pub(super) fn draw_heading(
         marker(ctx, is_focus && highlight != Highlight::Off),
         heading_text(*heading, *folded, *count)
     );
-    frame.render_widget(Paragraph::new(Line::styled(text, style)), line);
+    frame.render_widget(Paragraph::new(filled(text, line.width, style)), line);
 }
 
 pub(super) fn draw_item(
@@ -92,7 +97,7 @@ pub(super) fn draw_item(
     let favourite = if content.favourites.contains(&variant) {
         ctx.glyphs.favourite
     } else {
-        ctx.glyphs.not_favourite
+        " "
     };
     let star = if family_ui(variant.family()).popular {
         ctx.glyphs.star
@@ -104,5 +109,5 @@ pub(super) fn draw_item(
         marker(ctx, focused),
         (content.label_of)(variant)
     );
-    frame.render_widget(Paragraph::new(Line::styled(text, style)), line);
+    frame.render_widget(Paragraph::new(filled(text, line.width, style)), line);
 }

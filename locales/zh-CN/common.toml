@@ -10,7 +10,6 @@ quit = "退出"
 
 [select]
 title = "选择游戏"
-undo_hint = "{key} 或点击可开启或关闭下一局的撤销"
 slow_search = "{variant}  (搜索可能较慢)"
 no_search = "{variant}  (不搜索可解牌局)"
 
