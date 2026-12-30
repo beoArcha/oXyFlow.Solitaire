@@ -421,6 +421,9 @@ jobs:
     if: ${{ !cancelled() && inputs.dry_run != true && needs.tag.result == 'success' && needs.publish.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
     permissions:
       pages: write
       id-token: write
@@ -450,7 +453,10 @@ jobs:
         run: node docs/site/check-links.js --html docs/site/book
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: docs/site/book
       - name: Deploy to GitHub Pages
         id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.0
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
