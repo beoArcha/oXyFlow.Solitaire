@@ -127,12 +127,10 @@ fn j_ovl_02_the_moves_that_can_be_made_come_first() {
         .lines()
         .iter()
         .filter(|line| line.contains(" ║ "))
-        .filter_map(
-            |line| match (line.contains("  • "), line.contains("  × ")) {
-                (false, false) => line.contains("► • ").then_some(true),
-                (active, _) => Some(active),
-            },
-        )
+        .filter_map(|line| match (line.contains("• "), line.contains("× ")) {
+            (false, false) => line.contains("► ").then_some(true),
+            (active, _) => Some(active),
+        })
         .collect();
     assert_eq!(rows.len(), 17);
     assert!(
@@ -140,12 +138,12 @@ fn j_ovl_02_the_moves_that_can_be_made_come_first() {
         "{rows:?}"
     );
     for (key, row) in [
-        (KeyCode::Down, "► • Hint"),
-        (KeyCode::Tab, "► • Winnable?"),
-        (KeyCode::Up, "► • Hint"),
-        (KeyCode::Up, "► • Turn stock"),
+        (KeyCode::Down, "► Hint"),
+        (KeyCode::Tab, "► Winnable?"),
+        (KeyCode::Up, "► Hint"),
+        (KeyCode::Up, "► Turn stock"),
         (KeyCode::Up, "► v/Esc: Close ◄"),
-        (KeyCode::Tab, "► • Turn stock"),
+        (KeyCode::Tab, "► Turn stock"),
     ] {
         h.press(key);
         assert_shown(&mut h, row);
@@ -154,7 +152,7 @@ fn j_ovl_02_the_moves_that_can_be_made_come_first() {
 
 #[test]
 fn j_ovl_02_a_move_is_made_and_the_list_follows() {
-    let runs: [fn(&mut Harness); 2] = [|h| h.press(KeyCode::Enter), |h| h.click_on("• Turn stock")];
+    let runs: [fn(&mut Harness); 2] = [|h| h.press(KeyCode::Enter), |h| h.click_on("► Turn stock")];
     for run in runs {
         let folder = folder();
         let mut h = klondike(&folder);
@@ -174,7 +172,7 @@ fn j_ovl_02_a_move_that_cannot_be_made_is_refused_with_its_reason() {
         [
             |h| {
                 h.press_until(KeyCode::Down, |h| {
-                    h.text().contains("► × Undo: Nothing to undo")
+                    h.text().contains("► Undo: Nothing to undo")
                 });
             },
             |h| h.press(KeyCode::Enter),
@@ -200,7 +198,7 @@ fn j_ovl_02_a_move_that_cannot_be_made_is_refused_with_its_reason() {
         run(&mut h);
         assert_eq!(h.cues_since(mark), [SoundCue::MenuUnavailable]);
         assert!(matches!(h.modal(), Some(Modal::Moves(_))));
-        assert_shown(&mut h, "► × Undo: Nothing to undo");
+        assert_shown(&mut h, "► Undo: Nothing to undo");
         assert_eq!(moves(&h), 0);
     }
 }

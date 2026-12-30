@@ -52,7 +52,7 @@ impl MovesWindow {
     }
 
     fn rows(&self) -> u16 {
-        u16::try_from(self.entries.len() + 1).unwrap_or(u16::MAX)
+        u16::try_from(self.entries.len() + 2).unwrap_or(u16::MAX)
     }
 
     fn ring_len(&self) -> usize {
@@ -80,9 +80,9 @@ fn buttons(state: &MovesWindow) -> Vec<Button> {
 
 /// Columns around the text inside the box: one border and one margin on each side.
 const TEXT_FRAME_COLUMNS: u16 = dialog::BORDER_COLUMNS + 2;
-/// Columns of an entry besides its text and its key: the marker, the sign, a blank after each and
-/// the least gap in front of the key.
-const ENTRY_CHROME_COLUMNS: u16 = 5;
+/// Columns of an entry besides its text and its key: the single sign, a blank after it and the
+/// least gap in front of the key.
+const ENTRY_CHROME_COLUMNS: u16 = 3;
 
 /// The keys that work on the element at `focus`. An entry that cannot run now leaves out Enter.
 fn key_line(state: &MovesWindow, focus: usize) -> KeyLine {
@@ -118,7 +118,12 @@ pub fn geometry_for(area: Rect, state: &MovesWindow, size: InterfaceSize) -> Geo
 }
 
 fn split(body: Rect) -> (Rect, Rect) {
-    let [text, footer] = Layout::vertical([Constraint::Fill(1), Constraint::Length(1)]).areas(body);
+    let [text, _, footer] = Layout::vertical([
+        Constraint::Fill(1),
+        Constraint::Length(1),
+        Constraint::Length(1),
+    ])
+    .areas(body);
     (text, footer)
 }
 
@@ -163,7 +168,7 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &MovesWindow, ctx: &ViewCtx<'_
         let text = row_text(
             &with_reason(entry),
             focused,
-            " ",
+            "",
             usize::from(row.width),
             ctx,
         );

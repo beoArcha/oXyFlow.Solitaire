@@ -21,7 +21,7 @@ use crate::widgets::focus::marker;
 
 /// Columns a continuation row of a label or reason is indented under the text.
 fn indent(ctx: &ViewCtx<'_>) -> usize {
-    text_width(marker(ctx, false)) + 2
+    text_width(marker(ctx, true)) + 1
 }
 
 fn reason_lines(reason: &str, width: usize, ctx: &ViewCtx<'_>) -> Vec<String> {
