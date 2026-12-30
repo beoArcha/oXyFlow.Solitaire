@@ -126,7 +126,7 @@
     "mac": {
       "name": "Mac",
       "for": "Cip Apple: M1 sau mai nou",
-      "install_text": "Adaugă jocul pe Macul tău. Îl pornești scriind un singur cuvânt în aplicația Terminal; nu are o pictogramă între aplicațiile tale.",
+      "install_text": "Adaugă oXySol în folderul Aplicații, de unde deschide jocul în Terminal. Poți tasta și <code>oxysol</code> în Terminal.",
       "portable_text": "Dezarhivează folderul și dă dublu clic pe joc. Totul rămâne în acel folder.",
       "files_install": [
         "Descarcă instalatorul"
@@ -149,7 +149,7 @@
         "Dă din nou dublu clic pe <b>oxysol</b>. Se deschide într-o fereastră Terminal; fă acea fereastră cât mai mare."
       ],
       "update": "Descarcă noul instalator și rulează-l. Jocurile, statisticile și setările tale se păstrează. Fără instalare: dezarhivează folderul nou, apoi copiază în el folderul <b>data</b> din cel vechi.",
-      "remove": "Deschide Terminal, scrie <code>sudo rm -r /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf /Library/Fonts/oXySolSymbols-Regular.ttf</code>, apasă <kbd>Enter</kbd> și introdu parola. Jocurile salvate rămân în <code>~/Library/Application Support/oXyFlow.oXySol</code>. Fără instalare: șterge folderul jocului."
+      "remove": "Deschide Terminal, scrie <code>sudo rm -r /Applications/oXySol.app /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf /Library/Fonts/oXySolSymbols-Regular.ttf</code>, apasă <kbd>Enter</kbd> și introdu parola. Jocurile salvate rămân în <code>~/Library/Application Support/oXyFlow.oXySol</code>. Fără instalare: șterge folderul jocului."
     },
     "linux": {
       "name": "Linux",

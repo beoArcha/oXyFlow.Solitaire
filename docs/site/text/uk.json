@@ -126,7 +126,7 @@
     "mac": {
       "name": "Mac",
       "for": "Процесор Apple: M1 або новіший",
-      "install_text": "Додає гру на Mac. Запускають її, ввівши одне слово в програмі «Термінал»; значка серед програм немає.",
+      "install_text": "Додає oXySol до папки «Програми», звідки гра відкривається в Терміналі. Також можна ввести <code>oxysol</code> у Терміналі.",
       "portable_text": "Розпакуй папку й двічі клацни гру. Усе залишається в цій папці.",
       "files_install": [
         "Завантажити інсталятор"
@@ -149,7 +149,7 @@
         "Знову двічі клацни <b>oxysol</b>. Він відкриється у вікні «Термінал»; зроби його якомога більшим."
       ],
       "update": "Завантаж новий інсталятор і запусти його. Твої ігри, статистика й налаштування збережуться. Без встановлення: розпакуй нову папку й скопіюй до неї папку <b>data</b> зі старої.",
-      "remove": "Відкрий Термінал, введи <code>sudo rm -r /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf /Library/Fonts/oXySolSymbols-Regular.ttf</code>, натисни <kbd>Enter</kbd> і введи пароль. Збережені ігри залишаться в <code>~/Library/Application Support/oXyFlow.oXySol</code>. Без встановлення: видали папку з грою."
+      "remove": "Відкрий Термінал, введи <code>sudo rm -r /Applications/oXySol.app /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf /Library/Fonts/oXySolSymbols-Regular.ttf</code>, натисни <kbd>Enter</kbd> і введи пароль. Збережені ігри залишаться в <code>~/Library/Application Support/oXyFlow.oXySol</code>. Без встановлення: видали папку з грою."
     },
     "linux": {
       "name": "Linux",

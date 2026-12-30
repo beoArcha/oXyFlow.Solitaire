@@ -126,7 +126,7 @@
     "mac": {
       "name": "Mac",
       "for": "Appleチップ: M1以降",
-      "install_text": "Macにゲームを追加します。ターミナルアプリで1語入力して起動します。アプリの中にアイコンはありません。",
+      "install_text": "アプリケーションフォルダに oXySol を追加し、そこからターミナルでゲームを開きます。ターミナルで <code>oxysol</code> と入力することもできます。",
       "portable_text": "フォルダを展開してゲームをダブルクリックします。すべてそのフォルダの中に残ります。",
       "files_install": [
         "インストーラーをダウンロード"
@@ -149,7 +149,7 @@
         "もう一度<b>oxysol</b>をダブルクリックします。ターミナルのウィンドウで開きます。そのウィンドウをできるだけ大きくしてください。"
       ],
       "update": "新しいインストーラーをダウンロードして実行します。ゲーム、統計、設定は残ります。インストールなしの場合は、新しいフォルダを展開し、古いフォルダから<b>data</b>フォルダをコピーしてください。",
-      "remove": "ターミナルを開き、<code>sudo rm -r /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf /Library/Fonts/oXySolSymbols-Regular.ttf</code>と入力して<kbd>Enter</kbd>を押し、パスワードを入力します。保存したゲームは<code>~/Library/Application Support/oXyFlow.oXySol</code>に残ります。インストールなしの場合は、ゲームのフォルダを削除してください。"
+      "remove": "ターミナルを開き、<code>sudo rm -r /Applications/oXySol.app /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf /Library/Fonts/oXySolSymbols-Regular.ttf</code>と入力して<kbd>Enter</kbd>を押し、パスワードを入力します。保存したゲームは<code>~/Library/Application Support/oXyFlow.oXySol</code>に残ります。インストールなしの場合は、ゲームのフォルダを削除してください。"
     },
     "linux": {
       "name": "Linux",

@@ -126,7 +126,7 @@
     "mac": {
       "name": "Mac",
       "for": "Chip Apple: M1 atau lebih baru",
-      "install_text": "Menambahkan permainan ke Mac Anda. Anda menjalankannya dengan mengetik satu kata di app Terminal; tidak ada ikon di antara app Anda.",
+      "install_text": "Menambahkan oXySol ke folder Aplikasi, tempat app itu membuka permainan di Terminal. Anda juga bisa mengetik <code>oxysol</code> di Terminal.",
       "portable_text": "Ekstrak foldernya dan klik dua kali permainannya. Semuanya tetap di folder itu.",
       "files_install": [
         "Unduh penginstal"
@@ -149,7 +149,7 @@
         "Klik dua kali <b>oxysol</b> lagi. Permainan terbuka di jendela Terminal; buat jendela itu sebesar mungkin."
       ],
       "update": "Unduh penginstal baru dan jalankan. Permainan, statistik dan pengaturan Anda tetap tersimpan. Tanpa instalasi: ekstrak folder baru, lalu salin folder <b>data</b> dari yang lama ke dalamnya.",
-      "remove": "Buka Terminal, ketik <code>sudo rm -r /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf /Library/Fonts/oXySolSymbols-Regular.ttf</code>, tekan <kbd>Enter</kbd> dan masukkan kata sandi Anda. Permainan tersimpan Anda tetap di <code>~/Library/Application Support/oXyFlow.oXySol</code>. Tanpa instalasi: hapus folder permainannya."
+      "remove": "Buka Terminal, ketik <code>sudo rm -r /Applications/oXySol.app /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf /Library/Fonts/oXySolSymbols-Regular.ttf</code>, tekan <kbd>Enter</kbd> dan masukkan kata sandi Anda. Permainan tersimpan Anda tetap di <code>~/Library/Application Support/oXyFlow.oXySol</code>. Tanpa instalasi: hapus folder permainannya."
     },
     "linux": {
       "name": "Linux",

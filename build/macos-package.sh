@@ -79,9 +79,14 @@ require_tool() {
 }
 
 require_tool cargo "Run build/install.sh --list (or install via https://rustup.rs)"
+require_tool rustc "Run build/install.sh --list (or install via https://rustup.rs)"
 require_tool cargo-about "cargo install cargo-about --version 0.9.3 --locked --features cli"
 require_tool pkgbuild "Install Xcode Command Line Tools: xcode-select --install"
 require_tool productbuild "Install Xcode Command Line Tools: xcode-select --install"
+require_tool otool "Install Xcode Command Line Tools: xcode-select --install"
+require_tool plutil "Built into macOS"
+require_tool sips "Built into macOS"
+require_tool iconutil "Built into macOS"
 if [ "$with_portable" -eq 1 ]; then
     require_tool tar "Install via macOS system tools or Homebrew"
 fi
@@ -140,13 +145,94 @@ while IFS="$tab" read -r src dst; do
 done < "$file_manifest"
 
 payload="$work_dir/payload"
+app_contents="$payload/Applications/oXySol.app/Contents"
 mkdir -p \
+    "$app_contents/MacOS" \
+    "$app_contents/Resources" \
     "$payload/usr/local/bin" \
     "$payload/usr/local/share/doc/oxysol/fonts" \
     "$payload/Library/Fonts"
 
 cp "$stage/oxysol" "$payload/usr/local/bin/oxysol"
 chmod 0755 "$payload/usr/local/bin/oxysol"
+
+# Compiled arm64 Mach-O launcher avoids macOS running a script bundle under Rosetta.
+rustc --edition=2024 -O --target "$target" -o "$app_contents/MacOS/oXySol" packaging/macos/launcher.rs
+cp packaging/macos/launch-oxysol.command "$app_contents/Resources/launch-oxysol.command"
+chmod 0755 "$app_contents/MacOS/oXySol" "$app_contents/Resources/launch-oxysol.command"
+
+macho_min_macos() {
+    otool -l "$1" | awk '
+        $1 == "cmd" { in_build = ($2 == "LC_BUILD_VERSION"); in_min = ($2 == "LC_VERSION_MIN_MACOSX"); is_macos = 0 }
+        in_build && $1 == "platform" { is_macos = ($2 == "MACOS" || $2 == "1") }
+        in_build && is_macos && $1 == "minos" { print $2; found = 1; exit }
+        in_min && $1 == "version" { print $2; found = 1; exit }
+        END { if (!found) exit 1 }
+    '
+}
+
+version_max() {
+    awk -v a="$1" -v b="$2" '
+        BEGIN {
+            na = split(a, pa, ".")
+            nb = split(b, pb, ".")
+            n = (na > nb) ? na : nb
+            for (i = 1; i <= n; i++) {
+                va = (i <= na) ? pa[i] + 0 : 0
+                vb = (i <= nb) ? pb[i] + 0 : 0
+                if (va > vb) { print a; exit }
+                if (vb > va) { print b; exit }
+            }
+            print a
+        }
+    '
+}
+
+game_min_macos=$(macho_min_macos "$stage/oxysol")
+launcher_min_macos=$(macho_min_macos "$app_contents/MacOS/oXySol")
+if [ -z "$game_min_macos" ] || [ -z "$launcher_min_macos" ]; then
+    printf 'Could not determine minimum macOS version from %s or %s\n' "$stage/oxysol" "$app_contents/MacOS/oXySol" >&2
+    exit 1
+fi
+min_macos_version=$(version_max "$game_min_macos" "$launcher_min_macos")
+
+sed \
+    -e "s|\${OXYSOL_VERSION}|$bare_version|g" \
+    -e "s|\${OXYSOL_MIN_MACOS}|$min_macos_version|g" \
+    packaging/macos/Info.plist > "$app_contents/Info.plist"
+chmod 0644 "$app_contents/Info.plist"
+# shellcheck disable=SC2016 # match literal placeholder prefix
+if grep -F '${' "$app_contents/Info.plist"; then
+    printf '%s\n' 'Unexpanded placeholder left in rendered Info.plist' >&2
+    exit 1
+fi
+plutil -lint "$app_contents/Info.plist"
+
+icon_src="assets/icon/generated/oxysol-256.png"
+if [ ! -f "$icon_src" ]; then
+    printf 'Missing icon source: %s\n' "$icon_src" >&2
+    exit 1
+fi
+iconset_dir="$work_dir/oXySol.iconset"
+mkdir -p "$iconset_dir"
+for spec in \
+    "16:icon_16x16.png" \
+    "32:icon_16x16@2x.png" \
+    "32:icon_32x32.png" \
+    "64:icon_32x32@2x.png" \
+    "128:icon_128x128.png" \
+    "256:icon_128x128@2x.png" \
+    "256:icon_256x256.png" \
+    "512:icon_256x256@2x.png" \
+    "512:icon_512x512.png" \
+    "1024:icon_512x512@2x.png"
+do
+    size=${spec%%:*}
+    name=${spec#*:}
+    sips -z "$size" "$size" "$icon_src" --out "$iconset_dir/$name" >/dev/null
+done
+iconutil -c icns "$iconset_dir" -o "$app_contents/Resources/oXySol.icns"
+chmod 0644 "$app_contents/Resources/oXySol.icns"
 cp "$stage/LICENSE" "$payload/usr/local/share/doc/oxysol/LICENSE"
 cp "$stage/README.md" "$payload/usr/local/share/doc/oxysol/README.md"
 cp "$stage/THIRD-PARTY-LICENSES.md" "$payload/usr/local/share/doc/oxysol/THIRD-PARTY-LICENSES.md"
@@ -199,8 +285,10 @@ resources_dir="$work_dir/resources"
 mkdir -p "$pkg_dir" "$resources_dir"
 cp "$stage/LICENSE" "$resources_dir/LICENSE"
 
+plutil -lint packaging/macos/component.plist
 pkgbuild \
     --root "$payload" \
+    --component-plist packaging/macos/component.plist \
     --identifier "$PKG_IDENTIFIER" \
     --version "$bare_version" \
     --install-location "/" \

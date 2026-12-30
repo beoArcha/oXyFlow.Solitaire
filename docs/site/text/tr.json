@@ -126,7 +126,7 @@
     "mac": {
       "name": "Mac",
       "for": "Apple çipi: M1 veya daha yeni",
-      "install_text": "Oyunu Mac'inize ekler. Oyunu Terminal uygulamasında tek bir kelime yazarak başlatırsınız; uygulamalarınız arasında simgesi yoktur.",
+      "install_text": "oXySol'u Uygulamalar klasörünüze ekler ve oyunu oradan Terminal'de açar. Terminal'e <code>oxysol</code> yazarak da başlatabilirsiniz.",
       "portable_text": "Klasörü ayıklayın ve oyuna çift tıklayın. Her şey o klasörde kalır.",
       "files_install": [
         "Kurulum dosyasını indirin"
@@ -149,7 +149,7 @@
         "<b>oxysol</b> dosyasına yeniden çift tıklayın. Bir Terminal penceresinde açılır; o pencereyi olabildiğince büyütün."
       ],
       "update": "Yeni kurulum dosyasını indirin ve çalıştırın. Oyunlarınız, istatistikleriniz ve ayarlarınız korunur. Kurulum olmadan: yeni klasörü ayıklayın, sonra eski klasördeki <b>data</b> klasörünü onun içine kopyalayın.",
-      "remove": "Terminal'i açın, <code>sudo rm -r /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf /Library/Fonts/oXySolSymbols-Regular.ttf</code> yazın, <kbd>Enter</kbd> tuşuna basın ve parolanızı girin. Kayıtlı oyunlarınız <code>~/Library/Application Support/oXyFlow.oXySol</code> içinde kalır. Kurulum olmadan: oyunun klasörünü silin."
+      "remove": "Terminal'i açın, <code>sudo rm -r /Applications/oXySol.app /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf /Library/Fonts/oXySolSymbols-Regular.ttf</code> yazın, <kbd>Enter</kbd> tuşuna basın ve parolanızı girin. Kayıtlı oyunlarınız <code>~/Library/Application Support/oXyFlow.oXySol</code> içinde kalır. Kurulum olmadan: oyunun klasörünü silin."
     },
     "linux": {
       "name": "Linux",
