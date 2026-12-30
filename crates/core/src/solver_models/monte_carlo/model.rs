@@ -8,7 +8,7 @@ use crate::solver_models::recipe::{FromStart, Start};
 use crate::solver_models::search::{
     BestFirstVisited, Hooks, Model, NoMoves, Searched, StepBuf, run_depth_first_table,
 };
-use crate::variant::{MonteCarloRules, Variant};
+use crate::variant::Variant;
 
 impl Model for Position {
     type Step = Step;
@@ -80,12 +80,12 @@ impl Model for Position {
 
 impl FromStart for Position {
     fn from_start(start: &Start<'_>) -> Option<Self> {
-        let Variant::MonteCarlo(MonteCarloRules::Classic) = start.variant else {
+        let Variant::MonteCarlo(rules) = start.variant else {
             return None;
         };
         if !start.options.is_default() {
             return None;
         }
-        Self::from_piles(start.piles)
+        Self::from_piles(rules, start.piles)
     }
 }
