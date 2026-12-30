@@ -89,18 +89,7 @@ impl App {
     /// move on an empty history.
     pub(in crate::app) fn refresh_menu_history(&mut self) {
         let history = self.services.storage.borrow().history();
-        match &history {
-            Ok(_) => self.menu_history_read_failed = false,
-            Err(error) => {
-                if !self.menu_history_read_failed {
-                    tracing::warn!(
-                        error = error as &dyn std::error::Error,
-                        "the game history could not be read"
-                    );
-                    self.menu_history_read_failed = true;
-                }
-            }
-        }
+        self.saves.note_menu_history_read(&history);
         let fresh_seed = match &history {
             Ok(games) if !games.is_empty() => self.services.next_seed(),
             Ok(_) | Err(_) => 0,

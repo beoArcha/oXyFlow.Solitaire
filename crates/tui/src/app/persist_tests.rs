@@ -1,6 +1,6 @@
 use super::*;
 use crate::storage::memory::{HistoryRow, MemoryStorage};
-use crate::storage::{GameId, Outcome};
+use crate::storage::{GameId, Outcome, SavedGame};
 use crate::test_support::{Harness, TRUE_COLOR};
 use crate::widgets::overlay::TextDialog;
 use oxysol_core::{DrawCount, Move, Session, Variant};

@@ -48,7 +48,7 @@ impl App {
 
     fn main_menu_snapshot(&self, menu: &crate::screens::main_menu::MainMenu) -> ScreenData {
         let m = menu.dev_state(
-            self.saved.is_some(),
+            self.saves.has_saved(),
             &self.settings.favourites,
             &self.settings.folded_families,
         );
@@ -67,7 +67,7 @@ impl App {
             tooltip_visible: m.tooltip_visible,
             status_line: m.notice_key.map(|k| t(k).into_owned()),
             last_error: m.error_key.map(|k| t(k).into_owned()),
-            actions: (m.mode == MENU_ITEMS_MODE).then(|| menu_actions(self.saved.is_some())),
+            actions: (m.mode == MENU_ITEMS_MODE).then(|| menu_actions(self.saves.has_saved())),
         }
     }
 

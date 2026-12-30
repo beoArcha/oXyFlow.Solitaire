@@ -110,18 +110,8 @@ impl App {
             saved.glyph_mode = run.stored;
         }
         let save_result = self.services.storage.borrow_mut().save_settings(&saved);
-        let Err(error) = save_result else {
-            self.settings_write_failed = false;
-            return;
-        };
-        if self.settings_write_failed {
-            return;
+        if self.saves.note_settings_write(save_result) {
+            self.push_alert(Modal::alert(super::STORAGE_ERROR_ALERT));
         }
-        self.settings_write_failed = true;
-        tracing::warn!(
-            error = &error as &dyn std::error::Error,
-            "settings could not be saved; they hold for this session"
-        );
-        self.push_alert(Modal::alert(super::STORAGE_ERROR_ALERT));
     }
 }

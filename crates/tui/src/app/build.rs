@@ -7,6 +7,7 @@ use std::rc::Rc;
 
 use super::display::FullScreenState;
 use super::priority::PriorityState;
+use super::saves::Saves;
 use super::screen::Screens;
 use super::seasons::Calendar;
 use super::services::Services;
@@ -100,11 +101,7 @@ impl App {
             locale_baseline: None,
             ascii_run: None,
             settings,
-            saved: None,
-            writes_failed: Vec::new(),
-            assist_written: None,
-            settings_write_failed: false,
-            menu_history_read_failed: false,
+            saves: Saves::default(),
             screen: Screen::MainMenu,
             modal: None,
             pending_alerts: VecDeque::new(),
@@ -129,7 +126,6 @@ impl App {
             pending_events: Vec::new(),
             notices: NoticeQueue::default(),
             latest_achievement: None,
-            game_restarted: false,
             quit: false,
             #[cfg(test)]
             apply_calls: 0,
@@ -213,9 +209,9 @@ impl App {
 
     fn log_startup_summary(&self) {
         tracing::info!(
-            saved_game = self.saved.is_some(),
-            saved_variant = ?self.saved.as_ref().map(|saved| saved.record.variant),
-            saved_moves = self.saved.as_ref().map(|saved| saved.record.cursor),
+            saved_game = self.saves.has_saved(),
+            saved_variant = ?self.saves.saved().map(|saved| saved.record.variant),
+            saved_moves = self.saves.saved().map(|saved| saved.record.cursor),
             audio_status = ?self.services.audio.status(),
             audio_enabled = self.settings.audio.enabled,
             audio_master = self.settings.audio.master,

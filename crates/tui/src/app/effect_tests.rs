@@ -5,6 +5,7 @@ use crate::dialog::DialogRequest;
 use crate::i18n::Locale;
 use crate::input::Input;
 use crate::settings::{ColorMode, GlyphMode};
+use crate::storage::SavedGame;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
 use crate::theme::ThemeId;

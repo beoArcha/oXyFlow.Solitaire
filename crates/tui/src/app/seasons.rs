@@ -122,7 +122,7 @@ impl App {
     /// question that was answered there nor turns a season on that was turned off there. While the
     /// settings cannot be written, what this window knows is newer.
     fn take_over_stored_seasons(&mut self) {
-        if self.settings_write_failed {
+        if self.saves.settings_write_failed() {
             return;
         }
         let stored = self.services.storage.borrow().stored_seasons();

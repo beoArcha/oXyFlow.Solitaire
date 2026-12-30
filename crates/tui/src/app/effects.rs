@@ -64,7 +64,7 @@ impl App {
                 if self.restart_game()
                     && let Some(variant) = self.screens.board.session().map(Session::variant)
                 {
-                    self.game_restarted = true;
+                    self.saves.set_restarted(true);
                     self.emit(AppEvent::GameRestarted { variant });
                 }
             }

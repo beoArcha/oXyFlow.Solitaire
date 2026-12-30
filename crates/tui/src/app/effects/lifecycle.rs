@@ -112,7 +112,7 @@ impl App {
                 moved,
             });
         }
-        self.game_restarted = false;
+        self.saves.set_restarted(false);
         self.drop_best_line();
         self.clear_deal_moves();
         self.drop_winnable();
@@ -159,13 +159,13 @@ impl App {
         {
             return Some((session.variant(), session.moves_made() > 0));
         }
-        self.saved
-            .as_ref()
+        self.saves
+            .saved()
             .map(|saved| (saved.record.variant, saved.record.cursor > 0))
     }
 
     pub(super) fn resume_game(&mut self) {
-        let Some(saved) = self.saved.clone() else {
+        let Some(saved) = self.saves.saved().cloned() else {
             return;
         };
         let moves = move_count(saved.record.cursor);
@@ -193,7 +193,7 @@ impl App {
                 self.drop_winnable();
                 self.screens.board.begin(session, start, self.now);
                 let counters = self.stored_counters(id);
-                self.game_restarted = counters.restarts > 0;
+                self.saves.set_restarted(counters.restarts > 0);
                 self.screens.board.set_assist(counters.assist);
                 if !undo_allowed {
                     self.screens.board.set_restarts(counters.restarts);
