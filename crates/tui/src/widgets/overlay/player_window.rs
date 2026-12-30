@@ -5,6 +5,7 @@
 //! next one in the list starts. The window only asks for sound and settings; the application acts
 //! and reports back through [`PlayerWindow::refresh`].
 
+mod bar;
 mod input;
 mod key_line;
 mod rows;
@@ -25,6 +26,7 @@ use crate::audio::ChannelSettings;
 use crate::effect::Effect;
 use crate::settings::Step;
 use crate::widgets::scrollbar::Metrics;
+use crate::widgets::slider::Slider;
 use crate::widgets::sound_row::SoundRow;
 
 /// Why the game does not choose a piece by itself.
@@ -73,6 +75,7 @@ pub(crate) struct PlayerSound {
 pub(crate) enum PlayerRequest {
     Play(String),
     Stop,
+    Seek(Duration),
     Timbre(Step),
     Sound(ChannelSettings),
 }
@@ -97,12 +100,13 @@ enum Focus {
     List,
     Timbre,
     Sound,
+    Bar,
     Button(usize),
 }
 
 impl Focus {
-    /// The places before the buttons: the list and the two rows.
-    const BEFORE_BUTTONS: usize = 3;
+    /// The places before the buttons: the list and the three rows.
+    const BEFORE_BUTTONS: usize = 4;
     const RING: usize = Self::BEFORE_BUTTONS + PlayerButton::ALL.len();
 
     const fn place(self) -> usize {
@@ -110,6 +114,7 @@ impl Focus {
             Self::List => 0,
             Self::Timbre => 1,
             Self::Sound => 2,
+            Self::Bar => 3,
             Self::Button(index) => Self::BEFORE_BUTTONS + index,
         }
     }
@@ -119,6 +124,7 @@ impl Focus {
             0 => Self::List,
             1 => Self::Timbre,
             2 => Self::Sound,
+            3 => Self::Bar,
             place => Self::Button(place - Self::BEFORE_BUTTONS),
         }
     }
@@ -137,6 +143,7 @@ pub struct PlayerWindow {
     timbre: String,
     sound: ChannelSettings,
     available: bool,
+    progress_bar: Slider,
     sound_row: SoundRow,
     request: Option<PlayerRequest>,
     pub(super) refused: bool,
@@ -152,6 +159,11 @@ impl PlayerWindow {
         sound: PlayerSound,
     ) {
         self.chosen = self.chosen.min(rows.len().saturating_sub(1));
+        if self.playing.as_ref().map(|now| now.id.as_str())
+            != playing.as_ref().map(|now| now.id.as_str())
+        {
+            self.progress_bar.clear_drag();
+        }
         self.rows = rows;
         self.playing = playing;
         self.silence = silence;
@@ -197,7 +209,7 @@ impl PlayerWindow {
     pub(super) fn focus_index(&self) -> usize {
         match self.focus {
             Focus::List => self.chosen,
-            focus @ (Focus::Timbre | Focus::Sound | Focus::Button(_)) => {
+            focus @ (Focus::Bar | Focus::Timbre | Focus::Sound | Focus::Button(_)) => {
                 self.rows.len() + focus.place() - 1
             }
         }
@@ -209,6 +221,7 @@ impl PlayerWindow {
             Focus::List => ("player_piece", Some(self.chosen)),
             Focus::Timbre => ("player_timbre", None),
             Focus::Sound => ("player_sound", None),
+            Focus::Bar => ("player_bar", None),
             Focus::Button(index) => ("player_button", Some(index)),
         }
     }
@@ -298,7 +311,7 @@ impl PlayerWindow {
                 None
             }
             Focus::Button(index) => self.press(index),
-            Focus::Timbre | Focus::Sound => None,
+            Focus::Bar | Focus::Timbre | Focus::Sound => None,
         }
     }
 

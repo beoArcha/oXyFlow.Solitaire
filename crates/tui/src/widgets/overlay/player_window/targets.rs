@@ -2,12 +2,14 @@
 
 use ratatui::layout::Rect;
 
+use super::bar;
 use super::rows::record_sound;
 use super::view::{list_area, row_areas};
 use super::{PlayerButton, PlayerWindow};
 use crate::click_targets::Regions;
 use crate::widgets::overlay::dialog::Geometry;
 use crate::widgets::scrollbar;
+use crate::widgets::slider::Slider;
 
 /// A piece is named `piece.<id>`, by the id it has in the music manifest.
 pub(in crate::widgets::overlay) fn dev_regions(
@@ -21,7 +23,14 @@ pub(in crate::widgets::overlay) fn dev_regions(
     if metrics.scrolls() {
         regions.cover(scrollbar::track_of(list));
     }
-    let (timbre, sound) = row_areas(geometry.body);
+    let (timbre, sound, position) = row_areas(geometry.body);
+    let mut progress = Slider::default();
+    bar::record_bar(&mut progress, state, position);
+    if state.playing.is_some() {
+        regions.slider("progress", progress.track());
+    } else {
+        regions.entry("progress", position);
+    }
     if state.available {
         let mut row = state.sound_row.clone();
         record_sound(&mut row, state.sound, sound);

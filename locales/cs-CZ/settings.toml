@@ -459,6 +459,8 @@ stopped = "Nic nehraje."
 off_sound = "Hra nevybírá: zvuk je vypnutý."
 off_group = "Hra nevybírá: {name} (vyp.)."
 next_field = "Další pole"
+seek = "Posunout"
+position = "Pozice"
 
 [season]
 winter_holidays = "Zimní svátky"

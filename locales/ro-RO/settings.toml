@@ -459,6 +459,8 @@ stopped = "Nu se redă nimic."
 off_sound = "Jocul nu o alege: sunetul este oprit."
 off_group = "Jocul nu o alege: {name} (oprit)."
 next_field = "Următorul câmp"
+seek = "Derulează"
+position = "Poziție"
 
 [season]
 winter_holidays = "Sărbători de iarnă"

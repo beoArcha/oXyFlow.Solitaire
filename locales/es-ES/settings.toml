@@ -459,6 +459,8 @@ stopped = "No suena nada."
 off_sound = "El juego no la elige: el sonido está desactivado."
 off_group = "El juego no la elige: {name} (desactivado)."
 next_field = "Campo siguiente"
+seek = "Desplazar"
+position = "Posición"
 
 [season]
 winter_holidays = "Fiestas de invierno"

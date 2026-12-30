@@ -14,10 +14,11 @@ use super::sound::library;
 pub(crate) type Input = fn(&mut Harness);
 
 /// The places of the focus, in the order of Tab.
-pub(crate) const FIELDS: [&str; 7] = [
+pub(crate) const FIELDS: [&str; 8] = [
     "list",
     "Sound style",
     "Maximum volume",
+    "bar",
     "Previous",
     "Play",
     "Next",
@@ -149,6 +150,7 @@ pub(crate) fn focus(h: &mut Harness) -> &'static str {
     let text = lines.join("\n").replace("p: Stop", "p: Play");
     let has_focus = |field: &&str| match *field {
         "list" => on_the_list,
+        "bar" => text.contains("► Position "),
         "Maximum volume" => text.contains("► Maximum volume .."),
         field => key_of(field).is_some_and(|key| text.contains(&format!("► {key}: {field} "))),
     };

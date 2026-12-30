@@ -18,10 +18,12 @@ use crate::theme::Token;
 use crate::view::ViewCtx;
 use crate::widgets::controls::keys::keyed;
 use crate::widgets::focus::marker;
+use crate::widgets::slider;
 use crate::widgets::sound_row::{self, KeyOutcome, RowOutcome, SoundRow};
 
 const TIMBRE_LABEL_KEY: &str = "settings.row.sound_style";
 const SOUND_LABEL_KEY: &str = "settings.row.master";
+const POSITION_LABEL_KEY: &str = "settings.player.position";
 const MIN_LEADER_COLUMNS: usize = 2;
 /// Columns of a row besides its label, leaders and value: the focus mark and the spaces around
 /// them.
@@ -39,7 +41,9 @@ fn covered_timbre_label() -> String {
 }
 
 fn widest_label() -> usize {
-    text_width(&timbre_label()).max(text_width(&t(SOUND_LABEL_KEY)))
+    text_width(&timbre_label())
+        .max(text_width(&t(SOUND_LABEL_KEY)))
+        .max(text_width(&t(POSITION_LABEL_KEY)))
 }
 
 fn leaders(label: &str) -> String {
@@ -56,21 +60,50 @@ pub(super) fn record_sound(row: &mut SoundRow, sound: ChannelSettings, area: Rec
     row.record(&sound_text(sound, area.width, " ", true), area);
 }
 
-fn sound_text(sound: ChannelSettings, width: u16, mark: &str, unicode: bool) -> String {
+fn sound_track_width(width: u16) -> u16 {
     let label = t(SOUND_LABEL_KEY);
     let dots = leaders(&label);
     let used = text_width(&label) + text_width(&dots) + ROW_CHROME_COLUMNS;
     let used = u16::try_from(used).unwrap_or(u16::MAX);
-    let track = sound_row::track_width_for(width.saturating_sub(used));
+    sound_row::track_width_for(width.saturating_sub(used))
+}
+
+fn switch_gap_columns(sound: ChannelSettings, unicode: bool) -> usize {
+    let sample = sound_row::value_text(sound, 1, unicode, None);
+    sample
+        .split_once('[')
+        .map_or(0, |(prefix, _)| text_width(prefix))
+}
+
+fn sound_text(sound: ChannelSettings, width: u16, mark: &str, unicode: bool) -> String {
+    let label = t(SOUND_LABEL_KEY);
+    let track = sound_track_width(width);
     let value = sound_row::value_text(sound, track, unicode, None);
     line(mark, &label, &value)
 }
 
-/// The widest text of the rows Timbre and Sound at the full track width.
+/// The Position row with its `[...]` track aligned directly under the Maximum volume track.
+pub(super) fn position_text(state: &PlayerWindow, width: u16, mark: &str, unicode: bool) -> String {
+    let label = t(POSITION_LABEL_KEY);
+    let track_w = sound_track_width(width);
+    let pad = " ".repeat(switch_gap_columns(state.sound, unicode));
+    let track = slider::track_text(
+        track_w,
+        state.playing_percent(),
+        state.playing.is_some(),
+        unicode,
+    );
+    line(mark, &label, &format!("{pad}{track}"))
+}
+
+/// The widest text of the rows Timbre, Sound and Position at the full track width.
 pub(super) fn row_width(state: &PlayerWindow) -> usize {
     let timbre = line(" ", &timbre_label(), &state.timbre);
     let sound = sound_text(state.sound, u16::MAX, " ", true);
-    text_width(&timbre).max(text_width(&sound))
+    let position = position_text(state, u16::MAX, " ", true);
+    text_width(&timbre)
+        .max(text_width(&sound))
+        .max(text_width(&position))
 }
 
 impl PlayerWindow {
@@ -97,7 +130,7 @@ impl PlayerWindow {
         match self.focus {
             Focus::Timbre => self.timbre_key(nav),
             Focus::Sound => self.sound_key(key, nav),
-            Focus::List | Focus::Button(_) => false,
+            Focus::List | Focus::Bar | Focus::Button(_) => false,
         }
     }
 
@@ -160,13 +193,14 @@ pub(super) fn draw(
     frame: &mut Frame,
     timbre: Rect,
     sound: Rect,
+    position: Rect,
     state: &PlayerWindow,
     ctx: &ViewCtx<'_>,
 ) {
-    let style = |focused: bool| {
+    let style = |focused: bool, live: bool| {
         if focused && !ctx.keys_covered {
             ctx.theme.focus()
-        } else if state.available {
+        } else if live {
             ctx.theme.style(Token::Text, Token::Surface)
         } else {
             ctx.theme.style(Token::TextMuted, Token::Surface)
@@ -179,7 +213,10 @@ pub(super) fn draw(
         timbre_label()
     };
     let text = line(marker(ctx, focused), &label, &state.timbre);
-    frame.render_widget(Paragraph::new(Line::styled(text, style(focused))), timbre);
+    frame.render_widget(
+        Paragraph::new(Line::styled(text, style(focused, state.available))),
+        timbre,
+    );
     let focused = state.focus == Focus::Sound;
     let text = sound_text(
         state.sound,
@@ -187,5 +224,21 @@ pub(super) fn draw(
         marker(ctx, focused),
         ctx.glyphs.unicode,
     );
-    sound_row::draw(frame, sound, &text, style(focused), state.available, ctx);
+    sound_row::draw(
+        frame,
+        sound,
+        &text,
+        style(focused, state.available),
+        state.available,
+        ctx,
+    );
+    let focused = state.focus == Focus::Bar;
+    let live = state.playing.is_some();
+    let text = position_text(
+        state,
+        position.width,
+        marker(ctx, focused),
+        ctx.glyphs.unicode,
+    );
+    sound_row::draw(frame, position, &text, style(focused, live), live, ctx);
 }

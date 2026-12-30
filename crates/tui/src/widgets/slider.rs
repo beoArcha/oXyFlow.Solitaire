@@ -44,6 +44,14 @@ impl Slider {
         self.dragging = false;
     }
 
+    pub fn clear_drag(&mut self) {
+        self.dragging = false;
+    }
+
+    pub const fn is_dragging(&self) -> bool {
+        self.dragging
+    }
+
     pub fn prepare_draw(&mut self) {
         self.track = Rect::default();
     }
@@ -80,7 +88,7 @@ impl Slider {
     }
 
     #[cfg(feature = "dev")]
-    pub(super) const fn track(&self) -> Rect {
+    pub(crate) const fn track(&self) -> Rect {
         self.track
     }
 

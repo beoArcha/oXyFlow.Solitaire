@@ -459,6 +459,8 @@ stopped = "当前没有播放。"
 off_sound = "不会自动选用：声音已关闭。"
 off_group = "不会自动选用：{name}已关闭。"
 next_field = "下一项"
+seek = "跳转"
+position = "位置"
 
 [season]
 winter_holidays = "冬季节日"
