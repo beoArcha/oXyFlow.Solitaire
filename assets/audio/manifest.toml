@@ -185,6 +185,14 @@ file = "music/menu_3.mid"
 sha512 = "89bc9e34da985093453e6381600e27f9215fa628f4448cf536c1c27cea1af4e22ffa84593dfefa3bb801421b5109aee8eb1e2515077154d28a88a1d5f47ca612"
 
 [[sound]]
+id = "menu_5"
+kind = "music"
+title = "Before the Doors Open"
+tags = ["main-menu", "jazz"]
+file = "music/menu_5.mid"
+sha512 = "da9de48bdd6d77fd480664ca363bd84be64e3efe3a610a5547ec6c1d0238c69b92b50622079d0892baa7d065d5ad1784df561b8facfb37ec3c70104a08114a2e"
+
+[[sound]]
 id = "menu_6"
 kind = "music"
 title = "Standby"

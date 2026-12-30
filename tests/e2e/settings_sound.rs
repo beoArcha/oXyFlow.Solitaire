@@ -485,13 +485,13 @@ fn listen(hand: Hand, h: &mut Harness, label: &str) {
 fn j_set_10_a_row_plays_its_sample_and_names_the_piece() {
     let samples = [
         ("Sound style", None),
-        ("Game music", Some("Blue Tableau (Jazz, 1 of 4)")),
-        ("Jazz", Some("Blue Tableau (Jazz, 1 of 4)")),
+        ("Game music", Some("Blue Tableau (Jazz, 1 of 5)")),
+        ("Jazz", Some("Blue Tableau (Jazz, 1 of 5)")),
         (
             "Winter holidays",
             Some("Wśród nocnej ciszy (Winter holidays, 1 of 10)"),
         ),
-        ("Fades on a win", Some("Blue Tableau (Jazz, 1 of 4)")),
+        ("Fades on a win", Some("Blue Tableau (Jazz, 1 of 5)")),
         ("Win celebration", Some("Full Table (Drum roll, 1 of 2)")),
     ];
     for hand in Hand::BOTH {
