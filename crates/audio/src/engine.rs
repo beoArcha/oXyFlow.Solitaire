@@ -28,6 +28,8 @@ mod seek_tests;
 #[cfg(test)]
 mod silence_tests;
 #[cfg(test)]
+mod speed_tests;
+#[cfg(test)]
 mod tests;
 
 use std::sync::Arc;
@@ -171,6 +173,7 @@ impl Engine {
             Command::Stop(tag) => self.stop_tag(tag),
             Command::Audition(audition) => self.start_audition(audition),
             Command::SeekAudition(seek) => self.seek_audition(seek),
+            Command::AuditionSpeed(percent) => self.set_audition_speed(percent),
             Command::Listen(listen) => self.start_listen(listen),
             Command::EndAudition => {
                 self.audition.end();

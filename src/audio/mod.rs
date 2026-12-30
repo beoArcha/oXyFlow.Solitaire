@@ -20,7 +20,7 @@ use std::time::{Duration, Instant};
 #[cfg(feature = "audio")]
 use oxysol_audio::player::{AudioOpener, AudioStream, CpalStream};
 #[cfg(feature = "audio")]
-use oxysol_audio::{Loader, Player};
+use oxysol_audio::{DEFAULT_SPEED_PERCENT, Loader, Player, clamp_speed_percent};
 use oxysol_audio::{MAX_LEVEL, Rule, Settings};
 #[cfg(any(feature = "audio", test))]
 use oxysol_tui::SoundCue;
@@ -235,6 +235,7 @@ struct RunnerAudio<S: AudioStream = CpalStream> {
     pieces_library: Option<Arc<oxysol_audio::Library>>,
     playing_piece: Option<String>,
     piece_clock: Option<PieceClock>,
+    piece_speed: u8,
     music_held: bool,
 }
 
@@ -275,6 +276,7 @@ impl<S: AudioStream + 'static> RunnerAudio<S> {
             pieces_library,
             playing_piece: None,
             piece_clock: None,
+            piece_speed: DEFAULT_SPEED_PERCENT,
             music_held: false,
         }
     }
@@ -336,6 +338,7 @@ impl<S: AudioStream + 'static> Audio for RunnerAudio<S> {
 
     fn start_sample(&mut self, sample: SoundSample) {
         self.piece_clock = None;
+        self.player.set_audition_speed(DEFAULT_SPEED_PERCENT);
         let Some(library) = self.player.library().cloned() else {
             self.playing_piece = None;
             return;
@@ -366,9 +369,19 @@ impl<S: AudioStream + 'static> Audio for RunnerAudio<S> {
         let Some(piece) = self.pieces.iter().find(|piece| piece.id == id) else {
             return;
         };
+        self.player.set_audition_speed(self.piece_speed);
         self.player.audition(&[(id, piece.length + PIECE_MARGIN)]);
         self.playing_piece = Some(id.to_owned());
-        self.piece_clock = Some(PieceClock::new(piece.length));
+        self.piece_clock = Some(PieceClock::new(piece.length, self.piece_speed));
+    }
+
+    fn set_piece_speed(&mut self, percent: u8) {
+        let clamped = clamp_speed_percent(percent);
+        self.piece_speed = clamped;
+        if let Some(clock) = &mut self.piece_clock {
+            clock.set_speed(clamped);
+        }
+        self.player.set_audition_speed(clamped);
     }
 
     fn seek_piece(&mut self, position: Duration) {

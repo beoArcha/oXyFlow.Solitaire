@@ -18,7 +18,7 @@ pub(super) struct ChannelDisconnected;
 /// replaces the older one, as does a newer `HoldMusic`, and the newest start or end of an audition
 /// does. An audition starts with the mix before it, so a `Configure` ahead of a waiting one stays
 /// there. That keeps the backlog bounded: at most two `Configure`, one `Scene`, one `HoldMusic`,
-/// one `Stop` per tag, one audition command and one `SeekAudition`.
+/// one `Stop` per tag, one audition command, one `SeekAudition` and one `AuditionSpeed`.
 pub(super) struct CommandSender {
     tx: SyncSender<Command>,
     backlog: VecDeque<Command>,
@@ -92,6 +92,11 @@ impl CommandSender {
             Command::SeekAudition(_) => {
                 self.backlog
                     .retain(|queued| !matches!(queued, Command::SeekAudition(_)));
+                self.backlog.push_back(cmd);
+            }
+            Command::AuditionSpeed(_) => {
+                self.backlog
+                    .retain(|queued| !matches!(queued, Command::AuditionSpeed(_)));
                 self.backlog.push_back(cmd);
             }
             Command::Audition(_) | Command::Listen(_) | Command::EndAudition => {

@@ -20,6 +20,10 @@ pub use library::{
     Assets, FileAsset, Library, LibraryError, MAX_SOUNDS, MAX_TAGS, Mix, SoundKey, StyleAsset,
     StyleInfo, Tag,
 };
+pub use oxysol_music::{
+    DEFAULT_SPEED_PERCENT, MAX_SPEED_PERCENT, MIN_SPEED_PERCENT, SPEED_STEP_PERCENT,
+    clamp_speed_percent,
+};
 #[cfg(feature = "device")]
 pub use player::{Loader, Player, PlayerError};
 pub use settings::{

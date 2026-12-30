@@ -1,7 +1,7 @@
 //! The audition: sounds the listener tries out. It has its own synthesizer, so nothing else can cut
 //! it, it ignores the switches but follows the levels, and the music waits while it plays.
 
-use oxysol_music::{Kit, Synth};
+use oxysol_music::{DEFAULT_SPEED_PERCENT, Kit, Synth};
 
 use super::render::GainRamp;
 use super::{Engine, INTERNAL_BLOCK, MUSIC_GAIN};
@@ -10,6 +10,8 @@ use crate::library::SoundKey;
 
 /// The most sounds one audition plays one after another.
 pub const MAX_CLIPS: usize = 2;
+/// Denominator for fixed-point speed percentages (`speed_percent / SPEED_SCALE`).
+const SPEED_SCALE: u16 = 100;
 /// Duration in seconds over which the end of a clip longer than its limit fades out, inside the
 /// limit (250 ms).
 const CUT_FADE_SECONDS: f32 = 0.25;
@@ -39,6 +41,7 @@ pub(super) struct AuditionVoice {
     is_effect: bool,
     clip_limit: u32,
     frames_left: u32,
+    frames_frac: u8,
     cut_fade_frames: f32,
     cut_tail_frames: u32,
     waiting: [Option<Clip>; MAX_CLIPS],
@@ -55,6 +58,7 @@ impl AuditionVoice {
             is_effect: false,
             clip_limit: 0,
             frames_left: 0,
+            frames_frac: 0,
             cut_fade_frames: (CUT_FADE_SECONDS * sample_rate as f32).max(1.0),
             cut_tail_frames: (CUT_TAIL_SECONDS * sample_rate as f32) as u32 + INTERNAL_BLOCK as u32,
             waiting: [None; MAX_CLIPS],
@@ -73,6 +77,10 @@ impl AuditionVoice {
 
     pub(super) fn set_kit(&mut self, kit: Kit) {
         self.synth.set_kit(kit);
+    }
+
+    pub(super) fn set_speed_percent(&mut self, percent: u8) {
+        self.synth.set_speed_percent(percent);
     }
 
     pub(super) fn end(&mut self) {
@@ -102,7 +110,16 @@ impl AuditionVoice {
             };
             *dst += *src * self.gain.next() * cut;
             if self.entry.is_some() {
-                self.frames_left = self.frames_left.saturating_sub(1);
+                let speed = self.synth.speed_percent();
+                if speed == DEFAULT_SPEED_PERCENT && self.frames_frac == 0 {
+                    self.frames_left = self.frames_left.saturating_sub(1);
+                } else {
+                    let sum = u16::from(self.frames_frac) + u16::from(speed);
+                    self.frames_left = self
+                        .frames_left
+                        .saturating_sub(u32::from(sum / SPEED_SCALE));
+                    self.frames_frac = (sum % SPEED_SCALE) as u8;
+                }
             }
         }
     }
@@ -138,9 +155,19 @@ impl Engine {
         self.audition.synth.seek_to(seek.position);
         let consumed = u32::try_from(seek.position).unwrap_or(u32::MAX);
         self.audition.frames_left = self.audition.clip_limit.saturating_sub(consumed);
+        self.audition.frames_frac = 0;
         if self.audition.frames_left == 0 {
             self.audition.end();
         }
+    }
+
+    pub(super) fn set_audition_speed(&mut self, percent: u8) {
+        self.audition.set_speed_percent(percent);
+    }
+
+    #[cfg(test)]
+    pub(crate) fn audition_speed(&self) -> u8 {
+        self.audition.synth.speed_percent()
     }
 
     #[cfg(test)]
@@ -202,6 +229,7 @@ impl Engine {
         self.audition.is_effect = self.library.entry_is_effect(entry);
         self.audition.clip_limit = clip.frames;
         self.audition.frames_left = clip.frames;
+        self.audition.frames_frac = 0;
         true
     }
 

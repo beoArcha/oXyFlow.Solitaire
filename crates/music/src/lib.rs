@@ -12,7 +12,10 @@ mod test_support;
 
 pub use role::{Hit, Role};
 pub use sequence::{Event, EventKind, Sequence, SequenceError};
-pub use synth::{DEFAULT_VOICE_LIMIT, Synth, SynthError, render};
+pub use synth::{
+    DEFAULT_SPEED_PERCENT, DEFAULT_VOICE_LIMIT, MAX_SPEED_PERCENT, MIN_SPEED_PERCENT,
+    SPEED_STEP_PERCENT, Synth, SynthError, clamp_speed_percent, render,
+};
 pub use timbre::{
     DRUM_CHANNEL, Kit, KitError, MAX_CUTOFF_HZ, MAX_ENVELOPE_SECONDS, MAX_SWEEP_SEMITONES, Timbre,
     TimbreError, Waveform,

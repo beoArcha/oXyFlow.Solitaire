@@ -22,6 +22,27 @@ const FADE_TAIL_VOICE_MULTIPLIER: usize = 2;
 const FADE_SECONDS: f32 = 0.002;
 /// Linear gain applied to the mixed voice sum before the `tanh` soft limiter.
 const MASTER_GAIN: f32 = 0.5;
+/// Lowest playback speed supported by [`Synth::set_speed_percent`], in percent of normal speed.
+pub const MIN_SPEED_PERCENT: u8 = 50;
+/// Highest playback speed supported by [`Synth::set_speed_percent`], in percent of normal speed.
+pub const MAX_SPEED_PERCENT: u8 = 150;
+/// Normal playback speed in percent.
+pub const DEFAULT_SPEED_PERCENT: u8 = 100;
+/// Step between adjacent speed settings in percent.
+pub const SPEED_STEP_PERCENT: u8 = 5;
+/// Denominator for fixed-point speed percentages (`speed_percent / SPEED_SCALE`).
+const SPEED_SCALE: u64 = 100;
+
+/// Clamps a playback speed percentage to [`MIN_SPEED_PERCENT`]..=[`MAX_SPEED_PERCENT`].
+pub const fn clamp_speed_percent(percent: u8) -> u8 {
+    if percent < MIN_SPEED_PERCENT {
+        MIN_SPEED_PERCENT
+    } else if percent > MAX_SPEED_PERCENT {
+        MAX_SPEED_PERCENT
+    } else {
+        percent
+    }
+}
 
 /// Failure to start a sequence.
 #[derive(Debug, Error)]
@@ -34,6 +55,7 @@ struct Playback {
     sequence: Arc<Sequence>,
     cursor: usize,
     position: u64,
+    position_frac: u8,
 }
 
 struct FadePool {
@@ -95,6 +117,7 @@ pub struct Synth {
     voices_fade: f32,
     tails: FadePool,
     playback: Option<Playback>,
+    speed_percent: u8,
     started_notes: u64,
 }
 
@@ -115,6 +138,7 @@ impl Synth {
             voices_fade: 1.0,
             tails: FadePool::new(limit),
             playback: None,
+            speed_percent: DEFAULT_SPEED_PERCENT,
             started_notes: 0,
         }
     }
@@ -122,6 +146,16 @@ impl Synth {
     /// Replaces the active timbre kit while keeping the playback position and active voices.
     pub fn set_kit(&mut self, kit: Kit) {
         self.kit = kit;
+    }
+
+    /// Sets playback speed in percent (`50..=150`), keeping pitch, active voices and position.
+    pub fn set_speed_percent(&mut self, percent: u8) {
+        self.speed_percent = clamp_speed_percent(percent);
+    }
+
+    /// Current playback speed in percent (`50..=150`).
+    pub fn speed_percent(&self) -> u8 {
+        self.speed_percent
     }
 
     /// Replaces whatever is playing. Active voices of the previous sequence fade out over 2 ms.
@@ -150,6 +184,7 @@ impl Synth {
                 sequence,
                 cursor,
                 position,
+                position_frac: 0,
             }
         });
         Ok(())
@@ -220,7 +255,13 @@ impl Synth {
         let Some(playback) = self.playback.as_mut() else {
             return;
         };
-        playback.position += 1;
+        if self.speed_percent == DEFAULT_SPEED_PERCENT && playback.position_frac == 0 {
+            playback.position += 1;
+        } else {
+            let sum = u64::from(playback.position_frac) + u64::from(self.speed_percent);
+            playback.position += sum / SPEED_SCALE;
+            playback.position_frac = (sum % SPEED_SCALE) as u8;
+        }
         if playback.position < playback.sequence.length() {
             return;
         }
@@ -339,5 +380,7 @@ pub fn render(sequence: Arc<Sequence>, kit: Kit) -> Vec<f32> {
 mod quality_tests;
 #[cfg(test)]
 mod seek_tests;
+#[cfg(test)]
+mod speed_tests;
 #[cfg(test)]
 mod tests;

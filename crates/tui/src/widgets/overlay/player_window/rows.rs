@@ -8,6 +8,7 @@ use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
 use super::eq;
+use super::speed;
 use super::{Focus, PlayerRequest, PlayerWindow};
 use crate::action::{Nav, SettingsCommand};
 use crate::audio::ChannelSettings;
@@ -45,6 +46,7 @@ fn widest_label() -> usize {
     text_width(&timbre_label())
         .max(text_width(&t(SOUND_LABEL_KEY)))
         .max(text_width(&t(POSITION_LABEL_KEY)))
+        .max(text_width(&speed::speed_label()))
         .max(text_width(&eq::eq_label()))
 }
 
@@ -74,7 +76,7 @@ fn sound_track_width(width: u16) -> u16 {
     sound_row::track_width_for(width.saturating_sub(used))
 }
 
-fn switch_gap_columns(sound: ChannelSettings, unicode: bool) -> usize {
+pub(super) fn switch_gap_columns(sound: ChannelSettings, unicode: bool) -> usize {
     let sample = sound_row::value_text(sound, 1, unicode, None);
     sample
         .split_once('[')
@@ -102,14 +104,17 @@ pub(super) fn position_text(state: &PlayerWindow, width: u16, mark: &str, unicod
     line(mark, &label, &format!("{pad}{track}"))
 }
 
-/// The widest text of the rows Timbre, Sound, Position and Equalizer at full track width.
+/// The widest text of the rows Timbre, Sound, Position, Speed and Equalizer at full track width.
 pub(super) fn row_width(state: &PlayerWindow) -> usize {
     let timbre = line(" ", &timbre_label(), &state.timbre);
     let sound = sound_text(state.sound, u16::MAX, " ", true);
     let position = position_text(state, u16::MAX, " ", true);
+    let pad = " ".repeat(switch_gap_columns(state.sound, true));
+    let speed = speed::speed_line(state, &pad, " ", true);
     text_width(&timbre)
         .max(text_width(&sound))
         .max(text_width(&position))
+        .max(text_width(&speed))
         .max(eq::row_width(state))
 }
 
@@ -137,6 +142,7 @@ impl PlayerWindow {
         match self.focus {
             Focus::Timbre => self.timbre_key(nav),
             Focus::Sound => self.sound_key(key, nav),
+            Focus::Speed => self.speed_key(nav),
             Focus::Equalizer => self.eq_key(nav),
             Focus::EqBand(band) => self.band_key(band, nav),
             Focus::List | Focus::Bar | Focus::Button(_) => false,
@@ -202,6 +208,7 @@ pub(super) struct RowAreas {
     pub timbre: Rect,
     pub sound: Rect,
     pub position: Rect,
+    pub speed: Rect,
     pub equalizer: Rect,
     pub bands: Vec<Rect>,
 }
@@ -256,6 +263,16 @@ pub(super) fn draw(frame: &mut Frame, areas: &RowAreas, state: &PlayerWindow, ct
         &text,
         style(focused, live),
         live,
+        ctx,
+    );
+    let pad = " ".repeat(switch_gap_columns(state.sound, ctx.glyphs.unicode));
+    let speed_focused = state.focus == Focus::Speed;
+    speed::draw_speed_row(
+        frame,
+        areas.speed,
+        state,
+        &pad,
+        style(speed_focused, state.available),
         ctx,
     );
     let eq_focused = state.focus == Focus::Equalizer;

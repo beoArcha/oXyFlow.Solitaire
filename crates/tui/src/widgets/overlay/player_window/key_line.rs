@@ -24,9 +24,12 @@ fn enter_key(state: &PlayerWindow, focus: Focus) -> Option<&'static str> {
             Focus::Sound => state.available.then_some("settings.footer.toggle"),
             Focus::List if state.chosen_is_playing() => playable.then_some(RESTART_KEY),
             Focus::List => play,
-            Focus::Bar | Focus::Timbre | Focus::Equalizer | Focus::EqBand(_) | Focus::Button(_) => {
-                None
-            }
+            Focus::Bar
+            | Focus::Timbre
+            | Focus::Speed
+            | Focus::Equalizer
+            | Focus::EqBand(_)
+            | Focus::Button(_) => None,
         };
     };
     match PlayerButton::ALL.get(index)? {
@@ -51,13 +54,14 @@ fn key_line_for(state: &PlayerWindow, focus: Focus, is_playing: bool) -> KeyLine
         Focus::Timbre | Focus::Equalizer if state.available => {
             line.sideways_and_enter(&t(CHANGE_KEY))
         }
-        Focus::Sound | Focus::EqBand(_) if state.available => {
+        Focus::Sound | Focus::Speed | Focus::EqBand(_) if state.available => {
             line.several(&[Nav::Left, Nav::Right], &t(CHANGE_KEY))
         }
         Focus::List
         | Focus::Bar
         | Focus::Timbre
         | Focus::Sound
+        | Focus::Speed
         | Focus::Equalizer
         | Focus::EqBand(_)
         | Focus::Button(_) => line,

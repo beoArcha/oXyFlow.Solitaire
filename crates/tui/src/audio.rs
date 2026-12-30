@@ -7,6 +7,7 @@ mod options;
 mod sample;
 #[cfg(any(test, feature = "dev"))]
 pub(crate) mod simulated;
+mod speed;
 pub use equalizer::{
     EQ_BAND_LABELS, EQ_BANDS, EQ_MAX_DB, EQ_MIN_DB, EqualizerOptions, EqualizerPreset, clamp_db,
 };
@@ -14,6 +15,10 @@ pub use genres::{MusicGenre, MusicGenres};
 pub(crate) use options::SILENT;
 pub use options::{AudioOptions, AudioSettings, ChannelSettings};
 pub use sample::SoundSample;
+pub use speed::{
+    DEFAULT_PIECE_SPEED, MAX_PIECE_SPEED, MIN_PIECE_SPEED, PIECE_SPEED_STEP, clamp_piece_speed,
+    step_piece_speed,
+};
 
 use std::time::Duration;
 
@@ -160,6 +165,9 @@ pub trait Audio {
     /// Moves the piece started by [`Audio::play_piece`] to `position`; past its length it ends as
     /// if it had played to its end. Does nothing when no whole piece plays.
     fn seek_piece(&mut self, _position: Duration) {}
+    /// Sets playback speed in percent (`50..=150`) for pieces played by [`Audio::play_piece`].
+    /// Game music, win music, effects and Sound-tab samples always play at 100 %.
+    fn set_piece_speed(&mut self, _percent: u8) {}
     /// How much of the piece started by [`Audio::play_piece`] has played, as of the last tick;
     /// `None` when none plays.
     fn piece_position(&self) -> Option<Duration> {

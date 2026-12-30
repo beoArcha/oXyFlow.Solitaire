@@ -188,6 +188,12 @@ flowchart LR
   the peak before the limiter, the loudness in dBFS and the spread between styles ([mst.md](mst.md#author-guide)).
 - A style may be swapped while a piece plays (`Synth::set_kit`): the position stays, so two styles can be compared
   on the same bar.
+- **Playback speed (`Synth::set_speed_percent`, `Command::AuditionSpeed`).** `Synth` advances its sequence timeline by
+  exact integer fixed-point hundredths (`50..=150` %, default `100 %`), so oscillator pitch, envelopes and sample timing
+  stay unchanged while the spacing between notes changes and length doubles at `50 %`. At `100 %` with zero fractional
+  remainder the output is identical sample for sample. Changing speed keeps held voices and the sequence position, and
+  `AuditionVoice` counts its clip limit in sequence time so a slower piece is not cut short. Only auditions use this
+  command; game music, win pieces and short effects always play at `100 %`.
 - **Seeking inside a piece (`Synth::seek_to`, `Command::SeekAudition`).** Seeking replays MIDI note-on and note-off
   events before the target sample without allocating, using the pre-allocated voice pool and timestamp buffer, so notes
   already sounding (including those in release) stay audible. Exact up to minor floating-point rounding: note matching,
@@ -274,6 +280,8 @@ impl Sequence { pub fn from_midi(bytes: &[u8], sample_rate: u32) -> Result<Self,
 impl Synth {
     pub fn new(sample_rate: u32, kit: Kit) -> Self;
     pub fn set_kit(&mut self, kit: Kit);                  // keeps the position
+    pub fn set_speed_percent(&mut self, percent: u8);     // 50..=150; keeps pitch, voices and position
+    pub fn speed_percent(&self) -> u8;
     pub fn start(&mut self, sequence: Arc<Sequence>) -> Result<(), SynthError>;
     pub fn start_at(&mut self, sequence: Arc<Sequence>, position: u64) -> Result<(), SynthError>;
     pub fn seek_to(&mut self, position: u64);
@@ -306,7 +314,7 @@ impl Library {
     pub fn load(assets: &Assets<'_>, sample_rate: u32) -> Result<Self, LibraryError>;
     pub fn mix(&self, settings: &Settings) -> Mix;        // fixed-size Copy value
 }
-pub enum Command { Configure(Mix), Scene(Option<Tag>), HoldMusic(bool), Play(SoundKey), Stop(Tag), Audition(Audition), SeekAudition(SeekAudition), Listen(Listen), EndAudition }   // Copy
+pub enum Command { Configure(Mix), Scene(Option<Tag>), HoldMusic(bool), Play(SoundKey), Stop(Tag), Audition(Audition), SeekAudition(SeekAudition), AuditionSpeed(u8), Listen(Listen), EndAudition }   // Copy
 impl Engine {                                             // pure: no device, no clock
     pub fn new(library: Arc<Library>, music_seed: u64) -> Self;
     pub fn apply(&mut self, command: Command);
@@ -330,6 +338,7 @@ impl<S: AudioStream + 'static> Player<S> {
     pub fn stop(&mut self, tag: &str);
     pub fn audition(&mut self, clips: &[(&str, Duration)]);
     pub fn seek_audition(&mut self, position: Duration);
+    pub fn set_audition_speed(&mut self, percent: u8);    // 50..=150; auditions only
     pub fn listen(&mut self, plan: &ListenPlan<'_>);
     pub fn end_audition(&mut self);
     pub fn is_auditioning(&self) -> bool;

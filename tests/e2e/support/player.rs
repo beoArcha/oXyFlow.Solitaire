@@ -14,11 +14,12 @@ use super::sound::library;
 pub(crate) type Input = fn(&mut Harness);
 
 /// The places of the focus, in the order of Tab (when Equalizer is a preset).
-pub(crate) const FIELDS: [&str; 9] = [
+pub(crate) const FIELDS: [&str; 10] = [
     "list",
     "Sound style",
     "Maximum volume",
     "bar",
+    "Speed",
     "Equalizer",
     "Previous",
     "Play",
@@ -152,6 +153,7 @@ pub(crate) fn focus(h: &mut Harness) -> &'static str {
     let has_focus = |field: &&str| match *field {
         "list" => on_the_list,
         "bar" => text.contains("► Position "),
+        "Speed" => text.contains("► Speed "),
         "Equalizer" => text.contains("► Equalizer "),
         "Maximum volume" => text.contains("► Maximum volume .."),
         field => key_of(field).is_some_and(|key| text.contains(&format!("► {key}: {field} "))),

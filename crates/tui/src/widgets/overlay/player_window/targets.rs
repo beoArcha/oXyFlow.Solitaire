@@ -4,7 +4,8 @@ use ratatui::layout::Rect;
 
 use super::bar;
 use super::eq;
-use super::rows::record_sound;
+use super::rows::{record_sound, switch_gap_columns};
+use super::speed;
 use super::view::{list_area, row_areas};
 use super::{PlayerButton, PlayerWindow};
 use crate::audio::EQ_BANDS;
@@ -33,6 +34,14 @@ pub(in crate::widgets::overlay) fn dev_regions(
         regions.slider("progress", progress.track());
     } else {
         regions.entry("progress", areas.position);
+    }
+    let pad = " ".repeat(switch_gap_columns(state.sound, true));
+    let mut speed_slider = Slider::default();
+    speed::record_speed(&mut speed_slider, state, &pad, areas.speed);
+    if state.available {
+        regions.slider("speed", speed_slider.track());
+    } else {
+        regions.entry("speed", areas.speed);
     }
     if state.available {
         let mut row = state.sound_row.clone();

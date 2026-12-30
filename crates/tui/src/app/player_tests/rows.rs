@@ -108,6 +108,7 @@ fn up_and_down_act_from_the_rows_and_the_buttons_without_moving_the_focus() {
     player.press(KeyCode::Tab);
     player.press(KeyCode::Tab);
     player.press(KeyCode::Tab);
+    player.press(KeyCode::Tab);
     assert!(player.line_of("► Up: Previous").is_some());
     player.press(KeyCode::Down);
     assert_eq!(player.playing().as_deref(), Some(SECOND));

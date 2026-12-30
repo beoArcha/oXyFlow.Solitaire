@@ -197,7 +197,45 @@ fn seek_piece_has_no_click_on_an_embedded_music_piece_in_both_styles() {
             .fold(0.0_f32, f32::max);
         assert!(
             jump_max <= normal_max * 1.25 + 0.01,
-            "{style}: jump_max={jump_max}, normal_max={normal_max}"
+            "{style}: jump_max={jump_max}, normal_step={normal_max}"
         );
     }
+}
+
+#[test]
+fn speed_piece_scales_clock_keeps_position_and_resets_for_samples() {
+    let (mut runner, output) = runner(loud());
+    let start = Instant::now();
+    runner.play_piece(PIECE);
+    runner.tick(start);
+    runner.tick(start + Duration::from_secs(2));
+    assert_eq!(runner.piece_position(), Some(Duration::from_secs(2)));
+
+    runner.set_piece_speed(50);
+    assert_eq!(runner.piece_position(), Some(Duration::from_secs(2)));
+    runner.tick(start + Duration::from_secs(6));
+    assert_eq!(runner.piece_position(), Some(Duration::from_secs(4)));
+    assert!(peak(&pull(&output, SECOND / 4)) > 1e-4);
+
+    runner.set_piece_speed(150);
+    assert_eq!(runner.piece_position(), Some(Duration::from_secs(4)));
+    runner.tick(start + Duration::from_secs(8));
+    assert_eq!(runner.piece_position(), Some(Duration::from_secs(7)));
+
+    runner.start_sample(SoundSample::Overall);
+    assert_eq!(runner.piece_position(), None);
+}
+
+#[test]
+fn speed_100_percent_output_matches_default_sample_for_sample() {
+    let options = loud();
+    let (mut baseline, base_out) = runner(options);
+    baseline.play_piece(PIECE);
+    let expected = pull(&base_out, SECOND * 2);
+
+    let (mut with_speed, speed_out) = runner(options);
+    with_speed.set_piece_speed(100);
+    with_speed.play_piece(PIECE);
+    let actual = pull(&speed_out, SECOND * 2);
+    assert_eq!(actual, expected);
 }

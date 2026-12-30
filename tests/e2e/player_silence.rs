@@ -173,6 +173,7 @@ fn j_ply_06_the_key_line_names_only_what_still_acts() {
         "",
         "",
         "",
+        "",
         "   Enter: Next",
         "   Enter: Close",
     ];

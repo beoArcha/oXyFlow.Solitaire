@@ -16,6 +16,7 @@ pub enum Command {
     Stop(Tag),
     Audition(Audition),
     SeekAudition(SeekAudition),
+    AuditionSpeed(u8),
     Listen(Listen),
     EndAudition,
 }
