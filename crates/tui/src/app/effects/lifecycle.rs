@@ -1,5 +1,5 @@
-//! The game lifecycle: dealing a new game, searching for a winnable deal, resuming the saved game
-//! and replaying the same seed.
+//! The game lifecycle: dealing a new game, searching for a winnable deal, resuming a waiting game
+//! (the latest from the main menu, or a chosen variant from the game list) and replaying a seed.
 
 use std::time::Duration;
 
@@ -16,11 +16,28 @@ use crate::solver::{DealCheck, Lane, Proof, solver_covers};
 use crate::widgets::overlay::TextDialog;
 
 impl App {
-    /// Deals the new game `deal` asks for, or asks first when that would give up an unfinished game
-    /// with a move in it. Every way to a new game ends here, so no screen asks by itself. An alert
-    /// on the screen, as after a failed start, is read before the question.
+    /// Resumes the waiting deal when the game list (or `--game`) picks a variant without a seed;
+    /// otherwise deals the new game, asking first only when the same variant already has an
+    /// unfinished deal with at least one move. Storage is refreshed first so another window's
+    /// deal is never overwritten without a question.
     pub(super) fn deal_or_ask(&mut self, deal: Effect) {
-        if !matches!(self.abandoned_game(), Some((_, true))) {
+        self.refresh_saved_games();
+        if let Effect::Start {
+            variant,
+            seed: None,
+            ..
+        } = deal
+            && self.screen != Screen::Board
+            && self.saves.saved_for(variant).is_some()
+        {
+            self.resume_variant(variant);
+            return;
+        }
+        let Some(target) = self.target_variant(&deal) else {
+            self.deal(deal);
+            return;
+        };
+        if !matches!(self.abandoned_game_for(target), Some((_, true))) {
             self.deal(deal);
             return;
         }
@@ -37,6 +54,35 @@ impl App {
             self.push_alert(question);
         } else {
             self.open_modal(question);
+        }
+    }
+
+    fn target_variant(&self, deal: &Effect) -> Option<Variant> {
+        match *deal {
+            Effect::Start { variant, .. } | Effect::Replay { variant, .. } => Some(variant),
+            Effect::SameSeed => self.screens.board.session().map(Session::variant),
+            Effect::None
+            | Effect::Goto(_)
+            | Effect::GiveUp(_)
+            | Effect::SearchStep(_)
+            | Effect::Resume
+            | Effect::Restart
+            | Effect::Apply(_)
+            | Effect::AnswerSeason { .. }
+            | Effect::ResetSettings
+            | Effect::Open(_)
+            | Effect::CardSize(_)
+            | Effect::Board(_)
+            | Effect::HowToPlay
+            | Effect::Listen
+            | Effect::CopySeed(_)
+            | Effect::Export
+            | Effect::Winnable
+            | Effect::BestMove
+            | Effect::FullHint
+            | Effect::CheckWinnable(_)
+            | Effect::ClearHistory
+            | Effect::Quit => None,
         }
     }
 
@@ -107,8 +153,9 @@ impl App {
         origin: Origin,
     ) {
         let options = options.for_variant(variant);
-        let abandoned = self.abandoned_game();
-        self.abandon_saved();
+        self.save_board();
+        let abandoned = self.abandoned_game_for(variant);
+        self.abandon_saved(variant);
         if let Some((abandoned_variant, moved)) = abandoned {
             self.emit(AppEvent::GameAbandoned {
                 variant: abandoned_variant,
@@ -116,6 +163,7 @@ impl App {
             });
         }
         self.saves.set_restarted(false);
+        self.saves.clear_finished();
         self.drop_best_line();
         self.clear_deal_moves();
         self.drop_winnable();
@@ -153,22 +201,33 @@ impl App {
         self.emit(AppEvent::GameStarted { variant });
     }
 
-    pub(in crate::app) fn abandoned_game(&self) -> Option<(Variant, bool)> {
-        if let Some(session) = self
-            .screens
-            .board
-            .session()
-            .filter(|_| !self.screens.board.is_won())
+    pub(in crate::app) fn abandoned_game_for(&self, variant: Variant) -> Option<(Variant, bool)> {
+        if self.screen == Screen::Board
+            && let Some(session) = self
+                .screens
+                .board
+                .session()
+                .filter(|session| !self.screens.board.is_won() && session.variant() == variant)
         {
             return Some((session.variant(), session.moves_made() > 0));
         }
         self.saves
-            .saved()
+            .saved_for(variant)
             .map(|saved| (saved.record.variant, saved.record.cursor > 0))
     }
 
+    /// Resumes the most recently played waiting deal after refreshing from storage.
     pub(super) fn resume_game(&mut self) {
-        let Some(saved) = self.saves.saved().cloned() else {
+        self.refresh_saved_games();
+        let Some(variant) = self.saves.saved().map(|saved| saved.record.variant) else {
+            return;
+        };
+        self.resume_variant(variant);
+    }
+
+    /// Resumes the waiting deal stored for `variant`, leaving every other waiting deal intact.
+    pub(super) fn resume_variant(&mut self, variant: Variant) {
+        let Some(saved) = self.saves.saved_for(variant).cloned() else {
             return;
         };
         let moves = move_count(saved.record.cursor);
@@ -192,6 +251,7 @@ impl App {
                     (session.variant(), session.seed(), session.options());
                 let solvable = solver_covers(variant, options);
                 self.drop_best_line();
+                self.saves.clear_finished();
                 self.clear_deal_moves();
                 self.drop_winnable();
                 self.screens.board.begin(session, start, self.now);

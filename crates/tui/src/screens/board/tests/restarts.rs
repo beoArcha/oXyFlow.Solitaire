@@ -81,11 +81,13 @@ fn a_resumed_game_without_undo_keeps_its_restart_count() {
     h.app.apply(Effect::Restart);
     h.type_char('s');
     let storage = MemoryStorage {
-        game: h.storage.borrow().game.clone(),
+        saved: crate::storage::memory::SavedDeals::with_games(
+            h.storage.borrow().saved.latest().cloned(),
+        ),
         history: h.storage.borrow().history.clone(),
         ..MemoryStorage::default()
     };
-    assert!(storage.game.is_some());
+    assert!(storage.saved.latest().is_some());
     let mut resumed = Harness::with(storage, TRUE_COLOR, 120, 40);
     resumed.app.apply(Effect::Resume);
     assert_eq!(board(&resumed).restarts(), 2);

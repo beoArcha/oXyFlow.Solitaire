@@ -396,6 +396,7 @@ fn the_playing_sign_reaches_the_text_contrast_target_in_every_theme_on_both_rows
             audio_status: AudioStatus::Ready,
             sound_styles: &[],
             saved: None,
+            waiting_games: &[],
             pointer: None,
             now: Instant::now(),
             font: FontFacts::default(),

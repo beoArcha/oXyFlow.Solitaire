@@ -53,7 +53,8 @@ static WRITE_SQL: LazyLock<String> = LazyLock::new(|| {
              {COL_RECORD} = excluded.{COL_RECORD}, \
              {COL_ELAPSED_MS} = excluded.{COL_ELAPSED_MS}, \
              {COL_APP_VERSION} = excluded.{COL_APP_VERSION}, \
-             {COL_SAVED_SEQ} = (SELECT COALESCE(MAX({COL_SAVED_SEQ}), 0) + 1 FROM {TABLE_SAVED_GAMES})"
+             {COL_SAVED_SEQ} = (SELECT COALESCE(MAX({COL_SAVED_SEQ}), 0) + 1 FROM {TABLE_SAVED_GAMES}) \
+         WHERE excluded.{COL_GAME_ID} >= {TABLE_SAVED_GAMES}.{COL_GAME_ID}"
     )
 });
 
@@ -64,8 +65,9 @@ static REMOVE_LATEST_SQL: LazyLock<String> = LazyLock::new(|| {
     )
 });
 
-static REMOVE_BY_VARIANT_SQL: LazyLock<String> =
-    LazyLock::new(|| format!("DELETE FROM {TABLE_SAVED_GAMES} WHERE {COL_VARIANT} = ?1"));
+static REMOVE_BY_VARIANT_SQL: LazyLock<String> = LazyLock::new(|| {
+    format!("DELETE FROM {TABLE_SAVED_GAMES} WHERE {COL_VARIANT} = ?1 AND {COL_GAME_ID} = ?2")
+});
 
 struct RawSaved {
     variant: String,
@@ -105,8 +107,9 @@ impl RawSaved {
 
     fn into_stored(self) -> StoredGame {
         let variant = variant_from_column(&self.variant).ok();
+        let id = GameId(self.game_id);
         let game = self.into_saved().map_err(StorageError::from);
-        StoredGame { variant, game }
+        StoredGame { variant, id, game }
     }
 }
 
@@ -146,7 +149,7 @@ pub(super) fn write(storage: &mut SqliteStorage, game: &SavedGame) -> Result<(),
     let variant = variant_to_column(game.record.variant)?;
     let record = serde_json::to_string(&game.record)?;
     let tx = storage.conn.transaction()?;
-    tx.execute(
+    let changed = tx.execute(
         &WRITE_SQL,
         params![
             variant,
@@ -157,6 +160,13 @@ pub(super) fn write(storage: &mut SqliteStorage, game: &SavedGame) -> Result<(),
         ],
     )?;
     tx.commit()?;
+    if changed == 0 {
+        tracing::debug!(
+            variant,
+            id = game.id.0,
+            "skipped saving older deal behind newer saved deal"
+        );
+    }
     Ok(())
 }
 
@@ -167,10 +177,14 @@ pub(super) fn remove_latest(storage: &mut SqliteStorage) -> Result<(), Fault> {
     Ok(())
 }
 
-pub(super) fn remove_variant(storage: &mut SqliteStorage, variant: Variant) -> Result<(), Fault> {
+pub(super) fn remove_variant(
+    storage: &mut SqliteStorage,
+    variant: Variant,
+    id: GameId,
+) -> Result<(), Fault> {
     let key = variant_to_column(variant)?;
     let tx = storage.conn.transaction()?;
-    tx.execute(&REMOVE_BY_VARIANT_SQL, params![key])?;
+    tx.execute(&REMOVE_BY_VARIANT_SQL, params![key, id.0])?;
     tx.commit()?;
     Ok(())
 }

@@ -14,7 +14,7 @@ variant_hint = "{level}: {description}"
 undo_label = "Zpět"
 
 favourites = "Oblíbené"
-legend = "{star} populární   {favourite} oblíbená"
+legend = "{star} populární   {favourite} oblíbená   {saved} rozehraná"
 no_match = "Žádná hra neodpovídá: {text}"
 family_folded = "{title} ({count})"
 heading_hint = "Enter, mezerník nebo Levá/Pravá sbalí či rozbalí tuto skupinu"

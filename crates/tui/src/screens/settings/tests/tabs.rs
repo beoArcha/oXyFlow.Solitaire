@@ -233,6 +233,7 @@ fn check_locale_fit_at_100_by_30(locale: Locale, caps: TerminalCaps, failures: &
         audio_status: AudioStatus::Ready,
         sound_styles: &styles,
         saved: None,
+        waiting_games: &[],
         pointer: None,
         now: Instant::now(),
         font: crate::app::FontFacts::default(),

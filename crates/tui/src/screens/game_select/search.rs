@@ -49,13 +49,14 @@ pub(super) fn draw_field(
     rect
 }
 
-/// Draws the legend of the two marks.
+/// Draws the legend of the three marks.
 pub(super) fn draw_legend(frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
     let text = tf(
         "menu.legend",
         &[
             ("star", ctx.glyphs.star),
             ("favourite", ctx.glyphs.favourite),
+            ("saved", ctx.glyphs.saved),
         ],
     );
     let muted = ctx.theme.style(Token::TextMuted, Token::Background);

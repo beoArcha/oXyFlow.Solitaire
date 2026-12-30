@@ -32,6 +32,7 @@ fn width_for(settings: &Settings, tab: Tab) -> u16 {
         audio_status: AudioStatus::Ready,
         sound_styles: &styles,
         saved: None,
+        waiting_games: &[],
         pointer: None,
         now: Instant::now(),
         font: crate::app::FontFacts::default(),

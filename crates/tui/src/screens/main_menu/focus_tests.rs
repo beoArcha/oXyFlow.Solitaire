@@ -65,7 +65,7 @@ fn up_from_resume_moves_focus_to_selector() {
     use crate::storage::{GameId, SavedGame};
     use oxysol_core::{Session, Variant};
     let storage = MemoryStorage {
-        game: Some(SavedGame {
+        saved: crate::storage::memory::SavedDeals::with_game(SavedGame {
             id: GameId(1),
             record: Session::new(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 1)
                 .record(),

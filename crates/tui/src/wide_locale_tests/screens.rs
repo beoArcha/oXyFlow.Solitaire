@@ -338,6 +338,7 @@ fn win_dialog_renders_straight_frame_and_clickable_buttons_at_100_by_30_in_wide_
             audio_status: AudioStatus::Ready,
             sound_styles: &[],
             saved: None,
+            waiting_games: &[],
             pointer: None,
             now,
             font: FontFacts::default(),

@@ -32,7 +32,7 @@ fn select_with(favourites: Vec<Variant>, caps: TerminalCaps) -> Harness {
 
 fn focused_label(h: &mut Harness) -> Option<String> {
     marked_text(&h.lines(), "►").and_then(|text| {
-        text.splitn(3, ' ').nth(2).map(|label| {
+        text.splitn(4, ' ').nth(3).map(|label| {
             let trimmed = label.trim();
             trimmed
                 .strip_suffix(['█', '░', '#', ':'])
@@ -136,7 +136,7 @@ fn popular_games_carry_the_star_in_unicode_and_ascii() {
         let mut h = select_with(Vec::new(), caps);
         let text = h.text();
         for variant in Variant::ALL {
-            let starred = text.contains(&format!("{star} {}", label_of(variant)));
+            let starred = text.contains(&format!("{star}   {}", label_of(variant)));
             assert_eq!(
                 starred,
                 family_ui(variant.family()).popular,
@@ -194,13 +194,13 @@ fn a_click_on_the_marks_toggles_the_favourite_without_starting_the_game() {
     let mut h = select_with(Vec::new(), TRUE_COLOR);
     let variant = Variant::ALL[2];
     let (column, row) = h
-        .find(&format!("* {}", label_of(variant)))
+        .find(&format!("*   {}", label_of(variant)))
         .unwrap_or_default();
     h.click(column, row);
     assert_eq!(h.app.screen(), Screen::GameSelect);
     assert_eq!(h.app.settings().favourites, vec![variant]);
     let (column, row) = h
-        .find(&format!("* {}", label_of(variant)))
+        .find(&format!("*   {}", label_of(variant)))
         .unwrap_or_default();
     h.click(column, row);
     assert!(h.app.settings().favourites.is_empty());
@@ -211,11 +211,138 @@ fn a_click_on_the_name_starts_the_game() {
     let mut h = select_with(Vec::new(), TRUE_COLOR);
     let variant = Variant::ALL[2];
     let (column, row) = h
-        .find(&format!("* {}", label_of(variant)))
+        .find(&format!("*   {}", label_of(variant)))
         .unwrap_or_default();
-    h.click(column + 2, row);
+    h.click(column + 4, row);
     assert_eq!(h.app.screen(), Screen::Board);
     assert_eq!(h.app.board().session().map(|s| s.variant()), Some(variant));
+}
+
+#[test]
+fn waiting_games_carry_the_saved_mark_in_unicode_and_ascii_and_the_legend_names_it() {
+    use crate::storage::SavedGame;
+
+    let first = Variant::ALL[0];
+    let second = Variant::ALL[2];
+    for (caps, mode) in [(TRUE_COLOR, GlyphMode::Unicode), (PLAIN, GlyphMode::Ascii)] {
+        let glyphs = Glyphs::new(mode);
+        let mut storage = MemoryStorage::new();
+        storage.saved.save(&SavedGame {
+            id: crate::storage::GameId(1),
+            record: oxysol_core::Session::new(first, 5).record(),
+            elapsed_ms: 1_000,
+            undo_allowed: true,
+        });
+        storage.saved.save(&SavedGame {
+            id: crate::storage::GameId(2),
+            record: oxysol_core::Session::new(second, 9).record(),
+            elapsed_ms: 2_000,
+            undo_allowed: true,
+        });
+        let mut h = Harness::with(storage, caps, 100, 30);
+        h.open_menu_entry("new_game");
+        let text = h.text();
+        assert!(text.contains(glyphs.saved), "{mode:?}: legend missing mark");
+        assert!(
+            text.contains(&format!("{} {}", glyphs.saved, label_of(first))),
+            "{mode:?}: first waiting game unmarked\n{text}"
+        );
+        assert!(
+            text.contains(&format!("{} {}", glyphs.saved, label_of(second))),
+            "{mode:?}: second waiting game unmarked\n{text}"
+        );
+        let other = label_of(Variant::ALL[1]);
+        let other_line = text
+            .lines()
+            .find(|line| line.contains(&other))
+            .expect("unstarted game row");
+        assert!(
+            !other_line.contains(&format!("{} {other}", glyphs.saved)),
+            "{mode:?}: unstarted game marked: {other_line}"
+        );
+    }
+}
+
+#[test]
+fn a_click_on_the_waiting_mark_resumes_the_waiting_deal() {
+    use crate::storage::SavedGame;
+
+    let first = Variant::ALL[0];
+    let mut storage = MemoryStorage::new();
+    storage.saved.save(&SavedGame {
+        id: crate::storage::GameId(1),
+        record: oxysol_core::Session::new(first, 5).record(),
+        elapsed_ms: 12_000,
+        undo_allowed: true,
+    });
+    let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);
+    h.open_menu_entry("new_game");
+    let mark = Glyphs::new(GlyphMode::Unicode).saved;
+    let (column, row) = h
+        .find(&format!("{mark} {}", label_of(first)))
+        .expect("waiting mark on first game");
+    h.click(column, row);
+    assert_eq!(h.app.screen(), Screen::Board);
+    assert_eq!(h.app.board().session().map(|s| s.seed()), Some(5));
+}
+
+#[test]
+fn footer_shows_resume_for_waiting_games_and_fits_at_100_by_30_in_every_locale() {
+    use crate::storage::SavedGame;
+
+    let first = Variant::ALL[0];
+    let second = Variant::ALL[1];
+    for locale in Locale::offered() {
+        set_locale(locale);
+        let mut storage = MemoryStorage::new();
+        storage.settings = Some(Settings {
+            locale,
+            ..Settings::for_caps(&TRUE_COLOR)
+        });
+        storage.saved.save(&SavedGame {
+            id: crate::storage::GameId(1),
+            record: oxysol_core::Session::new(first, 5).record(),
+            elapsed_ms: 12_000,
+            undo_allowed: true,
+        });
+        let mut h = Harness::with(storage, TRUE_COLOR, 100, 30);
+        h.open_menu_entry("new_game");
+        let resume_hint = crate::widgets::controls::keys::labelled("Enter", &t("menu.resume"));
+        let play_hint = crate::widgets::controls::keys::labelled("Enter", &t("menu.footer.play"));
+        let waiting_line = h.lines().last().cloned().unwrap_or_default();
+        assert!(
+            waiting_line.contains(&resume_hint),
+            "{locale:?}: waiting footer missing {resume_hint:?}: {waiting_line:?}"
+        );
+        assert!(
+            crate::text::columns_of(&waiting_line) <= 100,
+            "{locale:?}: footer overflows 100 cols: {waiting_line:?}"
+        );
+
+        h.type_char('/');
+        for c in label_of(first).chars() {
+            h.type_char(c);
+        }
+        let search_line = h.lines().last().cloned().unwrap_or_default();
+        assert!(
+            search_line.contains(&resume_hint),
+            "{locale:?}: search footer missing {resume_hint:?}: {search_line:?}"
+        );
+        assert!(
+            crate::text::columns_of(&search_line) <= 100,
+            "{locale:?}: search footer overflows 100 cols: {search_line:?}"
+        );
+        h.press(KeyCode::Esc);
+
+        h.press(KeyCode::Down);
+        assert_eq!(focused_label(&mut h), Some(label_of(second)));
+        let fresh_line = h.lines().last().cloned().unwrap_or_default();
+        assert!(
+            fresh_line.contains(&play_hint),
+            "{locale:?}: non-waiting footer missing {play_hint:?}: {fresh_line:?}"
+        );
+    }
+    set_locale(Locale::EnUs);
 }
 
 #[test]

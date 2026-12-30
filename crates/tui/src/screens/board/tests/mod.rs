@@ -101,7 +101,7 @@ pub(super) fn resumed(variant: Variant, seed: u64, moves: &[Move]) -> Harness {
         assert_eq!(session.apply(*mv), Ok(()));
     }
     let storage = MemoryStorage {
-        game: Some(SavedGame {
+        saved: crate::storage::memory::SavedDeals::with_game(SavedGame {
             id: GameId(1),
             record: session.record(),
             elapsed_ms: 0,

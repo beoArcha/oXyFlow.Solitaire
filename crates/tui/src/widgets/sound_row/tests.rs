@@ -44,6 +44,7 @@ fn track_cells(theme: &Theme, unicode: bool, style: Style, live: bool) -> [Cell;
         audio_status: AudioStatus::Ready,
         sound_styles: &[],
         saved: None,
+        waiting_games: &[],
         pointer: None,
         now: Instant::now(),
         font: FontFacts::default(),

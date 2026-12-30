@@ -14,7 +14,7 @@ variant_hint = "{level}: {description}"
 undo_label = "撤销"
 
 favourites = "收藏"
-legend = "{star} 热门   {favourite} 收藏"
+legend = "{star} 热门   {favourite} 收藏   {saved} 已保存"
 no_match = "没有匹配的游戏：{text}"
 family_folded = "{title} ({count})"
 heading_hint = "按 Enter、Space 或左/右键可折叠或展开此分组"

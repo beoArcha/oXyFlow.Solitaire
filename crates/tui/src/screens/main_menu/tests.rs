@@ -90,7 +90,7 @@ fn the_focus_bar_spans_the_list_in_the_menu_and_on_the_seed_options() {
 
 fn with_save() -> MemoryStorage {
     MemoryStorage {
-        game: Some(crate::storage::SavedGame {
+        saved: crate::storage::memory::SavedDeals::with_game(crate::storage::SavedGame {
             id: crate::storage::GameId(3),
             record: Session::new(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 5)
                 .record(),

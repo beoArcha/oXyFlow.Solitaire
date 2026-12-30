@@ -15,7 +15,7 @@ fn restore_error_keeps_its_move_error_cause_and_save_context() {
     record.moves.push(Move::Stock);
     record.cursor = 1;
     let storage = MemoryStorage {
-        game: Some(SavedGame {
+        saved: crate::storage::memory::SavedDeals::with_game(SavedGame {
             id: GameId(5),
             record,
             elapsed_ms: 8_000,
@@ -50,7 +50,7 @@ fn resuming_a_saved_game_logs_info_with_context() {
     let variant = Variant::FreeCell(FreeCellRules::Classic);
     let record = Session::new(variant, 17).record();
     let storage = MemoryStorage {
-        game: Some(SavedGame {
+        saved: crate::storage::memory::SavedDeals::with_game(SavedGame {
             id: GameId(3),
             record,
             elapsed_ms: 2_000,

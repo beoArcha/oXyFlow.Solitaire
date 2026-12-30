@@ -169,6 +169,7 @@ fn drawn(mode: GlyphMode, at: Metrics) -> Vec<String> {
         audio_status: AudioStatus::NoDevice,
         sound_styles: &[],
         saved: None,
+        waiting_games: &[],
         pointer: None,
         now: Instant::now(),
         font: crate::app::FontFacts::default(),

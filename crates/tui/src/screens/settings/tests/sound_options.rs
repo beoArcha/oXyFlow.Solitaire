@@ -233,6 +233,7 @@ fn sound_tab_fits_100_by_30_without_scrolling_in_all_nine_locales_and_sizes() {
             audio_status: AudioStatus::Ready,
             sound_styles: &styles,
             saved: None,
+            waiting_games: &[],
             pointer: None,
             now: Instant::now(),
             font: crate::app::FontFacts::default(),

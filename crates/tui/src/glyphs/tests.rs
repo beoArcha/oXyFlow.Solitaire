@@ -31,6 +31,7 @@ fn ascii_set_is_pure_ascii() {
         &glyphs.title_separator,
         &glyphs.star,
         &glyphs.favourite,
+        &glyphs.saved,
         &glyphs.achievement_unearned,
     ]);
     for text in all {
@@ -175,6 +176,20 @@ fn the_listen_icons_differ_in_both_sets_and_are_allowed() {
     }
     assert_eq!(ascii.now_playing, "~");
     assert!(ascii.now_playing.is_ascii());
+}
+
+#[test]
+fn the_saved_game_mark_is_distinct_single_cell_and_allowed() {
+    let unicode = Glyphs::new(GlyphMode::Unicode);
+    let ascii = Glyphs::new(GlyphMode::Ascii);
+    for glyphs in [unicode, ascii] {
+        assert_eq!(glyphs.saved.chars().count(), 1);
+        assert_ne!(glyphs.saved, glyphs.star);
+        assert_ne!(glyphs.saved, glyphs.favourite);
+        assert_ne!(glyphs.saved, glyphs.focus_left);
+    }
+    assert!(unicode.saved.chars().all(is_wgl4));
+    assert!(ascii.saved.is_ascii());
 }
 
 #[test]

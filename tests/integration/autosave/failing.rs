@@ -48,8 +48,8 @@ impl Storage for FailingSaves {
         self.0.clear_game()
     }
 
-    fn clear_saved_game(&mut self, variant: Variant) -> Result<(), StorageError> {
-        self.0.clear_saved_game(variant)
+    fn clear_saved_game(&mut self, variant: Variant, id: GameId) -> Result<(), StorageError> {
+        self.0.clear_saved_game(variant, id)
     }
 
     fn start_game(

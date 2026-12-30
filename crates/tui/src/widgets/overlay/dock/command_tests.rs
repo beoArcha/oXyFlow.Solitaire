@@ -33,6 +33,7 @@ fn render_command_line(screen: Rect, side: DockSide, scroll: u16) -> (Vec<String
         audio_status: AudioStatus::NoDevice,
         sound_styles: &[],
         saved: None,
+        waiting_games: &[],
         pointer: None,
         now: Instant::now(),
         font: crate::app::FontFacts::default(),

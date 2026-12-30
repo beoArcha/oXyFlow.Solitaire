@@ -42,7 +42,7 @@ fn startup_summary_logs_audio_terminal_font_and_saved_game_absence() {
 fn startup_summary_reports_present_saved_game_details() {
     let record = Session::new(Variant::FreeCell(FreeCellRules::Classic), 42).record();
     let storage = MemoryStorage {
-        game: Some(SavedGame {
+        saved: crate::storage::memory::SavedDeals::with_game(SavedGame {
             id: GameId(7),
             record,
             elapsed_ms: 1_000,

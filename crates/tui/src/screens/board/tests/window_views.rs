@@ -28,6 +28,7 @@ fn with_ctx<T>(h: &Harness, read: impl FnOnce(&ViewCtx<'_>) -> T) -> T {
         audio_status: AudioStatus::Ready,
         sound_styles: &[],
         saved: None,
+        waiting_games: &[],
         pointer: None,
         now: h.now,
         font: Default::default(),

@@ -59,8 +59,8 @@ impl Storage for SharedStorage {
         self.0.borrow_mut().clear_game()
     }
 
-    fn clear_saved_game(&mut self, variant: Variant) -> Result<(), StorageError> {
-        self.0.borrow_mut().clear_saved_game(variant)
+    fn clear_saved_game(&mut self, variant: Variant, id: GameId) -> Result<(), StorageError> {
+        self.0.borrow_mut().clear_saved_game(variant, id)
     }
 
     fn start_game(

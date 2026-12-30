@@ -54,7 +54,7 @@ fn game_at_caps(
             moves_panel: false,
             ..Settings::default()
         }),
-        game: Some(SavedGame {
+        saved: crate::storage::memory::SavedDeals::with_game(SavedGame {
             id: GameId(1),
             record: session.record(),
             elapsed_ms: 0,

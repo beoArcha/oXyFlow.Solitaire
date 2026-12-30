@@ -113,6 +113,7 @@ pub(super) fn show(
         audio_status: status,
         sound_styles: &[],
         saved: None,
+        waiting_games: &[],
         pointer: None,
         now,
         font: Default::default(),

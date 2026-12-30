@@ -29,7 +29,7 @@ fn harness_with_save(locale: Locale) -> Harness {
             locale,
             ..Settings::for_caps(&TRUE_COLOR)
         }),
-        game: Some(SavedGame {
+        saved: crate::storage::memory::SavedDeals::with_game(SavedGame {
             id: GameId(3),
             record: Session::new(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 5)
                 .record(),

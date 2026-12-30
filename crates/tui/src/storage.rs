@@ -93,6 +93,8 @@ pub struct SavedGame {
 pub struct StoredGame {
     /// The variant stored in the row's key, when this build recognizes it.
     pub variant: Option<Variant>,
+    /// The `game_id` stored in the row, known even when the saved record cannot be read.
+    pub id: GameId,
     /// The saved game, or why this single row could not be read.
     pub game: Result<SavedGame, StorageError>,
 }
@@ -135,11 +137,14 @@ pub trait Storage {
     /// Every stored unfinished deal, newest save first. A damaged row fails only its own entry.
     fn saved_games(&self) -> Result<Vec<StoredGame>, StorageError>;
     /// Saves the unfinished deal under its own variant, marking it as the most recently played.
+    /// When the variant already holds a deal with a higher `GameId`, the newer deal keeps the
+    /// slot and this call succeeds quietly.
     fn save_game(&mut self, game: &SavedGame) -> Result<(), StorageError>;
     /// Removes the most recently saved unfinished deal, leaving all other variants untouched.
     fn clear_game(&mut self) -> Result<(), StorageError>;
-    /// Removes the unfinished deal stored for `variant`, leaving all other variants untouched.
-    fn clear_saved_game(&mut self, variant: Variant) -> Result<(), StorageError>;
+    /// Removes the unfinished deal stored for `variant` only when its `GameId` matches `id`,
+    /// leaving newer deals and all other variants untouched.
+    fn clear_saved_game(&mut self, variant: Variant, id: GameId) -> Result<(), StorageError>;
     /// Records a new deal in the history and returns its id. `options` are the rule options of the
     /// game (normalized to `variant`) and `undo_allowed` is the undo mode of
     /// the game.

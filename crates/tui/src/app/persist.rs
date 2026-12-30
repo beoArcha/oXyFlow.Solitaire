@@ -1,5 +1,5 @@
-//! Autosave: keeps the stored game, the history and the in-memory copy of the save in step with
-//! the board. A write that fails is logged and alerted once per operation until it succeeds
+//! Autosave: keeps the stored games, the history and the in-memory list of waiting saves in step
+//! with the board. A write that fails is logged and alerted once per operation until it succeeds
 //! again; the game goes on.
 
 use std::time::Duration;
@@ -47,6 +47,9 @@ impl App {
     /// Writes the running game with the playing time so far. Does nothing without a recorded
     /// game or for a solved one.
     pub(super) fn save_board(&mut self) {
+        if self.screen != Screen::Board {
+            return;
+        }
         let (Some(id), Some(session)) =
             (self.screens.board.game_id(), self.screens.board.session())
         else {
@@ -62,9 +65,15 @@ impl App {
             undo_allowed: self.screens.board.undo_allowed(),
         };
         let result = self.services.storage.borrow_mut().save_game(&game);
-        self.saves.set_saved(Some(game));
+        self.saves.upsert(game);
         self.note_write(result, "the game could not be saved");
         self.write_assist(id);
+    }
+
+    /// Reloads waiting saved deals from storage so changes from another window are seen before
+    /// displaying the menu/list or acting on a deal.
+    pub(in crate::app) fn refresh_saved_games(&mut self) {
+        self.saves.refresh_from_storage(&self.services.storage);
     }
 
     /// Stores the assist counters of the running game when they differ from what is stored, so
@@ -80,12 +89,20 @@ impl App {
         let Some(id) = self.screens.board.game_id() else {
             return;
         };
-        if self.saves.take_saved().is_none() {
+        if !self.saves.mark_finished(id) {
             return;
         }
-        let elapsed_ms = millis(self.screens.board.elapsed(self.now));
         let session = self.screens.board.session();
         let variant = session.map(|s| s.variant());
+        match variant {
+            Some(variant) => {
+                self.saves.remove_if_id(variant, id);
+            }
+            None => {
+                self.saves.remove_latest();
+            }
+        }
+        let elapsed_ms = millis(self.screens.board.elapsed(self.now));
         let moves = session.map_or(0, |s| move_count(s.moves_made()));
         self.write_assist(id);
         let finished =
@@ -95,7 +112,11 @@ impl App {
                 .finish_game(id, Outcome::Won, elapsed_ms, moves);
         self.note_write(finished, "the won game could not be recorded");
         let cleared = match variant {
-            Some(variant) => self.services.storage.borrow_mut().clear_saved_game(variant),
+            Some(variant) => self
+                .services
+                .storage
+                .borrow_mut()
+                .clear_saved_game(variant, id),
             None => self.services.storage.borrow_mut().clear_game(),
         };
         self.note_write(cleared, "the saved game could not be removed");
@@ -118,6 +139,7 @@ impl App {
         if self.screens.board.session().is_none() {
             return false;
         }
+        self.saves.clear_finished();
         if self.screens.board.restart(self.now)
             && let Some(id) = self.screens.board.game_id()
         {
@@ -142,10 +164,10 @@ impl App {
         }
     }
 
-    /// Closes the stored game as abandoned before another one is dealt over it.
-    pub(super) fn abandon_saved(&mut self) {
-        self.save_board();
-        let Some(saved) = self.saves.take_saved() else {
+    /// Closes the stored game of `variant` as abandoned before another deal of the same variant
+    /// replaces it. Other variants' waiting deals are left untouched.
+    pub(super) fn abandon_saved(&mut self, variant: Variant) {
+        let Some(saved) = self.saves.remove_variant(variant) else {
             return;
         };
         let moves = move_count(saved.record.cursor);
@@ -160,7 +182,7 @@ impl App {
             .services
             .storage
             .borrow_mut()
-            .clear_saved_game(saved.record.variant);
+            .clear_saved_game(saved.record.variant, saved.id);
         self.note_write(cleared, "the saved game could not be removed");
         tracing::info!(
             id = saved.id.0,
@@ -172,19 +194,23 @@ impl App {
         );
     }
 
-    /// Drops a save that cannot be used. The caller alerts the player; a failure here is only
-    /// logged, once, because there is nothing left to protect.
+    /// Drops a save that cannot be used, leaving every other waiting deal intact. The caller
+    /// alerts the player; a failure here is only logged, once, because there is nothing left to
+    /// protect.
     pub(super) fn discard_unusable_save(&mut self, game: Option<Unusable>) {
-        self.saves.set_saved(None);
         let (finished, cleared) = match game {
             Some((id, variant, elapsed_ms, moves)) => {
+                self.saves.remove_if_id(variant, id);
                 let mut storage = self.services.storage.borrow_mut();
                 (
                     storage.finish_game(id, Outcome::Abandoned, elapsed_ms, moves),
-                    storage.clear_saved_game(variant),
+                    storage.clear_saved_game(variant, id),
                 )
             }
-            None => (Ok(()), self.services.storage.borrow_mut().clear_game()),
+            None => {
+                self.saves.remove_latest();
+                (Ok(()), self.services.storage.borrow_mut().clear_game())
+            }
         };
         let result = finished.and(cleared);
         if let Err(error) = result {

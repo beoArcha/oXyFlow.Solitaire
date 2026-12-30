@@ -130,11 +130,13 @@ fn a_resumed_game_keeps_its_counters_and_starts_a_new_streak() {
     let mut h = start(KLONDIKE, SEED);
     let seen = play_script(&mut h);
     let storage = MemoryStorage {
-        game: h.storage.borrow().game.clone(),
+        saved: crate::storage::memory::SavedDeals::with_games(
+            h.storage.borrow().saved.latest().cloned(),
+        ),
         history: h.storage.borrow().history.clone(),
         ..MemoryStorage::default()
     };
-    assert!(storage.game.is_some());
+    assert!(storage.saved.latest().is_some());
     let mut resumed = Harness::with(storage, TRUE_COLOR, 120, 40);
     resumed.app.apply(Effect::Resume);
     assert_eq!(board(&resumed).assist(), seen.counters());
@@ -239,7 +241,9 @@ fn a_hint_count_survives_quit_and_resume() {
     assert_eq!(board(&h).assist().hints, 1);
     assert_eq!(h.storage.borrow().history[0].counters.assist.hints, 1);
     let storage = MemoryStorage {
-        game: h.storage.borrow().game.clone(),
+        saved: crate::storage::memory::SavedDeals::with_games(
+            h.storage.borrow().saved.latest().cloned(),
+        ),
         history: h.storage.borrow().history.clone(),
         ..MemoryStorage::default()
     };

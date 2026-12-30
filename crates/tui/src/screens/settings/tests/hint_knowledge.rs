@@ -353,7 +353,7 @@ fn board_sessions_follow_the_hint_knowledge_setting_on_create_change_and_restore
                 stock_memory: 4,
                 ..Settings::default()
             }),
-            game: Some(SavedGame {
+            saved: crate::storage::memory::SavedDeals::with_game(SavedGame {
                 id: GameId(1),
                 record,
                 elapsed_ms: 2_000,
