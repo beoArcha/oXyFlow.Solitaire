@@ -5,7 +5,7 @@
 
 use ratatui::Frame;
 use ratatui::layout::{Constraint, Layout, Rect};
-use ratatui::text::{Line, Span};
+use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
 use super::dialog::{self, Button, Geometry};
@@ -16,7 +16,6 @@ use crate::i18n::t;
 use crate::input::{Binding, KEY_TABLE, KeySpec};
 use crate::layout::{HelpScale, InterfaceSize, Scale};
 use crate::settings::WasteKey;
-use crate::text::{pad_right, width as text_width};
 use crate::theme::Token;
 use crate::view::ViewCtx;
 use crate::widgets::footer::FooterMap;
@@ -30,8 +29,12 @@ const KEYS_CHROME_ROWS: u16 = 7;
 /// Rows of the box that are not in its body: the borders, the gap above the button row and the
 /// button row.
 const BOX_CHROME_ROWS: u16 = 4;
-/// Border and side columns added around the two key columns (the scrollbar uses one inside).
-const WIDTH_CHROME_COLUMNS: u16 = 4;
+/// Border, side margin, gap before the scrollbar, and scrollbar column around the two columns.
+const WIDTH_CHROME_COLUMNS: u16 = 5;
+/// Columns reserved inside the body text area: left margin, gap before scrollbar, and scrollbar.
+pub(super) const TEXT_SIDE_COLUMNS: u16 = 3;
+/// Left margin column inside a scrollable window body.
+pub(super) const TEXT_LEFT_MARGIN: u16 = 1;
 /// Lines scrolled by one mouse wheel turn in help windows and the guide window.
 pub(super) const WHEEL_LINES: i32 = 3;
 /// Separator between alternative keys on one help row.
@@ -83,9 +86,22 @@ pub(super) fn draw_rule(frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
     );
 }
 
+/// The text rectangle inside a scrollable window body: one free column on the left and one free
+/// column between the text and the scrollbar on the right.
+pub(super) fn text_area(area: Rect) -> Rect {
+    Rect::new(
+        area.x.saturating_add(TEXT_LEFT_MARGIN),
+        area.y,
+        area.width.saturating_sub(TEXT_SIDE_COLUMNS),
+        area.height,
+    )
+}
+
+mod columns;
 mod game_menu;
 #[cfg(feature = "dev")]
 mod site_keys;
+pub(super) use self::columns::{Columns, column_height, has_gaps, is_heading, menu_game_section};
 #[cfg(feature = "dev")]
 pub use self::site_keys::{SiteKeyRow, site_key_rows};
 mod win;
@@ -227,74 +243,6 @@ pub fn sections_for_opts(scope: Screen, waste_key: WasteKey, best_move: bool) ->
         .collect()
 }
 
-/// The two columns of help and the width of their key column.
-pub(super) struct Columns {
-    pub(super) left: Vec<Section>,
-    pub(super) right: Vec<Section>,
-    key_width: usize,
-}
-
-impl Columns {
-    pub(super) fn new_with(
-        key_padding: usize,
-        scope: Screen,
-        waste_key: WasteKey,
-        best_move: bool,
-    ) -> Self {
-        let mut sections = sections_for_opts(scope, waste_key, best_move);
-        let right = if scope == Screen::Board {
-            let mut right = sections.split_off(LEFT_TOPICS.min(sections.len()));
-            if let Some(win) = right.pop() {
-                sections.push(win);
-            }
-            right
-        } else {
-            let mid = sections.len().div_ceil(2);
-            sections.split_off(mid)
-        };
-        let key_width = sections
-            .iter()
-            .chain(&right)
-            .flat_map(|section| &section.rows)
-            .map(|row| text_width(&row.keys))
-            .max()
-            .unwrap_or(0)
-            + key_padding;
-        Self {
-            left: sections,
-            right,
-            key_width,
-        }
-    }
-
-    pub(super) fn width_of(&self, sections: &[Section]) -> u16 {
-        let text = sections
-            .iter()
-            .flat_map(|section| &section.rows)
-            .map(|row| text_width(&row.text))
-            .max()
-            .unwrap_or(0);
-        u16::try_from(self.key_width + text).unwrap_or(u16::MAX)
-    }
-
-    pub(super) fn lines(&self, sections: &[Section], ctx: &ViewCtx<'_>) -> Vec<Line<'static>> {
-        let mut lines = Vec::new();
-        for section in sections {
-            lines.push(Line::styled(section.title.clone(), ctx.theme.heading()));
-            for row in &section.rows {
-                lines.push(Line::from(vec![
-                    Span::styled(
-                        pad_right(&row.keys, self.key_width),
-                        ctx.theme.style(Token::Accent, Token::Surface),
-                    ),
-                    Span::styled(row.text.clone(), ctx.theme.surface()),
-                ]));
-            }
-        }
-        lines
-    }
-}
-
 /// The Close button every help-window tab shares; it has the focus.
 pub(crate) fn buttons() -> Vec<Button> {
     vec![close_button(true)]
@@ -346,7 +294,7 @@ fn sizing_width_for_scale(scale: &Scale) -> u16 {
 /// it, and the box is still limited to the terminal. A test recomputes these from the
 /// catalogs and pins them, so a longer translation fails the test instead of narrowing
 /// the window.
-const COMMON_WIDTHS: [u16; InterfaceSize::ALL.len()] = [98, 102, 106, 110];
+const COMMON_WIDTHS: [u16; InterfaceSize::ALL.len()] = [97, 97, 100, 104];
 
 fn common_width_for_scale(scale: &Scale) -> u16 {
     let index = InterfaceSize::ALL
@@ -403,6 +351,20 @@ pub(super) fn geometry_for(area: Rect, size: InterfaceSize) -> Geometry {
     )
 }
 
+fn slice_column(
+    lines: Vec<Line<'static>>,
+    sections: &[Section],
+    spaced: bool,
+    first: usize,
+    rows: usize,
+) -> Vec<Line<'static>> {
+    let mut shown_lines: Vec<Line<'static>> = lines.into_iter().skip(first).take(rows).collect();
+    if shown_lines.len() > 1 && is_heading(sections, spaced, first + shown_lines.len() - 1) {
+        shown_lines.pop();
+    }
+    shown_lines
+}
+
 /// Draws the help window over `area` and returns its footer buttons.
 pub fn draw(frame: &mut Frame, area: Rect, state: &HelpKeys, ctx: &ViewCtx<'_>) -> FooterMap {
     let scale = scale_in(area, ctx.settings.interface_size);
@@ -416,10 +378,7 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &HelpKeys, ctx: &ViewCtx<'_>) 
     );
     let (top_tab_row, text, rule, footer) = parts(geometry.body);
     draw_top_tabs(frame, top_tab_row, HelpTab::Keys, true, ctx);
-    let body = Rect {
-        width: text.width.saturating_sub(1),
-        ..text
-    };
+    let body = text_area(text);
     let [left, _, right] = Layout::horizontal([
         Constraint::Length(columns.width_of(&columns.left)),
         Constraint::Length(scale.help.gap),
@@ -428,37 +387,16 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &HelpKeys, ctx: &ViewCtx<'_>) 
     .areas(body);
     let first = usize::from(state.scroll);
     let rows = usize::from(text.height);
-    let left_lines = columns.lines(&columns.left, ctx);
-    let right_lines = columns.lines(&columns.right, ctx);
+    let spaced = has_gaps(&columns.left, &columns.right, rows);
+    let left_lines = columns.lines(&columns.left, spaced, ctx);
+    let right_lines = columns.lines(&columns.right, spaced, ctx);
     let total = left_lines.len().max(right_lines.len());
-    let shown = total.saturating_sub(first).min(rows);
-    let is_heading = |sections: &[Section], index: usize| -> bool {
-        let mut at = 0_usize;
-        for section in sections {
-            if index == at {
-                return true;
-            }
-            at += 1 + section.rows.len();
-            if index < at {
-                return false;
-            }
-        }
-        false
-    };
-    let slice = |lines: Vec<Line<'static>>, sections: &[Section]| -> Vec<Line<'static>> {
-        let mut shown_lines: Vec<Line<'static>> =
-            lines.into_iter().skip(first).take(rows).collect();
-        if shown_lines.len() > 1 && is_heading(sections, first + shown_lines.len() - 1) {
-            shown_lines.pop();
-        }
-        shown_lines
-    };
+    let left_shown = slice_column(left_lines, &columns.left, spaced, first, rows);
+    let right_shown = slice_column(right_lines, &columns.right, spaced, first, rows);
+    let shown = left_shown.len().max(right_shown.len());
+    frame.render_widget(Paragraph::new(left_shown).style(ctx.theme.surface()), left);
     frame.render_widget(
-        Paragraph::new(slice(left_lines, &columns.left)).style(ctx.theme.surface()),
-        left,
-    );
-    frame.render_widget(
-        Paragraph::new(slice(right_lines, &columns.right)).style(ctx.theme.surface()),
+        Paragraph::new(right_shown).style(ctx.theme.surface()),
         right,
     );
     scrollbar::draw(frame, scrollbar::track_of(text), state.metrics(), ctx);

@@ -5,7 +5,7 @@
 
 use oxysol_core::GameFamily;
 use ratatui::Frame;
-use ratatui::layout::{Constraint, Layout, Margin, Rect};
+use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::Paragraph;
 
@@ -222,7 +222,7 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &HowToPlay, ctx: &ViewCtx<'_>)
     let shown = lines.len();
     frame.render_widget(
         Paragraph::new(lines).style(ctx.theme.surface()),
-        parts.text.inner(Margin::new(1, 0)),
+        help::text_area(parts.text),
     );
     scrollbar::draw(
         frame,

@@ -9,6 +9,7 @@ game_menu = "Menu permainan"
 settings = "Pengaturan"
 stats = "Statistik"
 win = "Layar kemenangan"
+in_game = "Di permainan"
 
 [action]
 stop_solver = "Hentikan kerja solver"

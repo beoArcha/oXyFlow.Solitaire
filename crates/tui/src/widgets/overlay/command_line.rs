@@ -4,7 +4,7 @@
 
 use ratatui::Frame;
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};
-use ratatui::layout::{Constraint, Layout, Margin, Rect};
+use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
@@ -228,7 +228,7 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &CommandLine, ctx: &ViewCtx<'_
     let all = lines();
     let first = usize::from(state.scroll);
     let plain = ctx.theme.surface();
-    let shown: Vec<Line> = all
+    let mut shown: Vec<Line> = all
         .iter()
         .skip(first)
         .take(usize::from(text.height))
@@ -240,11 +240,15 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &CommandLine, ctx: &ViewCtx<'_
             }
         })
         .collect();
+    if shown.len() > 1
+        && all
+            .get(first + shown.len() - 1)
+            .is_some_and(|line| is_heading(line))
+    {
+        shown.pop();
+    }
     let count = shown.len();
-    frame.render_widget(
-        Paragraph::new(shown).style(plain),
-        text.inner(Margin::new(1, 0)),
-    );
+    frame.render_widget(Paragraph::new(shown).style(plain), help::text_area(text));
     scrollbar::draw(
         frame,
         scrollbar::track_of(text),

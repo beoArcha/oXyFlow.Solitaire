@@ -9,6 +9,7 @@ game_menu = "游戏菜单"
 settings = "设置"
 stats = "统计"
 win = "获胜画面"
+in_game = "游戏中"
 
 [action]
 stop_solver = "停止求解器工作"

@@ -34,8 +34,9 @@ use crate::widgets::scrollbar::{self, Metrics};
 pub const MIN_WIDTH: u16 = InterfaceSize::M.scale().dock.min_width;
 /// Rows a docked window border takes: one on the top and one on the bottom.
 const BORDER_ROWS: u16 = 2;
-/// Columns reserved beside the wrapped text: the left margin and the scroll bar column.
-const TEXT_SIDE_COLUMNS: u16 = 2;
+/// Columns reserved beside the wrapped text: left margin, gap before the scroll bar, and scroll
+/// bar column.
+const TEXT_SIDE_COLUMNS: u16 = 3;
 /// Columns the arrows and spaces add around a row's centred label.
 const ROW_ARROW_COLUMNS: u16 = 4;
 /// Columns at each end of a centred row's label that register an arrow click.

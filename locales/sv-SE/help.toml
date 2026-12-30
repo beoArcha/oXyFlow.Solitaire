@@ -9,6 +9,7 @@ game_menu = "Spelmenyn"
 settings = "Inställningar"
 stats = "Statistik"
 win = "Vinstskärmen"
+in_game = "I spel"
 
 [action]
 stop_solver = "Stoppa lösarens arbete"

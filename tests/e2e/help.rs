@@ -181,7 +181,7 @@ fn j_hlp_03_clicks_choose_the_family_and_the_text_scrolls() {
     h.type_char('i');
     assert_scrolls(&mut h);
     assert_scroll_bar_works(&mut h);
-    for name in ["Golf", "Yukon", "Canfield"] {
+    for name in ["Yukon", "Golf", "Canfield"] {
         h.click_on(&format!(" {name} "));
         assert_eq!(game(&mut h), name);
     }

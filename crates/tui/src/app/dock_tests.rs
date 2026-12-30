@@ -485,6 +485,15 @@ fn press_down(h: &mut Harness, count: usize) {
     }
 }
 
+fn first_two_docked_rows(h: &mut Harness, width: u16, height: u16) -> String {
+    let rect = docked_rect(h, width, height);
+    let lines = h.lines();
+    let text_width = crate::widgets::overlay::dock::text_width(rect);
+    let first = text_row(&lines[3], rect.x + 2, text_width);
+    let second = text_row(&lines[4], rect.x + 2, text_width);
+    format!("{first} {second}")
+}
+
 #[test]
 fn docked_rules_keeps_its_place_over_resizes_in_two_locales() {
     use crate::widgets::overlay::HelpTab;
@@ -503,10 +512,10 @@ fn docked_rules_keeps_its_place_over_resizes_in_two_locales() {
         let before = first_docked_row(&mut h, 160, 50);
         let offset = tab_scroll(&h, HelpTab::Rules);
         h.resize(130, 40);
-        let at130 = first_docked_row(&mut h, 130, 40);
+        let at130 = first_two_docked_rows(&mut h, 130, 40);
         assert!(
             starts_with_words(&at130, &before),
-            "{}: at 160x50 first row {before:?}, at 130x40 first row {at130:?}",
+            "{}: at 160x50 first row {before:?}, at 130x40 first rows {at130:?}",
             locale.id()
         );
         h.resize(100, 30);

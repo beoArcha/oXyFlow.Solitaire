@@ -9,6 +9,7 @@ game_menu = "Меню ігор"
 settings = "Налаштування"
 stats = "Статистика"
 win = "Екран перемоги"
+in_game = "У грі"
 
 [action]
 stop_solver = "Зупинити розв'язувач"

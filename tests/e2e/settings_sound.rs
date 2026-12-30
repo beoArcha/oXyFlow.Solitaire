@@ -394,7 +394,7 @@ fn j_set_08_the_help_lists_the_key_of_the_timbre_under_settings() {
         rows.find_map(|(row, line)| Some((line.find(text)?, row)))
             .expect("the window lists it")
     };
-    let key = place("t              Next sound style");
+    let key = place("t          Next sound style");
     let group = place("Settings   ");
     let next_group = place("App   ");
     assert!(group.1 < key.1 && key.1 < next_group.1);

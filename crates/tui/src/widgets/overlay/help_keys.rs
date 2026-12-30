@@ -5,7 +5,9 @@ use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 use ratatui::layout::Rect;
 
 use super::dialog;
-use super::help::{Columns, Section, VIEW_ROWS, WHEEL_LINES, geometry_for, parts, view_rows_for};
+use super::help::{
+    Columns, VIEW_ROWS, WHEEL_LINES, column_height, geometry_for, has_gaps, parts, view_rows_for,
+};
 use super::nav;
 use super::scroll;
 use crate::action::{Nav, Screen};
@@ -35,11 +37,6 @@ impl Default for HelpKeys {
     fn default() -> Self {
         Self::new()
     }
-}
-
-/// Lines of a column: each topic's heading and its rows.
-fn height(sections: &[Section]) -> usize {
-    sections.iter().map(|section| 1 + section.rows.len()).sum()
 }
 
 impl HelpKeys {
@@ -83,7 +80,8 @@ impl HelpKeys {
             self.waste_key,
             self.best_move,
         );
-        height(&columns.left).max(height(&columns.right))
+        let spaced = has_gaps(&columns.left, &columns.right, usize::from(self.view));
+        column_height(&columns.left, spaced).max(column_height(&columns.right, spaced))
     }
 
     /// The largest scroll: the taller column ends on the last text row.
