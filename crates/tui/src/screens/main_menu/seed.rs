@@ -43,6 +43,16 @@ const KEY_PASTE_BURST: Duration = Duration::from_millis(100);
 /// Marker drawn at the caret position while the field has the focus.
 const CARET: &str = "_";
 
+const TITLE_ROWS: u16 = 1;
+const PROMPT_ROWS: u16 = 1;
+const FIELD_ROWS: u16 = 1;
+const ERROR_ROWS: u16 = 1;
+const GAP_ROWS: u16 = 1;
+const BUTTON_ROWS: u16 = 1;
+const FOOTER_ROWS: u16 = 1;
+/// Rows of the typing page besides the title and the footer: prompt, field, message, gap, buttons.
+const CONTENT_ROWS: u16 = PROMPT_ROWS + FIELD_ROWS + ERROR_ROWS + GAP_ROWS + BUTTON_ROWS;
+
 /// What the seed stage asks the menu to do after an event.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Step {
@@ -146,6 +156,9 @@ impl SeedField {
         title: &str,
         muted: bool,
     ) -> FooterMap {
+        let spare = area
+            .height
+            .saturating_sub(TITLE_ROWS + CONTENT_ROWS + FOOTER_ROWS);
         let [
             title_area,
             _,
@@ -157,15 +170,15 @@ impl SeedField {
             _,
             keys_area,
         ] = Layout::vertical([
-            Constraint::Length(1),
+            Constraint::Length(TITLE_ROWS),
+            Constraint::Length(spare / 2),
+            Constraint::Length(PROMPT_ROWS),
+            Constraint::Length(FIELD_ROWS),
+            Constraint::Length(ERROR_ROWS),
+            Constraint::Length(GAP_ROWS),
+            Constraint::Length(BUTTON_ROWS),
             Constraint::Fill(1),
-            Constraint::Length(1),
-            Constraint::Length(1),
-            Constraint::Length(1),
-            Constraint::Length(1),
-            Constraint::Length(1),
-            Constraint::Fill(2),
-            Constraint::Length(1),
+            Constraint::Length(FOOTER_ROWS),
         ])
         .areas(area);
         draw_screen_title(frame, title_area, title, ctx);

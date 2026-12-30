@@ -23,6 +23,14 @@ use crate::widgets::menu_list::{Highlight, MenuList, Row};
 /// Localization key of what Enter does where it starts a game.
 const PLAY_KEY: &str = "menu.footer.play";
 
+const TITLE_ROWS: u16 = 1;
+const PROMPT_ROWS: u16 = 1;
+const GAP_ROWS: u16 = 1;
+const NOTICE_ROWS: u16 = 1;
+const FOOTER_ROWS: u16 = 1;
+/// Rows a seed list page spends besides its list: title, prompt, notice, footer and the two gaps.
+const CHROME_ROWS: u16 = TITLE_ROWS + PROMPT_ROWS + NOTICE_ROWS + FOOTER_ROWS + 2 * GAP_ROWS;
+
 /// The keys of a page with `rows` rows, whose focused row Enter answers with `press`.
 fn key_line(rows: usize, press: Option<&str>) -> KeyLine {
     let mut line = KeyLine::default();
@@ -151,7 +159,9 @@ impl SeedScreen {
         rows: &[Row],
         press: Option<&str>,
     ) {
-        let list_height = MenuList::height(rows).max(1);
+        let available = area.height.saturating_sub(CHROME_ROWS);
+        let list_height = MenuList::height(rows).max(1).min(available.max(1));
+        let spare = available.saturating_sub(list_height);
         let [
             title_area,
             _,
@@ -163,15 +173,15 @@ impl SeedScreen {
             _,
             footer_area,
         ] = Layout::vertical([
-            Constraint::Length(1),
-            Constraint::Fill(1),
-            Constraint::Length(1),
-            Constraint::Length(1),
+            Constraint::Length(TITLE_ROWS),
+            Constraint::Length(spare / 2),
+            Constraint::Length(PROMPT_ROWS),
+            Constraint::Length(GAP_ROWS),
             Constraint::Length(list_height),
-            Constraint::Length(1),
-            Constraint::Length(1),
-            Constraint::Fill(2),
-            Constraint::Length(1),
+            Constraint::Length(GAP_ROWS),
+            Constraint::Length(NOTICE_ROWS),
+            Constraint::Fill(1),
+            Constraint::Length(FOOTER_ROWS),
         ])
         .areas(area);
         draw_screen_title(frame, title_area, heading.title, ctx);

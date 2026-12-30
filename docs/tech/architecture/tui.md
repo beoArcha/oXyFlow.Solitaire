@@ -422,10 +422,12 @@ another file builds a key line or writes the frame of a button; it lists the two
 
 **Screen titles.** The title of a screen stands centred in the first row: Settings, the game list, the
 seed pages, Statistics and Achievements do it so, and the seed pages keep it on every page. What stands
-below the title may be centred in the remaining rows; the key line stays in the last row. Two screens do
-not follow the rule yet: the main menu has no title in the first row, its logo stands in the middle of
-the screen, and the board has no screen title, its game facts stand in the header row or in the `Game`
-compartment. They are not changed here.
+below the title may be centred in the remaining rows; the seed pages of a game centre their prompt,
+field or list and message as one block between the title and the key line, and the key line stays in the
+last row.
+Two screens do not follow the title rule: the main menu has no title in the first row, its logo, list
+and offer stand as one block in the middle of the rows above the key line, and the board has no screen
+title, its game facts stand in the header row or in the `Game` compartment.
 
 **Windows above and beside**
 
@@ -549,7 +551,12 @@ two signs. While the table has no entry for the variant the page says `menu.seed
 Enter on a played seed or a level seed starts it. Esc or Back steps one page back: typing,
 played seeds and levels to the options, the options to the game list, the game list to the menu items. The key line names
 what Enter does on the focused row, and leaves Enter out where it can do nothing: on a page without a row and on levels that are not
-offered. On the typing page `?` is text while the field has the focus, so the line names `F1: Help` there. The seeds
+offered. On the typing page `?` is text while the field has the focus, so the line names `F1: Help` there.
+Every page of the seed flow keeps its title centred in the first row and the key line in the last row,
+so the title does not move from one page to the next. The options, typing, played and levels pages
+centre their prompt, field or list and message as one block in the rows between them: the free rows are
+split above and below the block, and the list takes at most the rows that remain. The game-choice page
+fills the rows between its title and key line with the game list. The seeds
 are read through a `Lookup` function, so tests give the screen seeds of their own. The app hands the menu the history
 (`MainMenu::set_history`, from `App::refresh_menu_history`) each time the main menu is shown, with the fresh seed
 drawn from `Deps::seeds` only while the history has a game to replay.
