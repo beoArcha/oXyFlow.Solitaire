@@ -12,7 +12,6 @@ publish = false
 art = ["dep:oxysol-core", "dep:oxysol-snapshot", "dep:oxysol-tui", "oxysol-tui/dev", "dep:ratatui"]
 
 [dependencies]
-midly.workspace = true
 oxysol-audio = { workspace = true, default-features = false }
 oxysol-core = { workspace = true, optional = true }
 oxysol-mst.workspace = true

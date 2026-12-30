@@ -323,7 +323,6 @@ pub const MANIFEST_RULES: [ManifestRule; 9] = [
         features_contain: &[("art", "dep:oxysol-snapshot")],
         publish_false: false,
         dependencies: SectionRule::Allow(&[
-            "midly",
             "oxysol-audio",
             "oxysol-core",
             "oxysol-mst",

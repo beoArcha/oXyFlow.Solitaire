@@ -1,4 +1,4 @@
-//! Round trips, uniqueness and errors of every code of every game (P8-35).
+//! Round trips, uniqueness and errors of every code of every game.
 
 mod card;
 mod moves;

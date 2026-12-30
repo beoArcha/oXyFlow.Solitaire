@@ -10,6 +10,7 @@ const MIX_SHIFT_B: u32 = 27;
 const MIX_SHIFT_C: u32 = 31;
 
 /// Final mixer of SplitMix64: spreads all bits of `value` into a well-distributed 64-bit word.
+#[inline]
 pub(crate) const fn mix64(mut value: u64) -> u64 {
     value = (value ^ (value >> MIX_SHIFT_A)).wrapping_mul(MIX_MULTIPLIER_A);
     value = (value ^ (value >> MIX_SHIFT_B)).wrapping_mul(MIX_MULTIPLIER_B);
