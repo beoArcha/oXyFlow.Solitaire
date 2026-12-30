@@ -104,10 +104,10 @@ fn pile_top(piles: &[crate::pile::PileSnapshot], target: PileRef) -> Option<Card
 #[test]
 fn foundation_take_back_wins_through_session() {
     let mut game = table();
-    game.foundations[0] = full_suit('C');
-    game.foundations[1] = full_suit('D');
-    game.foundations[2] = cards("AH 2H 3H 4H 5H");
-    game.foundations[3] = cards("AS 2S");
+    *game.foundation_mut(0) = full_suit('C');
+    *game.foundation_mut(1) = full_suit('D');
+    *game.foundation_mut(2) = cards("AH 2H 3H 4H 5H");
+    *game.foundation_mut(3) = cards("AS 2S");
     game.columns[0] = column("5S 3S", "4S");
     game.columns[1] = column("KH QH JH 10H 9H 8H 7H 6H KS QS JS 10S 9S 8S 7S", "6S");
     let expected = transfer(found(2), tab(1), 1);
@@ -124,7 +124,7 @@ fn foundation_take_back_wins_through_session() {
 #[test]
 fn take_back_that_enables_no_gain_is_not_a_candidate() {
     let mut game = table();
-    game.foundations[2] = cards("AH 2H 3H 4H 5H");
+    *game.foundation_mut(2) = cards("AH 2H 3H 4H 5H");
     game.columns[1] = column("", "6S");
     assert!(game.legal_moves().contains(&transfer(found(2), tab(1), 1)));
     assert_eq!(game.hint(HintKnowledge::Rules), None);
@@ -140,7 +140,7 @@ fn take_back_that_enables_no_gain_is_not_a_candidate() {
 #[test]
 fn take_back_ranks_below_direct_gain() {
     let mut game = table();
-    game.foundations[2] = cards("AH 2H 3H 4H 5H");
+    *game.foundation_mut(2) = cards("AH 2H 3H 4H 5H");
     game.columns[0] = column("3S", "4S");
     game.columns[1] = column("", "6S");
     game.columns[2] = column("", "8S");

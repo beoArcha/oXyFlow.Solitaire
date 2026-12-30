@@ -6,7 +6,7 @@ fn status(game: &Klondike) -> StockStatus {
 }
 
 fn draw_until_empty(game: &mut Klondike) {
-    while !game.stock.is_empty() {
+    while !game.stock_mut().is_empty() {
         assert_accepted(game, Move::Stock);
     }
 }
@@ -27,16 +27,16 @@ fn a_fresh_deal_has_no_recycle_and_no_limit() {
 #[test]
 fn drawing_through_the_stock_is_not_a_recycle() {
     let mut game = Klondike::empty(DrawCount::Three);
-    game.stock = cards("AS 2S 3S 4S 5S");
+    *game.stock_mut() = cards("AS 2S 3S 4S 5S");
     draw_until_empty(&mut game);
-    assert!(game.stock.is_empty());
+    assert!(game.stock_mut().is_empty());
     assert_eq!(status(&game).recycles, 0);
 }
 
 #[test]
 fn the_recycle_that_turns_the_waste_back_is_counted() {
     let mut game = table();
-    game.stock = cards("AS 2S");
+    *game.stock_mut() = cards("AS 2S");
     draw_until_empty(&mut game);
     assert_accepted(&mut game, Move::Stock);
     assert_eq!(status(&game).recycles, 1);
@@ -47,7 +47,7 @@ fn the_recycle_that_turns_the_waste_back_is_counted() {
 #[test]
 fn every_recycle_is_counted_and_the_limit_stays_unlimited() {
     let mut game = Klondike::empty(DrawCount::Three);
-    game.stock = cards("AS 2S 3S 4S 5S");
+    *game.stock_mut() = cards("AS 2S 3S 4S 5S");
     for recycles in 1..=4 {
         draw_until_empty(&mut game);
         assert_accepted(&mut game, Move::Stock);
@@ -70,7 +70,7 @@ fn three_passes_allows_two_recycles_then_refuses_with_passes_exhausted() {
         ..Default::default()
     };
     let mut game = Klondike::empty_with(DrawCount::One, options);
-    game.stock = cards("AS 2S");
+    *game.stock_mut() = cards("AS 2S");
     assert_eq!(status(&game).recycles_left, Some(2));
     draw_until_empty(&mut game);
     assert!(game.legal_moves().contains(&Move::Stock));
@@ -94,7 +94,7 @@ fn one_pass_allows_no_recycles_and_refuses_once_stock_is_empty() {
         ..Default::default()
     };
     let mut game = Klondike::empty_with(DrawCount::Three, options);
-    game.stock = cards("AS 2S 3S 4S");
+    *game.stock_mut() = cards("AS 2S 3S 4S");
     assert_eq!(status(&game).recycles_left, Some(0));
     draw_until_empty(&mut game);
     assert!(!game.legal_moves().contains(&Move::Stock));

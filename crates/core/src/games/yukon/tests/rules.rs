@@ -102,7 +102,7 @@ fn foundations_build_up_by_suit_one_card_at_a_time() {
 #[test]
 fn a_foundation_card_may_come_back_to_a_column_but_not_to_another_foundation() {
     let mut game = table();
-    game.foundations[0] = cards("AD 2D 3D 4D 5D 6D");
+    *game.foundation_mut(0) = cards("AD 2D 3D 4D 5D 6D");
     game.columns[0] = column("", "7C");
     assert_rejected(&game, transfer(found(0), found(1), 1), TargetRejects);
     assert_accepted(&mut game, transfer(found(0), tab(0), 1));

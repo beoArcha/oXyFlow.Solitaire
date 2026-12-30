@@ -57,6 +57,21 @@ impl Yukon {
         }
     }
 
+    #[cfg(test)]
+    fn stock_mut(&mut self) -> &mut Vec<Card> {
+        &mut self.stock
+    }
+
+    #[cfg(test)]
+    fn waste_mut(&mut self) -> &mut Vec<Card> {
+        &mut self.waste
+    }
+
+    #[cfg(test)]
+    fn foundation_mut(&mut self, index: usize) -> &mut Vec<Card> {
+        &mut self.foundations[index]
+    }
+
     /// Deals a shuffled deck from `seed` as the `setup::Deal` of `rules` describes.
     pub(crate) fn deal(rules: YukonRules, seed: u64) -> Self {
         let mut cards = deck::standard();

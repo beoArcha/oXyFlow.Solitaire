@@ -26,8 +26,8 @@ fn the_deal_is_four_face_up_cards_in_seven_columns_and_a_stock_of_24() {
     assert!(cards_of(&game, waste()).is_empty());
     assert!((0..4u8).all(|index| cards_of(&game, found(index)).is_empty()));
     let plan = YukonRules::Australian.deal_plan();
-    let dealt: usize = plan.down.iter().chain(&plan.up).sum::<usize>() + plan.stock;
-    assert_eq!(dealt, super::super::DECK_SIZE);
+    let dealt: usize = plan.down.iter().chain(plan.up.iter()).sum::<usize>() + plan.stock;
+    assert_eq!(dealt, usize::from(crate::game::SINGLE_DECK_SIZE));
 }
 
 #[test]
@@ -49,7 +49,7 @@ fn the_stock_counter_shows_the_single_pass() {
 #[test]
 fn turning_the_stock_moves_its_top_card_to_the_waste() {
     let mut game = australian();
-    game.stock = cards("2C 3D 4H");
+    *game.stock_mut() = cards("2C 3D 4H");
     assert_accepted(&mut game, Move::Stock);
     assert_eq!(cards_of(&game, waste()), cards("4H"));
     assert_eq!(cards_of(&game, PileRef::Stock), cards("2C 3D"));
@@ -60,7 +60,7 @@ fn turning_the_stock_moves_its_top_card_to_the_waste() {
 #[test]
 fn the_stock_is_dealt_through_once_and_never_redealt() {
     let mut game = australian();
-    game.stock = cards("2C 3D");
+    *game.stock_mut() = cards("2C 3D");
     assert_accepted(&mut game, Move::Stock);
     assert_accepted(&mut game, Move::Stock);
     assert_rejected(&game, Move::Stock, MoveError::StockEmpty);
@@ -70,7 +70,7 @@ fn the_stock_is_dealt_through_once_and_never_redealt() {
 #[test]
 fn the_waste_top_goes_to_a_column_when_it_fits() {
     let mut game = australian();
-    game.waste = cards("9C 6H");
+    *game.waste_mut() = cards("9C 6H");
     game.columns[0] = column("", "KD 7H");
     game.columns[1] = column("", "7S");
     assert_rejected(
@@ -86,7 +86,7 @@ fn the_waste_top_goes_to_a_column_when_it_fits() {
 #[test]
 fn the_waste_top_goes_to_a_foundation() {
     let mut game = australian();
-    game.waste = cards("AS");
+    *game.waste_mut() = cards("AS");
     assert_accepted(&mut game, transfer(waste(), found(0), 1));
     assert_eq!(cards_of(&game, found(0)), cards("AS"));
     assert!(cards_of(&game, waste()).is_empty());
@@ -100,7 +100,7 @@ fn the_waste_top_goes_to_a_foundation() {
 #[test]
 fn nothing_goes_onto_the_waste_or_the_stock() {
     let mut game = australian();
-    game.waste = cards("9C");
+    *game.waste_mut() = cards("9C");
     game.columns[0] = column("", "8C");
     assert_rejected(
         &game,
@@ -135,7 +135,7 @@ fn an_empty_column_takes_only_a_king_or_a_group_with_a_king_at_the_bottom() {
     assert_rejected(&game, transfer(tab(0), tab(2), 1), MoveError::TargetRejects);
     assert_accepted(&mut game, transfer(tab(0), tab(2), 2));
     assert_eq!(cards_of(&game, tab(2)), cards("KH 3C"));
-    game.waste = cards("KS");
+    *game.waste_mut() = cards("KS");
     assert_accepted(&mut game, transfer(waste(), tab(3), 1));
 }
 
@@ -192,18 +192,18 @@ fn the_forced_finish_waits_for_an_empty_stock_and_waste() {
     game.columns[2] = column("", "KH");
     game.columns[3] = column("", "KS");
     assert!(game.forced_finish().is_some());
-    game.waste = cards("2C");
-    game.foundations[0].pop();
+    *game.waste_mut() = cards("2C");
+    game.foundation_mut(0).pop();
     assert_eq!(game.forced_finish(), None);
-    game.waste.clear();
-    game.stock = cards("2C");
+    game.waste_mut().clear();
+    *game.stock_mut() = cards("2C");
     assert_eq!(game.forced_finish(), None);
 }
 
 #[test]
 fn the_stock_turn_is_the_hint_when_nothing_better_exists() {
     let mut game = australian();
-    game.stock = cards("2C AS");
+    *game.stock_mut() = cards("2C AS");
     assert_eq!(game.hint(HintKnowledge::DEFAULT), Some(Move::Stock));
     assert_eq!(game.apply(Move::Stock), Ok(()));
     assert_eq!(
@@ -215,8 +215,8 @@ fn the_stock_turn_is_the_hint_when_nothing_better_exists() {
 #[test]
 fn the_waste_onto_a_column_ranks_after_the_column_moves() {
     let mut game = australian();
-    game.stock = cards("2C");
-    game.waste = cards("6H");
+    *game.stock_mut() = cards("2C");
+    *game.waste_mut() = cards("6H");
     game.columns[0] = column("", "7H");
     assert_eq!(
         game.hint(HintKnowledge::DEFAULT),

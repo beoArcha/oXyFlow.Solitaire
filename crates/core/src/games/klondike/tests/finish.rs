@@ -8,8 +8,9 @@ fn open_table(columns: [&str; COLUMNS]) -> Klondike {
     full_foundations(&mut game);
     for (index, codes) in columns.into_iter().enumerate() {
         let up = cards(codes);
-        for foundation in &mut game.foundations {
-            foundation.retain(|card| !up.iter().any(|placed| placed.id == card.id));
+        for foundation in 0..SUITS.len() {
+            game.foundation_mut(foundation)
+                .retain(|card| !up.iter().any(|placed| placed.id == card.id));
         }
         game.columns[index] = column("", codes);
     }
@@ -50,16 +51,16 @@ fn interleaved_runs_are_finished_in_a_legal_order() {
 #[test]
 fn a_card_left_in_the_stock_is_not_a_forced_win() {
     let mut game = open_table(KINGS_AND_QUEENS);
-    game.stock = cards("KC");
-    game.foundations[0].pop();
+    *game.stock_mut() = cards("KC");
+    game.foundation_mut(0).pop();
     assert_eq!(game.forced_finish(), None);
 }
 
 #[test]
 fn a_card_left_in_the_waste_is_not_a_forced_win() {
     let mut game = open_table(KINGS_AND_QUEENS);
-    game.waste = cards("KC");
-    game.foundations[0].pop();
+    *game.waste_mut() = cards("KC");
+    game.foundation_mut(0).pop();
     assert_eq!(game.forced_finish(), None);
 }
 
@@ -67,8 +68,8 @@ fn a_card_left_in_the_waste_is_not_a_forced_win() {
 fn a_face_down_card_is_not_a_forced_win() {
     let mut game = open_table(KINGS_AND_QUEENS);
     game.columns[2] = column("KC", "QD");
-    game.foundations[0].pop();
-    game.foundations[1].pop();
+    game.foundation_mut(0).pop();
+    game.foundation_mut(1).pop();
     assert_eq!(game.forced_finish(), None);
 }
 

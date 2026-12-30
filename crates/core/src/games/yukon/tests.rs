@@ -76,6 +76,6 @@ fn foundations_up_to(game: &mut Yukon, last_rank: usize) {
             .iter()
             .map(|r| format!("{r}{suit}"))
             .collect();
-        game.foundations[index] = cards(&codes.join(" "));
+        *game.foundation_mut(index) = cards(&codes.join(" "));
     }
 }

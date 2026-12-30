@@ -67,6 +67,26 @@ impl Klondike {
         }
     }
 
+    #[cfg(test)]
+    fn stock_mut(&mut self) -> &mut Vec<Card> {
+        &mut self.stock
+    }
+
+    #[cfg(test)]
+    fn waste_mut(&mut self) -> &mut Vec<Card> {
+        &mut self.waste
+    }
+
+    #[cfg(test)]
+    fn foundation_mut(&mut self, index: usize) -> &mut Vec<Card> {
+        &mut self.foundations[index]
+    }
+
+    #[cfg(test)]
+    fn set_recycles(&mut self, recycles: u32) {
+        self.recycles = recycles;
+    }
+
     /// Deals a shuffled deck from `seed` with default options.
     #[cfg(test)]
     pub(crate) fn deal(draw: DrawCount, seed: u64) -> Self {

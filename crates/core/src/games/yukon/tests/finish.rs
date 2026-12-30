@@ -24,7 +24,7 @@ fn an_open_table_whose_tops_feed_the_foundations_finishes() {
 fn a_face_down_card_means_no_forced_finish() {
     let mut game = table();
     foundations_up_to(&mut game, 11);
-    game.foundations[3].pop();
+    game.foundation_mut(3).pop();
     game.columns[0] = column("QS", "KC KD KH");
     game.columns[1] = column("", "KS");
     assert_eq!(game.forced_finish(), None);

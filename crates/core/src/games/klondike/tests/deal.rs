@@ -59,39 +59,44 @@ fn golden_deal_for_seed_42() {
         .map(|c| code(c.up.last().unwrap()))
         .collect();
     assert_eq!(tops, GOLDEN_TABLEAU_TOPS);
-    let stock: Vec<String> = game.stock.iter().rev().take(3).map(code).collect();
+    let stock: Vec<String> = cards_of(&game, STOCK)
+        .iter()
+        .rev()
+        .take(3)
+        .map(code)
+        .collect();
     assert_eq!(stock, GOLDEN_STOCK_TOP);
 }
 
 #[test]
 fn draw_one_moves_the_top_stock_card_to_the_waste() {
     let mut game = table();
-    game.stock = cards("AS 2S 3S");
+    *game.stock_mut() = cards("AS 2S 3S");
     assert_accepted(&mut game, Move::Stock);
-    assert_eq!(game.stock, cards("AS 2S"));
-    assert_eq!(game.waste, cards("3S"));
+    assert_eq!(*game.stock_mut(), cards("AS 2S"));
+    assert_eq!(*game.waste_mut(), cards("3S"));
 }
 
 #[test]
 fn draw_three_moves_three_cards_and_fewer_when_fewer_remain() {
     let mut game = Klondike::empty(DrawCount::Three);
-    game.stock = cards("AS 2S 3S 4S 5S");
+    *game.stock_mut() = cards("AS 2S 3S 4S 5S");
     assert_accepted(&mut game, Move::Stock);
-    assert_eq!(game.stock, cards("AS 2S"));
-    assert_eq!(game.waste, cards("5S 4S 3S"));
+    assert_eq!(*game.stock_mut(), cards("AS 2S"));
+    assert_eq!(*game.waste_mut(), cards("5S 4S 3S"));
     assert_accepted(&mut game, Move::Stock);
-    assert!(game.stock.is_empty());
-    assert_eq!(game.waste, cards("5S 4S 3S 2S AS"));
+    assert!(game.stock_mut().is_empty());
+    assert_eq!(*game.waste_mut(), cards("5S 4S 3S 2S AS"));
 }
 
 #[test]
 fn only_the_top_waste_card_is_playable_after_drawing_three() {
     let mut game = Klondike::empty(DrawCount::Three);
-    game.stock = cards("7S 4C 6D");
+    *game.stock_mut() = cards("7S 4C 6D");
     game.columns[0] = column("", "8D");
     game.columns[1] = column("", "7C");
     assert_accepted(&mut game, Move::Stock);
-    assert_eq!(game.waste, cards("6D 4C 7S"));
+    assert_eq!(*game.waste_mut(), cards("6D 4C 7S"));
     let from_waste: Vec<Move> = game
         .legal_moves()
         .into_iter()
@@ -99,7 +104,7 @@ fn only_the_top_waste_card_is_playable_after_drawing_three() {
         .collect();
     assert_eq!(from_waste, vec![transfer(WASTE, tab(0), 1)]);
     assert_accepted(&mut game, transfer(WASTE, tab(0), 1));
-    assert_eq!(game.waste, cards("6D 4C"));
+    assert_eq!(*game.waste_mut(), cards("6D 4C"));
 }
 
 #[test]
@@ -112,7 +117,7 @@ fn recycling_restores_the_original_draw_order() {
             assert_eq!(probe.apply(Move::Stock), Ok(()));
             cards_of(&probe, WASTE)
         };
-        while !game.stock.is_empty() {
+        while !game.stock_mut().is_empty() {
             assert_eq!(game.apply(Move::Stock), Ok(()));
         }
         assert_eq!(game.apply(Move::Stock), Ok(()));
@@ -125,14 +130,14 @@ fn recycling_restores_the_original_draw_order() {
 #[test]
 fn recycling_keeps_the_order_of_the_remaining_cards() {
     let mut game = table();
-    game.stock = cards("AS 2S 3S");
+    *game.stock_mut() = cards("AS 2S 3S");
     for _ in 0..3 {
         assert_eq!(game.apply(Move::Stock), Ok(()));
     }
-    game.waste.remove(1);
+    game.waste_mut().remove(1);
     assert_accepted(&mut game, Move::Stock);
-    assert_eq!(game.stock, cards("AS 3S"));
-    assert!(game.waste.is_empty());
+    assert_eq!(*game.stock_mut(), cards("AS 3S"));
+    assert!(game.waste_mut().is_empty());
 }
 
 #[test]

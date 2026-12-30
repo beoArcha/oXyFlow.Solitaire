@@ -16,8 +16,8 @@ fn an_ace_goes_to_any_empty_foundation() {
 #[test]
 fn foundations_build_up_in_suit() {
     let mut game = table();
-    game.foundations[0] = cards("AS");
-    game.foundations[1] = cards("AH");
+    *game.foundation_mut(0) = cards("AS");
+    *game.foundation_mut(1) = cards("AH");
     game.columns[0] = column("", "2S");
     game.columns[1] = column("", "2H");
     game.columns[2] = column("", "3S");
@@ -77,7 +77,7 @@ fn counts_outside_the_run_are_out_of_range() {
         let mv = transfer(tab(0), tab(1), count);
         assert_rejected(&game, mv, CountOutOfRange { count });
     }
-    game.waste = cards("6S 5H");
+    *game.waste_mut() = cards("6S 5H");
     let two = transfer(PileRef::Waste, tab(1), 2);
     assert_rejected(&game, two, CountOutOfRange { count: 2 });
     let zero = transfer(PileRef::Waste, tab(1), 0);
@@ -100,9 +100,9 @@ fn an_empty_column_takes_only_a_king_or_a_run_starting_with_one() {
 #[test]
 fn the_waste_gives_only_its_top_card() {
     let mut game = table();
-    game.waste = cards("AS 6D");
+    *game.waste_mut() = cards("AS 6D");
     game.columns[0] = column("", "7S");
-    game.foundations[0] = cards("AH");
+    *game.foundation_mut(0) = cards("AH");
     assert_accepted(&mut game, transfer(PileRef::Waste, tab(0), 1));
     assert_eq!(cards_of(&game, PileRef::Waste), cards("AS"));
     assert_accepted(&mut game, transfer(PileRef::Waste, found(1), 1));
@@ -114,7 +114,7 @@ fn the_waste_gives_only_its_top_card() {
 #[test]
 fn a_foundation_card_can_come_back_to_the_tableau() {
     let mut game = table();
-    game.foundations[0] = cards("AS 2S");
+    *game.foundation_mut(0) = cards("AS 2S");
     game.columns[0] = column("", "3H");
     let two = transfer(found(0), tab(0), 2);
     assert_rejected(&game, two, CountOutOfRange { count: 2 });
@@ -128,8 +128,8 @@ fn a_foundation_card_can_come_back_to_the_tableau() {
 #[test]
 fn other_targets_and_sources_are_refused() {
     let mut game = table();
-    game.stock = cards("AS");
-    game.waste = cards("2S");
+    *game.stock_mut() = cards("AS");
+    *game.waste_mut() = cards("2S");
     game.columns[0] = column("", "7H");
     assert_rejected(&game, transfer(tab(0), PileRef::Stock, 1), TargetRejects);
     assert_rejected(&game, transfer(tab(0), PileRef::Waste, 1), TargetRejects);
@@ -195,7 +195,7 @@ fn the_game_is_won_with_52_cards_on_the_foundations() {
 fn the_last_move_wins_the_game() {
     let mut game = table();
     full_foundations(&mut game);
-    let king = game.foundations[3].pop().unwrap();
+    let king = game.foundation_mut(3).pop().unwrap();
     game.columns[0].up.push(king);
     assert!(!game.is_won());
     assert_accepted(&mut game, transfer(tab(0), found(3), 1));
@@ -222,7 +222,7 @@ fn any_card_on_empty_column_allows_non_kings_when_enabled() {
     let mut game = Klondike::empty_with(DrawCount::One, options);
     game.columns[0] = column("", "KH QS");
     game.columns[1] = column("", "QD");
-    game.waste = cards("7C");
+    *game.waste_mut() = cards("7C");
     assert_accepted(&mut game, transfer(tab(1), tab(3), 1));
     assert_eq!(cards_of(&game, tab(3)), cards("QD"));
     assert_accepted(&mut game, transfer(PileRef::Waste, tab(4), 1));

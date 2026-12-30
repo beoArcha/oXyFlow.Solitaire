@@ -12,9 +12,9 @@ fn assert_hint(game: &Klondike, expected: Option<Move>) {
 #[test]
 fn a_foundation_move_comes_first() {
     let mut game = table();
-    game.stock = cards("9S");
-    game.waste = cards("6D");
-    game.foundations[0] = cards("AS");
+    *game.stock_mut() = cards("9S");
+    *game.waste_mut() = cards("6D");
+    *game.foundation_mut(0) = cards("AS");
     game.columns[0] = column("9C", "2S");
     game.columns[1] = column("", "3H");
     game.columns[2] = column("", "7S");
@@ -24,7 +24,7 @@ fn a_foundation_move_comes_first() {
 #[test]
 fn a_waste_card_may_go_to_a_foundation() {
     let mut game = table();
-    game.waste = cards("AD");
+    *game.waste_mut() = cards("AD");
     game.columns[0] = column("", "7S");
     game.columns[1] = column("", "6D");
     assert_hint(&game, Some(transfer(WASTE, found(0), 1)));
@@ -33,8 +33,8 @@ fn a_waste_card_may_go_to_a_foundation() {
 #[test]
 fn a_run_that_flips_a_card_beats_the_waste() {
     let mut game = table();
-    game.stock = cards("9S");
-    game.waste = cards("6D");
+    *game.stock_mut() = cards("9S");
+    *game.waste_mut() = cards("6D");
     game.columns[0] = column("9C", "6H");
     game.columns[1] = column("", "7S");
     assert_hint(&game, Some(transfer(tab(0), tab(1), 1)));
@@ -51,7 +51,7 @@ fn a_whole_run_moves_as_one() {
 #[test]
 fn a_move_that_empties_a_column_beats_the_waste() {
     let mut game = table();
-    game.waste = cards("6D");
+    *game.waste_mut() = cards("6D");
     game.columns[0] = column("", "6H");
     game.columns[1] = column("", "7S");
     assert_hint(&game, Some(transfer(tab(0), tab(1), 1)));
@@ -60,8 +60,8 @@ fn a_move_that_empties_a_column_beats_the_waste() {
 #[test]
 fn the_waste_to_the_tableau_beats_the_stock() {
     let mut game = table();
-    game.stock = cards("9S");
-    game.waste = cards("6D");
+    *game.stock_mut() = cards("9S");
+    *game.waste_mut() = cards("6D");
     game.columns[0] = column("", "7S");
     game.columns[1] = column("", "KH");
     assert_hint(&game, Some(transfer(WASTE, tab(0), 1)));
@@ -70,8 +70,8 @@ fn the_waste_to_the_tableau_beats_the_stock() {
 #[test]
 fn turning_a_card_over_beats_a_waste_play() {
     let mut game = table();
-    game.stock = cards("9S");
-    game.waste = cards("6D");
+    *game.stock_mut() = cards("9S");
+    *game.waste_mut() = cards("6D");
     game.columns[0] = column("", "7S");
     game.columns[1] = column("9C", "KH");
     assert_hint(&game, Some(transfer(tab(1), tab(2), 1)));
@@ -80,14 +80,14 @@ fn turning_a_card_over_beats_a_waste_play() {
 #[test]
 fn a_waste_king_may_open_an_empty_column() {
     let mut game = table();
-    game.waste = cards("KD");
+    *game.waste_mut() = cards("KD");
     assert_hint(&game, Some(transfer(WASTE, tab(0), 1)));
 }
 
 #[test]
 fn a_king_that_reveals_a_card_beats_the_stock() {
     let mut game = table();
-    game.stock = cards("9S");
+    *game.stock_mut() = cards("9S");
     game.columns[0] = column("9C", "KH QS");
     assert_hint(&game, Some(transfer(tab(0), tab(1), 2)));
 }
@@ -95,10 +95,10 @@ fn a_king_that_reveals_a_card_beats_the_stock() {
 #[test]
 fn the_stock_is_the_last_resort_and_recycling_counts() {
     let mut game = table();
-    game.stock = cards("9S");
+    *game.stock_mut() = cards("9S");
     assert_hint(&game, Some(Move::Stock));
-    game.stock.clear();
-    game.waste = cards("9S");
+    game.stock_mut().clear();
+    *game.waste_mut() = cards("9S");
     assert_hint(&game, Some(Move::Stock));
 }
 
@@ -110,11 +110,11 @@ fn no_hint_without_moves() {
 #[test]
 fn never_suggests_a_move_out_of_a_foundation() {
     let mut game = table();
-    game.foundations[0] = cards("AS 2S");
+    *game.foundation_mut(0) = cards("AS 2S");
     game.columns[0] = column("", "3H");
     assert!(game.legal_moves().contains(&transfer(found(0), tab(0), 1)));
     assert_hint(&game, None);
-    game.stock = cards("9S");
+    *game.stock_mut() = cards("9S");
     assert_hint(&game, Some(Move::Stock));
 }
 
@@ -141,8 +141,8 @@ fn never_suggests_moving_part_of_a_run() {
 #[test]
 fn player_knowledge_does_not_leak_a_face_down_card() {
     let mut first = table();
-    first.stock = cards("9S");
-    first.waste = cards("6D");
+    *first.stock_mut() = cards("9S");
+    *first.waste_mut() = cards("6D");
     first.columns[0] = column("4C", "7S");
     first.columns[1] = column("", "8H");
     let mut second = first.clone();
@@ -156,12 +156,12 @@ fn player_knowledge_does_not_leak_a_face_down_card() {
 #[test]
 fn player_knowledge_does_not_leak_a_stock_card() {
     let mut first = table();
-    first.stock = cards("2D 3D");
-    first.waste = cards("6H");
+    *first.stock_mut() = cards("2D 3D");
+    *first.waste_mut() = cards("6H");
     first.columns[0] = column("", "7S");
     first.columns[1] = column("", "8C");
     let mut second = first.clone();
-    second.stock = cards("KD QS");
+    *second.stock_mut() = cards("KD QS");
     assert_eq!(
         first.hint(HintKnowledge::DEFAULT),
         second.hint(HintKnowledge::DEFAULT)
@@ -171,9 +171,9 @@ fn player_knowledge_does_not_leak_a_stock_card() {
 #[test]
 fn known_stock_that_brings_nothing_is_not_a_candidate() {
     let mut game = table();
-    game.recycles = 1;
-    game.stock = cards("2C");
-    game.waste = cards("3D");
+    game.set_recycles(1);
+    *game.stock_mut() = cards("2C");
+    *game.waste_mut() = cards("3D");
     assert!(game.suggestions().is_empty());
     assert!(game.hint_candidates(HintKnowledge::DEFAULT).is_empty());
     assert_eq!(game.hint(HintKnowledge::DEFAULT), None);
@@ -182,10 +182,10 @@ fn known_stock_that_brings_nothing_is_not_a_candidate() {
 #[test]
 fn known_stock_with_a_foundation_card_stays_a_candidate_and_last() {
     let mut game = table();
-    game.recycles = 1;
-    game.stock = cards("2C");
-    game.waste = cards("5D");
-    game.foundations[0] = cards("AC");
+    game.set_recycles(1);
+    *game.stock_mut() = cards("2C");
+    *game.waste_mut() = cards("5D");
+    *game.foundation_mut(0) = cards("AC");
     game.columns[0] = column("", "6S");
     let candidates = game.hint_candidates(HintKnowledge::DEFAULT);
     assert!(candidates.contains(&Move::Stock), "{candidates:?}");
@@ -195,8 +195,8 @@ fn known_stock_with_a_foundation_card_stays_a_candidate_and_last() {
 #[test]
 fn known_stock_fitting_a_covered_face_up_card_stays_a_candidate() {
     let mut game = table();
-    game.recycles = 1;
-    game.stock = cards("7H");
+    game.set_recycles(1);
+    *game.stock_mut() = cards("7H");
     game.columns[0] = column("", "8C 7D 6S");
     let candidates = game.hint_candidates(HintKnowledge::DEFAULT);
     assert!(candidates.contains(&Move::Stock), "{candidates:?}");
@@ -206,8 +206,8 @@ fn known_stock_fitting_a_covered_face_up_card_stays_a_candidate() {
 #[test]
 fn unknown_stock_stays_a_candidate_and_last() {
     let mut game = table();
-    game.stock = cards("2C");
-    game.waste = cards("5D");
+    *game.stock_mut() = cards("2C");
+    *game.waste_mut() = cards("5D");
     game.columns[0] = column("", "6S");
     let candidates = game.hint_candidates(HintKnowledge::DEFAULT);
     assert!(candidates.contains(&Move::Stock), "{candidates:?}");
@@ -217,9 +217,9 @@ fn unknown_stock_stays_a_candidate_and_last() {
 #[test]
 fn draw_three_omits_a_known_stock_that_brings_nothing() {
     let mut game = Klondike::empty(DrawCount::Three);
-    game.recycles = 1;
-    game.stock = cards("2C 3D 4H");
-    game.waste = cards("5S");
+    game.set_recycles(1);
+    *game.stock_mut() = cards("2C 3D 4H");
+    *game.waste_mut() = cards("5S");
     assert!(game.hint_candidates(HintKnowledge::DEFAULT).is_empty());
 }
 
@@ -230,11 +230,11 @@ fn three_passes_omits_a_known_stock_that_brings_nothing() {
         ..crate::game::GameOptions::DEFAULT
     };
     let mut game = Klondike::empty_with(DrawCount::One, options);
-    game.recycles = 1;
-    game.stock = cards("2C");
-    game.waste = cards("3D");
+    game.set_recycles(1);
+    *game.stock_mut() = cards("2C");
+    *game.waste_mut() = cards("3D");
     assert!(game.hint_candidates(HintKnowledge::DEFAULT).is_empty());
-    game.stock = cards("AC");
+    *game.stock_mut() = cards("AC");
     let candidates = game.hint_candidates(HintKnowledge::DEFAULT);
     assert!(candidates.contains(&Move::Stock), "{candidates:?}");
     assert_eq!(candidates.last(), Some(&Move::Stock));
@@ -247,8 +247,8 @@ fn one_pass_keeps_the_stock_while_it_can_be_drawn() {
         ..crate::game::GameOptions::DEFAULT
     };
     let mut game = Klondike::empty_with(DrawCount::One, options);
-    game.stock = cards("2C");
-    game.waste = cards("3D");
+    *game.stock_mut() = cards("2C");
+    *game.waste_mut() = cards("3D");
     let candidates = game.hint_candidates(HintKnowledge::DEFAULT);
     assert!(candidates.contains(&Move::Stock), "{candidates:?}");
     assert_eq!(candidates.last(), Some(&Move::Stock));
@@ -261,8 +261,8 @@ fn any_empty_keeps_a_known_stock_when_an_empty_column_is_open() {
         ..crate::game::GameOptions::DEFAULT
     };
     let mut game = Klondike::empty_with(DrawCount::One, options);
-    game.recycles = 1;
-    game.stock = cards("2C");
+    game.set_recycles(1);
+    *game.stock_mut() = cards("2C");
     game.columns[0] = column("", "7S");
     let candidates = game.hint_candidates(HintKnowledge::DEFAULT);
     assert!(candidates.contains(&Move::Stock), "{candidates:?}");
@@ -276,9 +276,9 @@ fn any_empty_omits_a_known_stock_when_no_column_has_only_face_up_cards() {
         ..crate::game::GameOptions::DEFAULT
     };
     let mut game = Klondike::empty_with(DrawCount::One, options);
-    game.recycles = 1;
-    game.stock = cards("2C");
-    game.waste = cards("3D");
+    game.set_recycles(1);
+    *game.stock_mut() = cards("2C");
+    *game.waste_mut() = cards("3D");
     for slot in &mut game.columns {
         *slot = column("4H", "7S");
     }
@@ -288,8 +288,8 @@ fn any_empty_omits_a_known_stock_when_no_column_has_only_face_up_cards() {
 #[test]
 fn full_knowledge_keeps_the_stock_last_after_look_ahead() {
     let mut game = table();
-    game.stock = cards("AD");
-    game.waste = cards("KD");
+    *game.stock_mut() = cards("AD");
+    *game.waste_mut() = cards("KD");
     assert_eq!(
         game.hint(HintKnowledge::Player { stock_memory: 3 }),
         Some(transfer(WASTE, tab(0), 1))
@@ -309,11 +309,11 @@ fn full_suit(suit: char) -> Vec<Card> {
 
 fn report_position() -> Klondike {
     let mut game = table();
-    game.foundations[0] = full_suit('C');
-    game.foundations[1] = full_suit('D');
-    game.foundations[2] = cards("AH 2H 3H 4H 5H");
-    game.foundations[3] = cards("AS 2S");
-    game.stock = cards("5S");
+    *game.foundation_mut(0) = full_suit('C');
+    *game.foundation_mut(1) = full_suit('D');
+    *game.foundation_mut(2) = cards("AH 2H 3H 4H 5H");
+    *game.foundation_mut(3) = cards("AS 2S");
+    *game.stock_mut() = cards("5S");
     game.columns[0] = column("3S", "4S");
     game.columns[1] = column("KH QH JH 10H 9H 8H 7H 6H KS QS JS 10S 9S 8S 7S", "6S");
     game
@@ -405,7 +405,7 @@ fn report_position_hints_foundation_take_back_and_wins_through_session() {
 #[test]
 fn take_back_that_enables_only_a_partial_run_is_not_a_candidate() {
     let mut game = table();
-    game.foundations[2] = cards("AH 2H 3H 4H 5H");
+    *game.foundation_mut(2) = cards("AH 2H 3H 4H 5H");
     game.columns[0] = column("9C", "5D 4S");
     game.columns[1] = column("", "6S");
     assert!(game.legal_moves().contains(&transfer(found(2), tab(1), 1)));
@@ -419,8 +419,8 @@ fn take_back_that_enables_only_a_partial_run_is_not_a_candidate() {
 #[test]
 fn take_back_that_lets_a_waste_card_play_is_a_candidate() {
     let mut game = table();
-    game.foundations[2] = cards("AH 2H 3H 4H 5H");
-    game.waste = cards("4S");
+    *game.foundation_mut(2) = cards("AH 2H 3H 4H 5H");
+    *game.waste_mut() = cards("4S");
     game.columns[1] = column("", "6S");
     let candidates = game.hint_candidates(HintKnowledge::Rules);
     assert!(
@@ -432,12 +432,12 @@ fn take_back_that_lets_a_waste_card_play_is_a_candidate() {
 #[test]
 fn take_back_ranks_below_direct_gain_and_above_stock() {
     let mut game = table();
-    game.foundations[2] = cards("AH 2H 3H 4H 5H");
+    *game.foundation_mut(2) = cards("AH 2H 3H 4H 5H");
     game.columns[0] = column("3S", "4S");
     game.columns[1] = column("", "6S");
-    game.waste = cards("8D");
+    *game.waste_mut() = cards("8D");
     game.columns[2] = column("", "9C");
-    game.stock = cards("2C");
+    *game.stock_mut() = cards("2C");
     let candidates = game.hint_candidates(HintKnowledge::Rules);
     let direct = candidates
         .iter()
