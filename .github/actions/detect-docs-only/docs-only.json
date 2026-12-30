@@ -1,0 +1,37 @@
+{
+  "all_file_names": [
+    "Cargo.toml",
+    "Cargo.lock",
+    "rust-toolchain.toml",
+    "clippy.toml"
+  ],
+  "all_prefixes": [
+    ".cargo/",
+    ".github/",
+    "locales/",
+    "assets/"
+  ],
+  "all_exempt_files": [
+    ".github/pull_request_template.md"
+  ],
+  "all_exempt_prefixes": [
+    "assets/audio/"
+  ],
+  "include_prefixes": [
+    "docs/"
+  ],
+  "include_suffixes": [
+    ".md"
+  ],
+  "include_files": [
+    "LICENSE",
+    ".github/pull_request_template.md"
+  ],
+  "exclude_prefixes": [
+    "docs/site/"
+  ],
+  "exclude_files": [
+    "docs/tech/curated-seeds.md",
+    "dev/scenarios/README.md"
+  ]
+}

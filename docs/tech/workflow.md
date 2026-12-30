@@ -68,7 +68,7 @@ names the file and the line. A debugger that needs the full information gets it 
 |---|---|---|
 | `cargo xtask check --quick` | fmt check, `mst check`, Clippy (`--workspace --all-targets --features xtask/art -D warnings`), `cargo check -p oxysol-tui --all-targets` without `dev`, `lint`, `cargo test --workspace --features xtask/art --tests` (no doc tests), then the bridge steps: `mcp`, `dev-bridge`, `mcp-build` and `dev-mcp-live` | run before opening a PR |
 | `cargo xtask check --pr origin/main` | a documentation-only change runs only `cargo xtask docs`; otherwise fmt, `mst check`, Clippy (`--features xtask/art`), `tui-check` without `dev`, `lint`, and then: when every package is affected, `--workspace --features xtask/art --tests` plus the bridge steps; when specific packages are affected, `architecture` and `e2e` (`--features xtask/art`), the tests of each affected package (`oxysol-tui` once with `dev`, `oxysol-audio` with `device`, `xtask` with `art`, `oxysol` with `--lib --bins --test integration`), and the bridge steps if `oxysol` is affected (or only `mcp-build` and `dev-mcp-live` if `oxysol-mcp` is affected without `oxysol`) | `pr.yml` |
-| `cargo xtask docs` | conflict-marker and decision-ID lints and a relative-link check over `docs/**/*.md`, `README.md` and `AGENTS.md`, without `docs/site/src/` (anchors are not checked) | docs-only PRs, local |
+| `cargo xtask docs` | runs `node build/check-docs.js`: conflict-marker and decision-ID checks and a relative-link check over `docs/**/*.md`, `README.md` and `AGENTS.md`, without `docs/site/src/` (anchors are not checked) | docs-only PRs (run directly without compiling Rust), local |
 | `cargo xtask check` | everything: fmt, `mst check`, Clippy (`--features xtask/art`), `tui-check` without `dev`, `lint`, `cargo test --workspace --features xtask/art` (including doc tests), the bridge steps (`mcp`, `dev-bridge`, `mcp-build`, `dev-mcp-live`), then `sync-metadata --check` | `main.yml` on Linux, Windows, macOS (`check-macos`, not gating `promote`) |
 | `cargo xtask lint` | source lints (LOC, nesting, CCN, comments, error arms, error types, wildcard arms, duplication) plus conflict markers and decision IDs across tracked text files, with `lint-exceptions.toml` applied | static gate of every `check` mode |
 | `cargo xtask fonts` | validates `assets/cards/codepoints.toml` and glyph filenames, then runs `xtask/fonts/build_font.py` (Python 3.11+ with `fontTools` and `skia-pathops`) to build `assets/fonts/oXySolMono-Regular.ttf`, `assets/fonts/oXySolSymbols-Regular.ttf` and `target/fonts/preview.html` | authoring |
@@ -133,13 +133,18 @@ game tests);
 `oxysol`; `assets/audio/` selects `oxysol` and `xtask`. `check --pr` tests `oxysol-audio` with `--features device`, so its
 `Player` tests also run for a change to that crate alone. `Cargo.toml`, `Cargo.lock`,
 `rust-toolchain.toml`, `clippy.toml`, `.cargo/`, `.github/`, `locales/` and other paths under
-`assets/` select every package. A change that touches only `*.md`, `docs/**` (not `docs/site/**`), `LICENSE` or
-`.github/pull_request_template.md` is documentation-only: `affected` prints `docs`, and `check --pr` runs only
-`cargo xtask docs` (no cargo build, Clippy or tests). `pr.yml` keeps the required jobs `check` and `check-windows`
-for it; they finish in seconds and skip the ALSA install and the extra Clippy and test steps. On Ubuntu the rust
-cache is restored before the scope is detected (P8-46), so the detection does not build `xtask` from
-nothing on every pull request; `check-windows` sets `shared-key: check` so it restores the Windows cache
-saved by `main.yml`'s `check` job without running `detect-docs-only`.
+`assets/` select every package. A change that touches only `*.md`, `docs/**` (not `docs/site/**` and not
+`docs/tech/curated-seeds.md` or `dev/scenarios/README.md`, which Rust tests read), `LICENSE` or
+`.github/pull_request_template.md` is documentation-only (`assets/fonts/NOTICE.md`, `assets/snapshot/guide.md` and
+`assets/snapshot/rules/*.md` stay under `assets/` and trigger every package). The path rules live once in
+`.github/actions/detect-docs-only/docs-only.json`, shared by `xtask/src/affected.rs` and
+`.github/actions/detect-docs-only/detect.js`. `affected` prints `docs`, and `check --pr` runs only
+`cargo xtask docs` (`node build/check-docs.js`). In `pr.yml`, both `check` and `check-windows` run
+`detect-docs-only` with Node before `rust-cache`: on a documentation-only PR, neither job restores the Rust cache or
+compiles anything (`check` runs `node build/check-docs.js`, while `check-windows` skips the Rust steps and reports
+success under its required check name). `detect-docs-only` compares against `git merge-base origin/<base> HEAD` with
+`--no-renames` and fails safe (`docs=false`, full check) on an empty diff, any deletion, rename, copy or unknown status,
+any non-documentation path, or any git error.
 A PR that also touches any other file runs the full gate.
 
 The commands that need the application crates or the SVG renderer (`icon`, `locale-diff`, `screenshots`,
@@ -150,7 +155,7 @@ seconds: run them as `cargo xtask-art <command>` (alias of `cargo run -p xtask -
 
 | File | Trigger | Runs |
 |---|---|---|
-| `.github/workflows/pr.yml` | pull request to `main` opened, updated or reopened | `cargo xtask check --pr origin/<base>` on Ubuntu and Windows (`check-windows`), plus Clippy and the `not_built` tests that exist only without the `audio` feature, with `--no-default-features`, on Ubuntu (the configuration of the Linux release); a newer push cancels the older run of the same PR. The rust cache is only read (`save-if: false`): on Ubuntu it is restored before the documentation-only detection, and `check-windows` sets `shared-key: check` so it reuses the Windows cache saved by `main.yml`'s `check` job (existing keys stay valid; `check-windows` runs `cargo xtask check --pr` directly without `detect-docs-only`); a separate `deny` job runs `cargo deny --locked check licenses advisories sources bans` (`deny.toml`, T-37); a `site` job always runs the tests of the site scripts and the wiki and README link check, and builds `docs/site` and checks internal links when the PR touches `docs/site/**` |
+| `.github/workflows/pr.yml` | pull request to `main` opened, updated or reopened | runs `detect-docs-only` (Node, no Rust build, reading `.github/actions/detect-docs-only/docs-only.json` against `git merge-base origin/<base> HEAD` with `--no-renames`, failing safe to full check) in both `check` and `check-windows`. On a documentation-only PR, neither job restores the Rust cache or compiles anything: `check` runs `node build/check-docs.js` and `check-windows` skips the Rust steps and reports success. Otherwise `check` and `check-windows` restore the rust cache (`save-if: false`; `check-windows` sets `shared-key: check` to reuse `main.yml`'s Windows cache) and run `cargo xtask check --pr origin/<base>`, plus Clippy and the `not_built` tests without `audio` on Ubuntu (`--no-default-features`). A newer push cancels the older run of the same PR. A separate `deny` job runs `cargo deny --locked check licenses advisories sources bans` (`deny.toml`, T-37); a `site` job always runs the tests of the site scripts, the documentation-only detector and docs checker tests, and the wiki and README link check, and builds `docs/site` and checks internal links when the PR touches `docs/site/**` |
 | `.github/workflows/main.yml` | push to `main`, manual dispatch | `check` runs `cargo xtask check` on Ubuntu and Windows, plus the no-sound Clippy and the `not_built` tests that exist only without `audio`, on Ubuntu; `promote` (main only) needs `check`. It saves the Ubuntu and Windows rust caches |
 | `.github/workflows/macos.yml` | push to `main`, manual dispatch | `check-macos` runs `cargo xtask check` on macOS and saves the macOS rust cache (`shared-key: check-macos`); concurrency group `macos-main` runs one at a time and keeps only the latest waiting run, so runs do not pile up (see "macOS and jobs that never started"). No nightly schedule is configured because every push to `main` already runs the full macOS check and `release.yml` checks macOS before publishing |
 | `.github/workflows/install-scripts.yml` | pull request to `main` and push to `main` touching `build/**`, `packaging/**`, `rust-toolchain.toml` or the workflow itself; manual dispatch | non-required: `install-scripts-lint` runs `build/lint-scripts.sh` (`sh -n` and ShellCheck on the POSIX scripts it lists), `build/lint-scripts.ps1` (PSScriptAnalyzer on the PowerShell scripts it lists, all of them before it decides the exit code), and `build/install.sh --list` under a minimal `PATH` without `pkg-config` or ALSA headers (verifying `libasound2-dev` and `pkg-config` are listed, and neither is listed with `--no-audio`, with no container registry pull); `install-scripts` runs `install.sh`/`install.ps1` `--check` and `--list` (including `--no-audio` on Linux) plus `build/test-build-dev.sh`/`build/test-build-dev.ps1` (`build-dev` with a stand-in `cargo`) on Ubuntu, macOS and Windows |
@@ -161,9 +166,9 @@ Every workflow is thin (T-105): it holds the triggers, permissions, matrix, valu
 calls an action or a script. Steps that only CI needs and several jobs share are composite actions in `.github/actions/`:
 `detect-docs-only`, `install-alsa`, `setup-mdbook` (the pinned mdBook and its SHA-256), `promote-release` (the deploy-key
 push of `promote`), and the release actions below. What a person can run on their own computer is a script in `build/`:
-`check-no-audio.sh` (Clippy and the `not_built` tests without `audio`), `site-tag.sh` (the tag of the
-player site), `lint-scripts.sh` and `lint-scripts.ps1`, and `test-build-dev.sh` and
-`test-build-dev.ps1`.
+`check-no-audio.sh` (Clippy and the `not_built` tests without `audio`), `check-docs.js` (conflict-marker, decision-ID
+and relative-link checks for documentation without compiling Rust), `site-tag.sh` (the tag of the player site),
+`lint-scripts.sh` and `lint-scripts.ps1`, and `test-build-dev.sh` and `test-build-dev.ps1`.
 
 `promote` runs one at a time and is never cancelled. It stops when `release` already contains the
 commit. Otherwise it pushes the tested commit to `release` over SSH with the deploy key from the
@@ -675,5 +680,7 @@ repository, make this much faster:
   `gh api meta --jq '.ssh_keys[] | "github.com " + .' > .github/known_hosts`.
 - A pull request is checked on Ubuntu and Windows: formatting, Clippy, the lint and the architecture and e2e tests for the whole
   workspace, the other tests only for the affected packages. A
-  documentation-only pull request (which a change in `docs/site` is not) runs `cargo xtask docs` instead. `install-scripts.yml` runs the install scripts and `build-dev` checks on Ubuntu, macOS and Windows when the files they depend on change (on pull requests and pushes to `main`). The full check runs on `main` (Ubuntu and Windows in `main.yml`, macOS in `macos.yml`)
+  documentation-only pull request (which excludes `docs/site/**`, `docs/tech/curated-seeds.md`, `dev/scenarios/README.md`
+  and Markdown under `assets/` outside `assets/audio/`) skips Rust caching and compilation and runs `node build/check-docs.js`
+  instead. `install-scripts.yml` runs the install scripts and `build-dev` checks on Ubuntu, macOS and Windows when the files they depend on change (on pull requests and pushes to `main`). The full check runs on `main` (Ubuntu and Windows in `main.yml`, macOS in `macos.yml`)
   and in a release, on all three systems (R-16).
