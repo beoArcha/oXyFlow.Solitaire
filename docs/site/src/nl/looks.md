@@ -12,7 +12,7 @@ opgeslagen spel blijven staan.
 
 - **Negen voorkantstijlen:** Internationaal, Frans, Duits, Italiaans, Spaans, Portugees, Zwitsers, Hongaars en Russisch, elk
   met zijn eigen kleurtekens of letters op de boeren, vrouwen en koningen.
-- **Drie achterkantstijlen:** Rooster, Ornament en Sneeuwpoppen. De **Kleur van de achterkant** is een aparte keuze.
+- **Vier achterkantstijlen:** Rooster, Carnaval, Ornament en Sneeuwpoppen. De **Kleur van de achterkant** is een aparte keuze.
 - **Kleur van de voorkant:** de kleur van het thema, wit, ivoor, lichtgrijs of donker.
 - **Vierkleurendek:** schoppen zwart, harten rood, ruiten blauw en klaveren groen.
 - **Kaartgrootte:** `]` maakt de kaarten groter, `[` maakt ze kleiner en `0` laat het spel de grootte kiezen die in het

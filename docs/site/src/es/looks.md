@@ -11,7 +11,7 @@ lo hace con todos. Se conservan el idioma, la baja visión, los favoritos, las e
 
 - **Nueve estilos de caras:** Internacional, Francés, Alemán, Italiano, Español, Portugués, Suizo, Húngaro y Ruso, cada
   uno con sus propios signos de palo o letras en las jotas, reinas y reyes.
-- **Tres estilos de reversos:** Celosía, Ornamento y Muñecos de nieve. El **Color de los reversos** es una elección aparte.
+- **Cuatro estilos de reversos:** Celosía, Carnaval, Ornamento y Muñecos de nieve. El **Color de los reversos** es una elección aparte.
 - **Color de las caras:** el color del tema, blanco, marfil, gris claro u oscuro.
 - **Baraja de cuatro colores:** picas negras, corazones rojos, diamantes azules y tréboles verdes.
 - **Tamaño de cartas:** `]` hace las cartas más grandes, `[` las hace más pequeñas y `0` deja que el juego elija el tamaño que quepa en la

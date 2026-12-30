@@ -9,7 +9,7 @@ valore predefinito, premi <kbd>Backspace</kbd> su quella riga o fai clic sul seg
 ## Carte
 
 - **Nove stili di faccia:** internazionale, francese, tedesco, italiano, spagnolo, portoghese, svizzero, ungherese e russo, ciascuno con i suoi segni di seme o lettere sui fanti, le dame e i re.
-- **Tre stili di dorso:** Reticolo, Ornamento e Pupazzi di neve. Il **Colore dei dorsi** è una scelta a parte.
+- **Quattro stili di dorso:** Reticolo, Carnevale, Ornamento e Pupazzi di neve. Il **Colore dei dorsi** è una scelta a parte.
 - **Colore delle facce:** il colore del tema, bianco, avorio, grigio chiaro o scuro.
 - **Mazzo a quattro colori:** picche nere, cuori rossi, quadri blu e fiori verdi.
 - **Dimensione carte:** `]` rende le carte più grandi, `[` più piccole e `0` lascia che il gioco scelga la dimensione

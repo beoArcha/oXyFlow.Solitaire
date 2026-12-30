@@ -11,7 +11,7 @@ Your language, low vision, favorites, statistics, achievements and saved game st
 
 - **Nine face styles:** International, French, German, Italian, Spanish, Portuguese, Swiss, Hungarian and Russian, each
   with its own suit signs or letters on the jacks, queens and kings.
-- **Three back styles:** Lattice, Ornament and Snowmen. The **back color** is a separate choice.
+- **Four back styles:** Lattice, Carnival, Ornament and Snowmen. The **back color** is a separate choice.
 - **Face color:** the color of the theme, white, ivory, light gray or dark.
 - **Four-color deck:** black spades, red hearts, blue diamonds and green clubs.
 - **Card size:** `]` makes the cards larger, `[` makes them smaller and `0` lets the game choose the size that fits the

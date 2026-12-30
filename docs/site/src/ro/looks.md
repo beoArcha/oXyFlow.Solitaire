@@ -12,7 +12,7 @@ face asta pentru toate. Rămân limba, vederea scăzută, favoritele, statistici
 
 - **Nouă stiluri de față:** internațional, francez, german, italian, spaniol, portughez, elvețian, maghiar și rus, fiecare
   cu semnele sale de culoare sau cu litere pe valeți, dame și regi.
-- **Trei stiluri de spate:** Grilaj, Ornament și Oameni de zăpadă. **Culoare spate** este o alegere separată.
+- **Patru stiluri de spate:** Grilaj, Carnaval, Ornament și Oameni de zăpadă. **Culoare spate** este o alegere separată.
 - **Culoare față:** cea a temei, alb, fildeș, gri deschis sau închis.
 - **Pachet cu patru culori:** picile negru, inimile roșu, carourile albastru și treflele verde.
 - **Mărime cărți:** `]` mărește cărțile, `[` le micșorează, iar `0` lasă jocul să aleagă mărimea care încape în

@@ -12,7 +12,7 @@ gespeichertes Spiel bleiben.
 
 - **Neun Vorderseiten-Stile:** International, Französisch, Deutsch, Italienisch, Spanisch, Portugiesisch, Schweizer,
   Ungarisch und Russisch, jeder mit eigenen Farbzeichen oder Buchstaben auf Buben, Damen und Königen.
-- **Drei Rückseiten-Stile:** Gitter, Ornament und Schneemänner. Die **Rückseitenfarbe** ist eine eigene Wahl.
+- **Vier Rückseiten-Stile:** Gitter, Karneval, Ornament und Schneemänner. Die **Rückseitenfarbe** ist eine eigene Wahl.
 - **Vorderseitenfarbe:** die Farbe des Designs, Weiß, Elfenbein, Hellgrau oder Dunkel.
 - **Vierfarbiges Deck:** Pik schwarz, Herz rot, Karo blau und Kreuz grün.
 - **Kartengröße:** `]` macht die Karten größer, `[` macht sie kleiner und `0` lässt das Spiel die Größe wählen, die

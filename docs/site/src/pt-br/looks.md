@@ -11,7 +11,7 @@ com todas. Ficam o idioma, a baixa visão, os favoritos, as estatísticas, as co
 
 - **Nove estilos de faces:** internacional, francês, alemão, italiano, espanhol, português, suíço, húngaro e russo,
   cada um com os seus próprios sinais de naipe ou letras nos valetes, damas e reis.
-- **Três estilos de versos:** Treliça, Ornamento e Bonecos de neve. A **Cor dos versos** é uma escolha à parte.
+- **Quatro estilos de versos:** Treliça, Carnaval, Ornamento e Bonecos de neve. A **Cor dos versos** é uma escolha à parte.
 - **Cor das faces:** a cor do tema, branco, marfim, cinza claro ou escuro.
 - **Baralho de quatro cores:** espadas pretas, copas vermelhas, ouros azuis e paus verdes.
 - **Tamanho das cartas:** `]` deixa as cartas maiores, `[` menores e `0` deixa o jogo escolher o tamanho que cabe na

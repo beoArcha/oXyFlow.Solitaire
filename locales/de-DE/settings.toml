@@ -97,6 +97,7 @@ system = "System"
 
 [style]
 international = "International"
+carnival = "Karneval"
 lattice = "Gitter"
 ornament = "Ornament"
 snowman = "Schneemänner"

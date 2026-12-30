@@ -12,7 +12,7 @@ partie enregistrée restent.
 
 - **Neuf styles de faces :** International, Français, Allemand, Italien, Espagnol, Portugais, Suisse, Hongrois et Russe, chacun
   avec ses propres signes de couleur ou lettres sur les valets, dames et rois.
-- **Trois styles de dos :** Treillis, Ornement et Bonshommes de neige. La **Couleur des dos** est un choix à part.
+- **Quatre styles de dos :** Treillis, Carnaval, Ornement et Bonshommes de neige. La **Couleur des dos** est un choix à part.
 - **Couleur des faces :** celle du thème, blanc, ivoire, gris clair ou sombre.
 - **Jeu à quatre couleurs :** pique noir, cœur rouge, carreau bleu et trèfle vert.
 - **Taille des cartes :** `]` agrandit les cartes, `[` les réduit et `0` laisse le jeu choisir la taille qui tient dans la

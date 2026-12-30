@@ -46,7 +46,7 @@ macOS. The current version is 0.8: every game plays from start to finish.
   including High contrast, and your own colors in a `theme.toml`; color-vision modes for protanopia, deuteranopia,
   tritanopia and monochrome; a four-color deck; and focus that is always marked by a symbol, never by color alone.
 - **Cards your way.** Nine face styles (International, French, German, Hungarian, Italian, Portuguese, Russian, Spanish
-  and Swiss), three back styles, table colors and textures, card face colors, four card sizes that follow the window, and an interface size (S, M, L,
+  and Swiss), four back styles, table colors and textures, card face colors, four card sizes that follow the window, and an interface size (S, M, L,
   XL) that scales cards, spacing, panels and windows together.
 - **Statistics and history.** Wins, streaks, personal bests and every game you played, in your local time, with a mark
   for each deal that was checked as winnable.

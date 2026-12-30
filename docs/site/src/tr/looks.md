@@ -11,7 +11,7 @@ hepsi için yapar. Dil, az görme, favoriler, istatistikler, başarımlar ve kay
 
 - **Dokuz yüz stili:** Uluslararası, Fransız, Alman, İtalyan, İspanyol, Portekiz, İsviçre, Macar ve Rus; her biri kendi
   takım işaretleriyle ya da valeler, kızlar ve papazlar üzerinde harflerle.
-- **Üç arka stili:** Kafes, Süsleme ve Kardan adamlar. **Arka rengi** ayrı bir seçimdir.
+- **Dört arka stili:** Kafes, Karnaval, Süsleme ve Kardan adamlar. **Arka rengi** ayrı bir seçimdir.
 - **Yüz rengi:** temanın rengi, beyaz, fildişi, açık gri veya koyu.
 - **Dört renkli deste:** siyah maça, kırmızı kupa, mavi karo ve yeşil sinek.
 - **Kart boyutu:** `]` kartları büyütür, `[` küçültür ve `0` oyunun pencereye sığan boyutu seçmesini sağlar.

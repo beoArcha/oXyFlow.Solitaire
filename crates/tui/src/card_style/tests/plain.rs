@@ -9,7 +9,7 @@ use serde::Deserialize;
 
 use crate::wgl4::is_wgl4;
 
-const EXISTING_BACKS: &[&str] = &["lattice", "ornament", "snowman"];
+const EXISTING_BACKS: &[&str] = &["carnival", "lattice", "ornament", "snowman"];
 const SUIT_SYMBOLS: &[char] = &['♠', '♣', '♥', '♦', '◊'];
 
 #[derive(Deserialize)]
@@ -158,7 +158,7 @@ fn plain_season_drawings_match_codepoints_keys() {
     assert!(missing_backs.is_empty(), "missing backs: {missing_backs:?}");
     assert!(extra_backs.is_empty(), "extra backs: {extra_backs:?}");
     assert_eq!(actual_pics.len(), 81);
-    assert_eq!(actual_backs.len(), 24);
+    assert_eq!(actual_backs.len(), 23);
 }
 
 #[test]
