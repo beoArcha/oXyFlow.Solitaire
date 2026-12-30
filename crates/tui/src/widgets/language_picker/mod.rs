@@ -1,6 +1,9 @@
 //! The language selector of the main menu in the top-left corner. At rest it shows `[flag] PL ▼`
 //! (`PL ▼` in 16-color mode and `PL v` in ASCII, where the code replaces the flag); while it has
-//! the focus it adds the side arrows `◄ [flag] PL ► ▼` (`◄ PL ► ▼`, `< PL > v`). Left and Right,
+//! the focus it adds the side arrows `◄ [flag] PL ► ▼` (`◄ PL ► ▼`, `< PL > v`). The corner flag
+//! sits in a one-cell frame of the text style, while a flag in the open list sits between two
+//! cells of a mid-tone ground, so its white and black stripes show on any ground. While the list
+//! is open the selector shows the framed flag or code with no arrows. Left and Right,
 //! or a click on an arrow, switch to the neighbouring language at once; Enter, Space and a click on
 //! `▼` open a list of the offered (completely translated) languages, in which the codes are dimmed,
 //! chosen by arrows and Enter or by a click, closed by Esc or a click outside; a list too long for the

@@ -479,15 +479,21 @@ drawn by `MainMenu::draw_items` last, over the logo area). `Tab` and `Shift+Tab`
 offer when shown, and the selector (keeping the menu row); `Up` from the first item reaches the selector, and `Down` from
 the last reaches the offer when shown, else wraps to the first item. While a button of the low-vision offer has the focus,
 the key line names Left/Right (Choose), Enter by the word of that button and `Esc: Back` (plus `Tab: Language` when focused on `Not now`). The selector carries the marker and the focus style like any other.
-Layout in Unicode with colors: `◄ [flag] ► ▼` over two rows (the flag is 4 × 2 cells of `▀` with foreground and background
-from the 4 × 4 pixel grid of `i18n::flags::flag(locale)`, the language code under the right arrow). In ASCII glyph mode or at
+Layout in Unicode with colors: `◄ [flag] ► ▼` over four rows (the flag is 4 × 2 cells of `▀` with foreground and background
+from the 4 × 4 pixel grid of `i18n::flags::flag(locale)`, surrounded by a one-cell frame in the selector's text style so the
+white stripes stay visible on light grounds, and the language code under the right arrow). In ASCII glyph mode or at
 16 colors the code replaces the flag: `< EN > v` in ASCII, `◄ EN ► ▼` at 16 colors with Unicode. The side arrows are drawn only
-while it has the focus. Keys while it has the focus: Left/Right choose the previous/next
+while it has the focus and its list is closed; while the list is open the selector shows only the framed flag or code and no
+arrows. Keys while it has the focus: Left/Right choose the previous/next
 `Locale::offered()` entry (complete locales only, T-36), Enter and Space open the list, Down goes to the first menu item; in the open list Up/Down move, Enter chooses, Esc closes, and every
 other key is swallowed. The key line follows: with the focus on the selector it names `Left/Right: Change`, `Tab: Menu` (back to the list), `Enter: Open`, Esc and Help, with the list open `Up/Down: Choose`, `Enter: Select` and `Esc: Close`. Mouse: a click on an arrow chooses or opens, a click on the flag or code gives it the focus, in the
 open list a row chooses (hover and wheel move the highlight) and a click outside closes it without reaching what lies below.
-The list shows a window of the whole entries that fit and scrolls so the highlighted entry stays visible, so sixteen
-offered locales fit a 100 × 30 screen. When it scrolls it has the scroll bar of the other lists (`widgets/scrollbar`), by mouse too:
+The corner selector keeps its framed flag on its original rows; while the list is open it moves to the top of the area
+so the list begins under its bottom row. A list entry is two rows tall: the flag sits between a solid ground cell on each
+side, in a mid-tone token (`Border`, and `CardBack` in High Contrast) that stands apart from both white and black flag
+pixels in every theme, so the ends of a white or black stripe stay visible. The list shows a window of the whole entries
+that fit and scrolls so the highlighted entry stays visible; at 100 × 30 twelve of the sixteen offered locales show at
+once, and all sixteen fit a tall screen. When it scrolls it has the scroll bar of the other lists (`widgets/scrollbar`), by mouse too:
 a scroll moves the highlight along to the nearest shown entry and chooses nothing.
 The picker never changes the settings: a choice becomes `Effect::Apply(Settings { locale, .. })`, the same effect as the Language
 row of the settings screen, so the language applies and is saved at once. The tooltip is a framed box under the corner with the
