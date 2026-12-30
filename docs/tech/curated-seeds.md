@@ -10,7 +10,7 @@ build: `cargo run --release -p xtask --features art -- curated-seeds`.
 - D = 0.6 · pct(E) + 0.4 · pct(L) − 0.3 · H, where pct is the rank percentile within the pool.
 - Levels: the pool sorted by D, cut into five equal quintiles (very easy first); in each, the three seeds
   nearest the quintile's median D, without those that tie with the first seed of the next quintile.
-- Run time of this generation: 127 s.
+- Run time of this generation: 135 s.
 
 ## Klondike(One)
 
@@ -534,7 +534,7 @@ Pool: 60 winnable seeds; scanned seeds 0 to 59.
 | medium | 6 | 39 | 38 | 1 | 0.3407 |
 | medium | 41 | 42 | 37 | 1 | 0.4169 |
 | hard | 29 | 41 | 40 | 1 | 0.5525 |
-| hard | 32 | 47 | 38 | 1 | 0.5441 |
+| hard | 32 | 44 | 38 | 1 | 0.5441 |
 | hard | 52 | 39 | 37 | 0 | 0.5390 |
 | very hard | 21 | 41 | 37 | 0 | 0.6661 |
 | very hard | 31 | 41 | 37 | 0 | 0.6661 |

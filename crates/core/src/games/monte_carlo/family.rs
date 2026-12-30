@@ -9,8 +9,8 @@ use crate::game::{
 use crate::solver_models::{self, recipe::SolverRecipe};
 
 /// Default solver budget. The table of visited positions takes 23 bytes for each, so this is close
-/// to the most that keeps a search below the limit of a heavy one. Seeds 0-29,999 stay open twice
-/// in Monte Carlo and twice in Thirteens, and never when gaps close by themselves.
+/// to the most that keeps a search below the limit of a heavy one. Of seeds 0-29,999 one stays
+/// open in Monte Carlo (9379) and one in Thirteens (20321), and none when gaps close by themselves.
 const SOLVER_BUDGET: u64 = 400_000;
 
 const AUTO_CLOSE: OptionDef = OptionDef::bool(

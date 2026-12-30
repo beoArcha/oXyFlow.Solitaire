@@ -572,5 +572,5 @@ fn mid_game_positions_with_gaps_agree_with_reference() {
 
 #[test]
 fn all_200_pinned_seeds_match_reference_on_depth_first_and_best_first() {
-    check_all_200_pinned_seeds(CLASSIC_RULES, &CLASSIC_VERDICTS, 43_964, 15_446, true);
+    check_all_200_pinned_seeds(CLASSIC_RULES, &CLASSIC_VERDICTS, 35_463, 10_300, true);
 }

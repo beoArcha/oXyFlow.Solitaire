@@ -69,10 +69,10 @@ pub(crate) const WINNABLE: [(Variant, u64, u64); 36] = [
     (TRIPEAKS, 8, 915),
     (CANFIELD, 2, 210),
     (CANFIELD, 1, 3679),
-    (MONTE_CARLO, 1, 100),
+    (MONTE_CARLO, 1, 85),
     (MONTE_CARLO, 21, 1232),
-    (THIRTEENS, 18, 87),
-    (THIRTEENS, 16, 8529),
+    (THIRTEENS, 18, 86),
+    (THIRTEENS, 16, 4411),
     (NESTOR, 1, 53),
     (NESTOR, 22, 222),
 ];
@@ -319,7 +319,7 @@ fn verdicts_and_node_counts_are_pinned_after_moves_and_under_a_cap() {
         (SEAHAVEN_TOWERS, 0, 2, 661),
         (CANFIELD, 1, 2, 3689),
         (MONTE_CARLO, 21, 2, 1230),
-        (THIRTEENS, 18, 2, 85),
+        (THIRTEENS, 18, 2, 84),
         (NESTOR, 22, 2, 220),
     ];
     for (variant, seed, prefix_len, expected_nodes) in after_moves {

@@ -386,7 +386,9 @@ even if every card that can leave had left. Nestor (`monte_carlo/nestor/`) is th
 columns, its four reserve cards and the option (29 bits). A rank none of whose cards is covered goes at
 once; under `nestor_reserve_row` a reserve card that waits for its turn counts as covered. A position is dead when
 taking away every card with an open partner, again and again, does not empty the table. The keys hold no
-card, so they mean something only together with the deal of their search. The budgets are 400,000 positions
+card, so they mean something only together with the deal of their search. Which of several equal ranks is
+left does not matter in Monte Carlo and Thirteens: all such positions share the key of the earliest cards of the deal
+with these ranks in this order. The budgets are 400,000 positions
 for Monte Carlo and Thirteens and 50,000 for Nestor; both are light.
 
 `solve_from` (O-115, T-47) judges the position reached by `played` on a fresh `deal` (default

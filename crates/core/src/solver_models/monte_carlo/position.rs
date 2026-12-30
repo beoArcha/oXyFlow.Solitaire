@@ -11,6 +11,17 @@
 //! placed into the `m` set bits of `occupied`, and the stock holds the rest of `remaining` in
 //! order. Closing gaps changes the grid iff `occupied != (1 << min(|remaining|, 25)) - 1`.
 //!
+//! # Equal tables have one key
+//!
+//! What can still happen depends only on `occupied`, on the ranks of the remaining cards in order
+//! and on the rules, never on which of several equal ranks is left. Two masks with the same ranks
+//! in the same order are therefore one table, and the key holds the same mask for both: the
+//! earliest cards of the root that spell this row of ranks, chosen greedily from the front
+//! (`earliest_equal`). The choice depends only on the ranks and spells them exactly, so two keys
+//! are equal if and only if the tables are. A state in the proof below means such a table: the
+//! proof speaks of slots, occupancy and the order of removals only, and a removal set read as slots
+//! leads from equal tables to equal tables.
+//!
 //! # Canonical removal order and soundness of the 77-bit visited key
 //!
 //! Between two gap closings, every removal (`Remove { first, second }` with `first < second`, or
@@ -21,7 +32,7 @@
 //! `first >= min_first` (setting `min_first = first + 1` after any removal and resetting to `0` on
 //! `Close`) visits each independent set of removals in its unique ascending-`first` order.
 //!
-//! Omitting `min_first` from the visited key `(occupied << 52) | remaining` (77 bits) preserves
+//! Omitting `min_first` from the visited key `(occupied << 52) | cards` (77 bits) preserves
 //! reachability of every **winnable** state for any complete search order (DFS, BFS or best-first)
 //! and any root, even when a sound dead test drops dead states before insertion:
 //!
@@ -65,7 +76,8 @@
 //! from different option values never collide in a shared table.
 
 use super::grid::{
-    GRID_SIZE, MAX_CARDS, OPTION_BIT, REMAINING_BITS, THIRTEEN_RANK_SUM, nth_set_bit,
+    GRID_SIZE, MAX_CARDS, OPTION_BIT, REMAINING_BITS, THIRTEEN_RANK_SUM, earliest_equal,
+    nth_set_bit,
 };
 use crate::pile::{PileRef, PileSnapshot};
 use crate::solver_models::face::{KING, NONE, cards_of};
@@ -229,14 +241,15 @@ impl Position {
         self.remaining.count_ones()
     }
 
-    /// Exact 78-bit key relative to the root card sequence: remaining cards (52 bits), occupied
+    /// Exact 78-bit key relative to the root card sequence, one for all equal tables: the ranks
+    /// that are left as the earliest cards that spell them (52 bits), occupied
     /// grid slots (25 bits), and `auto_close` (1 bit at bit 77, zero for default rules).
     /// `min_first` is intentionally excluded; see the proof in the module docs.
     #[inline]
     pub(super) fn key(&self) -> u128 {
         (u128::from(self.auto_close) << OPTION_BIT)
             | (u128::from(self.occupied) << REMAINING_BITS)
-            | u128::from(self.remaining)
+            | u128::from(earliest_equal(&self.ranks, self.remaining))
     }
 
     #[cfg(test)]
