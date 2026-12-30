@@ -1,0 +1,159 @@
+mst 1
+title "Before the Doors Open"
+description "A club before the doors open: brushes on the drum, a bass being tuned, and a pianist who tries chords for nobody."
+kind music
+tags main-menu jazz
+tempo 74
+time 4/4
+parts lead answer keys pad bass drums
+order intro chorus verse chorus_2 verse_2 chorus_3 outro
+
+# Intro: Ab fifth | Ab fifth | Dbmaj9 Cm7 | Bbm9 Eb9sus4
+# Brushes sweep softly in the empty room, the bass tests its fifths, and the pianist tries a few chords alone.
+section intro
+keys   | p R:1 | R:1 | R:4 F3+Ab3+C4+Eb4:4@34 R:4 Eb3+G3+Bb3:4@32 |
+keys   | Db3+F3+Ab3+C4:4@34 R:4 Db3+F3+Ab3+Bb3:2@32 |
+pad    | pp R:1 | R:1 | R:1 | Db3+Ab3:2@19 Eb3+Bb3:2@19 |
+bass   | mp Ab2:4@42 R:4 Eb3:4@40 R:4 | Eb2:4@41 R:4 Ab2:2@44 | Db3:2@43 C3:2@42 |
+bass   | Bb2:2@43 Eb2:2@42 |
+drums  | p h:4t@23 h:8t@18 s:4t@22 h:8t@17 h:4t@23 h:8t@17 s:4t@21 h:8t@17 |
+drums  | h:4t@24 h:8t@18 s:4t@23 h:8t@17 h:4t@23 h:8t@18 s:4t@23 h:8t@18 |
+drums  | h:4t@25 h:8t@19 s+h:4t@25 h:8t@19 h:4t@24 h:8t@18 s+h:4t@24 h:8t@18 |
+drums  | k+h:4t@25 h:8t@19 s+h:4t@25 h:8t@19 h:4t@24 h:8t@18 s+h:4t@25 h:8t@19 |
+
+# Chorus: Abmaj9 Cm7 | Dbmaj9 Gb9 | Fm9 Bb9 | Bbm9 Eb9sus4
+# Slow-ballad swing: varied piano comping, walking approach notes in the bass, and audible brushes.
+section chorus
+lead   | mp R:4 Eb4:4t@73 G4:8t@77 Bb4:4@79 G4:4@73 |
+lead   | F4:4t@77 Eb4:8t@73 C4:4@71 E4:4t@73 Ab4:8t@75 Db4:4@69 |
+lead   | R:4 Eb4:4t@73 G4:8t@77 C5:4@79 Ab4:4@73 |
+lead   | F4:4t@75 Db4:8t@71 C4:4@69 F4:4t@73 Eb4:8t@69 R:4 |
+answer | p R:1 | R:2 R:4 Ab4:4@41 | R:1 | R:2 R:4 Db4:4@39 |
+keys   | p C4+Eb4+G4:4.@30 R:8 R:4t Eb3+G3+Bb3:8t@27 R:4 |
+keys   | R:4t F3+Ab3+C4:8t@29 F3+Ab3+C4:4@24 E3+Ab3+Db4:4.@28 R:8 |
+keys   | Ab3+C4+Eb4:4@29 R:4t Ab3+C4+Eb4:8t@25 R:4t D3+F3+Ab3:8t@28 R:4 |
+keys   | R:4 Db3+F3+Ab3:4@28 R:4t Db3+F3+Ab3:8t@27 Db3+F3+Ab3:4@24 |
+pad    | pp C3+Eb3+G3:2@17 G3+Bb3:2@17 | F3+Ab3:2@17 E3+Bb3:2@17 | Ab3+Eb4:2@17 F3+Ab3:2@17 |
+pad    | Db3+Ab3:2@17 Db3+Ab3:2@17 |
+bass   | mp Ab2:4@45 Eb3:4t@39 Bb2:8t@37 C3:4@42 G2:4t@38 D3:8t@37 |
+bass   | Db3:4@45 Ab2:4t@39 F2:8t@37 Gb2:4@42 Db3:4t@38 E2:8t@37 |
+bass   | F2:4@45 C3:4t@39 Ab2:8t@37 Bb2:4@42 F2:4t@38 C3:8t@37 |
+bass   | Bb2:4@45 Db3:4t@39 F2:8t@37 Eb2:4@42 Bb2:4t@38 F2:8t@37 |
+drums  | p k+h:4t@26 h:8t@18 s+h:4t@25 h:8t@18 h:4t@23 h:8t@17 s+h:4t@24 h:8t@18 | % | % |
+drums  | k+h:4t@26 h:8t@18 s+h:4t@25 h:8t@18 h:4t@23 h:8t@17 s+h:4t@25 s:8t@19 |
+
+# Verse: Ebm9 Ab9 | Dbmaj9 Dbm7 | Cm7 Fm9 | Bbm9 Eb9
+# Darker half-bar shifts with loose comping; bar 4 turns around on swung pickups back toward Abmaj9.
+section verse
+lead   | mp R:4 Gb4:4t@71 Bb4:8t@75 C5:4@77 Ab4:4@71 | F4:4~@73 F4:4t@73 Eb4:8t@69 E4:4@71 R:4 |
+lead   | R:4 Eb4:4t@71 G4:8t@75 Ab4:4@77 G4:4@71 |
+lead   | Db5:4t@73 C5:8t@71 Bb4:4@69 G4:4@69 F4:4t@67 G4:8t@69 |
+answer | p R:1 | R:2 R:4 Ab4:4@39 | R:1 | R:2 R:4 Bb3:4@38 |
+keys   | p Gb3+Bb3+Db4:4.@28 R:8 Gb3+C4+Eb4:4@26 R:4 | R:4 F3+Ab3+C4:4@27 E3+Ab3+B3:2@26 |
+keys   | R:4t Eb3+G3+Bb3:8t@27 R:4 Eb3+Ab3+C4:4@26 R:4 |
+keys   | Db3+F3+Ab3:4@27 R:4 Db3+G3+Bb3:4t@28 Db3+G3+Bb3:8t@24 R:4 |
+pad    | pp Gb3+Db4:2@16 Gb3+C4:2@16 | F3+C4:2@16 E3+B3:2@16 | Eb3+Bb3:2@16 Eb3+C4:2@16 |
+pad    | Db3+Ab3:2@16 Db3+G3:2@16 |
+bass   | mp Eb2:4.@42 Bb2:8@37 Ab2:4@41 Eb3:4t@38 C3:8t@36 |
+bass   | Db3:4.@42 Ab2:8@37 Db2:4@41 Ab2:4t@38 B2:8t@36 |
+bass   | C3:4.@42 G2:8@37 F2:4@41 C3:4t@38 Ab2:8t@36 |
+bass   | Bb2:4@42 F2:4@38 Eb2:4@43 G2:4t@39 Bb2:8t@37 |
+drums  | p k+h:4t@24 h:8t@17 s+h:4t@23 h:8t@18 h:4t@22 h:8t@16 s+h:4t@22 h:8t@17 |
+drums  | h:4t@22 h:8t@17 s+h:4t@23 h:8t@18 h:4t@22 h:8t@16 s+h:4t@22 h:8t@17 |
+drums  | k+h:4t@24 h:8t@17 s+h:4t@23 h:8t@18 h:4t@22 h:8t@16 s+h:4t@22 h:8t@17 |
+drums  | h:4t@22 h:8t@17 s+h:4t@23 h:8t@18 h:4t@22 h:8t@16 s+h:4t@24 s:8t@19 |
+
+# Chorus 2: Abmaj9 Cm7 | Dbmaj9 Gb9 | Fm9 Bb9 | Bbm9 Eb9 | Cm7 Fm9 | Dbmaj9 Eb9 | Cm7 F9 | Bbm9 Eb9sus4
+# Extended eight-bar ballad pass: higher swung comping, fresh walking lines, and a reharmonized second half.
+section chorus_2
+lead   | mp R:4t C5:8t@75 Bb4:4@73 G4:4t@73 Eb4:8t@71 G4:4@73 |
+lead   | F4:4.@75 Ab4:8@73 Bb4:4t@77 Ab4:8t@73 E4:4@71 |
+lead   | R:4 Eb4:4t@73 Ab4:8t@77 C5:4t@79 Eb5:8t@79 D5:4@75 |
+lead   | Db5:4t@75 C5:8t@71 Bb4:4@69 G4:4t@71 F4:8t@69 R:4 |
+lead   | R:4 Bb4:4t@73 G4:8t@71 Ab4:4@75 F4:4@71 |
+lead   | Eb4:4t@71 F4:8t@73 Ab4:4@75 G4:4t@73 F4:8t@71 R:4 |
+lead   | R:4 Eb4:4t@71 G4:8t@75 A4:4t@77 C5:8t@75 Eb4:4@69 |
+lead   | Db5:4t@75 C5:8t@73 Ab4:4@71 F4:4@69 R:4 |
+answer | p R:1 | R:2 R:4 Db4:4@38 | R:1 | R:2 R:4 Eb4:4@38 | R:1 | R:2 R:4 Bb3:4@37 | R:1 |
+answer | R:2 R:4 Eb4:4@38 |
+keys   | p R:4. Eb4+G4+Bb4:8@28 R:4 Eb3+G3+Bb3:4@26 |
+keys   | F3+Ab3+C4:4@28 R:4 E3+Ab3+Bb3:4t@26 R:8t R:4 |
+keys   | R:4t Ab3+C4+Eb4:8t@28 R:4 D3+F3+Ab3:4.@27 R:8 |
+keys   | R:4 Db3+F3+Ab3:4@27 R:4t Db3+F3+G3:8t@26 R:4 |
+keys   | Eb3+G3+Bb3:4.@27 R:8 Ab3+C4+Eb4:4@26 R:4 |
+keys   | R:4 F3+Ab3+C4:4@27 G3+Bb3+Db4:4t@26 R:8t R:4 |
+keys   | R:4t Eb3+G3+Bb3:8t@27 R:4 A3+C4+Eb4:4@27 R:4 |
+keys   | Db3+F3+Ab3:4@28 R:4t Db3+F3+Ab3:8t@24 R:4 Db3+F3+Ab3:4@24 |
+pad    | pp C3+Eb3+G3:2@17 G3+Bb3:2@17 | F3+Ab3:2@17 E3+Bb3:2@17 | Ab3+Eb4:2@17 F3+Ab3:2@17 |
+pad    | Db3+Ab3:2@17 Db3+G3:2@17 | G3+Bb3:2@17 Ab3+Eb4:2@17 | F3+Ab3:2@17 G3+Db4:2@17 |
+pad    | G3+Bb3:2@17 A3+Eb4:2@17 | Db3+Ab3:2@17 Db3+Ab3:2@17 |
+bass   | mp Ab2:4@45 C3:4t@39 Eb3:8t@37 G2:4@42 Bb2:4t@38 G2:8t@37 |
+bass   | Db3:4@45 F2:4t@39 Ab2:8t@37 Gb2:4@42 Bb2:4t@38 E2:8t@37 |
+bass   | F2:4@45 Ab2:4t@39 C3:8t@37 Bb2:4@42 D3:4t@38 Ab2:8t@37 |
+bass   | Bb2:4@45 Db3:4t@39 F2:8t@37 Eb2:4@42 G2:4t@38 Bb2:8t@37 |
+bass   | C3:4@45 Eb3:4t@39 G2:8t@37 F2:4@42 Ab2:4t@38 C3:8t@37 |
+bass   | Db3:4@45 F2:4t@39 Ab2:8t@37 Eb2:4@42 Bb2:4t@38 G2:8t@37 |
+bass   | C3:4@45 G2:4t@39 Bb2:8t@37 F2:4@42 A2:4t@38 C3:8t@37 |
+bass   | Bb2:4@45 F2:4t@39 Ab2:8t@37 Eb2:4@42 Bb2:4t@38 F2:8t@37 |
+drums  | p k+h:4t@25 h:8t@18 s+h:4t@24 h:8t@18 h:4t@23 h:8t@17 s+h:4t@24 h:8t@18 | % | % |
+drums  | k+h:4t@25 h:8t@18 s+h:4t@24 h:8t@18 h:4t@23 h:8t@17 s+h:4t@25 s:8t@19 |
+drums  | k+h:4@24 h:4@17 s+h:4@22 h:4@17 | h:4@22 h:4@17 s+h:4@22 h:4@17 |
+drums  | k+h:4t@26 h:8t@18 s+h:4t@25 h:8t@18 h:4t@23 h:8t@17 s+h:4t@24 h:8t@18 |
+drums  | k+h:4t@26 h:8t@18 s+h:4t@25 h:8t@18 h:4t@23 h:8t@17 s+h:4t@25 s:8t@19 |
+
+# Verse 2: Fm9 Bb9 | Ebm9 Ab9 | Dbmaj9 Db7 | Bbm9 Eb9
+# Opens on Fm9 for a warm cycle-of-fifths detour with low conversational comping and walking triplets.
+section verse_2
+lead   | mp R:4 Eb4:4t@69 Ab4:8t@73 F4:4@69 D4:4@67 |
+lead   | Gb4:4t@71 F4:8t@69 Eb4:4@67 C4:4t@67 Eb4:8t@69 R:4 |
+lead   | R:4 F4:4t@71 Ab4:8t@73 B4:4@73 Ab4:4@69 |
+lead   | Ab4:4t@71 F4:8t@69 G4:4@71 Bb4:4t@73 G4:8t@71 R:4 |
+answer | p R:1 | R:2 R:4 Ab4:4@37 | R:1 | R:2 R:4 Bb3:4@37 |
+keys   | p R:4 Ab3+C4+Eb4:4@26 R:4t Ab3+D4+F4:8t@25 R:4 |
+keys   | R:4t Gb3+Bb3+Db4:8t@26 R:4 Gb3+C4+Eb4:4@25 R:4 |
+keys   | R:4 F3+Ab3+C4:4@26 R:4t F3+Ab3+B3:8t@26 R:4 |
+keys   | R:4 Db3+F3+Ab3:4@26 R:4t Db3+G3+Bb3:8t@26 R:4 |
+pad    | pp Ab3+Eb4:2@16 Ab3+D4:2@16 | Gb3+Db4:2@16 Gb3+C4:2@16 | F3+C4:2@16 F3+B3:2@16 |
+pad    | Db3+Ab3:2@16 Db3+G3:2@16 |
+bass   | mp F2:4@42 C3:4@38 Bb2:4t@41 Ab2:8t@37 D3:4@37 |
+bass   | Eb2:4@42 Bb2:4@38 Ab2:4t@41 Gb2:8t@37 C3:4@37 |
+bass   | Db3:4@42 Ab2:4@38 Db2:4t@41 Ab2:8t@37 B2:4@37 |
+bass   | Bb2:4@42 F2:4@38 Eb2:4t@42 G2:8t@38 Bb2:4@37 |
+drums  | p k+h:4t@24 h:8t@17 s+h:4t@23 h:8t@18 h:4t@22 h:8t@16 s+h:4t@22 h:8t@17 |
+drums  | h:4t@22 h:8t@17 s+h:4t@23 h:8t@18 h:4t@22 h:8t@16 s+h:4t@22 h:8t@17 |
+drums  | k+h:4t@24 h:8t@17 s+h:4t@23 h:8t@18 h:4t@22 h:8t@16 s+h:4t@22 h:8t@17 |
+drums  | h:4t@22 h:8t@17 s+h:4t@23 h:8t@18 h:4t@22 h:8t@16 s+h:4t@24 s:8t@19 |
+
+# Chorus 3: Abmaj9 Cm7 | Dbmaj9 Gb9 | Fm9 Bb9 | Bbm9 Eb9sus4
+# Fullest restatement with a triplet turn in bar 2, fresh comping in every bar, and soft lead-out into outro.
+section chorus_3
+lead   | mp R:4 Eb4:4t@74 G4:8t@78 Bb4:4@80 G4:4@74 |
+lead   | F4:4t@78 G4:8t@76 Eb4:4t@74 C4:8t@72 E4:4t@74 Ab4:8t@76 Db4:4@70 |
+lead   | R:4 Eb4:4t@74 G4:8t@78 C5:4@80 Ab4:4@74 |
+lead   | F4:4t@76 Db4:8t@72 C4:4@70 Eb4:4@70 R:4 |
+answer | p R:1 | R:2 R:4 Ab4:4@41 | R:1 | R:2 R:4 Bb3:4@39 |
+keys   | p R:4t C4+Eb4+G4:8t@30 R:4 Eb3+G3+Bb3:4.@28 R:8 |
+keys   | F3+Ab3+C4:4.@29 R:8 E3+Ab3+Db4:4@27 R:4 |
+keys   | R:4 Ab3+C4+Eb4:4@29 D3+F3+Ab3:4@27 R:4 |
+keys   | Db3+F3+Ab3:4.@28 R:8 R:4t Db3+F3+Ab3:8t@25 R:4 |
+pad    | pp C3+Eb3+G3:2@17 G3+Bb3:2@17 | F3+Ab3:2@17 E3+Bb3:2@17 | Ab3+Eb4:2@17 F3+Ab3:2@17 |
+pad    | Db3+Ab3:2@17 Db3+Ab3:2@17 |
+bass   | mp Ab2:4@45 Eb3:4t@39 C3:8t@37 G2:4@42 Bb2:4t@38 D3:8t@37 |
+bass   | Db3:4@45 F2:4t@39 Ab2:8t@37 Gb2:4@42 Db3:4t@38 E2:8t@37 |
+bass   | F2:4@45 C3:4t@39 Ab2:8t@37 Bb2:4@42 F2:4t@38 D3:8t@37 |
+bass   | Bb2:4@45 F2:4t@39 Db3:8t@37 Eb2:4@42 Bb2:4t@38 F2:8t@37 |
+drums  | p k+h:4t@26 h:8t@18 s+h:4t@25 h:8t@18 h:4t@23 h:8t@17 s+h:4t@24 h:8t@18 | % | % |
+drums  | k+h:4t@26 h:8t@18 s+h:4t@25 h:8t@18 h:4t@23 h:8t@17 h:4t@20 h:8t@15 |
+
+# Outro: Dbmaj9 | Cm7 | Bbm9 | Abmaj9
+# Reverses the intro: kick drops away, brushes slow down, and the pianist leaves one soft Abmaj9 voicing.
+section outro
+lead   | mp F4:4t@58 Eb4:8t@54 C4:2@50 R:4 | R:4 Eb4:4@46 R:2 | R:1 | R:1 |
+answer | p R:1 | R:2 Bb3:4@30 R:4 | R:2 Ab3:4@26 R:4 | R:1 |
+keys   | p F3+Ab3+C4:4.@24 R:8 F3+Ab3+C4:4@20 R:4 | Eb3+G3+Bb3:2@22 R:2 |
+keys   | R:4 Db3+F3+Ab3:2@20 R:4 | C4+Eb4+G4:2@18 R:2 |
+pad    | pp Db3+Ab3:1@14 | C3+G3:1@12 | Bb2+F3:1@11 | Ab2+Eb3:2.@9 R:4 |
+bass   | mp Db3:2@36 Ab2:2@32 | C3:2@32 G2:2@28 | Bb2:2@28 Eb2:2@24 | Ab2:2@24 R:2 |
+drums  | p k+h:4t@21 h:8t@15 s+h:4t@19 h:8t@14 h:4t@18 h:8t@14 h:4t@17 h:8t@13 |
+drums  | h:4t@17 h:8t@13 s:4t@15 h:8t@12 h:4t@15 h:8t@12 h:4t@14 h:8t@11 |
+drums  | h:4t@14 R:8t h:4t@12 R:8t R:2 | R:1 |

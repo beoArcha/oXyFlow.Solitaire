@@ -315,8 +315,17 @@ pub(super) mod runner_scene_tests {
         opts.audio.master = 100;
         runner.configure(&opts);
         let genres = [MusicGenre::Jazz, MusicGenre::Pop];
+        let expected: [BTreeSet<String>; 2] = genres.map(|genre| {
+            runner
+                .pieces()
+                .iter()
+                .filter(|piece| piece.tags.iter().any(|tag| tag == genre.id()))
+                .map(|piece| piece.id.clone())
+                .collect()
+        });
+        let steps = genres.len() * expected.iter().map(BTreeSet::len).max().unwrap_or(0);
         let mut heard: [BTreeSet<String>; 2] = [BTreeSet::new(), BTreeSet::new()];
-        for step in 0..8 {
+        for step in 0..steps {
             let index = step % genres.len();
             let sample = SoundSample::Genre(genres[index]);
             runner.start_sample(sample);
@@ -326,14 +335,8 @@ pub(super) mod runner_scene_tests {
             heard[index].insert(id);
         }
         for (index, genre) in genres.into_iter().enumerate() {
-            let expected: BTreeSet<String> = runner
-                .pieces()
-                .iter()
-                .filter(|piece| piece.tags.iter().any(|tag| tag == genre.id()))
-                .map(|piece| piece.id.clone())
-                .collect();
-            assert!(!expected.is_empty());
-            assert_eq!(heard[index], expected, "{genre:?}");
+            assert!(!expected[index].is_empty());
+            assert_eq!(heard[index], expected[index], "{genre:?}");
         }
     }
 
