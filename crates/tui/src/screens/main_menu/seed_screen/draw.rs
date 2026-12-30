@@ -7,6 +7,7 @@ use ratatui::style::Style;
 use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
+use super::super::list::{self, Item};
 use super::{CHOICES, Choice, Page, SeedScreen};
 use crate::action::Nav;
 use crate::game_ui::variant_label_key;
@@ -47,11 +48,11 @@ struct Heading<'a> {
 /// The row of one entry of the options. The levels, when they are not offered, are drawn as the
 /// muted detail of an empty row: the list draws a detail muted unless the row has the focus, as the
 /// unavailable rows of the settings screen are drawn.
-fn choice_row(choice: Choice, offered: bool) -> Row {
+fn choice_row(choice: Choice, offered: bool) -> Item {
     let label = t(choice.label_key()).into_owned();
     match choice {
-        Choice::Levels if !offered => Row::new("").with_detail(label),
-        Choice::Levels | Choice::Type | Choice::Played | Choice::Random => Row::new(label),
+        Choice::Levels if !offered => Item::new("").with_detail(label),
+        Choice::Levels | Choice::Type | Choice::Played | Choice::Random => Item::new(label),
     }
 }
 
@@ -86,10 +87,11 @@ impl SeedScreen {
             }
             Page::Options => {
                 let refusal = self.levels_refusal(options);
-                let rows: Vec<Row> = CHOICES
+                let items: Vec<Item> = CHOICES
                     .iter()
                     .map(|choice| choice_row(*choice, refusal.is_none()))
                     .collect();
+                let rows = list::rows(items);
                 let prompt = t("menu.seed.options_prompt").into_owned();
                 let reason = self.options_notice(refusal);
                 let heading = Heading {

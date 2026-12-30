@@ -5,6 +5,7 @@
 use oxysol_core::Variant;
 use oxysol_core::curated::Difficulty;
 
+use super::list;
 use crate::i18n::{t, tf};
 use crate::widgets::menu_list::Row;
 
@@ -44,15 +45,16 @@ pub const fn level_key(level: Difficulty) -> &'static str {
 
 /// One row per curated seed, named by its level: `Very easy: 1234`.
 pub fn rows(entries: &[LevelSeed]) -> Vec<Row> {
-    entries
+    let labels: Vec<String> = entries
         .iter()
         .map(|entry| {
             let level = t(level_key(entry.level));
             let seed = entry.seed.to_string();
-            Row::new(tf(
+            tf(
                 "menu.seed.level_seed",
                 &[("level", level.as_ref()), ("seed", seed.as_str())],
-            ))
+            )
         })
-        .collect()
+        .collect();
+    list::label_rows(labels)
 }

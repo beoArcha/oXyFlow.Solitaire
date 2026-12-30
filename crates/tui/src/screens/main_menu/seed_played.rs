@@ -5,6 +5,7 @@ use std::cmp::Reverse;
 
 use oxysol_core::{SplitMix64, Variant};
 
+use super::list;
 use crate::clock::Zone;
 use crate::i18n::tf;
 use crate::screens::stats::{format_date_time, outcome_label};
@@ -93,17 +94,19 @@ impl Played {
 
     /// One row per game: `2026-11-20 18:04 · Won · seed 1234`.
     pub fn rows(&self) -> Vec<Row> {
-        self.games
+        let labels: Vec<String> = self
+            .games
             .iter()
             .map(|game| {
                 let when = format_date_time(game.started_at_ms, self.zone);
                 let result = outcome_label(game.outcome);
                 let seed = game.seed.to_string();
-                Row::new(tf(
+                tf(
                     "menu.seed.played_row",
                     &[("when", &when), ("result", &result), ("seed", &seed)],
-                ))
+                )
             })
-            .collect()
+            .collect();
+        list::label_rows(labels)
     }
 }

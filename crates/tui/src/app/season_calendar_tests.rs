@@ -250,9 +250,7 @@ fn the_low_vision_offer_comes_before_the_season() {
         !p.is_on(),
         "the key answers only the question that is shown"
     );
-    p.h.press(KeyCode::Tab);
-    p.h.press(KeyCode::Tab);
-    p.h.press(KeyCode::Enter);
+    assert!(p.h.app.settings().low_vision);
     assert!(p.offers("menu.season.turn_on"));
 }
 

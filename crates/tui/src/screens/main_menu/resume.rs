@@ -3,11 +3,11 @@
 
 use ratatui::text::Line;
 
+use super::list::Item;
 use crate::clock::format_elapsed;
 use crate::game_ui::variant_label_key;
 use crate::i18n::{t, tf};
 use crate::view::SavedSummary;
-use crate::widgets::menu_list::Row;
 
 /// Columns the row needs besides its text: the focus marker and the list margin.
 const ROW_CHROME_COLUMNS: u16 = 4;
@@ -33,13 +33,13 @@ pub fn label(saved: SavedSummary, columns: u16) -> String {
 /// The Resume row: the word `Resume` and the game details after it, muted unless the row is
 /// selected. The row is followed by an empty row, so the other entries sit one row lower and apart
 /// from it. A text that does not start with the word is drawn whole.
-pub fn row(saved: SavedSummary, columns: u16) -> Row {
+pub(super) fn item(saved: SavedSummary, columns: u16) -> Item {
     let text = label(saved, columns);
     let word = t("menu.resume");
     if let Some(details) = text.strip_prefix(word.as_ref()) {
-        return Row::new(word.as_ref())
+        return Item::new(word.as_ref())
             .with_detail(details)
             .with_gap_after();
     }
-    Row::new(text).with_gap_after()
+    Item::new(text).with_gap_after()
 }

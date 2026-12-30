@@ -5,6 +5,7 @@ use ratatui::widgets::Paragraph;
 
 use super::banner::BannerText;
 use super::items::entries;
+use super::list::{self, Item};
 use super::resume;
 use super::season_art;
 use super::{FOOTER_MARGIN, MainMenu, MenuFocus, OPEN_KEY, Stage};
@@ -16,7 +17,7 @@ use crate::view::ViewCtx;
 use crate::widgets::controls::Ground;
 use crate::widgets::controls::keys::{CHOOSE_KEY, KeyLine, note_columns};
 use crate::widgets::logo::logo;
-use crate::widgets::menu_list::{MenuList, Row};
+use crate::widgets::menu_list::MenuList;
 
 /// Draws a notice too long to share the row of the keys in the free row above `footer`.
 fn draw_notice_above(frame: &mut Frame, footer: Rect, notice: &str, ctx: &ViewCtx<'_>) {
@@ -121,18 +122,19 @@ impl MainMenu {
     fn draw_items(&mut self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
         let rows = logo(ctx.glyphs.unicode);
         let entries = entries(ctx.saved.is_some());
-        let list_rows: Vec<Row> = entries
+        let items: Vec<Item> = entries
             .iter()
             .map(|item| {
                 if item.resumes()
                     && let Some(saved) = ctx.saved
                 {
-                    resume::row(saved, area.width)
+                    resume::item(saved, area.width)
                 } else {
-                    Row::new(t(item.label_key()).into_owned())
+                    Item::new(t(item.label_key()).into_owned())
                 }
             })
             .collect();
+        let list_rows = list::rows(items);
         let logo_height = u16::try_from(rows.len()).unwrap_or(0);
         let list_height = MenuList::height(&list_rows);
         let mut constraints = vec![

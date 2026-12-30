@@ -363,18 +363,26 @@ fn tab_from_the_selector_returns_to_the_items() {
 
 #[test]
 fn the_tab_ring_is_the_list_the_banner_and_the_selector() {
+    let yes = format!(
+        "► {} ◄",
+        labelled("y", &crate::i18n::t("menu.low_vision.yes"))
+    );
+    let not_now = format!(
+        "► {} ◄",
+        labelled("n", &crate::i18n::t("menu.low_vision.not_now"))
+    );
     let mut h = english();
     h.press(KeyCode::BackTab);
     h.press(KeyCode::BackTab);
-    assert!(h.text().contains("► Not now ◄"));
+    assert!(h.text().contains(&not_now));
     h.press(KeyCode::BackTab);
-    assert!(h.text().contains("► Yes ◄"));
+    assert!(h.text().contains(&yes));
     h.press(KeyCode::BackTab);
     assert!(h.text().contains("► New game"));
     h.press(KeyCode::Tab);
-    assert!(h.text().contains("► Yes ◄"));
+    assert!(h.text().contains(&yes));
     h.press(KeyCode::Tab);
-    assert!(h.text().contains("► Not now ◄"));
+    assert!(h.text().contains(&not_now));
     h.press(KeyCode::Tab);
     assert!(h.text().contains("English (US)"));
     h.press(KeyCode::Tab);
