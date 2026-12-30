@@ -66,14 +66,8 @@ fn link_score(pair: &[TableCard]) -> i32 {
 pub(crate) enum HintProfile {
     /// Only the game's own ranked rules.
     Rules,
-    /// The move with the largest strict gain one move ahead, else the rules.
-    #[allow(
-        dead_code,
-        reason = "one of the three profiles; no game measures best with it yet"
-    )]
-    Step,
-    /// As `Step`, and when no move gains, the move that sets up the largest gain two moves deep,
-    /// else the rules.
+    /// The move with the largest strict gain one move ahead; when no move gains, the move that
+    /// sets up the largest gain two moves deep; else the rules.
     Lookahead,
 }
 
@@ -87,8 +81,7 @@ pub(crate) fn candidates<G: Game + Clone>(
 ) -> Vec<Move> {
     let mut ranked = match profile {
         HintProfile::Rules => Vec::new(),
-        HintProfile::Step => ranked_steps(game, false, knowledge),
-        HintProfile::Lookahead => ranked_steps(game, true, knowledge),
+        HintProfile::Lookahead => ranked_steps(game, knowledge),
     };
     append_unique(&mut ranked, rules());
     stock_last(&mut ranked);
@@ -137,11 +130,11 @@ fn same_table_up_to_columns(current: &[PileSnapshot], next: &[PileSnapshot]) -> 
 }
 
 /// The look-ahead candidates: the legal moves with a strict gain in [`score`], the largest gain
-/// first; then, when nothing gains and `setups` is on, the moves that set up the largest gain two
-/// moves deep (a free cell used, a run split to reach a card). A first move that leaves the table
-/// unchanged up to the order of the tableau columns is dropped before either ranking, so its
-/// follow-up is never peeked at. The first of equals keeps the order of [`Game::legal_moves`].
-fn ranked_steps<G: Game + Clone>(game: &G, setups: bool, knowledge: HintKnowledge) -> Vec<Move> {
+/// first; then, when nothing gains, the moves that set up the largest gain two moves deep (a free
+/// cell used, a run split to reach a card). A first move that leaves the table unchanged up to the
+/// order of the tableau columns is dropped before either ranking, so its follow-up is never peeked
+/// at. The first of equals keeps the order of [`Game::legal_moves`].
+fn ranked_steps<G: Game + Clone>(game: &G, knowledge: HintKnowledge) -> Vec<Move> {
     let piles = game.piles();
     let base = score(&piles);
     let hidden = unseen(&piles);
@@ -162,7 +155,7 @@ fn ranked_steps<G: Game + Clone>(game: &G, setups: bool, knowledge: HintKnowledg
         .filter(|step| step.0 > 0)
         .map(|step| (step.0, step.2))
         .collect();
-    if !gains.is_empty() || !setups {
+    if !gains.is_empty() {
         return ranked_by_gain(gains);
     }
     let setups = looked

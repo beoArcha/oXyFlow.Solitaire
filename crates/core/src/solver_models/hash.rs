@@ -5,17 +5,8 @@
 use std::collections::HashSet;
 use std::hash::{BuildHasherDefault, Hash, Hasher};
 
-const GOLDEN: u64 = 0x9E37_79B9_7F4A_7C15;
-
-/// SplitMix64 finalizer: avalanches every input bit over the whole word, so sequential
-/// keys spread evenly instead of clustering in the visited tables' first probes.
-#[inline]
-pub(super) fn mix(value: u64) -> u64 {
-    let mut z = value;
-    z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
-    z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
-    z ^ (z >> 31)
-}
+use crate::rng::MIX_GAMMA;
+pub(super) use crate::rng::mix64 as mix;
 
 #[derive(Clone, Copy)]
 pub(super) struct PositionHash {
@@ -26,14 +17,14 @@ pub(super) struct PositionHash {
 impl PositionHash {
     pub(super) fn new() -> Self {
         Self {
-            a: GOLDEN,
-            b: !GOLDEN,
+            a: MIX_GAMMA,
+            b: !MIX_GAMMA,
         }
     }
 
     pub(super) fn feed(&mut self, value: u64) {
         self.a = mix(self.a ^ value);
-        self.b = mix(self.b.wrapping_add(value).wrapping_add(GOLDEN));
+        self.b = mix(self.b.wrapping_add(value).wrapping_add(MIX_GAMMA));
     }
 
     pub(super) fn feed_bytes(&mut self, bytes: &[u8]) {
@@ -147,5 +138,25 @@ mod tests {
         assert_ne!(hash(1) >> 57, 0);
         assert_ne!(hash(1), hash(2));
         assert_ne!(hash(0), hash(1));
+    }
+
+    #[test]
+    fn shared_splitmix_step_keeps_deals_and_hashes_unchanged() {
+        let mut deck = crate::rng::SplitMix64::new(42);
+        assert_eq!(deck.next_u64(), 0xBDD7_3226_2FEB_6E95);
+        assert_eq!(deck.next_u64(), 0x28EF_E333_B266_F103);
+        assert_eq!(deck.next_u64(), 0x4752_6757_130F_9F52);
+        assert_eq!(mix(0), 0);
+        assert_eq!(mix(1), 0x5692_161D_100B_05E5);
+        assert_eq!(mix(MIX_GAMMA), 0xE220_A839_7B1D_CDAF);
+        let mut pos = PositionHash::new();
+        pos.feed(3);
+        pos.feed_bytes(&[10, 20, 30]);
+        assert_eq!(pos.key(), 0x19EA_62DE_36B6_8C01_E459_8798_8A55_6550);
+        assert_eq!(pos.short(), 0x93BF_078E_D2EF_0B99);
+        assert_eq!(column_hash(2, &[1, 2, 3, 4]), 0x6D2F_B0D4_A8AD_2625);
+        let mut hasher = KeyHasher::default();
+        hasher.write_u64(0xDEAD_BEEF);
+        assert_eq!(hasher.finish(), 0x4E06_2702_EC92_9EEA);
     }
 }
