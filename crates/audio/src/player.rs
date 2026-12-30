@@ -34,7 +34,9 @@ use loss::{Loss, LossLog};
 pub use worker::Loader;
 use worker::ReopenWorker;
 
-use crate::engine::{Audition, Command, Listen, ListenPlan, MAX_CLIPS, PlaylistState};
+use crate::engine::{
+    Audition, Command, Listen, ListenPlan, MAX_CLIPS, PlaylistState, SeekAudition,
+};
 use crate::library::Library;
 use crate::settings::Settings;
 
@@ -174,6 +176,19 @@ impl<S: AudioStream + 'static> Player<S> {
                 clips: resolved,
             };
             Some((Command::Audition(audition), true))
+        });
+    }
+
+    /// Moves the playing audition to `position`. A position at or past its end finishes it as if
+    /// it had played to its end.
+    pub fn seek_audition(&mut self, position: Duration) {
+        self.deliver(|active| {
+            let id = active.current_audition()?;
+            let seek = SeekAudition {
+                id,
+                position: u64::from(active.library.frames(position)),
+            };
+            Some((Command::SeekAudition(seek), false))
         });
     }
 

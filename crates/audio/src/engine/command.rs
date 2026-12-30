@@ -1,4 +1,4 @@
-use super::audition::Audition;
+use super::audition::{Audition, SeekAudition};
 use super::listen::Listen;
 use crate::library::{Mix, SoundKey, Tag};
 
@@ -15,6 +15,7 @@ pub enum Command {
     Play(SoundKey),
     Stop(Tag),
     Audition(Audition),
+    SeekAudition(SeekAudition),
     Listen(Listen),
     EndAudition,
 }

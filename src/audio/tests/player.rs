@@ -134,3 +134,70 @@ fn held_music_goes_on_from_the_same_place_through_the_audio_trait() {
         "the music after the hold is not the uninterrupted piece at the held place"
     );
 }
+
+#[test]
+fn seek_piece_moves_the_clock_and_audio_and_ends_past_the_length() {
+    let options = loud();
+    let (mut runner, output) = runner(options);
+    let start = Instant::now();
+    runner.seek_piece(Duration::from_secs(5));
+    assert_eq!(runner.piece_position(), None);
+
+    runner.play_piece(PIECE);
+    runner.tick(start);
+    runner.tick(start + Duration::from_secs(1));
+    assert_eq!(runner.piece_position(), Some(Duration::from_secs(1)));
+
+    let target = Duration::from_secs(5);
+    runner.seek_piece(target);
+    assert_eq!(runner.piece_position(), Some(target));
+    assert!(peak(&pull(&output, SECOND / 4)) > 1e-4);
+    runner.tick(start + Duration::from_secs(2));
+    assert_eq!(runner.piece_position(), Some(Duration::from_secs(6)));
+
+    let length = length_of(&runner, PIECE);
+    runner.seek_piece(length + Duration::from_secs(5));
+    assert_eq!(runner.piece_position(), Some(length));
+    pull(&output, SECOND / 10);
+    assert!(!runner.sample_playing());
+    assert_eq!(runner.playing_piece(), None);
+    assert_eq!(runner.piece_position(), None);
+}
+
+#[test]
+fn seek_piece_has_no_click_on_an_embedded_music_piece_in_both_styles() {
+    let music_id = "calm_1";
+    for style in ["default", "retro"] {
+        let mut options = loud();
+        let slot = Arc::new(Mutex::new(None));
+        let opener = CaptureOpener {
+            render: Arc::clone(&slot),
+        };
+        let mut runner = RunnerAudio::new(Player::start_with(opener, loader(), 7), 0);
+        options.game_music.enabled = true;
+        runner.configure(&AudioSettings {
+            style: style.to_owned(),
+            audio: options,
+        });
+        runner.play_piece(music_id);
+        let normal = pull(&slot, 12 * SECOND);
+        let normal_max = normal
+            .windows(2)
+            .map(|pair| (pair[1] - pair[0]).abs())
+            .fold(0.0_f32, f32::max);
+
+        runner.play_piece(music_id);
+        let mut jumped = pull(&slot, 4 * SECOND);
+        let at = jumped.len();
+        runner.seek_piece(Duration::from_secs(20));
+        jumped.extend(pull(&slot, SECOND / 4));
+        let jump_max = jumped[at - 16..at + 1_024]
+            .windows(2)
+            .map(|pair| (pair[1] - pair[0]).abs())
+            .fold(0.0_f32, f32::max);
+        assert!(
+            jump_max <= normal_max * 1.25 + 0.01,
+            "{style}: jump_max={jump_max}, normal_max={normal_max}"
+        );
+    }
+}

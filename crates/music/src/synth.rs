@@ -1,5 +1,6 @@
 //! A small polyphonic synthesizer that plays a [`Sequence`]; mono, `f32` samples in `[-1, 1]`.
 
+mod seek;
 mod voice;
 mod voice_setup;
 
@@ -49,11 +50,11 @@ impl FadePool {
         }
     }
 
-    fn push(&mut self, voice: Voice, fade_samples: f32) {
-        if !voice.is_active() || voice.amplitude() <= 0.0 {
+    fn push(&mut self, voice: Voice, fade_samples: f32, scale: f32) {
+        if !voice.is_active() || voice.amplitude() <= 0.0 || scale <= 0.0 {
             return;
         }
-        let tail = FadeTail::start(voice, fade_samples);
+        let tail = FadeTail::start(voice, fade_samples, scale);
         if let Some(slot) = self.slots.iter_mut().find(|slot| !slot.is_active()) {
             *slot = tail;
             return;
@@ -90,6 +91,8 @@ pub struct Synth {
     sample_rate: u32,
     kit: Kit,
     voices: Vec<Voice>,
+    seek_times: Vec<u64>,
+    voices_fade: f32,
     tails: FadePool,
     playback: Option<Playback>,
     started_notes: u64,
@@ -108,6 +111,8 @@ impl Synth {
             sample_rate,
             kit,
             voices: vec![Voice::idle(); limit],
+            seek_times: vec![0; limit],
+            voices_fade: 1.0,
             tails: FadePool::new(limit),
             playback: None,
             started_notes: 0,
@@ -135,6 +140,7 @@ impl Synth {
             });
         }
         self.cut_active_voices();
+        self.voices_fade = 1.0;
         let position = position.min(sequence.length());
         self.playback = (position < sequence.length()).then(|| {
             let cursor = sequence
@@ -154,10 +160,18 @@ impl Synth {
         self.playback.as_ref().map(|playback| playback.position)
     }
 
+    /// The length in samples of the playing sequence, or `None` when nothing plays.
+    pub fn sequence_length(&self) -> Option<u64> {
+        self.playback
+            .as_ref()
+            .map(|playback| playback.sequence.length())
+    }
+
     /// Stops the sequence; active voices fade out over 2 ms.
     pub fn stop(&mut self) {
         self.playback = None;
         self.cut_active_voices();
+        self.voices_fade = 1.0;
     }
 
     pub fn active_voices(&self) -> usize {
@@ -181,6 +195,10 @@ impl Synth {
             self.apply(event);
         }
         let mut mixed: f32 = self.voices.iter_mut().map(Voice::next_sample).sum();
+        if self.voices_fade < 1.0 {
+            mixed *= self.voices_fade;
+            self.voices_fade = (self.voices_fade + 1.0 / self.fade_samples().max(1.0)).min(1.0);
+        }
         if self.tails.has_active() {
             mixed += self.tails.next_sample();
         }
@@ -235,9 +253,10 @@ impl Synth {
 
     fn cut_active_voices(&mut self) {
         let fade_samples = self.fade_samples();
+        let scale = self.voices_fade;
         for voice in &mut self.voices {
             if voice.is_active() {
-                self.tails.push(*voice, fade_samples);
+                self.tails.push(*voice, fade_samples, scale);
                 voice.silence();
             }
         }
@@ -254,12 +273,13 @@ impl Synth {
             return;
         };
         let fade_samples = self.fade_samples();
+        let scale = self.voices_fade;
         let Some(voice) = self.voices.get_mut(index) else {
             return;
         };
         let displaced = *voice;
         voice.start(note, &timbre, sample_rate, order);
-        self.tails.push(displaced, fade_samples);
+        self.tails.push(displaced, fade_samples, scale);
     }
 
     fn select_voice(&self) -> Option<usize> {
@@ -317,5 +337,7 @@ pub fn render(sequence: Arc<Sequence>, kit: Kit) -> Vec<f32> {
 
 #[cfg(test)]
 mod quality_tests;
+#[cfg(test)]
+mod seek_tests;
 #[cfg(test)]
 mod tests;
