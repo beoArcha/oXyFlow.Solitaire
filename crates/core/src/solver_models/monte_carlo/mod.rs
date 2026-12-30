@@ -1,4 +1,38 @@
-//! Monte Carlo solver tests and reference search.
+//! Monte Carlo solver model: compact 52-bit remaining-card mask + 25-bit grid-occupancy mask +
+//! canonical pair ordering between gap closings, searched on the shared engine.
 
+#[allow(
+    dead_code,
+    reason = "model is exercised by unit tests before being wired into GameRules::solver"
+)]
+mod layout;
+#[allow(
+    dead_code,
+    reason = "model is exercised by unit tests before being wired into GameRules::solver"
+)]
+mod model;
+#[allow(
+    dead_code,
+    reason = "model is exercised by unit tests before being wired into GameRules::solver"
+)]
+mod position;
 #[cfg(test)]
 pub(super) mod reference_tests;
+#[allow(
+    dead_code,
+    reason = "model is exercised by unit tests before being wired into GameRules::solver"
+)]
+mod steps;
+#[cfg(test)]
+mod tests;
+
+#[allow(
+    unused_imports,
+    reason = "re-exported for solver model tests and upcoming integration"
+)]
+pub(in crate::solver_models) use position::Position;
+#[allow(
+    unused_imports,
+    reason = "re-exported for solver model tests and upcoming integration"
+)]
+pub(in crate::solver_models) use steps::Step;
