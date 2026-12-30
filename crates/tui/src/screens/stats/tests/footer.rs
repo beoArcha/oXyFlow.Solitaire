@@ -47,7 +47,15 @@ fn every_offered_language_shows_all_actions_uncut_at_100_by_30() {
             "stats.button.back",
         ] {
             let lines = h.lines();
-            let row = lines[lines.len() - 4..lines.len() - 2].join("\n");
+            let first = lines
+                .iter()
+                .position(|line| line.contains("[ "))
+                .unwrap_or_default();
+            let last = lines
+                .iter()
+                .rposition(|line| line.contains(']') || line.contains('◄'))
+                .unwrap_or(first);
+            let row = lines[first..=last].join("\n");
             for expected in buttons() {
                 let whole = [format!("[ {expected} ]"), format!("► {expected} ◄")];
                 assert!(

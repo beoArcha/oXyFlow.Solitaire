@@ -4,6 +4,7 @@ title = "Statistiky"
 empty = "Zatím jste nehráli žádnou hru. Začněte jednu v hlavní nabídce."
 load_failed = "Historii partií se nepodařilo načíst."
 position = "Hra {current} z {total}"
+position_note = "Probíhající hry se nepočítají."
 copied = "Seed {seed} zkopírován"
 copy_failed = "Seed se nepodařilo zkopírovat — je uveden zde: {seed}"
 

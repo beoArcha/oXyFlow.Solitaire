@@ -4,6 +4,7 @@ title = "Statistik"
 empty = "Belum ada permainan yang dimainkan. Mulai satu dari menu utama."
 load_failed = "Riwayat permainan tidak dapat dibaca."
 position = "Permainan {current} dari {total}"
+position_note = "Permainan yang sedang berlangsung tidak dihitung."
 copied = "Seed {seed} disalin"
 copy_failed = "Tidak dapat menyalin seed — ditunjukkan di sini: {seed}"
 

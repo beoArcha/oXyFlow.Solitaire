@@ -4,6 +4,7 @@ title = "Statistiques"
 empty = "Aucune partie jouée pour l'instant. Lance-en une depuis le menu principal."
 load_failed = "L'historique des parties n'a pas pu être lu."
 position = "Partie {current} sur {total}"
+position_note = "Les parties en cours ne comptent pas."
 copied = "Graine {seed} copiée"
 copy_failed = "Impossible de copier la graine — elle est affichée ici : {seed}"
 

@@ -127,29 +127,67 @@ impl StatsScreen {
         let widths: Vec<u16> = buttons.iter().map(|(_, button)| button.width()).collect();
         let button_rows = button::split_rows(&widths, BUTTON_GAP, area.width);
         let button_height = u16::try_from(button_rows.len()).unwrap_or(1);
+        let summary_rows = self.summary_height(area.height);
+        let fixed_rows = FIXED_ROWS + summary_rows + button_height.saturating_sub(1);
+        let available = area.height.saturating_sub(fixed_rows);
+        let wanted = if self.records.is_empty() {
+            1
+        } else {
+            u16::try_from(self.records.len())
+                .unwrap_or(u16::MAX)
+                .min(available)
+        };
+        let mut spare = available.saturating_sub(wanted);
+        let note_shown =
+            !self.records.is_empty() && self.records.iter().any(|record| record.outcome.is_none());
+        let mut note_gap = 0;
+        if note_shown && spare > 0 {
+            note_gap = GAP_ROWS;
+            spare = spare.saturating_sub(GAP_ROWS);
+        }
+        let mut legend_gap = 0;
+        if !self.records.is_empty() && spare > 0 {
+            legend_gap = GAP_ROWS;
+            spare = spare.saturating_sub(GAP_ROWS);
+        }
+        let mut buttons_gap = 0;
+        if !self.records.is_empty() && spare > 0 {
+            buttons_gap = GAP_ROWS;
+            spare = spare.saturating_sub(GAP_ROWS);
+        }
         let [
             title_area,
             _,
+            _,
             summary_area,
+            note_area,
             _,
             heading_area,
             header_area,
             list_area,
+            _,
             legend_area,
+            _,
             buttons_area,
             status_area,
+            _,
             footer_area,
         ] = Layout::vertical([
             Constraint::Length(TITLE_ROWS),
             Constraint::Length(GAP_ROWS),
-            Constraint::Length(self.summary_height(area.height)),
+            Constraint::Length(spare / 2),
+            Constraint::Length(summary_rows),
             Constraint::Length(GAP_ROWS),
+            Constraint::Length(note_gap),
             Constraint::Length(HEADING_ROWS),
             Constraint::Length(HEADER_ROWS),
-            Constraint::Fill(1),
+            Constraint::Length(wanted),
+            Constraint::Length(legend_gap),
             Constraint::Length(LEGEND_ROWS),
+            Constraint::Length(buttons_gap),
             Constraint::Length(button_height),
             Constraint::Length(STATUS_ROWS),
+            Constraint::Fill(1),
             Constraint::Length(FOOTER_ROWS),
         ])
         .areas(area);
@@ -161,6 +199,7 @@ impl StatsScreen {
             if summary_area.height > 0 {
                 self.draw_summary(frame, summary_area, ctx);
             }
+            self.draw_note(frame, note_area, ctx);
             self.draw_history(frame, [heading_area, header_area, list_area], ctx);
             self.draw_legend(frame, legend_area, ctx);
         }
@@ -304,6 +343,14 @@ impl StatsScreen {
             offset: self.list.offset(),
         };
         scrollbar::draw(frame, self.track, metrics, ctx);
+    }
+
+    fn draw_note(&self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
+        if area.height == 0 || !self.records.iter().any(|record| record.outcome.is_none()) {
+            return;
+        }
+        let style = ctx.theme.style(Token::TextMuted, Token::Background);
+        centered(frame, area, t("stats.position_note").into_owned(), style);
     }
 
     fn draw_legend(&self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {

@@ -219,7 +219,7 @@ fn stats_and_achievements_screens_and_buttons_work_at_100_by_30_in_wide_locale()
         let buf = draw_buffer(&mut h);
         assert_buffer_clean(&buf, "stats 100x30", false);
         let back = format!("[ {} ]", keyed(Nav::Back, &t("stats.button.back")));
-        let (bx, by) = find_text_cell_in_rows(&buf, &back, 20..29).expect("Stats Back button");
+        let (bx, by) = find_text_cell_in_rows(&buf, &back, 0..29).expect("Stats Back button");
         h.click(bx + text::columns_of(&back) - 1, by);
         assert_eq!(h.app.screen(), Screen::MainMenu);
 

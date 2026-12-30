@@ -489,3 +489,46 @@ fn a_wide_screen_shows_the_full_footer_in_every_offered_language() {
     }
     set_locale(Locale::EnUs);
 }
+
+#[test]
+fn on_a_large_window_the_table_stands_in_the_middle_and_the_back_button_follows_it() {
+    let mut screen = AchievementsScreen::new(Zone::Utc);
+    screen.show(Vec::new());
+    let (theme, glyphs, settings) = (
+        Theme::new(ThemeId::Dark, ColorDepth::TrueColor),
+        Glyphs::new(GlyphMode::Unicode),
+        Settings::default(),
+    );
+    let lines = buffer_lines(&draw_screen(
+        &mut screen,
+        200,
+        60,
+        &theme,
+        &glyphs,
+        &settings,
+    ));
+    let text = lines.join("\n");
+    assert!(lines[0].contains("Achievements"), "{text}");
+    let first = find_row_with(&lines, "First game").expect("first row");
+    assert!(first.1 > 10, "the table is not centred:\n{text}");
+    let last_name_pos = lines
+        .iter()
+        .position(|line| line.contains("Win without help"))
+        .expect("last row");
+    let back_pos = find_row_with(&lines, "[ Esc: Back ]").expect("back button");
+    assert_eq!(usize::from(back_pos.1), last_name_pos + 2, "{text}");
+    screen.handle_mouse(&mouse(
+        MouseEventKind::Down(MouseButton::Left),
+        first.0 + 1,
+        first.1 + 1,
+    ));
+    assert_eq!(screen.focus_place(), (0, 1));
+    assert_eq!(
+        screen.handle_mouse(&mouse(
+            MouseEventKind::Down(MouseButton::Left),
+            back_pos.0 + 1,
+            back_pos.1
+        )),
+        Effect::Goto(Screen::MainMenu)
+    );
+}

@@ -197,7 +197,11 @@ fn the_selected_game_shows_its_line_and_a_game_without_counters_leaves_the_line_
     assert!(text.contains(&expected_tag), "{text}");
     h.press(ratatui::crossterm::event::KeyCode::Down);
     let lines = h.lines();
-    assert_eq!(lines[lines.len() - 2].trim(), "", "{}", lines.join("\n"));
+    let buttons_end = lines
+        .iter()
+        .rposition(|line| line.contains(']'))
+        .unwrap_or_default();
+    assert_eq!(lines[buttons_end + 1].trim(), "", "{}", lines.join("\n"));
 }
 
 #[test]

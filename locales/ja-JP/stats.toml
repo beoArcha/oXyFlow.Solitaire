@@ -4,6 +4,7 @@ title = "統計"
 empty = "まだプレイしたゲームはありません。メインメニューから開始してください。"
 load_failed = "ゲームの履歴を読み込めませんでした。"
 position = "ゲーム {current} / {total}"
+position_note = "進行中のゲームは含まれません。"
 copied = "シード {seed} をコピーしました"
 copy_failed = "シードをコピーできませんでした — ここに表示しています: {seed}"
 

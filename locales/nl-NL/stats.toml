@@ -4,6 +4,7 @@ title = "Statistieken"
 empty = "Nog geen spellen gespeeld. Start er een in het hoofdmenu."
 load_failed = "De spelgeschiedenis kon niet worden gelezen."
 position = "Spel {current} van {total}"
+position_note = "Spellen die bezig zijn, tellen niet mee."
 copied = "Seed {seed} gekopieerd"
 copy_failed = "Kon seed niet kopiëren — deze staat hier: {seed}"
 

@@ -47,7 +47,11 @@ fn history(h: &mut Harness) -> Vec<String> {
 }
 
 fn summary(h: &mut Harness) -> Vec<String> {
-    rows(h, "Fewest moves")
+    let mut rows = rows(h, "Fewest moves");
+    if let Some(end) = rows.iter().position(|row| row.starts_with("History,")) {
+        rows.truncate(end);
+    }
+    rows
 }
 
 /// Moves the focus to the button `label` with Tab and presses it.
@@ -156,6 +160,7 @@ fn j_sta_02_the_summary_and_the_history_at_the_minimum_size() {
             "Klondike, Draw 1 (undo) 4 3 - 75% 1:40 90 1",
             "Klondike, Draw 1 (no undo) 2 2 1 100% 1:01:01 130 2",
             "Golf (undo) 1 0 - 0% - - 0",
+            "Games in progress are not counted.",
         ]
     );
     assert_shown(&mut h, "History, newest first, times in UTC ");
@@ -191,6 +196,7 @@ fn j_sta_02_a_wide_screen_adds_the_best_streak_and_the_assisted_games() {
             "Klondike, Draw 1 (undo) 4 3 - 75% 1:40 90 1 2 1",
             "Klondike, Draw 1 (no undo) 2 2 1 100% 1:01:01 130 2 2 0",
             "Golf (undo) 1 0 - 0% - - 0 0 0",
+            "Games in progress are not counted.",
         ]
     );
     assert_shown(&mut h, "History, newest first, local time ");
@@ -214,7 +220,10 @@ fn j_sta_02_no_restart_waits_for_the_end_of_a_game_without_undo() {
     assert_hidden(&mut h, "No restart");
     assert_eq!(
         summary(&mut h),
-        ["Klondike, Draw 1 (undo) 1 1 100% 1:40 50 1"]
+        [
+            "Klondike, Draw 1 (undo) 1 1 100% 1:40 50 1",
+            "Games in progress are not counted.",
+        ]
     );
 }
 
