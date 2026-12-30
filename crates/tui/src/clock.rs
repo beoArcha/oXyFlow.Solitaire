@@ -10,8 +10,8 @@ pub use std::time::Instant;
 /// cleanup, then redraws the frame so the board clock and solver work sign advance.
 pub const INTERFACE_TICK: Duration = Duration::from_millis(200);
 
-/// Source of the current [`Instant`]. The interactive loop uses [`SystemClock`]; tests and
-/// headless runs use [`VirtualClock`].
+/// Source of the current [`Instant`]. The interactive loop uses `SystemClock`; tests and
+/// headless runs use `VirtualClock`.
 pub trait Clock {
     fn now(&self) -> Instant;
 }

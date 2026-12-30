@@ -30,9 +30,8 @@ use crate::widgets::controls::button::Button;
 use crate::widgets::scrollbar::{self, Metrics};
 
 /// Narrowest docked window at the default scale.
+#[cfg(all(test, feature = "dev"))]
 pub const MIN_WIDTH: u16 = InterfaceSize::M.scale().dock.min_width;
-/// Widest docked window at the default scale; wider screens leave the rest to the board.
-pub const MAX_WIDTH: u16 = InterfaceSize::M.scale().dock.max_width;
 /// Rows a docked window border takes: one on the top and one on the bottom.
 const BORDER_ROWS: u16 = 2;
 /// Columns reserved beside the wrapped text: the left margin and the scroll bar column.
@@ -81,14 +80,9 @@ pub fn width_in_for(area: Rect, size: InterfaceSize) -> Option<u16> {
     (room >= dock.min_width).then_some(room.min(dock.max_width))
 }
 
-/// Columns of a docked window on a screen of `area` at the default scale.
-#[cfg(test)]
-pub fn width_in(area: Rect) -> Option<u16> {
-    width_in_for(area, InterfaceSize::default())
-}
-
 /// The docked window's rectangle and the rest of the screen beside it, for `side` on `area` at
 /// the default interface scale.
+#[cfg(test)]
 pub fn split(area: Rect, side: DockSide) -> Option<(Rect, Rect)> {
     split_for(area, side, InterfaceSize::default())
 }

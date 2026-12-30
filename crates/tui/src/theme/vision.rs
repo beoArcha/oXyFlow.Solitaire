@@ -68,6 +68,7 @@ pub fn simulate(rgb: [u8; 3], vision: ColorVision) -> [u8; 3] {
     [linear_to_srgb(sr), linear_to_srgb(sg), linear_to_srgb(sb)]
 }
 
+#[cfg(test)]
 fn lab_f(t: f32) -> f32 {
     if t > 0.008_856 {
         t.cbrt()
@@ -76,6 +77,7 @@ fn lab_f(t: f32) -> f32 {
     }
 }
 
+#[cfg(test)]
 fn rgb_to_lab(rgb: [u8; 3]) -> [f32; 3] {
     let r = srgb_to_linear(rgb[0]);
     let g = srgb_to_linear(rgb[1]);
@@ -90,6 +92,7 @@ fn rgb_to_lab(rgb: [u8; 3]) -> [f32; 3] {
 }
 
 /// CIE76 perceptual color difference ($\Delta E^*_{ab}$) between two sRGB colors.
+#[cfg(test)]
 #[must_use]
 pub fn delta_e(a: [u8; 3], b: [u8; 3]) -> f32 {
     let [l1, a1, b1] = rgb_to_lab(a);

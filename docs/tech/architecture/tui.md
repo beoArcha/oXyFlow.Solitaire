@@ -79,6 +79,12 @@ kept by review.
 
 ## Public API
 
+`crates/tui/src/lib.rs` re-exports at the crate root the application shell, terminal runner,
+display and service contracts, and (under feature `dev`) the headless testing harness. Multi-item
+value areas (`audio`, `caps`, `i18n`, `settings`, `theme`, and `site` under `dev`) keep small
+curated modules whose internal items stay `pub(crate)` or private; every other top-level module
+is private, and `lib.rs` has no glob re-exports (`tests/architecture` enforces both).
+
 ```rust
 pub struct Deps {
     pub storage: Box<dyn Storage>,

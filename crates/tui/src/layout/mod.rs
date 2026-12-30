@@ -36,17 +36,16 @@ mod zoom_tests;
 use oxysol_core::{PileRef, PileSnapshot, Variant};
 use ratatui::layout::{Margin, Position, Rect};
 
+pub use chrome::{BOARD_MIN_WIDTH, Chrome, Class, chrome, chrome_panels_for, text_row};
+#[cfg(test)]
 pub use chrome::{
-    BOARD_MIN_WIDTH, Chrome, Class, FRAME_INSET, GUIDE_WIDTH, GUIDE_WIDTH_WIDE, MOVES_ROWS,
-    MOVES_ROWS_TALL, STANDARD_MIN_WIDTH, WIDE_MIN_WIDTH, chrome, chrome_panels, chrome_panels_for,
-    chrome_with, text_row,
+    FRAME_INSET, GUIDE_WIDTH, GUIDE_WIDTH_WIDE, MOVES_ROWS, MOVES_ROWS_TALL, STANDARD_MIN_WIDTH,
+    WIDE_MIN_WIDTH, chrome_panels, chrome_with,
 };
-pub use scale::{
-    ChromeScale, DialogScale, DockScale, FanScale, GapsScale, GuideWindowScale, HelpScale,
-    HowToPlayScale, InterfaceSize, MovesWindowScale, QuickOptionsScale, Scale,
-};
+pub use scale::{DialogScale, GuideWindowScale, HelpScale, HowToPlayScale, InterfaceSize, Scale};
+#[cfg(test)]
 pub use scale_table::SCALES;
-pub use size::{CardSize, FAN_BUDGET, SIZES};
+pub use size::{CardSize, SIZES};
 
 /// Free cells the thinnest aura needs on each side of a card.
 const THIN_MARGIN: u16 = 1;

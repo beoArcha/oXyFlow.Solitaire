@@ -350,7 +350,7 @@ pub const MANIFEST_RULES: [ManifestRule; 9] = [
     },
 ];
 
-pub const SOURCE_RULES: [SourceRule; 9] = [
+pub const SOURCE_RULES: [SourceRule; 10] = [
     SourceRule {
         path: "crates/core/src",
         forbidden: &IO_TIME_PROCESS_PRINTING,
@@ -408,6 +408,14 @@ pub const SOURCE_RULES: [SourceRule; 9] = [
         grouped_forbidden: &GROUPED_FS_ENV_NET_PROCESS,
     },
     SourceRule {
+        path: "crates/tui/src/screens/mod.rs",
+        forbidden: &[
+            "pub use crate::effect::Effect",
+            "pub use crate::view::ViewCtx",
+        ],
+        grouped_forbidden: &[],
+    },
+    SourceRule {
         path: "dev/snapshot/src",
         forbidden: &[
             "std::fs",
@@ -436,3 +444,7 @@ pub const SOURCE_RULES: [SourceRule; 9] = [
 /// the test-file naming, and `src/audio/genre_pieces.rs` is shared production
 /// code declared by `build.rs` and its one test instead.
 pub const KNOWN_CFG_TEST_MOD_VIOLATIONS: [&str; 0] = [];
+
+/// The curated public modules `crates/tui/src/lib.rs` may expose; every other top-level module
+/// stays private and its used items are re-exported explicitly.
+pub const TUI_PUBLIC_MODULES: [&str; 6] = ["audio", "caps", "i18n", "settings", "site", "theme"];

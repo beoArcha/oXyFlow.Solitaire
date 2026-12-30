@@ -115,7 +115,7 @@ fn locale_pages(locale: Locale, folder: &str) -> RenderedLocale {
 fn controls_page(locale: Locale, folder: &str) -> RenderedPage {
     let target = target_for(locale, folder, CONTROLS_PAGE);
     let title = i18n::t(CONTROLS_TITLE_KEY).into_owned();
-    let rows = oxysol_tui::widgets::overlay::site_key_rows();
+    let rows = oxysol_tui::site::site_key_rows();
     let body = controls::body(&title, &rows);
     RenderedPage {
         target,
@@ -127,7 +127,7 @@ fn controls_page(locale: Locale, folder: &str) -> RenderedPage {
 fn rules_pages(locale: Locale, folder: &str) -> (RenderedPage, Vec<RenderedPage>) {
     let target = target_for(locale, folder, RULES_PAGE);
     let title = i18n::t(RULES_LIST_TITLE_KEY).into_owned();
-    let pages = oxysol_tui::widgets::overlay::site_rule_pages();
+    let pages = oxysol_tui::site::site_rule_pages();
     let body = rules::list_body(&title, &pages);
     let options_heading = i18n::t(OPTIONS_TITLE_KEY).into_owned();
     let families = pages
@@ -147,7 +147,7 @@ fn rules_pages(locale: Locale, folder: &str) -> (RenderedPage, Vec<RenderedPage>
 fn family_page(
     locale: Locale,
     folder: &str,
-    page: &oxysol_tui::widgets::overlay::SiteRulePage,
+    page: &oxysol_tui::site::SiteRulePage,
     options_heading: &str,
 ) -> RenderedPage {
     let relative = format!("rules/{}.md", page.key);

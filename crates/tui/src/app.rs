@@ -23,9 +23,9 @@ use crate::caps::TerminalCaps;
 use crate::celebration::CelebrationPicker;
 use crate::clipboard::Clipboard;
 use crate::clock::Instant;
-use crate::events::{
-    AppEvent, Dispatcher, LatestAchievement, Notice, NoticeQueue, Observer, Outbox, SharedStorage,
-};
+use crate::events::{AppEvent, Dispatcher, LatestAchievement, NoticeQueue, Outbox, SharedStorage};
+#[cfg(test)]
+use crate::events::{Notice, Observer};
 use crate::export::Exporter;
 use crate::glyphs::Glyphs;
 use crate::i18n::{self, Locale};
@@ -40,14 +40,17 @@ use crate::widgets::footer::FooterMap;
 use crate::widgets::overlay::{self, Modal};
 
 pub use crate::clock::Zone;
-pub use crate::console::{CardFontState, FontFacts, PriorityOutcome};
+#[cfg(test)]
+pub use crate::console::FontFacts;
+pub use crate::console::{CardFontState, PriorityOutcome};
 pub use deps::Deps;
-pub use display::{ConsoleDisplay, DisplayDeps, DisplayFacts, NullConsoleDisplay, WindowFit};
+#[cfg(test)]
+pub use display::NullConsoleDisplay;
+pub use display::{ConsoleDisplay, DisplayDeps, DisplayFacts, WindowFit};
 pub use font::{ConsoleFont, FontStep, NullConsoleFont, fitted_font_size, font_step_for_key};
 #[cfg(feature = "dev")]
 pub use play::PlayRefusal;
-pub use priority::{NullPriority, PriorityControl, PriorityDeps};
-pub use search::SEED_CAP;
+pub use priority::{PriorityControl, PriorityDeps};
 
 macro_rules! view_ctx {
     ($app:expr) => {
@@ -240,17 +243,20 @@ impl App {
     }
 
     /// Registers an observer to react to [`AppEvent`]s after each handled input.
-    pub fn register_observer(&mut self, observer: Box<dyn Observer>) {
+    #[cfg(test)]
+    pub(crate) fn register_observer(&mut self, observer: Box<dyn Observer>) {
         self.dispatcher.register(observer);
     }
 
     /// The notice currently visible on screen, if any.
-    pub fn active_notice(&self) -> Option<&Notice> {
+    #[cfg(test)]
+    pub(crate) fn active_notice(&self) -> Option<&Notice> {
         self.notices.current()
     }
 
     /// The latest earned achievement shown in the corner, if any.
-    pub fn latest_achievement(&self) -> Option<&LatestAchievement> {
+    #[cfg(test)]
+    pub(crate) fn latest_achievement(&self) -> Option<&LatestAchievement> {
         self.latest_achievement.as_ref()
     }
 

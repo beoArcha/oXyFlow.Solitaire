@@ -24,7 +24,8 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use rules::{
-    KNOWN_CFG_TEST_MOD_VIOLATIONS, MANIFEST_RULES, RAW_COLOR_EXEMPT_FILES, SOURCE_RULES, SourceRule,
+    KNOWN_CFG_TEST_MOD_VIOLATIONS, MANIFEST_RULES, RAW_COLOR_EXEMPT_FILES, SOURCE_RULES,
+    SourceRule, TUI_PUBLIC_MODULES,
 };
 use source::{check_source, rule_files, source_text};
 
@@ -344,6 +345,29 @@ fn tui_never_calls_oxysol_core_deal_directly() {
 #[test]
 fn core_lib_does_not_contain_pub_mod_games() {
     check_source(source_rule("crates/core/src/lib.rs"));
+}
+
+#[test]
+fn tui_lib_exposes_only_curated_modules_and_no_globs() {
+    let view = code_view::code_view(&source_text(&manifest_path("crates/tui/src/lib.rs")));
+    assert!(
+        !view.contains("::*"),
+        "crates/tui/src/lib.rs must not contain glob re-exports"
+    );
+    let mut found: Vec<String> = view
+        .lines()
+        .filter_map(|line| line.trim().strip_prefix("pub mod "))
+        .filter_map(|rest| {
+            let name = rest.split([';', ' ', '{']).next()?;
+            (!name.is_empty()).then(|| name.to_owned())
+        })
+        .collect();
+    found.sort();
+    let expected: Vec<String> = TUI_PUBLIC_MODULES.iter().map(|s| (*s).to_owned()).collect();
+    assert_eq!(
+        found, expected,
+        "crates/tui/src/lib.rs may expose only the curated area modules"
+    );
 }
 
 #[test]

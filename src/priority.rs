@@ -7,8 +7,8 @@
 use std::io;
 use std::sync::Arc;
 
-use oxysol_tui::app::{PriorityControl, PriorityOutcome};
 use oxysol_tui::settings::ProcessPriority;
+use oxysol_tui::{PriorityControl, PriorityOutcome};
 use thiserror::Error;
 
 mod system;

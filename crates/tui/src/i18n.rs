@@ -6,50 +6,73 @@
 
 use std::borrow::Cow;
 use std::cell::Cell;
-use std::collections::HashMap;
 use std::sync::OnceLock;
 
-use thiserror::Error;
-
+#[cfg(any(test, feature = "dev"))]
 pub mod diff;
-pub mod flags;
+pub(crate) mod flags;
 mod locale;
-pub mod plural;
+pub(crate) mod plural;
 
-pub use locale::{Locale, Meta};
+pub use locale::Locale;
 
 use plural::PluralCategory;
 
-/// A locale file that cannot be turned into a catalog. Embedded files are checked by tests, so
-/// this only occurs through a broken build.
-#[derive(Debug, Error)]
-pub enum I18nError {
-    #[error("locale file {area}.toml is not valid TOML")]
-    Parse {
-        area: String,
-        #[source]
-        source: toml::de::Error,
-    },
-    #[error("locale key {key} is not a string")]
-    NotAString { key: String },
-}
+mod catalog {
+    use std::collections::HashMap;
+    use thiserror::Error;
 
-/// The flat key to text map of one locale.
-pub type Catalog = HashMap<String, String>;
-
-fn flatten(prefix: &str, table: &toml::Table, out: &mut Catalog) -> Result<(), I18nError> {
-    for (name, value) in table {
-        let key = format!("{prefix}.{name}");
-        match value {
-            toml::Value::String(text) => {
-                out.insert(key, text.clone());
-            }
-            toml::Value::Table(inner) => flatten(&key, inner, out)?,
-            _ => return Err(I18nError::NotAString { key }),
-        }
+    /// A locale file that cannot be turned into a catalog. Embedded files are checked by tests, so
+    /// this only occurs through a broken build.
+    #[derive(Debug, Error)]
+    pub enum I18nError {
+        #[error("locale file {area}.toml is not valid TOML")]
+        Parse {
+            area: String,
+            #[source]
+            source: toml::de::Error,
+        },
+        #[error("locale key {key} is not a string")]
+        NotAString { key: String },
     }
-    Ok(())
+
+    /// The flat key to text map of one locale.
+    pub type Catalog = HashMap<String, String>;
+
+    fn flatten(prefix: &str, table: &toml::Table, out: &mut Catalog) -> Result<(), I18nError> {
+        for (name, value) in table {
+            let key = format!("{prefix}.{name}");
+            match value {
+                toml::Value::String(text) => {
+                    out.insert(key, text.clone());
+                }
+                toml::Value::Table(inner) => flatten(&key, inner, out)?,
+                _ => return Err(I18nError::NotAString { key }),
+            }
+        }
+        Ok(())
+    }
+
+    /// Builds a catalog from `(area, TOML text)` pairs.
+    pub fn parse_catalog<'a>(
+        areas: impl IntoIterator<Item = (&'a str, &'a str)>,
+    ) -> Result<Catalog, I18nError> {
+        let mut catalog = Catalog::new();
+        for (area, text) in areas {
+            let table = toml::from_str::<toml::Table>(text).map_err(|source| I18nError::Parse {
+                area: area.to_owned(),
+                source,
+            })?;
+            flatten(area, &table, &mut catalog)?;
+        }
+        Ok(catalog)
+    }
 }
+
+#[cfg(not(feature = "dev"))]
+pub(crate) use catalog::{Catalog, I18nError, parse_catalog};
+#[cfg(feature = "dev")]
+pub use catalog::{Catalog, I18nError, parse_catalog};
 
 /// The placeholders that name a key, each read from the matching `help.key.<name>` text.
 const KEY_PLACEHOLDERS: [&str; 15] = [
@@ -69,21 +92,6 @@ const KEY_PLACEHOLDERS: [&str; 15] = [
     "end",
     "backspace",
 ];
-
-/// Builds a catalog from `(area, TOML text)` pairs.
-pub fn parse_catalog<'a>(
-    areas: impl IntoIterator<Item = (&'a str, &'a str)>,
-) -> Result<Catalog, I18nError> {
-    let mut catalog = Catalog::new();
-    for (area, text) in areas {
-        let table = toml::from_str::<toml::Table>(text).map_err(|source| I18nError::Parse {
-            area: area.to_owned(),
-            source,
-        })?;
-        flatten(area, &table, &mut catalog)?;
-    }
-    Ok(catalog)
-}
 
 pub(crate) fn load_catalog(locale: Locale) -> Result<Catalog, I18nError> {
     parse_catalog(locale.sources().areas.iter().copied())
@@ -144,8 +152,8 @@ impl Drop for TestCatalogGuard {
     }
 }
 
-/// Selects the language used by [`t`], [`tf`], [`t_keys`] and [`tn`] on this thread. The TUI is
-/// single-threaded.
+/// Selects the language used by [`t`], [`tf`] and the internal plural and key helpers on this
+/// thread. The TUI is single-threaded.
 pub fn set_locale(locale: Locale) {
     CURRENT.with(|current| current.set(locale));
 }
@@ -208,7 +216,7 @@ pub fn tf(key: &str, params: &[(&str, &str)]) -> String {
 
 /// The text for `key` with its key-name placeholders (`{up}`, `{page_up}`, `{backspace}`, …)
 /// replaced by the localized names of `help.key.*`. Other placeholders stay for the caller.
-pub fn t_keys(key: &str) -> String {
+pub(crate) fn t_keys(key: &str) -> String {
     let mut text = t(key).into_owned();
     for name in KEY_PLACEHOLDERS {
         let placeholder = format!("{{{name}}}");
@@ -224,7 +232,7 @@ pub fn t_keys(key: &str) -> String {
 /// (`board.announce.targets` gives `targets_one` or `targets_other` in English), with `{count}` and
 /// every other `{name}` of `params` replaced. A form the locale lacks falls back to the `en-US`
 /// text of the same form, then to the `_other` text of the locale, then of `en-US`.
-pub fn tn(key: &str, count: usize, params: &[(&str, &str)]) -> String {
+pub(crate) fn tn(key: &str, count: usize, params: &[(&str, &str)]) -> String {
     let form = locale().plural_rule().category(count);
     let number = count.to_string();
     let mut all = vec![("count", number.as_str())];
@@ -235,7 +243,7 @@ pub fn tn(key: &str, count: usize, params: &[(&str, &str)]) -> String {
 /// The text folded for a case-insensitive search in `locale`. Turkish keeps its two dotted
 /// and dotless letters apart: `I` folds to `ı` and `İ` to `i`, where the default Unicode
 /// folding sends `I` to `i` and `İ` to `i` with a combining dot above.
-pub fn fold_search(text: &str, locale: Locale) -> String {
+pub(crate) fn fold_search(text: &str, locale: Locale) -> String {
     if locale != Locale::TrTr {
         return text.to_lowercase();
     }

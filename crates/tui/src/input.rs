@@ -7,10 +7,11 @@ mod table;
 
 pub(crate) use caps_lock::without_caps_lock;
 
+#[cfg(test)]
+pub use table::action_for_key;
 pub use table::{
-    Binding, KEY_TABLE, KeySpec, action_for_key, action_for_key_in, action_for_overlay_key,
-    binding_for, is_text_key, key_beside_text, key_event_beside_text, primary_key,
-    primary_key_event,
+    Binding, KEY_TABLE, KeySpec, action_for_key_in, action_for_overlay_key, binding_for,
+    is_text_key, key_beside_text, key_event_beside_text, primary_key, primary_key_event,
 };
 
 /// One terminal event, already translated from the backend's event type.

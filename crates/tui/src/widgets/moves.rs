@@ -6,7 +6,7 @@
 
 mod moves_panel;
 
-pub use self::moves_panel::{draw, reasons_fit};
+pub use self::moves_panel::draw;
 
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};

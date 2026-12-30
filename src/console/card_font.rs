@@ -5,7 +5,7 @@
 //! afterwards is put back and reported as not registered. The size is never changed.
 
 use super::font::{Console, FontInfo, LF_FACESIZE};
-use oxysol_tui::app::CardFontState;
+use oxysol_tui::CardFontState;
 
 /// The family name of the card font.
 pub const CARD_FACE: &str = "oXySol Mono";

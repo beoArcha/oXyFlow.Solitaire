@@ -19,7 +19,7 @@ mod seasons;
 #[cfg(test)]
 mod tests;
 
-pub use seasons::{LoadedSeasons, PICTURE_WIDTH, SeasonPicture, SeasonPictures};
+pub use seasons::{PICTURE_WIDTH, SeasonPictures};
 
 mod embedded {
     include!(concat!(env!("OUT_DIR"), "/card_styles.rs"));

@@ -13,7 +13,7 @@
 use std::io;
 
 use super::sizing::{self, fit_window};
-use oxysol_tui::app::WindowFit;
+use oxysol_tui::WindowFit;
 
 /// How the console window is shown.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

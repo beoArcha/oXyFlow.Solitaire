@@ -1,12 +1,12 @@
 //! Renders the controls page from the Help window's key topics.
 
-use oxysol_tui::widgets::overlay::SiteKeyRow;
+use oxysol_tui::site::SiteKeyRow;
 
 use super::markdown;
 
 pub(super) fn body(title: &str, rows: &[SiteKeyRow]) -> String {
     let mut lines = vec![format!("# {}", markdown::escape(title))];
-    let mut section: Option<(Option<oxysol_tui::action::HelpGroup>, &str)> = None;
+    let mut section: Option<(Option<oxysol_tui::site::HelpGroup>, &str)> = None;
     for (index, row) in rows.iter().enumerate() {
         let key = (row.group, row.title.as_str());
         if section != Some(key) {

@@ -16,7 +16,7 @@ use std::thread;
 
 use oxysol_core::MoveError;
 use oxysol_snapshot as snapshot;
-use oxysol_tui::app::PlayRefusal;
+use oxysol_tui::PlayRefusal;
 use oxysol_tui::audio::AudioStatus;
 use oxysol_tui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use oxysol_tui::i18n::Locale;

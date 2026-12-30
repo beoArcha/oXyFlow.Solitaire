@@ -2,7 +2,7 @@
 
 use oxysol_core::{DrawCount, GameFamily, SuitCount, Variant};
 use oxysol_tui::crossterm::event::{KeyCode, KeyModifiers};
-use oxysol_tui::widgets::overlay::{HelpTab, HelpWindow};
+use oxysol_tui::{HelpTab, HelpWindow};
 use oxysol_tui::{Modal, Screen};
 use tempfile::TempDir;
 

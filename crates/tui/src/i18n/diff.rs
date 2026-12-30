@@ -41,7 +41,7 @@ impl Diff {
 }
 
 /// The `{name}` placeholders of a text.
-pub fn placeholders(text: &str) -> BTreeSet<String> {
+pub(super) fn placeholders(text: &str) -> BTreeSet<String> {
     let mut found = BTreeSet::new();
     let mut rest = text;
     while let Some(open) = rest.find('{') {

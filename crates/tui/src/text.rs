@@ -75,12 +75,6 @@ pub fn take_cells_end(text: &str, max_width: usize) -> &str {
     ""
 }
 
-/// `text` cut to `target` cells without splitting a wide character, filling any leftover cell
-/// with spaces so fixed-width columns and frames stay straight.
-pub fn fit(text: &str, target: usize) -> String {
-    pad_right(take_cells(text, target), target)
-}
-
 fn first_char_end(text: &str) -> usize {
     let mut chars = text.char_indices();
     let Some((_, first)) = chars.next() else {
@@ -203,15 +197,6 @@ mod tests {
         assert_eq!(pad_left("中文", 6), "  中文");
         assert_eq!(width(&pad_left("中文", 6)), 6);
         assert_eq!(pad_right("中文测试", 4), "中文测试");
-    }
-
-    #[test]
-    fn fitting_never_splits_a_wide_character_and_fills_leftover_cell() {
-        assert_eq!(fit("中文测试", 5), "中文 ");
-        assert_eq!(width(&fit("中文测试", 5)), 5);
-        assert_eq!(fit("中文测试", 4), "中文");
-        assert_eq!(fit("中文测试", 1), " ");
-        assert_eq!(fit("中文测试", 0), "");
     }
 
     #[test]

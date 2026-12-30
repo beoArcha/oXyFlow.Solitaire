@@ -4,12 +4,12 @@
 use std::time::{Duration, Instant};
 
 use oxysol::audio::style_list;
-use oxysol_tui::app::DisplayDeps;
+use oxysol_tui::DisplayDeps;
+use oxysol_tui::NullExporter;
+use oxysol_tui::TextDialog;
 use oxysol_tui::caps::{ColorDepth, TerminalCaps};
 use oxysol_tui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
-use oxysol_tui::export::NullExporter;
 use oxysol_tui::theme::UserTheme;
-use oxysol_tui::widgets::overlay::TextDialog;
 use oxysol_tui::{
     App, Audio, AudioStatus, Deps, Input, Modal, NullAudio, NullClipboard, NullSolver, Solver,
     Storage, Zone,

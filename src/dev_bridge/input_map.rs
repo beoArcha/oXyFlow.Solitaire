@@ -1,8 +1,8 @@
 //! Mapping JSON protocol fields (game names, colors, locales, themes, keys) to TUI types.
 
 use oxysol_core::Variant;
+use oxysol_tui::Date;
 use oxysol_tui::caps::{ColorDepth, TerminalCaps};
-use oxysol_tui::clock::Date;
 use oxysol_tui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use oxysol_tui::i18n::Locale;
 use oxysol_tui::settings::{ColorMode, Settings};

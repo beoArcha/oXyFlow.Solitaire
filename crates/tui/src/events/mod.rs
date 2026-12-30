@@ -19,9 +19,11 @@ pub use achievements::{
     AchievementObserver, LatestAchievement, achievement_condition_key, achievement_name_key,
     latest_earned,
 };
-pub use counters::{CounterObserver, counter_changes};
+pub use counters::CounterObserver;
 pub use log::LogObserver;
-pub use notice::{Icon, NOTICE_DURATION, Notice, NoticeQueue};
+#[cfg(test)]
+pub use notice::NOTICE_DURATION;
+pub use notice::{Icon, Notice, NoticeQueue};
 
 use crate::storage::Storage;
 
@@ -29,6 +31,10 @@ use crate::storage::Storage;
 pub type SharedStorage = Rc<RefCell<Box<dyn Storage>>>;
 
 /// A domain event produced by the application when a game changes state.
+#[allow(
+    clippy::enum_variant_names,
+    reason = "AppEvent is the application-wide event enum; Game* names the domain of its current variants"
+)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AppEvent {
     GameStarted {
@@ -46,18 +52,6 @@ pub enum AppEvent {
         variant: Variant,
         moved: bool,
     },
-}
-
-impl AppEvent {
-    /// The game variant the event belongs to.
-    pub const fn variant(&self) -> Variant {
-        match *self {
-            Self::GameStarted { variant }
-            | Self::GameWon { variant, .. }
-            | Self::GameRestarted { variant }
-            | Self::GameAbandoned { variant, .. } => variant,
-        }
-    }
 }
 
 /// Notifications produced by observers while reacting to an [`AppEvent`].

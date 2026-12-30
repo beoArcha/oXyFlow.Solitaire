@@ -82,7 +82,7 @@ macro_rules! locales {
             }
 
             /// The flag drawn for this language.
-            pub const fn flag(self) -> &'static Flag {
+            pub(crate) const fn flag(self) -> &'static Flag {
                 match self {
                     $(Locale::$variant => &flags::$flag,)+
                 }

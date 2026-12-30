@@ -107,6 +107,7 @@ pub fn passes_target(text_target: f32, palette: &Palette, rgb: [u8; 3]) -> bool 
 }
 
 /// Whether a felt of `rgb` passes every contrast test of the table in `id`.
+#[cfg(test)]
 pub fn passes(id: ThemeId, palette: &Palette, rgb: [u8; 3]) -> bool {
     passes_target(id.contrast_target(), palette, rgb)
 }

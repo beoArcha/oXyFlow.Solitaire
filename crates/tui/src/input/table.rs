@@ -145,6 +145,7 @@ pub fn action_for_overlay_key(key: &KeyEvent, screen: Screen) -> Option<Action> 
 }
 
 /// The action bound to a key press on the board, if any. Key releases never map to an action.
+#[cfg(test)]
 pub fn action_for_key(key: &KeyEvent) -> Option<Action> {
     action_for_key_in(key, Screen::Board)
 }

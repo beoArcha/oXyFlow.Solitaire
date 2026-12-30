@@ -1,6 +1,6 @@
 //! Renders the rules list page and one page per family from the How to play texts.
 
-use oxysol_tui::widgets::overlay::{Block, SiteRulePage, SiteRuleSummary};
+use oxysol_tui::site::{Block, SiteRulePage, SiteRuleSummary};
 
 use super::markdown;
 

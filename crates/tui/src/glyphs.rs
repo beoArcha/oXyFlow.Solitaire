@@ -10,6 +10,7 @@ use ratatui::buffer::Buffer;
 use ratatui::widgets::BorderType;
 
 pub use crate::glyph_mode::GlyphMode;
+#[cfg(test)]
 pub use crate::wgl4::is_wgl4;
 
 use crate::card_style::{BackStyle, CardStyles, FrontStyle};

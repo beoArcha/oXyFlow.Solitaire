@@ -15,12 +15,16 @@ use super::scale::{ChromeScale, InterfaceSize};
 /// Columns the board keeps; the side panel never shrinks it below this.
 pub const BOARD_MIN_WIDTH: u16 = 100;
 /// Columns from which the screen is Standard at the default interface scale.
+#[cfg(test)]
 pub const STANDARD_MIN_WIDTH: u16 = InterfaceSize::M.scale().chrome.standard_min_width;
 /// Columns from which the screen is Wide at the default interface scale.
+#[cfg(test)]
 pub const WIDE_MIN_WIDTH: u16 = InterfaceSize::M.scale().chrome.wide_min_width;
 /// Columns of the side panel of a Standard screen at the default interface scale, frame included.
+#[cfg(test)]
 pub const GUIDE_WIDTH: u16 = InterfaceSize::M.scale().chrome.guide_width;
 /// Columns of the side panel of a Wide screen at the default interface scale, frame included.
+#[cfg(test)]
 pub const GUIDE_WIDTH_WIDE: u16 = InterfaceSize::M.scale().chrome.guide_width_wide;
 
 /// The size class of a terminal, decided from its size at every draw.
@@ -33,6 +37,7 @@ pub enum Class {
 
 impl Class {
     /// The class of a screen of `area`'s size at the default interface scale.
+    #[cfg(test)]
     pub const fn of(area: Rect) -> Self {
         Self::of_for(area, &InterfaceSize::M.scale().chrome)
     }
@@ -46,11 +51,6 @@ impl Class {
         } else {
             Self::Wide
         }
-    }
-
-    /// Columns of the side panel in this class at the default interface scale; none in Compact.
-    pub const fn panel_width(self) -> u16 {
-        self.panel_width_for(&InterfaceSize::M.scale().chrome)
     }
 
     /// Columns of the side panel in this class for `scale`; none in Compact.
@@ -68,8 +68,10 @@ pub const FRAME_INSET: u16 = 1;
 
 /// Rows of the possible moves panel when it shares the side column with the guide panel at the
 /// default interface scale.
+#[cfg(test)]
 pub const MOVES_ROWS: u16 = InterfaceSize::M.scale().chrome.moves_rows;
 /// Rows of the moves panel when the screen is tall enough for the reasons at the default scale.
+#[cfg(test)]
 pub const MOVES_ROWS_TALL: u16 = InterfaceSize::M.scale().chrome.moves_rows_tall;
 
 /// Free columns a row of text keeps at the border of a window docked at its left.

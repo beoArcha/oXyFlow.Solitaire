@@ -1,43 +1,48 @@
 //! Terminal user interface of oXySol. Renders the engine state and turns input into commands.
+//!
+//! The crate root re-exports the application shell, runner, display and service contracts, and
+//! (under feature `dev`) the headless testing harness; multi-item value areas (`audio`, `caps`,
+//! `i18n`, `settings`, `theme`, and `site` under `dev`) keep small curated modules, and every
+//! other module is private.
 
-pub mod action;
-pub mod announce;
-pub mod app;
+mod action;
+mod announce;
+mod app;
 pub mod audio;
 mod board_entries;
 pub mod caps;
-pub mod card_style;
-pub mod celebration;
+mod card_style;
+mod celebration;
 #[cfg(feature = "dev")]
-pub mod click_targets;
-pub mod clipboard;
-pub mod clock;
+mod click_targets;
+mod clipboard;
+mod clock;
 mod console;
-pub mod dialog;
+mod dialog;
 mod effect;
-pub mod events;
-pub mod export;
-pub mod game_ui;
+mod events;
+mod export;
+mod game_ui;
 mod glyph_mode;
-pub mod glyphs;
+mod glyphs;
 #[cfg(feature = "dev")]
-pub mod headless;
+mod headless;
 pub mod i18n;
-pub mod input;
-pub mod layout;
-pub mod mouse;
-pub mod screens;
+mod input;
+mod layout;
+mod mouse;
+mod screens;
 pub mod settings;
-pub mod solver;
-pub mod storage;
-pub mod terminal;
-pub mod text;
+mod solver;
+mod storage;
+mod terminal;
+mod text;
 pub mod theme;
 #[cfg(feature = "dev")]
-pub mod trace;
+mod trace;
 mod view;
 mod wgl4;
-pub mod widgets;
+mod widgets;
 
 #[cfg(test)]
 mod accessibility_tests;
@@ -48,40 +53,57 @@ mod test_support;
 #[cfg(test)]
 mod wide_locale_tests;
 
-pub use action::{Screen, SearchCommand};
+pub use action::Screen;
+#[cfg(feature = "dev")]
+pub use app::PlayRefusal;
 #[cfg(feature = "dev")]
 pub use app::snapshot::{
     CellPos, DockSnapshot, FocusSnapshot, GameStats, LegalAction, OverlayKind, RectSnapshot,
     ScreenAction, ScreenKind, UiSnapshot,
 };
-pub use app::{App, Deps};
+pub use app::{
+    App, CardFontState, ConsoleDisplay, ConsoleFont, Deps, DisplayDeps, DisplayFacts, FontStep,
+    NullConsoleFont, PriorityControl, PriorityDeps, PriorityOutcome, WindowFit, fitted_font_size,
+};
 pub use audio::{Audio, AudioSettings, AudioStatus, NullAudio, SoundCue, StyleInfo};
 pub use celebration::CelebrationId;
 #[cfg(feature = "dev")]
 pub use click_targets::{Target, TargetKind};
 pub use clipboard::{Clipboard, ClipboardError, NullClipboard};
+pub use clock::{Clock, Zone};
 #[cfg(feature = "dev")]
-pub use clock::VirtualClock;
-pub use clock::{Clock, SystemClock, Zone};
+pub use clock::{Date, VirtualClock};
 pub use export::{ExportError, ExportFormat, ExportRequest, ExportView, Exporter, NullExporter};
 #[cfg(feature = "dev")]
-pub use headless::lint::{LayoutWarning, LintCode, LintInput, Severity};
+pub use headless::lint::{LayoutWarning, LintCode, Severity};
 #[cfg(feature = "dev")]
 pub use headless::{ActionError, Headless, HeadlessConfig};
-pub use input::Input;
+pub use input::{Input, KEY_TABLE};
 /// The terminal event types of [`Input`], so that callers can build input without their
 /// own dependency.
 pub use ratatui::crossterm;
+pub use screens::main_menu::MenuItem;
+pub use screens::settings::Tab as SettingsTab;
 pub use settings::Settings;
-#[cfg(feature = "dev")]
-pub use solver::SyncSolver;
-pub use solver::{
-    Answer, DealCheck, Lane, NullSolver, Proof, Query, Solver, Win, prove, solve_query,
-};
+pub use solver::{Answer, Lane, NullSolver, Proof, Query, Solver, Win, prove, solve_query};
+pub use storage::memory::MemoryStorage;
 pub use storage::{
-    AssistCounters, GameCounters, GameId, GameRecord, Outcome, SavedGame, Storage, StorageError,
+    AssistCounters, EarnedAchievement, GameCounters, GameId, GameRecord, Outcome, SavedGame,
+    Storage, StorageError,
 };
 pub use terminal::{RestoreFailure, TuiError, restore_terminal, run};
+pub use text::width as text_width;
+pub use widgets::overlay::{HelpTab, HelpWindow, Modal, TextDialog};
 #[cfg(feature = "dev")]
-pub use trace::{LayoutTrace, TraceEntry, TraceRole};
-pub use widgets::overlay::{Modal, SearchProgress};
+pub use widgets::too_small::{MIN_HEIGHT, MIN_WIDTH};
+
+/// Curated inputs for generating the player site's controls and rules pages.
+#[cfg(feature = "dev")]
+pub mod site {
+    pub use crate::action::HelpGroup;
+    pub use crate::input::KeySpec;
+    pub use crate::widgets::overlay::{
+        Block, SiteKeyRow, SiteRuleOption, SiteRulePage, SiteRuleSummary, site_key_rows,
+        site_rule_pages,
+    };
+}

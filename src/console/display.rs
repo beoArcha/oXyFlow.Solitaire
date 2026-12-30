@@ -5,9 +5,9 @@
 use std::io;
 
 use super::refit::GridFitter;
-use oxysol_tui::app::{ConsoleDisplay, WindowFit};
 use oxysol_tui::caps::Platform;
 use oxysol_tui::settings::TerminalKind;
+use oxysol_tui::{ConsoleDisplay, WindowFit};
 
 /// Environment variable set by Windows Terminal to identify its sessions.
 pub(crate) const WT_SESSION_VARIABLE: &str = "WT_SESSION";

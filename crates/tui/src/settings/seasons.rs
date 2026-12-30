@@ -14,11 +14,12 @@ mod layer;
 mod look;
 mod state;
 
-pub use calendar::{SeasonDue, SeasonMoment};
+pub(crate) use calendar::{SeasonDue, SeasonMoment};
 pub use choice::{SeasonStart, SeasonsAsked};
 pub(crate) use layer::{follow, holder, lay_over};
 pub(crate) use look::{Look, Part};
-pub use state::{SeasonState, Seasons};
+pub(crate) use state::SeasonState;
+pub use state::Seasons;
 
 /// A day that comes every year.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -111,7 +112,7 @@ pub struct Season {
 }
 
 /// The six pictures of Winter Holidays, lead picture first.
-pub const WINTER_HOLIDAYS_PICTURES: &[&str] = &[
+pub(crate) const WINTER_HOLIDAYS_PICTURES: &[&str] = &[
     "seasons/winter-holidays/snowman",
     "seasons/winter-holidays/christmas-tree",
     "seasons/winter-holidays/bauble",

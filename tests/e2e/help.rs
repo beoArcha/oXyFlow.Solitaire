@@ -1,10 +1,10 @@
 //! The help window in the middle of the smallest screen: its three tabs, the way through them, the
 //! rules of every family and the note about docking.
 
+use oxysol_tui::KEY_TABLE;
 use oxysol_tui::Screen;
 use oxysol_tui::crossterm::event::KeyCode;
 use oxysol_tui::i18n::t;
-use oxysol_tui::input::KEY_TABLE;
 use oxysol_tui::settings::DockSide;
 use ratatui::style::Modifier;
 
