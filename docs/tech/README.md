@@ -8,6 +8,7 @@ and git history keeps the old text. The task cards are in [docs/task_list](../ta
 |---|---|
 | [architecture/](architecture/README.md) | the contract: the requirements of the product, the packages and how data flows between them, then one file per area (engine, games, interface, application, sound, errors and logging, tools) |
 | [decisions.md](decisions.md) | every decision of the owner and the orchestrator, by ID (`R-`, `T-`, `D-`); it wins over every other document |
+| [game-parts.md](game-parts.md) | the rules of every variant side by side, and the design of the parts the game engines are built from |
 | [workflow.md](workflow.md) | branches and pull requests, local checks, the CI workflows, the release and its files, the player site, versions, translations, worktrees |
 | [glossaries/](glossaries/one-word-per-concept.md) | one file per language with the words the game uses for each concept, and the table of concepts every translation follows |
 | [reviews/](reviews/) | reviews and acceptance reports that open cards still work from; a report goes when no open card needs it |
