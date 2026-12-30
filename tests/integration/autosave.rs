@@ -135,7 +135,10 @@ fn a_corrupt_save_alerts_is_removed_and_the_menu_stays() {
     play_some_moves(&mut player);
     drop(player);
     let conn = home.connect();
-    let broken = conn.execute("UPDATE saved_game SET record = 'not json' WHERE id = 1", []);
+    let broken = conn.execute(
+        "UPDATE saved_games SET record = 'not json' WHERE game_id = 1",
+        [],
+    );
     assert_eq!(broken.ok(), Some(1));
     drop(conn);
 
@@ -148,6 +151,58 @@ fn a_corrupt_save_alerts_is_removed_and_the_menu_stays() {
     drop(player);
 
     assert!(matches!(home.open().load_game(), Ok(None)));
+}
+
+#[test]
+fn a_corrupt_latest_save_is_discarded_and_an_older_valid_save_still_resumes() {
+    let home = TempHome::new();
+    let mut storage = home.open();
+    let spider_variant = Variant::Spider(oxysol_core::SuitCount::One);
+    let klondike_id = storage
+        .start_game(KLONDIKE, SEED, oxysol_core::GameOptions::DEFAULT, true)
+        .expect("klondike starts");
+    let klondike_saved = oxysol_tui::SavedGame {
+        id: klondike_id,
+        record: Session::new(KLONDIKE, SEED).record(),
+        elapsed_ms: 14_000,
+        undo_allowed: true,
+    };
+    storage.save_game(&klondike_saved).expect("klondike saves");
+    let spider_id = storage
+        .start_game(spider_variant, 99, oxysol_core::GameOptions::DEFAULT, true)
+        .expect("spider starts");
+    storage
+        .save_game(&oxysol_tui::SavedGame {
+            id: spider_id,
+            record: Session::new(spider_variant, 99).record(),
+            elapsed_ms: 2_000,
+            undo_allowed: true,
+        })
+        .expect("spider saves");
+    drop(storage);
+
+    let conn = home.connect();
+    let broken = conn.execute(
+        "UPDATE saved_games SET record = 'not json' WHERE variant = '{\"spider\":\"one\"}'",
+        [],
+    );
+    assert_eq!(broken.ok(), Some(1));
+    drop(conn);
+
+    let mut player = launch(Box::new(home.open()));
+    assert_eq!(player.app.screen(), Screen::MainMenu);
+    assert!(player.alert());
+    player.press(KeyCode::Enter);
+    assert!(player.app.modal().is_none());
+    open_main_menu(&mut player, "resume", true);
+    assert_eq!(player.app.screen(), Screen::Board);
+    assert!(
+        player
+            .app
+            .board()
+            .session()
+            .is_some_and(|session| session.variant() == KLONDIKE && session.seed() == SEED)
+    );
 }
 
 #[test]
@@ -203,7 +258,10 @@ fn an_unreplayable_save_alerts_and_is_removed() {
     record.cursor = 9;
     let json = serde_json::to_string(&record).expect("the record serializes");
     let conn = home.connect();
-    let updated = conn.execute("UPDATE saved_game SET record = ?1 WHERE id = 1", [json]);
+    let updated = conn.execute(
+        "UPDATE saved_games SET record = ?1 WHERE game_id = 1",
+        [json],
+    );
     assert_eq!(updated.ok(), Some(1));
     drop(conn);
 

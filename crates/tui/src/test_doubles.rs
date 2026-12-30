@@ -20,7 +20,7 @@ use crate::solver::Proof;
 use crate::storage::memory::MemoryStorage;
 use crate::storage::{
     AssistCounters, EarnedAchievement, GameCounters, GameId, GameRecord, Outcome, SavedGame,
-    Storage, StorageError,
+    Storage, StorageError, StoredGame,
 };
 
 /// In-memory storage whose state stays readable and writable through the shared handle.
@@ -43,12 +43,24 @@ impl Storage for SharedStorage {
         self.0.borrow().load_game()
     }
 
+    fn load_saved_game(&self, variant: Variant) -> Result<Option<SavedGame>, StorageError> {
+        self.0.borrow().load_saved_game(variant)
+    }
+
+    fn saved_games(&self) -> Result<Vec<StoredGame>, StorageError> {
+        self.0.borrow().saved_games()
+    }
+
     fn save_game(&mut self, game: &SavedGame) -> Result<(), StorageError> {
         self.0.borrow_mut().save_game(game)
     }
 
     fn clear_game(&mut self) -> Result<(), StorageError> {
         self.0.borrow_mut().clear_game()
+    }
+
+    fn clear_saved_game(&mut self, variant: Variant) -> Result<(), StorageError> {
+        self.0.borrow_mut().clear_saved_game(variant)
     }
 
     fn start_game(

@@ -126,7 +126,7 @@ fn a_migrated_database_is_stamped_with_the_current_version_and_records_new_games
 
     let version = stored_version(&home);
     assert_eq!(version, SqliteStorage::supported_schema_version());
-    assert_eq!(SqliteStorage::supported_schema_version(), 11);
+    assert_eq!(SqliteStorage::supported_schema_version(), 12);
     assert!(rows.iter().all(|row| row.counters.restarts == 0));
     assert!(rows.iter().all(|row| row.proof.is_none()));
 }
@@ -330,26 +330,92 @@ fn a_version_eight_database_opens_as_current_version_with_zero_hint_and_undo_cou
         rows.iter()
             .all(|row| row.counters.assist.hints == 0 && row.counters.assist.undos == 0)
     );
-    assert_eq!(stored_version(&home), 11);
-    assert_eq!(SqliteStorage::supported_schema_version(), 11);
+    assert_eq!(stored_version(&home), 12);
+    assert_eq!(SqliteStorage::supported_schema_version(), 12);
 }
 
 #[test]
-fn a_version_nine_database_migrates_to_version_eleven_and_keeps_its_rows() {
+fn a_version_nine_database_migrates_to_version_twelve_and_keeps_its_rows() {
     let home = database_at(9);
     let storage = home.open();
     let rows = storage.history().expect("the history reads");
     assert_eq!(rows.len(), 4);
-    assert_eq!(stored_version(&home), 11);
-    assert_eq!(SqliteStorage::supported_schema_version(), 11);
+    assert_eq!(stored_version(&home), 12);
+    assert_eq!(SqliteStorage::supported_schema_version(), 12);
 }
 
 #[test]
-fn a_version_ten_database_migrates_to_version_eleven_and_keeps_its_rows() {
+fn a_version_ten_database_migrates_to_version_twelve_and_keeps_its_rows() {
     let home = database_at(10);
     let storage = home.open();
     let rows = storage.history().expect("the history reads");
     assert_eq!(rows.len(), 4);
-    assert_eq!(stored_version(&home), 11);
-    assert_eq!(SqliteStorage::supported_schema_version(), 11);
+    assert_eq!(stored_version(&home), 12);
+    assert_eq!(SqliteStorage::supported_schema_version(), 12);
+}
+
+#[test]
+fn a_version_eleven_database_with_a_save_migrates_to_saved_games() {
+    let home = database_at(11);
+    let storage = home.open();
+    let saved = storage
+        .load_saved_game(KLONDIKE)
+        .expect("migrated Klondike loads")
+        .expect("migrated Klondike exists");
+    assert_eq!(saved.id, GameId(1));
+    assert_eq!(saved.elapsed_ms, 4_000);
+    assert_eq!(stored_version(&home), 12);
+    let conn = home.connect();
+    let old_exists: i64 = conn
+        .query_row(
+            "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'saved_game'",
+            [],
+            |row| row.get(0),
+        )
+        .expect("sqlite_master query");
+    assert_eq!(old_exists, 0);
+}
+
+#[test]
+fn a_version_eleven_database_without_a_save_migrates_to_empty_saved_games() {
+    let home = database_at(11);
+    {
+        let conn = home.connect();
+        conn.execute("DELETE FROM saved_game", [])
+            .expect("remove old save");
+    }
+    let storage = home.open();
+    assert!(matches!(storage.load_game(), Ok(None)));
+    assert!(matches!(storage.saved_games(), Ok(ref rows) if rows.is_empty()));
+    assert_eq!(stored_version(&home), 12);
+}
+
+#[test]
+fn migrating_a_unit_variant_and_legacy_freecell_and_corrupt_record_from_v11() {
+    let cases = [
+        (
+            r#"{"variant":"golf","seed":7,"moves":[],"cursor":0}"#,
+            Some(Variant::Golf),
+            true,
+        ),
+        (
+            r#"{"variant":"free_cell","seed":7,"moves":[],"cursor":0}"#,
+            Some(Variant::FreeCell(oxysol_core::FreeCellRules::Classic)),
+            true,
+        ),
+        ("not json", Some(KLONDIKE), false),
+    ];
+    for (record, expected_variant, expected_ok) in cases {
+        let home = database_at(11);
+        {
+            let conn = home.connect();
+            conn.execute("UPDATE saved_game SET record = ?1 WHERE id = 1", [record])
+                .expect("rewrite old save");
+        }
+        let storage = home.open();
+        let all = storage.saved_games().expect("saved games list");
+        assert_eq!(all.len(), 1, "{record}");
+        assert_eq!(all[0].variant, expected_variant, "{record}");
+        assert_eq!(all[0].game.is_ok(), expected_ok, "{record}");
+    }
 }

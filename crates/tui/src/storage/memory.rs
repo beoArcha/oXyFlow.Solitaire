@@ -7,11 +7,14 @@ use oxysol_core::{GameOptions, Variant};
 
 use super::{
     AssistCounters, EarnedAchievement, GameCounters, GameId, GameRecord, Outcome, SavedGame,
-    Storage, StorageError,
+    Storage, StorageError, StoredGame,
 };
 use crate::settings::Settings;
 use crate::settings::seasons::Seasons;
 use crate::solver::Proof;
+
+mod saved;
+pub use saved::SavedDeals;
 
 /// Unix milliseconds in one minute; the double has no clock, so a new row's start time is
 /// its id times this.
@@ -100,7 +103,11 @@ impl HistoryRow {
 #[derive(Debug, Default)]
 pub struct MemoryStorage {
     pub settings: Option<Settings>,
+    /// Compatibility mirror of the most recently saved valid game. Tests may also seed a single
+    /// game directly here at construction time.
     pub game: Option<SavedGame>,
+    /// Per-variant unfinished deals, kept in sync with `game` by the `Storage` methods.
+    pub saved: SavedDeals,
     pub history: Vec<HistoryRow>,
     pub counters: Counters,
     pub achievements: BTreeMap<String, i64>,
@@ -158,19 +165,32 @@ impl Storage for MemoryStorage {
 
     fn load_game(&self) -> Result<Option<SavedGame>, StorageError> {
         self.check()?;
-        Ok(self.game.clone())
+        self.saved.load_latest(self.game.as_ref())
+    }
+
+    fn load_saved_game(&self, variant: Variant) -> Result<Option<SavedGame>, StorageError> {
+        self.check()?;
+        self.saved.load_variant(variant, self.game.as_ref())
+    }
+
+    fn saved_games(&self) -> Result<Vec<StoredGame>, StorageError> {
+        self.check()?;
+        self.saved.list(self.game.as_ref())
     }
 
     fn save_game(&mut self, game: &SavedGame) -> Result<(), StorageError> {
         self.check()?;
-        self.game = Some(game.clone());
-        Ok(())
+        self.saved.save(&mut self.game, game)
     }
 
     fn clear_game(&mut self) -> Result<(), StorageError> {
         self.check()?;
-        self.game = None;
-        Ok(())
+        self.saved.clear_latest(&mut self.game)
+    }
+
+    fn clear_saved_game(&mut self, variant: Variant) -> Result<(), StorageError> {
+        self.check()?;
+        self.saved.clear_variant(&mut self.game, variant)
     }
 
     fn start_game(

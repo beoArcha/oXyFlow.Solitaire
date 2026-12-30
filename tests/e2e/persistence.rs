@@ -142,8 +142,11 @@ fn j_per_02_a_corrupt_save_alerts_and_is_discarded() {
     let db_file = first.db_file().to_path_buf();
     drop(first);
     let conn = rusqlite::Connection::open(&db_file).expect("the database opens for corrupting");
-    conn.execute("UPDATE saved_game SET record = 'not json' WHERE id = 1", [])
-        .expect("the saved record is corrupted");
+    conn.execute(
+        "UPDATE saved_games SET record = 'not json' WHERE game_id = 1",
+        [],
+    )
+    .expect("the saved record is corrupted");
     drop(conn);
 
     let mut alerted = run(folder.path());

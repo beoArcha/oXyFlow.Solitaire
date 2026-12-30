@@ -8,7 +8,7 @@ use oxysol_tui::EarnedAchievement;
 use oxysol_tui::settings::seasons::Seasons;
 use oxysol_tui::{
     AssistCounters, GameCounters, GameId, GameRecord, Outcome, Proof, SavedGame, Settings, Storage,
-    StorageError,
+    StorageError, StoredGame,
 };
 
 pub(super) struct FailingSaves(pub(super) SqliteStorage);
@@ -30,6 +30,14 @@ impl Storage for FailingSaves {
         self.0.load_game()
     }
 
+    fn load_saved_game(&self, variant: Variant) -> Result<Option<SavedGame>, StorageError> {
+        self.0.load_saved_game(variant)
+    }
+
+    fn saved_games(&self) -> Result<Vec<StoredGame>, StorageError> {
+        self.0.saved_games()
+    }
+
     fn save_game(&mut self, _game: &SavedGame) -> Result<(), StorageError> {
         Err(StorageError::Backend {
             message: "disk is full".to_owned(),
@@ -38,6 +46,10 @@ impl Storage for FailingSaves {
 
     fn clear_game(&mut self) -> Result<(), StorageError> {
         self.0.clear_game()
+    }
+
+    fn clear_saved_game(&mut self, variant: Variant) -> Result<(), StorageError> {
+        self.0.clear_saved_game(variant)
     }
 
     fn start_game(

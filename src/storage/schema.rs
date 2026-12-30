@@ -22,7 +22,7 @@ const PRAGMA_USER_VERSION: &str = "user_version";
 pub(super) mod names {
     pub(in crate::storage) const TABLE_SETTINGS: &str = "settings";
     pub(in crate::storage) const TABLE_GAMES: &str = "games";
-    pub(in crate::storage) const TABLE_SAVED_GAME: &str = "saved_game";
+    pub(in crate::storage) const TABLE_SAVED_GAMES: &str = "saved_games";
     pub(in crate::storage) const TABLE_COUNTERS: &str = "counters";
     pub(in crate::storage) const TABLE_ACHIEVEMENTS: &str = "achievements";
 
@@ -50,6 +50,7 @@ pub(super) mod names {
     pub(in crate::storage) const COL_GAME_ID: &str = "game_id";
     pub(in crate::storage) const COL_RECORD: &str = "record";
     pub(in crate::storage) const COL_APP_VERSION: &str = "app_version";
+    pub(in crate::storage) const COL_SAVED_SEQ: &str = "saved_seq";
     pub(in crate::storage) const COL_KEY: &str = "key";
     pub(in crate::storage) const COL_VALUE: &str = "value";
     pub(in crate::storage) const COL_EARNED_AT: &str = "earned_at";
@@ -121,6 +122,47 @@ pub(super) const MIGRATIONS: &[&str] = &[
 ",
     "
     -- Schema bump for the Nestor stored variant.
+",
+    "
+    CREATE TABLE saved_games (
+        variant TEXT PRIMARY KEY,
+        game_id INTEGER NOT NULL,
+        record TEXT NOT NULL,
+        elapsed_ms INTEGER NOT NULL,
+        app_version TEXT NOT NULL,
+        saved_seq INTEGER NOT NULL
+    );
+    INSERT INTO saved_games (variant, game_id, record, elapsed_ms, app_version, saved_seq)
+    SELECT
+        COALESCE(
+            CASE
+                WHEN json_valid(s.record) THEN
+                    CASE json_type(s.record, '$.variant')
+                        WHEN 'text' THEN
+                            CASE json_extract(s.record, '$.variant')
+                                WHEN 'free_cell' THEN '{\"free_cell\":\"classic\"}'
+                                ELSE json_quote(json_extract(s.record, '$.variant'))
+                            END
+                        WHEN 'object' THEN json_extract(s.record, '$.variant')
+                    END
+            END,
+            (
+                SELECT CASE
+                    WHEN g.variant = '\"free_cell\"' THEN '{\"free_cell\":\"classic\"}'
+                    ELSE g.variant
+                END
+                FROM games g
+                WHERE g.id = s.game_id
+            ),
+            ''
+        ),
+        s.game_id,
+        s.record,
+        s.elapsed_ms,
+        s.app_version,
+        1
+    FROM saved_game s;
+    DROP TABLE saved_game;
 ",
 ];
 

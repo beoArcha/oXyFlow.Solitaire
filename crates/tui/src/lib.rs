@@ -89,7 +89,7 @@ pub use solver::{Answer, Lane, NullSolver, Proof, Query, Solver, Win, prove, sol
 pub use storage::memory::MemoryStorage;
 pub use storage::{
     AssistCounters, EarnedAchievement, GameCounters, GameId, GameRecord, Outcome, SavedGame,
-    Storage, StorageError,
+    Storage, StorageError, StoredGame,
 };
 pub use terminal::{RestoreFailure, TuiError, restore_terminal, run};
 pub use text::width as text_width;
