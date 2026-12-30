@@ -311,7 +311,7 @@ Centred dialogs draw through `dialog::draw_box`, which
 clears the frame plus one cell of margin at its sides, so nothing under a dialog touches its left or right border
 (P8-66). Every match on `Modal` and `TextDialog` is exhaustive,
 so a new dialog cannot inherit a default. Ctrl+C and `q` are the keys `App::run` takes
-before the modal layer, Ctrl+C before anything else and `q` once the size notice and the stop key are handled: each opens the quit question as a layer of its own (`App::quit_asked`, the focused
+before the modal layer, Ctrl+C before anything else and `q` once the size notice and the stop key are handled: each opens the quit question as a layer of its own (`App::overlays.quit_asked`, the focused
 button), built as a `Modal::Text(TextDialog::Confirm)` only for its drawing and its answers (under the
 size notice the notice draws the same question and its buttons instead), so the screen, the open window
 and the board stay exactly as they were; `Esc`, `n` or "No" clears the layer, "Yes" or a second Ctrl+C quits.

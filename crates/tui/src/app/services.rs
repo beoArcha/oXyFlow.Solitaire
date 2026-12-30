@@ -7,7 +7,7 @@ use crate::audio::Audio;
 use crate::celebration::{CelebrationId, CelebrationPicker};
 use crate::clipboard::{Clipboard, ClipboardError};
 use crate::clock::{Date, Zone};
-use crate::console::PriorityOutcome;
+use crate::console::FontFacts;
 use crate::events::SharedStorage;
 use crate::export::{ExportError, ExportRequest, Exporter};
 use crate::settings::{CelebrationFamilies, ProcessPriority};
@@ -91,7 +91,16 @@ impl Services {
         self.priority.setting_changed(setting);
     }
 
-    pub(super) fn priority_outcome(&self) -> PriorityOutcome {
-        self.priority.outcome
+    pub(super) fn font_facts(&self) -> FontFacts {
+        FontFacts {
+            terminal: self.full_screen.facts.kind,
+            card_font: self.full_screen.card_font,
+            face: self.full_screen.face,
+            cell_px: self.full_screen.font.cell_size(),
+            size_fitted: self.full_screen.size_fitted,
+            priority: self.priority.outcome,
+            owns_window: self.full_screen.facts.owns_window,
+            full_screen_active: self.full_screen.active,
+        }
     }
 }

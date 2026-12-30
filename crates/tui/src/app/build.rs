@@ -2,32 +2,26 @@
 //! when a saved look or a file is missing.
 
 use std::cell::RefCell;
-use std::collections::VecDeque;
 use std::rc::Rc;
 
 use super::display::FullScreenState;
+use super::events_state::Events;
+use super::overlays::Overlays;
 use super::priority::PriorityState;
 use super::saves::Saves;
 use super::screen::Screens;
 use super::seasons::Calendar;
 use super::services::Services;
 use super::solver_state::SolverState;
+use super::view::View;
 use super::{App, Deps, Modal};
 use crate::action::Screen;
-use crate::card_style::CardStyles;
 use crate::celebration::CelebrationPicker;
 use crate::clock::Instant;
 use crate::effect::Effect;
-use crate::events::{
-    AchievementObserver, CounterObserver, Dispatcher, LogObserver, NoticeQueue, latest_earned,
-};
-use crate::glyphs::Glyphs;
+use crate::events::{AchievementObserver, CounterObserver, Dispatcher, LogObserver, latest_earned};
 use crate::settings::Settings;
-use crate::settings::defaults::cards::{BACK_STYLE, FRONT_STYLE};
-use crate::settings::defaults::sound::TIMBRE;
-use crate::theme::{Theme, ThemeId, UserTheme};
-use crate::widgets::footer::FooterMap;
-use crate::widgets::overlay;
+use crate::theme::{ThemeId, UserTheme};
 
 impl App {
     /// Builds the application at `now`: loads the settings and the saved game from storage,
@@ -79,37 +73,16 @@ impl App {
             FullScreenState::new(display),
             PriorityState::new(priority),
         );
+        let view = View::new(caps, sound_styles, user_theme, &settings);
         let mut app = Self {
             services,
             solver: SolverState::default(),
-            caps,
-            sound_styles,
-            theme: Theme::for_settings(
-                settings.theme,
-                user_theme.palette().copied(),
-                settings.color_depth(&caps),
-            )
-            .with_color_vision(settings.color_vision)
-            .with_low_vision(settings.low_vision),
-            user_theme,
-            glyphs: Glyphs::styled(
-                settings.drawn_glyph_mode(false),
-                &settings.front_style,
-                &settings.back_style,
-            ),
-            own_look: None,
-            locale_baseline: None,
-            ascii_run: None,
-            settings,
             saves: Saves::default(),
+            view,
+            overlays: Overlays::default(),
+            events: Events::new(dispatcher),
+            settings,
             screen: Screen::MainMenu,
-            modal: None,
-            pending_alerts: VecDeque::new(),
-            quit_asked: None,
-            dock: overlay::dock::DockState::default(),
-            sample: None,
-            sample_piece: None,
-            player_open: false,
             screens: Screens::new(
                 start_seed.filter(|_| start_game.is_none()),
                 version,
@@ -117,15 +90,7 @@ impl App {
                 catalog,
                 now,
             ),
-            area: None,
-            pointer: None,
-            mouse_cell: None,
-            modal_footer: FooterMap::default(),
             now,
-            dispatcher,
-            pending_events: Vec::new(),
-            notices: NoticeQueue::default(),
-            latest_achievement: None,
             quit: false,
             #[cfg(test)]
             apply_calls: 0,
@@ -135,18 +100,18 @@ impl App {
             app.push_alert(Modal::alert("common.error.database_damaged"));
         }
         if let Some(locale) = start_locale {
-            app.locale_baseline = Some(app.settings.locale);
+            app.view.set_locale_baseline(Some(app.settings.locale));
             app.settings.locale = locale;
         }
         if start_ascii {
-            app.start_ascii_run();
+            app.view.start_ascii_run(&mut app.settings);
         }
         app.load_latest_achievement();
         app.check_user_theme();
-        app.fit_theme();
+        app.view.fit_theme(&mut app.settings);
         app.refresh_menu_history();
-        app.fit_sound_style();
-        app.fit_card_styles();
+        app.view.fit_sound_style(&mut app.settings);
+        app.view.fit_card_styles(&mut app.settings);
         app.lay_seasons();
         app.note_cell_size();
         app.sync_console_look();
@@ -167,46 +132,6 @@ impl App {
         app
     }
 
-    /// A saved sound style that no longer exists falls back to the default style.
-    fn fit_sound_style(&mut self) {
-        let known = self
-            .sound_styles
-            .iter()
-            .any(|style| style.id == self.settings.sound_style);
-        if !known {
-            let requested = std::mem::replace(&mut self.settings.sound_style, TIMBRE.to_owned());
-            tracing::warn!(
-                requested = %requested,
-                fallback = TIMBRE,
-                "saved sound style is missing; falling back to default"
-            );
-        }
-    }
-
-    /// A saved front or back style that no longer exists falls back to the default style.
-    fn fit_card_styles(&mut self) {
-        let styles = CardStyles::embedded();
-        if !styles.has_front(&self.settings.front_style) {
-            let requested =
-                std::mem::replace(&mut self.settings.front_style, FRONT_STYLE.to_owned());
-            tracing::warn!(
-                kind = "front",
-                requested = %requested,
-                fallback = FRONT_STYLE,
-                "saved card style is missing; falling back to default"
-            );
-        }
-        if !styles.has_back(&self.settings.back_style) {
-            let requested = std::mem::replace(&mut self.settings.back_style, BACK_STYLE.to_owned());
-            tracing::warn!(
-                kind = "back",
-                requested = %requested,
-                fallback = BACK_STYLE,
-                "saved card style is missing; falling back to default"
-            );
-        }
-    }
-
     fn log_startup_summary(&self) {
         tracing::info!(
             saved_game = self.saves.has_saved(),
@@ -221,8 +146,8 @@ impl App {
             terminal = ?self.services.full_screen.facts.kind,
             owns_window = self.services.full_screen.facts.owns_window,
             glyph_mode = ?self.settings.drawn_glyph_mode(self.console_shows_card_font()),
-            color = ?self.settings.color_depth(&self.caps),
-            unicode = self.caps.unicode,
+            color = ?self.settings.color_depth(&self.view.caps),
+            unicode = self.view.caps.unicode,
             card_font = ?self.services.full_screen.card_font,
             console_face = ?self.services.full_screen.face,
             front_style = %self.settings.front_style,
@@ -233,7 +158,7 @@ impl App {
 
     fn load_latest_achievement(&mut self) {
         match self.services.storage.borrow().earned_achievements() {
-            Ok(earned) => self.latest_achievement = latest_earned(&earned),
+            Ok(earned) => self.events.set_latest_achievement(latest_earned(&earned)),
             Err(error) => {
                 tracing::warn!(
                     error = &error as &dyn std::error::Error,
@@ -244,7 +169,7 @@ impl App {
     }
 
     fn check_user_theme(&mut self) {
-        match &self.user_theme {
+        match &self.view.user_theme {
             UserTheme::Missing => {
                 if self.settings.theme == ThemeId::Custom {
                     tracing::warn!(
@@ -275,21 +200,6 @@ impl App {
                 self.push_alert(Modal::alert("settings.theme.user_low_contrast"));
             }
             UserTheme::Valid(_) => {}
-        }
-    }
-
-    /// A saved `Custom` theme falls back to `Dark` when no valid user theme is loaded.
-    fn fit_theme(&mut self) {
-        if self.user_theme.palette().is_some() {
-            return;
-        }
-        if self.settings.theme == ThemeId::Custom {
-            self.settings.theme = ThemeId::Dark;
-        }
-        if let Some(ref mut backup) = self.settings.low_vision_saved
-            && backup.theme == ThemeId::Custom
-        {
-            backup.theme = ThemeId::Dark;
         }
     }
 }

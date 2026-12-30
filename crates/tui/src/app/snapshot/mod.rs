@@ -24,8 +24,11 @@ impl App {
     /// Read-only snapshot of the current UI state. Never mutates application state.
     pub fn snapshot(&self) -> UiSnapshot {
         let area = self.screen_rect();
-        let question = self.quit_asked.map(|focus| self.quit_question(focus));
-        let above = question.as_ref().or(self.modal.as_ref());
+        let question = self
+            .overlays
+            .quit_asked
+            .map(|focus| self.quit_question(focus));
+        let above = question.as_ref().or(self.overlays.modal.as_ref());
         let overlay_rect = above
             .and_then(|m| {
                 overlay::rect_for(
@@ -45,11 +48,11 @@ impl App {
         let focus = if question.is_some() {
             question.as_ref().map(modal_focus)
         } else if self.modal_takes_keys() {
-            self.modal.as_ref().map(modal_focus)
+            self.overlays.modal.as_ref().map(modal_focus)
         } else {
             data.focus
         };
-        let last_error = data.last_error.or_else(|| match &self.modal {
+        let last_error = data.last_error.or_else(|| match &self.overlays.modal {
             Some(Modal::Text(TextDialog::Alert { message })) => Some(t(message).into_owned()),
             Some(
                 Modal::Help(_)
@@ -76,7 +79,7 @@ impl App {
             overlay_rect,
             dock_mode: self.dock_snapshot(),
             focus,
-            hover: self.pointer.map(|(x, y)| CellPos { x, y }),
+            hover: self.view.pointer().map(|(x, y)| CellPos { x, y }),
             tooltip_visible: above.is_none() && data.tooltip_visible,
             status_line: data.status_line,
             last_error,
@@ -87,7 +90,7 @@ impl App {
     }
 
     fn dock_snapshot(&self) -> Option<DockSnapshot> {
-        let modal = self.modal.as_ref()?;
+        let modal = self.overlays.modal.as_ref()?;
         if !overlay::dock::dock_view::is_dockable(modal) {
             return None;
         }
@@ -95,7 +98,7 @@ impl App {
         Some(DockSnapshot {
             side: self.settings.help_dock,
             docked,
-            focused: docked && self.dock.focused,
+            focused: docked && self.overlays.dock.focused,
         })
     }
 

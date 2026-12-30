@@ -30,7 +30,10 @@ impl App {
             "menu.confirm.start_over_saved"
         };
         let question = Modal::confirm(prompt, Effect::GiveUp(Box::new(deal)));
-        if matches!(self.modal, Some(Modal::Text(TextDialog::Alert { .. }))) {
+        if matches!(
+            self.overlays.modal,
+            Some(Modal::Text(TextDialog::Alert { .. }))
+        ) {
             self.push_alert(question);
         } else {
             self.open_modal(question);
@@ -40,7 +43,7 @@ impl App {
     /// Deals the new game `deal` asks for; any other effect deals nothing. The moves window closes
     /// first: it belongs to the old game, and a search for a winnable deal would wait behind it.
     pub(super) fn deal(&mut self, deal: Effect) {
-        if matches!(self.modal, Some(Modal::Moves(_))) {
+        if matches!(self.overlays.modal, Some(Modal::Moves(_))) {
             self.close_modal();
         }
         if let Effect::Start {

@@ -80,7 +80,7 @@ impl App {
         self.screen == Screen::MainMenu
             && self.screens.menu.shows_items()
             && !self.modal_takes_keys()
-            && self.quit_asked.is_none()
+            && self.overlays.quit_asked.is_none()
     }
 
     fn switch_automatic_season(&mut self, due: SeasonDue) {
@@ -90,7 +90,7 @@ impl App {
             SeasonMoment::Ends => "menu.season.ended_notice",
         };
         let notice = season_notice(key, due).with_duration(AUTOMATIC_NOTICE_DURATION);
-        self.notices.push(notice, self.now);
+        self.events.push_notice(notice, self.now);
     }
 
     /// The question about a season that the player sees in the menu now.
@@ -108,7 +108,7 @@ impl App {
             (SeasonMoment::Ends, true) => "menu.season.off_notice",
             (SeasonMoment::Ends, false) => "menu.season.kept_notice",
         };
-        self.notices.push(season_notice(key, due), self.now);
+        self.events.push_notice(season_notice(key, due), self.now);
     }
 
     /// Stores for how long a season that the player switched by hand is on or off.

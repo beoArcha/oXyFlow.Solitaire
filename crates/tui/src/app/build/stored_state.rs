@@ -47,7 +47,7 @@ impl App {
         }
         if without_settings {
             if self.has_played_before() {
-                self.settings = Settings::for_upgrade(&self.caps);
+                self.settings = Settings::for_upgrade(&self.view.caps);
             }
             self.persist_settings();
         }

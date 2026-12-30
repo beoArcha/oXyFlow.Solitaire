@@ -102,8 +102,11 @@ impl App {
         };
         search.shown.get_or_insert(now);
         let modal = Modal::Text(TextDialog::Search(search.progress(focus, now)));
-        if matches!(self.modal, Some(Modal::Text(TextDialog::Search(_)))) {
-            self.modal = Some(modal);
+        if matches!(
+            self.overlays.modal,
+            Some(Modal::Text(TextDialog::Search(_)))
+        ) {
+            self.overlays.modal = Some(modal);
         } else {
             self.open_modal(modal);
         }
@@ -112,9 +115,7 @@ impl App {
     /// Whether another dialog or the quit question covers the screen; the search then waits with
     /// its own dialog.
     fn search_covered(&self) -> bool {
-        self.quit_asked.is_some()
-            || (self.modal.is_some()
-                && !matches!(self.modal, Some(Modal::Text(TextDialog::Search(_)))))
+        self.overlays.search_covered()
     }
 
     /// Opens the search dialog once the search has lasted long enough and deals a found seed once
@@ -183,7 +184,10 @@ impl App {
         );
         self.log_search_summary("found");
         self.end_search();
-        if matches!(self.modal, Some(Modal::Text(TextDialog::Search(_)))) {
+        if matches!(
+            self.overlays.modal,
+            Some(Modal::Text(TextDialog::Search(_)))
+        ) {
             self.close_modal();
         }
         self.begin_game(
@@ -198,7 +202,7 @@ impl App {
     }
 
     fn search_focus(&self) -> usize {
-        let Some(Modal::Text(TextDialog::Search(progress))) = &self.modal else {
+        let Some(Modal::Text(TextDialog::Search(progress))) = &self.overlays.modal else {
             return 0;
         };
         progress.focus

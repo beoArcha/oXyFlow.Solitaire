@@ -19,9 +19,9 @@ impl App {
     /// window opens or closes, so every way out of the player ends its piece and gives the
     /// background music back.
     pub(super) fn settle_player(&mut self) {
-        let is_open = matches!(self.modal, Some(Modal::Player(_)));
-        if is_open != self.player_open {
-            self.player_open = is_open;
+        let is_open = matches!(self.overlays.modal, Some(Modal::Player(_)));
+        if is_open != self.view.player_open() {
+            self.view.set_player_open(is_open);
             if is_open {
                 self.settle_sample();
             } else if self.services.audio.sample_playing() {
@@ -29,7 +29,7 @@ impl App {
             }
             self.services.audio.hold_music(is_open);
         }
-        let Some(Modal::Player(window)) = &mut self.modal else {
+        let Some(Modal::Player(window)) = &mut self.overlays.modal else {
             return;
         };
         let was_playing = window.playing_id().map(str::to_owned);
@@ -59,13 +59,13 @@ impl App {
     }
 
     fn play_next(&mut self, finished: &str) {
-        let Some(Modal::Player(window)) = &mut self.modal else {
+        let Some(Modal::Player(window)) = &mut self.overlays.modal else {
             return;
         };
         let Some(id) = window.follow(finished) else {
             return;
         };
-        if let Some((width, height)) = self.area {
+        if let Some((width, height)) = self.view.area() {
             window.reveal(Rect::new(0, 0, width, height));
         }
         self.services.audio.play_piece(&id);
@@ -73,7 +73,7 @@ impl App {
     }
 
     fn step_timbre(&mut self, step: Step) {
-        let settings = SoundField::Style.changed(&self.settings, step, &self.sound_styles);
+        let settings = SoundField::Style.changed(&self.settings, step, &self.view.sound_styles);
         self.apply_settings(settings);
     }
 
@@ -96,12 +96,12 @@ impl App {
                 position,
             });
         let sound = PlayerSound {
-            timbre: SoundField::Style.value_text(&self.settings, &self.sound_styles),
+            timbre: SoundField::Style.value_text(&self.settings, &self.view.sound_styles),
             sound: self.settings.audio.sound(),
             available: status.is_ready(),
         };
         let silence = output_silence(&self.settings, status);
-        if let Some(Modal::Player(window)) = &mut self.modal {
+        if let Some(Modal::Player(window)) = &mut self.overlays.modal {
             window.refresh(rows, playing, silence, sound);
         }
     }

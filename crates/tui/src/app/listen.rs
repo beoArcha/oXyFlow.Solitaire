@@ -48,14 +48,14 @@ impl App {
     pub(super) fn toggle_sample(&mut self) {
         let wanted = self.wanted_sample();
         if self.services.audio.sample_playing() {
-            let playing = self.sample;
+            let playing = self.view.sample;
             self.end_sample();
             if wanted == playing {
                 return;
             }
         }
-        self.sample = wanted;
-        if let Some((_, sample)) = self.sample {
+        self.view.sample = wanted;
+        if let Some((_, sample)) = self.view.sample {
             self.services.audio.start_sample(sample);
             self.refresh_sample_piece();
         }
@@ -63,14 +63,13 @@ impl App {
 
     /// Ends a sample whose row no longer asks for it, and forgets one that ended by itself.
     pub(super) fn settle_sample(&mut self) {
-        if self.sample.is_none() {
-            self.sample_piece = None;
+        if self.view.sample.is_none() {
+            self.view.set_sample_piece(None);
             return;
         }
         if !self.services.audio.sample_playing() {
-            self.sample = None;
-            self.sample_piece = None;
-        } else if self.wanted_sample() != self.sample {
+            self.view.clear_sample();
+        } else if self.wanted_sample() != self.view.sample {
             self.end_sample();
         } else {
             self.refresh_sample_piece();
@@ -78,29 +77,29 @@ impl App {
     }
 
     fn end_sample(&mut self) {
-        self.sample = None;
-        self.sample_piece = None;
+        self.view.clear_sample();
         self.services.audio.stop_sample();
     }
 
     fn refresh_sample_piece(&mut self) {
-        let Some((_, sample)) = self.sample else {
-            self.sample_piece = None;
+        let Some((_, sample)) = self.view.sample else {
+            self.view.set_sample_piece(None);
             return;
         };
         if matches!(sample, SoundSample::Overall) {
-            self.sample_piece = None;
+            self.view.set_sample_piece(None);
             return;
         }
         let Some(id) = self.services.audio.playing_piece().map(str::to_owned) else {
-            self.sample_piece = None;
+            self.view.set_sample_piece(None);
             return;
         };
         let pieces = self.services.audio.pieces();
-        self.sample_piece = pieces
+        let piece = pieces
             .iter()
             .find(|piece| piece.id == id)
             .and_then(|piece| piece_line(piece, pieces));
+        self.view.set_sample_piece(piece);
     }
 
     fn wanted_sample(&self) -> Option<(SoundField, SoundSample)> {

@@ -2,7 +2,8 @@ use super::*;
 use crate::action::{Action, BoardCommand, BoardInput, Nav};
 use crate::audio::AudioSettings;
 use crate::dialog::DialogRequest;
-use crate::i18n::Locale;
+use crate::glyphs::Glyphs;
+use crate::i18n::{self, Locale};
 use crate::input::Input;
 use crate::settings::{ColorMode, GlyphMode};
 use crate::storage::SavedGame;
@@ -130,15 +131,16 @@ fn color_vision_applies_to_the_whole_app_theme() {
         ..Settings::default()
     };
     h.app.apply(Effect::Apply(settings.clone()));
-    let expected = crate::theme::Theme::new(settings.theme, settings.color_depth(&h.app.caps))
+    let expected = crate::theme::Theme::new(settings.theme, settings.color_depth(&h.app.view.caps))
         .with_color_vision(settings.color_vision);
-    assert_eq!(h.app.theme, expected);
+    assert_eq!(h.app.view.theme, expected);
     h.app.apply(Effect::Apply(Settings::default()));
     assert_eq!(
         h.app
+            .view
             .theme
             .with_color_vision(crate::settings::ColorVision::Normal),
-        h.app.theme
+        h.app.view.theme
     );
 }
 
@@ -156,13 +158,13 @@ fn applying_settings_saves_them_and_reconfigures_theme_language_and_audio() {
     h.app.apply(Effect::Apply(settings.clone()));
     assert_eq!(h.app.settings(), &settings);
     assert_eq!(h.storage.borrow().settings.as_ref(), Some(&settings));
-    assert_eq!(h.app.theme.id(), ThemeId::HighContrast);
+    assert_eq!(h.app.view.theme.id(), ThemeId::HighContrast);
     assert_eq!(
-        h.app.glyphs,
+        h.app.view.glyphs,
         Glyphs::styled(GlyphMode::Ascii, "international", "lattice")
     );
     assert_eq!(
-        h.app.theme.color(crate::theme::Token::Text),
+        h.app.view.theme.color(crate::theme::Token::Text),
         ratatui::style::Color::White
     );
     assert_eq!(i18n::locale(), Locale::PlPl);

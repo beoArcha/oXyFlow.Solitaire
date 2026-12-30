@@ -8,25 +8,13 @@ use ratatui::layout::Rect;
 use super::{App, Modal};
 use crate::action::{Action, BoardCommand, BoardInput, MenuCommand, Nav, Screen, WorkCommand};
 use crate::clock::Instant;
-use crate::dialog::{DialogRequest, QUIT_PROMPT};
 use crate::effect::Effect;
 use crate::input::{
     Input, action_for_key_in, action_for_overlay_key, is_text_key, key_event_beside_text,
     primary_key_event, without_caps_lock,
 };
 use crate::mouse::left_press;
-use crate::view::ViewCtx;
 use crate::widgets::overlay;
-use crate::widgets::overlay::TextDialog;
-use crate::widgets::too_small::is_too_small;
-
-/// The cell a button is drawn hovered at: only a mouse move or drag sets it. A click, a wheel turn
-/// and every key clear it, so a button is never left highlighted after it was used; the next move
-/// brings the hover back.
-fn hover_cell(event: &MouseEvent) -> Option<(u16, u16)> {
-    matches!(event.kind, MouseEventKind::Moved | MouseEventKind::Drag(_))
-        .then_some((event.column, event.row))
-}
 
 /// Whether `input` only moves the pointer. Such inputs come in floods, so they do not ask the console
 /// for its font; the next tick does.
@@ -42,14 +30,12 @@ fn moves_pointer(input: &Input) -> bool {
 
 impl App {
     pub(super) fn too_small(&self) -> bool {
-        self.area
-            .is_some_and(|(width, height)| is_too_small(Rect::new(0, 0, width, height)))
+        self.view.too_small()
     }
 
     /// Takes the terminal size in; the board clock stands still while the size notice covers it.
     pub(super) fn set_area(&mut self, width: u16, height: u16) {
-        if self.area != Some((width, height)) {
-            self.area = Some((width, height));
+        if self.view.set_area(width, height) {
             self.sync_clock();
         }
     }
@@ -57,24 +43,22 @@ impl App {
     /// Handles one input event. `now` drives the clock; the application never reads the time.
     pub fn handle(&mut self, input: Input, now: Instant) {
         self.now = now;
-        self.notices.advance(now);
+        self.events.advance(now);
         self.settle_presses(&input);
         let moves_pointer = moves_pointer(&input);
         let menu_before = self.menu_before(&input);
         let effect = match input {
             Input::Key(key) => {
-                self.pointer = None;
-                self.mouse_cell = None;
-                if self.quit_asked.is_some() {
+                self.view.clear_mouse();
+                if self.overlays.quit_asked.is_some() {
                     self.on_quit_key(key)
                 } else {
                     self.on_key(key)
                 }
             }
             Input::Mouse(event) => {
-                self.pointer = hover_cell(&event);
-                self.mouse_cell = Some((event.column, event.row));
-                if self.quit_asked.is_some() {
+                self.view.set_mouse(&event);
+                if self.overlays.quit_asked.is_some() {
                     self.on_quit_mouse(&event)
                 } else {
                     self.on_mouse(&event)
@@ -87,7 +71,7 @@ impl App {
             Input::Tick => {
                 self.services.audio.tick(now);
                 let audio_status = self.services.audio.status();
-                if let Some(Modal::Win(dialog)) = &mut self.modal {
+                if let Some(Modal::Win(dialog)) = &mut self.overlays.modal {
                     dialog.win.tick(now, &mut dialog.focus);
                     dialog.win.set_audio_status(audio_status, &mut dialog.focus);
                 }
@@ -130,9 +114,15 @@ impl App {
         self.set_area(width, height);
         self.screens.board.resize(width, height);
         let area = Rect::new(0, 0, width, height);
-        let ctx = view_ctx!(self);
+        let ctx = self.view.ctx(
+            &self.settings,
+            &self.services,
+            &self.saves,
+            &self.events,
+            self.now,
+        );
         let chrome = self.screens.board.chrome_at(area, &ctx);
-        let (panel_shown, refresh_guide) = match &self.modal {
+        let (panel_shown, refresh_guide) = match &self.overlays.modal {
             Some(Modal::Guide(_)) => (chrome.guide.is_some(), chrome.guide.is_none()),
             Some(Modal::Moves(_)) => (chrome.moves.is_some(), false),
             Some(
@@ -153,15 +143,15 @@ impl App {
             let content = self.screens.board.guide_content(&ctx);
             let total = overlay::guide_window::line_count(content.as_ref(), area, &ctx);
             let view = overlay::guide_window::text_rows_in(area, size);
-            if let Some(Modal::Guide(state)) = &mut self.modal {
+            if let Some(Modal::Guide(state)) = &mut self.overlays.modal {
                 state.refresh(total, view);
             }
         }
         let docked = self.dock_split().map(|(rect, _)| rect);
-        if let Some(Modal::Help(help)) = &mut self.modal {
+        if let Some(Modal::Help(help)) = &mut self.overlays.modal {
             help.reanchor(area, self.settings.interface_size, docked);
         }
-        if let Some(Modal::Player(player)) = &mut self.modal {
+        if let Some(Modal::Player(player)) = &mut self.overlays.modal {
             player.reveal(area);
         }
     }
@@ -233,7 +223,13 @@ impl App {
         {
             return effect;
         }
-        let ctx = view_ctx!(self);
+        let ctx = self.view.ctx(
+            &self.settings,
+            &self.services,
+            &self.saves,
+            &self.events,
+            self.now,
+        );
         self.screens
             .active_mut(self.screen)
             .handle(&key, action, &ctx)
@@ -242,7 +238,7 @@ impl App {
     fn global_action(&mut self, action: Action) -> Option<Effect> {
         match action {
             Action::Nav(nav) => match nav {
-                Nav::Help => Some(Effect::Open(DialogRequest::Help)),
+                Nav::Help => Some(Effect::Open(crate::dialog::DialogRequest::Help)),
                 Nav::Rules => Some(Effect::HowToPlay),
                 Nav::Quit => Some(self.ask_to_quit()),
                 Nav::Up
@@ -281,7 +277,7 @@ impl App {
     /// the same.
     fn ask_to_quit(&mut self) -> Effect {
         if !self.asks_to_quit() {
-            self.quit_asked = Some(super::quit::NO);
+            self.overlays.quit_asked = Some(super::quit::NO);
             self.sync_clock();
         }
         Effect::None
@@ -291,7 +287,7 @@ impl App {
     /// Ctrl+C in it quits. It is a layer of its own, so the screen, the open window and the board
     /// stay exactly as they were; beneath the size notice the notice itself draws the question.
     fn force_quit(&mut self) -> Effect {
-        if self.asks_to_quit() || self.quit_asked.is_some() {
+        if self.asks_to_quit() || self.overlays.quit_asked.is_some() {
             return Effect::Quit;
         }
         self.ask_to_quit()
@@ -299,20 +295,17 @@ impl App {
 
     /// Whether the player sees a dialog that asks whether to quit; the size notice hides it.
     fn asks_to_quit(&self) -> bool {
-        !self.too_small()
-            && matches!(
-                &self.modal,
-                Some(Modal::Text(TextDialog::Confirm { prompt, .. })) if *prompt == QUIT_PROMPT
-            )
+        self.overlays.asks_to_quit(self.too_small())
     }
 
     /// The footer button under `cell`: the modal's, or the active screen's when no modal takes the
     /// keys. The key line of a docked window answers beside a board that has the keys, too.
     fn footer_action_at(&self, cell: (u16, u16)) -> Option<Action> {
         let on_modal = self
+            .overlays
             .modal
             .as_ref()
-            .and_then(|_| self.modal_footer.action_at(cell));
+            .and_then(|_| self.overlays.modal_footer.action_at(cell));
         if on_modal.is_some() || self.modal_takes_keys() {
             return on_modal;
         }
@@ -332,7 +325,7 @@ impl App {
     pub(super) fn on_modal_mouse(&mut self, event: &MouseEvent) -> Effect {
         let area = self.screen_rect();
         let scope = self.input_scope();
-        let outcome = self.modal.as_mut().and_then(|modal| {
+        let outcome = self.overlays.modal.as_mut().and_then(|modal| {
             let outcome =
                 overlay::handle_mouse_for(modal, area, event, self.settings.interface_size);
             if let Modal::Help(help) = modal {
@@ -347,13 +340,13 @@ impl App {
     pub(super) fn finish_modal(&mut self, outcome: Option<Effect>) -> Effect {
         match outcome {
             Some(effect @ Effect::Board(action))
-                if matches!(self.modal, Some(Modal::Moves(_)))
+                if matches!(self.overlays.modal, Some(Modal::Moves(_)))
                     && action != BoardInput::Command(BoardCommand::Guide) =>
             {
                 effect
             }
             Some(effect @ Effect::Board(BoardInput::Command(BoardCommand::Winnable)))
-                if matches!(self.modal, Some(Modal::Quick(_))) =>
+                if matches!(self.overlays.modal, Some(Modal::Quick(_))) =>
             {
                 effect
             }
@@ -366,15 +359,13 @@ impl App {
     }
 
     pub(super) fn screen_rect(&self) -> Rect {
-        self.area.map_or(Rect::default(), |(width, height)| {
-            Rect::new(0, 0, width, height)
-        })
+        self.view.screen_rect()
     }
 
     /// While a search runs without its progress dialog, the search owns the keys and the mouse:
     /// Esc cancels it and every other input waits instead of reaching the game below.
     fn search_route(&mut self, action: Option<Action>) -> Option<Effect> {
-        if self.solver.search.is_none() || self.modal.is_some() {
+        if self.solver.search.is_none() || self.overlays.modal.is_some() {
             return None;
         }
         if action == Some(Action::Nav(Nav::Back)) {
@@ -399,7 +390,13 @@ impl App {
         if let Some(effect) = self.dock_mouse(event) {
             return effect;
         }
-        let ctx = view_ctx!(self);
+        let ctx = self.view.ctx(
+            &self.settings,
+            &self.services,
+            &self.saves,
+            &self.events,
+            self.now,
+        );
         self.screens
             .active_mut(self.screen)
             .handle_mouse(event, &ctx)

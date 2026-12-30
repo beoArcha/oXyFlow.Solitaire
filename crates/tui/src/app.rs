@@ -1,8 +1,6 @@
 //! The application shell: screens, the modal layer, settings and the services behind `Deps`.
 //! Screens never change shared state themselves; they return an [`Effect`] and `App` applies it.
 
-use std::collections::VecDeque;
-
 #[cfg(test)]
 use crate::effect::Effect;
 #[cfg(test)]
@@ -10,26 +8,22 @@ use crate::input::Input;
 #[cfg(test)]
 use ratatui::crossterm::event::KeyEventKind;
 
+use self::events_state::Events;
+use self::overlays::Overlays;
 use self::saves::Saves;
 use self::screen::{Active, ActiveMut, Screens};
 use self::services::Services;
 use self::solver_state::SolverState;
+use self::view::View;
 use crate::action::Screen;
-use crate::audio::{SoundSample, StyleInfo};
-use crate::caps::TerminalCaps;
 use crate::clock::Instant;
-use crate::events::{AppEvent, Dispatcher, LatestAchievement, NoticeQueue, Outbox};
+use crate::events::AppEvent;
 #[cfg(test)]
-use crate::events::{Notice, Observer};
-use crate::glyphs::Glyphs;
-use crate::i18n::{self, Locale};
+use crate::events::{LatestAchievement, Notice, Observer};
 use crate::screens::board::BoardScreen;
-use crate::settings::seasons::Look;
-use crate::settings::{Settings, SoundField};
-use crate::theme::{Theme, UserTheme};
-use crate::view::PlayingPiece;
-use crate::widgets::footer::FooterMap;
-use crate::widgets::overlay::{self, Modal};
+use crate::settings::Settings;
+use crate::theme::Theme;
+use crate::widgets::overlay::Modal;
 
 #[cfg(test)]
 pub use crate::clock::Zone;
@@ -45,71 +39,18 @@ pub use font::{ConsoleFont, FontStep, NullConsoleFont, fitted_font_size, font_st
 pub use play::PlayRefusal;
 pub use priority::{PriorityControl, PriorityDeps};
 
-macro_rules! view_ctx {
-    ($app:expr) => {
-        ViewCtx {
-            theme: &$app.theme,
-            glyphs: &$app.glyphs,
-            settings: &$app.settings,
-            caps: &$app.caps,
-            audio_status: $app.services.audio.status(),
-            sound_styles: &$app.sound_styles,
-            saved: $app.saved_summary(),
-            pointer: $app.pointer,
-            now: $app.now,
-            font: $app.font_facts(),
-            notice: $app.notices.current(),
-            latest_achievement: $app.latest_achievement.as_ref(),
-            playing_sample: $app
-                .sample
-                .map(|(field, sample)| crate::view::PlayingSample {
-                    field,
-                    sample,
-                    piece: $app.sample_piece.as_ref(),
-                }),
-            keys_covered: false,
-        }
-    };
-}
-
 /// The whole application state.
 pub struct App {
     services: Services,
     solver: SolverState,
-    caps: TerminalCaps,
-    sound_styles: Vec<StyleInfo>,
-    user_theme: UserTheme,
-    settings: Settings,
-    /// The look of the player below the seasons, while one is on.
-    own_look: Option<Look>,
-    locale_baseline: Option<Locale>,
-    ascii_run: Option<ascii_run::AsciiRun>,
-    theme: Theme,
-    glyphs: Glyphs,
     saves: Saves,
+    view: View,
+    overlays: Overlays,
+    events: Events,
+    settings: Settings,
     screen: Screen,
-    modal: Option<Modal>,
-    pending_alerts: VecDeque<Modal>,
-    /// The focused button of the quit question opened by `q` or Ctrl+C, while it is open. It is
-    /// a layer of its own, so the screen, the modal and the board below it stay untouched.
-    quit_asked: Option<usize>,
-    dock: overlay::dock::DockState,
-    sample: Option<(SoundField, SoundSample)>,
-    sample_piece: Option<PlayingPiece>,
-    /// Whether the background music is held silent for the open player window.
-    player_open: bool,
     screens: Screens,
-    modal_footer: FooterMap,
-    area: Option<(u16, u16)>,
-    pointer: Option<(u16, u16)>,
-    /// The cell of the last mouse event, where the block pointer stands. Unlike `pointer`, a click
-    /// or the wheel keeps it; only a key clears it.
-    mouse_cell: Option<(u16, u16)>,
     now: Instant,
-    dispatcher: Dispatcher,
-    pending_events: Vec<AppEvent>,
-    notices: NoticeQueue,
-    latest_achievement: Option<LatestAchievement>,
     quit: bool,
     #[cfg(test)]
     apply_calls: usize,
@@ -117,20 +58,8 @@ pub struct App {
 
 impl App {
     fn refresh_view(&mut self) {
-        self.theme = Theme::for_settings(
-            self.settings.theme,
-            self.user_theme.palette().copied(),
-            self.settings.color_depth(&self.caps),
-        )
-        .with_color_vision(self.settings.color_vision)
-        .with_low_vision(self.settings.low_vision);
-        self.glyphs = Glyphs::styled(
-            self.settings
-                .drawn_glyph_mode(self.console_shows_card_font()),
-            &self.settings.front_style,
-            &self.settings.back_style,
-        );
-        i18n::set_locale(self.settings.locale);
+        self.view
+            .refresh(&self.settings, self.console_shows_card_font());
         self.services
             .audio
             .set_in_game(self.screen == Screen::Board);
@@ -144,7 +73,7 @@ impl App {
 
     /// The open modal, if any.
     pub fn modal(&self) -> Option<&Modal> {
-        self.modal.as_ref()
+        self.overlays.modal.as_ref()
     }
 
     /// The settings in effect.
@@ -154,7 +83,7 @@ impl App {
 
     /// The resolved theme in effect.
     pub fn theme(&self) -> &Theme {
-        &self.theme
+        &self.view.theme
     }
 
     /// The board screen, with the running session and the clock.
@@ -201,7 +130,7 @@ impl App {
 
     #[cfg(test)]
     pub(crate) fn user_theme_palette(&self) -> Option<crate::theme::Palette> {
-        self.user_theme.palette().copied()
+        self.view.user_theme.palette().copied()
     }
 
     /// Whether the player asked to quit; the event loop ends when this is true.
@@ -219,19 +148,19 @@ impl App {
     /// Registers an observer to react to [`AppEvent`]s after each handled input.
     #[cfg(test)]
     pub(crate) fn register_observer(&mut self, observer: Box<dyn Observer>) {
-        self.dispatcher.register(observer);
+        self.events.register_observer(observer);
     }
 
     /// The notice currently visible on screen, if any.
     #[cfg(test)]
     pub(crate) fn active_notice(&self) -> Option<&Notice> {
-        self.notices.current()
+        self.events.current_notice()
     }
 
     /// The latest earned achievement shown in the corner, if any.
     #[cfg(test)]
     pub(crate) fn latest_achievement(&self) -> Option<&LatestAchievement> {
-        self.latest_achievement.as_ref()
+        self.events.latest_achievement()
     }
 
     #[cfg(test)]
@@ -240,24 +169,11 @@ impl App {
     }
 
     pub(super) fn emit(&mut self, event: AppEvent) {
-        self.pending_events.push(event);
+        self.events.emit(event);
     }
 
     pub(super) fn dispatch_events(&mut self) {
-        let events = std::mem::take(&mut self.pending_events);
-        if events.is_empty() {
-            return;
-        }
-        let mut outbox = Outbox::default();
-        for event in &events {
-            self.dispatcher.dispatch(event, &mut outbox);
-        }
-        for notice in outbox.take_notices() {
-            self.notices.push(notice, self.now);
-        }
-        if let Some(latest) = outbox.take_latest() {
-            self.latest_achievement = Some(latest);
-        }
+        self.events.dispatch(self.now);
     }
 }
 
@@ -271,11 +187,13 @@ mod dock;
 mod draw;
 mod effects;
 mod event;
+mod events_state;
 mod finish;
 mod font;
 mod listen;
 mod menu_cues;
 mod modal;
+mod overlays;
 mod persist;
 #[cfg(feature = "dev")]
 mod play;
@@ -292,6 +210,7 @@ mod services;
 #[cfg(feature = "dev")]
 pub mod snapshot;
 mod solver_state;
+mod view;
 mod winnable;
 mod work;
 

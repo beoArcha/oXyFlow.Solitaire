@@ -216,7 +216,7 @@ impl App {
         self.solver.best_move_wanted = true;
         self.screens
             .board
-            .announce_best_move_asked(self.now, &self.glyphs);
+            .announce_best_move_asked(self.now, &self.view.glyphs);
     }
 
     /// Stores the winning line of a deal start so pressing `b` before moving needs no new search.

@@ -7,7 +7,7 @@ use crate::audio::AudioChannel;
 impl App {
     /// Applies and saves changes from an open quick options or win dialog when any setting changed.
     pub(super) fn sync_quick(&mut self) {
-        if let Some(Modal::Win(dialog)) = &mut self.modal {
+        if let Some(Modal::Win(dialog)) = &mut self.overlays.modal {
             let win = &mut dialog.win;
             if win.stop_sound {
                 win.stop_sound = false;
@@ -21,7 +21,7 @@ impl App {
             }
             return;
         }
-        let Some(Modal::Quick(state)) = &self.modal else {
+        let Some(Modal::Quick(state)) = &self.overlays.modal else {
             return;
         };
         let (aids, sound, game_music, effects) =

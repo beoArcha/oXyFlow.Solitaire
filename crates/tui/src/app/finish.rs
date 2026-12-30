@@ -6,7 +6,10 @@ use crate::effect::Effect;
 
 impl App {
     pub(super) fn advance_finish(&mut self) -> Effect {
-        if self.screen != Screen::Board || self.modal.is_some() || self.quit_asked.is_some() {
+        if self.screen != Screen::Board
+            || self.overlays.modal.is_some()
+            || self.overlays.quit_asked.is_some()
+        {
             return Effect::None;
         }
         self.screens

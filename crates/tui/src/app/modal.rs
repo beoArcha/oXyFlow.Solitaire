@@ -3,7 +3,6 @@
 use super::{App, Modal};
 use crate::dialog::DialogRequest;
 use crate::effect::Effect;
-use crate::view::ViewCtx;
 use crate::widgets::overlay::{self, GuideWindow, MovesWindow, PlayerWindow, QuickOptions};
 
 impl App {
@@ -12,7 +11,13 @@ impl App {
         match request {
             DialogRequest::Help => Modal::help_for(self.input_scope()),
             DialogRequest::Guide => {
-                let ctx = view_ctx!(self);
+                let ctx = self.view.ctx(
+                    &self.settings,
+                    &self.services,
+                    &self.saves,
+                    &self.events,
+                    self.now,
+                );
                 let size = self.settings.interface_size;
                 let screen = self.screens.board.screen();
                 let content = self.screens.board.guide_content(&ctx);

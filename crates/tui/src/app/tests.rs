@@ -57,7 +57,7 @@ fn ctrl_c_asks_before_it_quits_from_anywhere() {
         h.now,
     );
     assert!(!h.app.should_quit());
-    assert!(h.app.quit_asked.is_some());
+    assert!(h.app.overlays.quit_asked.is_some());
     h.app.handle(
         Input::Key(KeyEvent::new(KeyCode::Char('c'), KeyModifiers::CONTROL)),
         h.now,
@@ -97,10 +97,10 @@ fn below_100_by_30_only_the_size_notice_is_shown() {
     assert_eq!(h.app.screen(), Screen::MainMenu);
     h.type_char('q');
     assert!(!h.app.should_quit());
-    assert!(h.app.quit_asked.is_some());
+    assert!(h.app.overlays.quit_asked.is_some());
     h.press(KeyCode::Esc);
     assert!(!h.app.should_quit());
-    assert!(h.app.quit_asked.is_none());
+    assert!(h.app.overlays.quit_asked.is_none());
 }
 
 #[test]
@@ -404,7 +404,7 @@ fn every_help_key_of_every_screen_does_something_when_pressed() {
             let before_text = h.text();
             let before_screen = h.app.screen();
             let before_modal = h.app.modal().cloned();
-            let before_quit = h.app.quit_asked;
+            let before_quit = h.app.overlays.quit_asked;
             let before_settings = h.app.settings().clone();
             let before_takes_keys = h.app.modal_takes_keys();
             let before_samples = samples.get();
@@ -414,7 +414,7 @@ fn every_help_key_of_every_screen_does_something_when_pressed() {
             let changed = h.app.should_quit()
                 || h.app.screen() != before_screen
                 || h.app.modal() != before_modal.as_ref()
-                || h.app.quit_asked != before_quit
+                || h.app.overlays.quit_asked != before_quit
                 || *h.app.settings() != before_settings
                 || h.app.modal_takes_keys() != before_takes_keys
                 || samples.get() != before_samples

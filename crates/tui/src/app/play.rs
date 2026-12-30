@@ -95,8 +95,8 @@ impl App {
         self.refuse_play()?;
         let effect = self.screens.board.play_code(code)?;
         self.now = now;
-        self.pointer = None;
-        self.notices.advance(now);
+        self.view.clear_pointer();
+        self.events.advance(now);
         if !matches!(effect, Effect::None) {
             self.apply(effect);
         }
@@ -116,14 +116,14 @@ impl App {
                 screen: screen_name(self.screen),
             });
         }
-        if self.quit_asked.is_some() {
+        if self.overlays.quit_asked.is_some() {
             return Err(PlayRefusal::QuitAsked);
         }
         if self.screens.board.is_won() {
             return Err(PlayError::Won.into());
         }
         if self.modal_takes_keys() {
-            return match self.modal.as_ref() {
+            return match self.overlays.modal.as_ref() {
                 Some(modal) => Err(dialog_refusal(modal)),
                 None => Ok(()),
             };

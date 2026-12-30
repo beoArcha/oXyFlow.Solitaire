@@ -3,7 +3,6 @@
 
 use super::super::{App, Modal};
 use crate::events::{Icon, Notice};
-use crate::settings::seasons::{SEASONS, follow, lay_over};
 use crate::settings::{CardSizeSetting, Settings};
 
 impl App {
@@ -17,10 +16,10 @@ impl App {
     }
 
     pub(super) fn reset_settings(&mut self) {
-        if let Some(own) = self.own_look.take() {
+        if let Some(own) = self.view.take_own_look() {
             own.put_into(&mut self.settings);
         }
-        let reset = self.settings.reset(&self.caps);
+        let reset = self.settings.reset(&self.view.caps);
         self.apply_settings(reset);
     }
 
@@ -36,8 +35,8 @@ impl App {
             } else {
                 "menu.low_vision.declined_notice"
             };
-            self.notices
-                .push(Notice::new(Icon::new("", ""), key), self.now);
+            self.events
+                .push_notice(Notice::new(Icon::new("", ""), key), self.now);
         }
     }
 
@@ -45,7 +44,7 @@ impl App {
     /// running view follow.
     pub(in crate::app) fn show_settings(&mut self, mut settings: Settings) {
         if self.settings.locale != settings.locale {
-            self.locale_baseline = None;
+            self.view.set_locale_baseline(None);
         }
         let full_screen_changed = self.settings.full_screen != settings.full_screen;
         let window_size_changed = self.settings.window_size != settings.window_size;
@@ -58,16 +57,13 @@ impl App {
             settings.glyph_mode = self.settings.glyph_mode;
         }
         if self.settings.glyph_mode != settings.glyph_mode {
-            self.end_ascii_run();
+            self.view.end_ascii_run();
         }
         let was_full_screen = self.services.full_screen.active;
-        self.settings = match &self.own_look {
-            Some(own) => follow(&self.settings, own, settings),
-            None => settings,
-        };
+        self.settings = self.view.follow_seasons(&self.settings, settings);
         self.lay_seasons();
         let waste_key = self.settings.effective_waste_key();
-        if let Some(Modal::Help(help)) = &mut self.modal {
+        if let Some(Modal::Help(help)) = &mut self.overlays.modal {
             help.set_waste_key(waste_key);
             help.set_best_move(self.settings.best_move);
         }
@@ -92,7 +88,8 @@ impl App {
 
     /// Lays the seasons that are on over the settings of the player, which `self.settings` holds.
     pub(in crate::app) fn lay_seasons(&mut self) {
-        (self.settings, self.own_look) = lay_over(self.settings.clone(), SEASONS);
+        let settings = self.settings.clone();
+        self.settings = self.view.lay_seasons(settings);
     }
 
     /// Saves the settings through storage, without what the seasons and this run lay over them.
@@ -100,14 +97,14 @@ impl App {
     /// logged and shown as an alert; later failures stay silent until a write succeeds again.
     pub(in crate::app) fn persist_settings(&mut self) {
         let mut saved = self.settings.clone();
-        if let Some(own) = &self.own_look {
+        if let Some(own) = self.view.own_look() {
             own.put_into(&mut saved);
         }
-        if let Some(locale) = self.locale_baseline {
+        if let Some(locale) = self.view.locale_baseline() {
             saved.locale = locale;
         }
-        if let Some(run) = &self.ascii_run {
-            saved.glyph_mode = run.stored;
+        if let Some(stored) = self.view.stored_glyph_mode() {
+            saved.glyph_mode = stored;
         }
         let save_result = self.services.storage.borrow_mut().save_settings(&saved);
         if self.saves.note_settings_write(save_result) {

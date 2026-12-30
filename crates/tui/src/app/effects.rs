@@ -8,7 +8,6 @@ use super::{App, Modal};
 use crate::action::{BoardInput, Screen};
 use crate::effect::Effect;
 use crate::events::AppEvent;
-use crate::view::ViewCtx;
 
 mod lifecycle;
 mod modal;
@@ -37,7 +36,7 @@ impl App {
     }
 
     fn sync_moves_window(&mut self) {
-        if !matches!(self.modal, Some(Modal::Moves(_))) {
+        if !matches!(self.overlays.modal, Some(Modal::Moves(_))) {
             return;
         }
         if self.screen != Screen::Board {
@@ -45,7 +44,7 @@ impl App {
             return;
         }
         let entries = self.screens.board.window_entries();
-        if let Some(Modal::Moves(window)) = &mut self.modal {
+        if let Some(Modal::Moves(window)) = &mut self.overlays.modal {
             window.refresh(entries);
         }
     }
@@ -101,7 +100,13 @@ impl App {
         if self.screen != Screen::Board {
             return Effect::None;
         }
-        let ctx = view_ctx!(self);
+        let ctx = self.view.ctx(
+            &self.settings,
+            &self.services,
+            &self.saves,
+            &self.events,
+            self.now,
+        );
         let neutral = KeyEvent::new(KeyCode::Null, KeyModifiers::NONE);
         self.screens.board.handle(&neutral, Some(action), &ctx)
     }
