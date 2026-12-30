@@ -193,6 +193,14 @@ file = "music/menu_6.mid"
 sha512 = "965e329cb3e107bc847cc03ac928bde7ef862b239503e7c0f8ed797cc17a256fa40a90f513fb99552e0d130ab2513b87545b070ad6b57821f185b6758a35928f"
 
 [[sound]]
+id = "menu_7"
+kind = "music"
+title = "Still in the Box"
+tags = ["main-menu", "calm"]
+file = "music/menu_7.mid"
+sha512 = "63794d2478a52d810853f97315a2139c20c133e4f6f4dea7dd83fe1e84ea85fff89503b96a31b10a7987721347a9ab92a4f9a959045dc05ee7af3892084093d1"
+
+[[sound]]
 id = "pop_1"
 kind = "music"
 title = "Open Columns"
