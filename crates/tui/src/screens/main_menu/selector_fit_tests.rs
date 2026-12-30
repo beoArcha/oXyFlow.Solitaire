@@ -56,7 +56,11 @@ fn mouse(h: &mut Harness, kind: MouseEventKind, (column, row): (u16, u16)) {
 fn bar(h: &mut Harness) -> (u16, Vec<(u16, char)>) {
     let lines = h.lines();
     let columns = |line: &str| line.chars().collect::<Vec<char>>();
-    let border = columns(&lines[3])
+    let frame_row = lines
+        .iter()
+        .find(|line| line.contains('┐') && line.matches('─').count() > 4)
+        .expect("the list has a frame");
+    let border = columns(frame_row)
         .iter()
         .position(|c| *c == '┐')
         .expect("the list has a frame");
@@ -116,9 +120,21 @@ fn a_list_longer_than_the_screen_has_a_scroll_bar_and_no_empty_row() {
 }
 
 #[test]
+fn the_open_list_shows_at_least_twelve_languages_at_100_by_30() {
+    let mut h = menu(Locale::EnUs, true);
+    open_list(&mut h);
+    let lines = h.lines();
+    let shown = Locale::offered()
+        .iter()
+        .filter(|locale| lines.iter().any(|line| line.contains(locale.own_name())))
+        .count();
+    assert!(shown >= 12, "only {shown} languages are shown");
+}
+
+#[test]
 fn a_list_that_fits_has_no_scroll_bar() {
     let mut h = menu(Locale::EnUs, true);
-    h.resize(130, 40);
+    h.resize(130, 90);
     open_list(&mut h);
 
     let (_, cells) = bar(&mut h);
@@ -135,11 +151,16 @@ fn the_scroll_bar_pages_and_drags_the_list_and_keeps_it_open() {
     let (column, cells) = bar(&mut h);
     let (top, bottom) = (cells[0].0, cells[cells.len() - 1].0);
 
-    mouse(
-        &mut h,
-        MouseEventKind::Down(MouseButton::Left),
-        (column, bottom),
-    );
+    for _ in 0..Locale::offered().len() {
+        if h.text().contains(last.own_name()) {
+            break;
+        }
+        mouse(
+            &mut h,
+            MouseEventKind::Down(MouseButton::Left),
+            (column, bottom),
+        );
+    }
     assert!(h.text().contains(last.own_name()));
     assert_eq!(h.app.settings().locale, Locale::EnUs);
 
@@ -268,7 +289,7 @@ fn the_menu_stands_in_the_middle_once_the_question_is_answered() {
         h.resize(width, height);
 
         let lines = h.lines();
-        let rows: Vec<usize> = (4..lines.len() - 1)
+        let rows: Vec<usize> = (5..lines.len() - 1)
             .filter(|row| !lines[*row].trim().is_empty())
             .collect();
         let above = rows[0];

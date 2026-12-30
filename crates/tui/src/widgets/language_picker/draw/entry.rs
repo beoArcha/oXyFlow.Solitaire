@@ -1,6 +1,7 @@
 use ratatui::style::Style;
 use ratatui::text::{Line, Span};
 
+use super::flag::ground_span;
 use super::flag_spans;
 use crate::i18n::Locale;
 use crate::i18n::flags::flag;
@@ -55,11 +56,13 @@ pub(super) fn entry_lines(entry: &Entry, ctx: &ViewCtx<'_>) -> Vec<Line<'static>
         ];
         return vec![fill(spans, entry.width, style)];
     }
-    let mut top = vec![Span::styled(format!("{mark} "), style)];
+    let mut top = vec![Span::styled(format!("{mark} "), style), ground_span(ctx)];
     top.extend(flag_spans(entry.locale, 0, ctx));
+    top.push(ground_span(ctx));
     top.push(Span::styled(format!(" {name} {sign}"), style));
-    let mut bottom = vec![Span::styled("  ", style)];
+    let mut bottom = vec![Span::styled("  ", style), ground_span(ctx)];
     bottom.extend(flag_spans(entry.locale, 1, ctx));
+    bottom.push(ground_span(ctx));
     bottom.push(Span::styled(" ", style));
     bottom.push(Span::styled(code, code_style));
     vec![

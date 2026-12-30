@@ -252,8 +252,14 @@ fn assert_language(h: &mut Harness, locale: Locale) {
     assert_eq!(h.saved_settings().locale, locale);
     let lines = h.lines();
     let name: String = locale.own_name().split_whitespace().collect();
-    let tooltip: String = lines[4].split_whitespace().collect();
-    assert!(tooltip.starts_with(&format!("│{name}│")), "{}", lines[4]);
+    let row = lines.iter().skip(5).find(|line| {
+        let compact: String = line.split_whitespace().collect();
+        compact.starts_with(&format!("│{name}│"))
+    });
+    assert!(row.is_some(), "{locale:?}: no tooltip in {lines:#?}");
+    let row = row.map_or("", String::as_str);
+    let tooltip: String = row.split_whitespace().collect();
+    assert!(tooltip.starts_with(&format!("│{name}│")), "{row}");
 }
 
 #[test]

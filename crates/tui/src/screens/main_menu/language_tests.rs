@@ -3,7 +3,7 @@
 
 use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseEvent, MouseEventKind};
 
-use crate::action::Screen;
+use crate::action::{Nav, Screen};
 use crate::caps::TerminalCaps;
 use crate::i18n::Locale;
 use crate::input::Input;
@@ -70,8 +70,7 @@ fn left_arrow(h: &mut Harness) -> (u16, u16) {
 }
 
 fn right_arrow(h: &mut Harness) -> (u16, u16) {
-    let (column, row) = left_arrow(h);
-    (column + 7, row)
+    h.find("►").unwrap_or_default()
 }
 
 /// The down arrow is drawn at rest and while focused.
@@ -88,18 +87,19 @@ fn open_by_mouse(h: &mut Harness) {
 fn the_corner_shows_the_flag_with_the_code_and_the_down_arrow() {
     let mut h = english();
     let lines = h.lines();
-    assert!(lines[1].trim_start().starts_with(FLAG), "{}", lines[1]);
-    assert!(lines[2].contains("▀▀▀▀ EN ▼"), "{}", lines[2]);
-    assert!(!lines[1].contains('◄') && !lines[2].contains('◄'));
-    assert!(!lines[1].contains('►') && !lines[2].contains('►'));
+    assert!(lines[1].trim_start().starts_with("┌────┐"), "{}", lines[1]);
+    assert!(lines[4].contains("└────┘ EN ▼"), "{}", lines[4]);
+    for line in &lines[1..5] {
+        assert!(!line.contains('◄') && !line.contains('►'), "{line}");
+    }
 }
 
 #[test]
 fn the_corner_shows_the_polish_flag_and_code_in_polish() {
     let mut h = harness(Locale::PlPl, TRUE_COLOR, 120, 40);
     let lines = h.lines();
-    assert!(lines[1].trim_start().starts_with(FLAG), "{}", lines[1]);
-    assert!(lines[2].contains("▀▀▀▀ PL"), "{}", lines[2]);
+    assert!(lines[1].trim_start().starts_with("┌────┐"), "{}", lines[1]);
+    assert!(lines[4].contains("└────┘ PL"), "{}", lines[4]);
     assert!(h.text().contains("Nowa gra"));
 }
 
@@ -109,11 +109,11 @@ fn the_flag_pixels_are_the_flag_colors() {
     let mut h = english();
     h.lines();
     let buffer = h.terminal.backend().buffer();
-    let canton = &buffer[(2, 1)];
+    let canton = &buffer[(2, 2)];
     assert_eq!(canton.symbol(), "▀");
     assert_eq!(canton.fg, Color::Rgb(60, 59, 110));
     assert_eq!(canton.bg, Color::Rgb(60, 59, 110));
-    let stripe = &buffer[(4, 1)];
+    let stripe = &buffer[(4, 2)];
     assert_eq!(stripe.fg, Color::Rgb(200, 16, 46));
     assert_eq!(stripe.bg, Color::Rgb(255, 255, 255));
 }
@@ -124,12 +124,12 @@ fn the_menu_fits_with_the_selector_at_both_reference_sizes_in_both_locales() {
         for locale in Locale::offered() {
             let mut h = harness(locale, TRUE_COLOR, width, height);
             let lines = h.lines();
-            assert!(lines[1].trim_start().starts_with(FLAG));
+            assert!(lines[1].trim_start().starts_with("┌────┐"));
             let text = lines.join("\n");
             let quit = crate::i18n::t("common.menu.quit").into_owned();
             assert!(text.contains(&quit), "{width}x{height} {locale:?}");
             assert!(
-                lines[..4]
+                lines[..5]
                     .iter()
                     .all(|line| line.chars().skip(13).all(|c| c == ' ')),
                 "the corner shares its rows with nothing at {width}x{height}"
@@ -151,11 +151,23 @@ fn the_open_list_fits_at_both_reference_sizes_in_both_locales() {
                 "{width}x{height} {locale:?}"
             );
             assert!(text.contains('●'), "{width}x{height} {locale:?}");
-            if width == 130 {
-                assert!(text.contains("English (US)"), "{width}x{height} {locale:?}");
-                assert!(text.contains("Polski"), "{width}x{height} {locale:?}");
-                assert!(text.contains("EN") && text.contains("PL"));
-            }
+        }
+    }
+}
+
+#[test]
+fn the_open_list_fits_all_languages_on_a_tall_screen() {
+    for locale in Locale::offered() {
+        let mut h = harness(locale, TRUE_COLOR, 120, 80);
+        focus_selector(&mut h);
+        h.press(KeyCode::Enter);
+        let text = h.text();
+        for other in Locale::offered() {
+            assert!(
+                text.contains(other.own_name()),
+                "{locale:?}: missing {}",
+                other.own_name()
+            );
         }
     }
 }
@@ -338,9 +350,9 @@ fn tab_from_the_selector_returns_to_the_items() {
     let mut h = english();
     h.press(KeyCode::BackTab);
     let lines = h.lines();
-    assert!(lines[1].contains("◄ ▀▀▀▀ ► ▼"), "{}", lines[1]);
+    assert!(lines[1].contains("◄ ┌────┐ ► ▼"), "{}", lines[1]);
     assert!(!lines[1].contains("►◄"));
-    let below_the_corner = &lines[4..lines.len() - 1];
+    let below_the_corner = &lines[5..lines.len() - 1];
     assert!(below_the_corner.iter().all(|line| !line.contains('►')));
     h.press(KeyCode::Tab);
     let text = h.text();
@@ -453,15 +465,36 @@ fn the_tooltip_and_arrows_work_without_flags_too() {
 }
 
 #[test]
-fn with_the_list_open_no_extra_left_arrow_is_drawn() {
+fn the_open_list_shows_no_arrow_and_names_the_keys_that_move_and_select() {
     for locale in Locale::offered() {
+        crate::i18n::set_locale(locale);
+        let move_key = labelled(
+            &format!(
+                "{}/{}",
+                crate::input::primary_key(Nav::Up).unwrap_or_default(),
+                crate::input::primary_key(Nav::Down).unwrap_or_default()
+            ),
+            &crate::i18n::t("common.keys.choose"),
+        );
+        let select_key = labelled(
+            &crate::input::primary_key(Nav::Select).unwrap_or_default(),
+            &crate::i18n::t("help.action.select"),
+        );
         let mut h = harness(locale, TRUE_COLOR, 100, 30);
         focus_selector(&mut h);
         h.press(KeyCode::Enter);
-        assert_eq!(h.lines()[1].matches('◄').count(), 1, "{locale:?}");
-        assert!(!h.lines()[1].contains("►◄"), "{locale:?}");
-        assert!(!h.lines()[1].contains("◄◄"), "{locale:?}");
+        let lines = h.lines();
+        for line in &lines[..4] {
+            assert!(
+                !line.contains('◄') && !line.contains('►') && !line.contains('▼'),
+                "{locale:?}: {line}"
+            );
+        }
+        let footer = lines.last().cloned().unwrap_or_default();
+        assert!(footer.contains(&move_key), "{locale:?}: {footer:?}");
+        assert!(footer.contains(&select_key), "{locale:?}: {footer:?}");
     }
+    crate::i18n::set_locale(Locale::EnUs);
 }
 
 #[test]
