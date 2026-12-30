@@ -21,7 +21,7 @@ fn click_text(h: &mut Harness, needle: &str) {
 fn click_variant(h: &mut Harness, variant: Variant) {
     let key = variant_label_key(variant);
     let label = t(&key);
-    let needles = [format!("· * {label}"), format!("·   {label}")];
+    let needles = [format!("* {label}"), format!("  {label}")];
     let mut found = needles.iter().find_map(|needle| h.find(needle));
     for _ in 0..10 {
         if found.is_some() {
@@ -32,7 +32,7 @@ fn click_variant(h: &mut Harness, variant: Variant) {
     }
     assert!(found.is_some(), "{label} is not drawn: {}", h.text());
     let (column, row) = found.unwrap_or_default();
-    h.click(column + 4, row);
+    h.click(column + 2, row);
 }
 
 fn board_variant(h: &Harness) -> Option<Variant> {

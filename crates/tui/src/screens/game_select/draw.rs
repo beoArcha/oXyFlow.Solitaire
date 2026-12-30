@@ -9,11 +9,12 @@ use ratatui::widgets::Paragraph;
 use super::list::Content;
 use super::rows::{self, FocusItem, Row};
 use super::{
-    CHROME_ROWS, FOOTER_ROWS, Focus, GAP_ROWS, GameSelect, HINT_ROWS, LEGEND_ROWS, Purpose,
-    SEARCH_ROWS, TITLE_ROWS, TOGGLE_HINT_ROWS, TOGGLE_ROWS, hints, label_of, search, toggles,
+    CHROME_ROWS, FOOTER_ROWS, Focus, GAP_ROWS, GameSelect, HINT_ROWS, LEGEND_ROWS, NOTE_ROWS,
+    Purpose, SEARCH_ROWS, TITLE_ROWS, TOGGLE_ROWS, hints, label_of, search, toggles,
 };
 use crate::action::{GameSelectCommand, Nav};
 use crate::i18n::{t, tf};
+use crate::solver::solver_covers;
 use crate::theme::Token;
 use crate::view::ViewCtx;
 use crate::widgets::controls::Ground;
@@ -171,14 +172,14 @@ impl GameSelect {
             _,
             search_area,
             legend_area,
+            _,
             list_area,
             _,
             hint_area,
             _,
             undo_area,
             winnable_area,
-            undo_hint_area,
-            winnable_hint_area,
+            note_area,
             _,
             footer_area,
         ] = Layout::vertical([
@@ -187,14 +188,14 @@ impl GameSelect {
             Constraint::Fill(1),
             Constraint::Length(SEARCH_ROWS),
             Constraint::Length(LEGEND_ROWS),
+            Constraint::Length(GAP_ROWS),
             Constraint::Length(list_height),
             Constraint::Length(GAP_ROWS),
             Constraint::Length(HINT_ROWS),
             Constraint::Length(GAP_ROWS),
             Constraint::Length(TOGGLE_ROWS),
             Constraint::Length(TOGGLE_ROWS),
-            Constraint::Length(TOGGLE_HINT_ROWS),
-            Constraint::Length(TOGGLE_HINT_ROWS),
+            Constraint::Length(NOTE_ROWS),
             Constraint::Fill(2),
             Constraint::Length(FOOTER_ROWS),
         ])
@@ -233,13 +234,24 @@ impl GameSelect {
         } else {
             toggles::SwitchHits::default()
         };
-        let winnable_hint = offers_winnable.then_some(winnable_hint_area);
         let focused_variant = match self.list.focused_item(&rows, &ctx.settings.favourites) {
             Some(FocusItem::Variant(variant)) => Some(variant),
             Some(FocusItem::Heading(_)) | None => None,
         };
-        let undo_hint = (!self.captures_text() && !ctx.keys_covered).then_some(undo_hint_area);
-        toggles::draw_hints(frame, undo_hint, winnable_hint, focused_variant, ctx);
+        let note = if offers_winnable
+            && ctx.settings.winnable_only
+            && focused_variant
+                .is_some_and(|variant| !solver_covers(variant, ctx.settings.game_options))
+        {
+            t("menu.winnable.no_search_hint").into_owned()
+        } else {
+            String::new()
+        };
+        let muted = ctx.theme.style(Token::TextMuted, Token::Background);
+        frame.render_widget(
+            Paragraph::new(Line::styled(note, muted)).alignment(Alignment::Center),
+            note_area,
+        );
         self.footer =
             self.key_line(&rows, filtering, ctx)
                 .draw(frame, footer_area, Ground::Screen, ctx);

@@ -32,8 +32,58 @@ fn the_hint_line_follows_the_focused_variant_and_names_its_difficulty() {
 #[test]
 fn the_toggle_is_visible_and_starts_on() {
     let mut h = select();
-    assert!(h.text().contains(undo_line(true).as_str()));
-    assert!(h.text().contains("u or a click switches undo"));
+    let text = h.text();
+    assert!(text.contains(undo_line(true).as_str()));
+    assert!(!text.contains("[On]"));
+    assert!(!text.contains("[Off]"));
+}
+
+#[test]
+fn a_free_row_sits_between_the_search_and_the_first_family() {
+    let mut h = select();
+    let lines = h.lines();
+    let search = lines
+        .iter()
+        .position(|line| line.contains(&super::search_tests::closed_search_field()))
+        .expect("the search button");
+    let legend = lines
+        .iter()
+        .position(|line| line.contains("popular") && line.contains("favorite"))
+        .expect("the legend");
+    let family = lines
+        .iter()
+        .position(|line| line.contains("[-] Klondike family"))
+        .expect("the first family");
+    assert_eq!(legend, search + 1);
+    assert!(
+        lines[legend + 1].trim().is_empty(),
+        "{:?}",
+        lines[legend + 1]
+    );
+    assert_eq!(family, legend + 2);
+}
+
+#[test]
+fn the_game_list_shows_at_least_thirteen_games_at_100_by_30() {
+    use crate::game_ui::variant_label_key;
+    use crate::i18n::{Locale, set_locale};
+    set_locale(Locale::EnUs);
+    let storage = MemoryStorage {
+        settings: Some(Settings {
+            low_vision_offered: true,
+            ..Settings::for_caps(&TRUE_COLOR)
+        }),
+        ..MemoryStorage::new()
+    };
+    let mut h = Harness::with(storage, TRUE_COLOR, 100, 30);
+    h.press(KeyCode::Enter);
+    assert_eq!(h.app.screen(), Screen::GameSelect);
+    let text = h.text();
+    let visible = Variant::ALL
+        .into_iter()
+        .filter(|variant| text.contains(&*crate::i18n::t(&variant_label_key(*variant))))
+        .count();
+    assert!(visible >= 13, "only {visible} games at 100x30:\n{text}");
 }
 
 #[test]
@@ -80,13 +130,13 @@ fn click_in_undo_line(h: &mut Harness, needle: &str, offset: u16) {
 #[test]
 fn a_click_on_an_answer_sets_it_and_a_click_on_the_chosen_one_keeps_it() {
     let mut h = select();
-    click_in_undo_line(&mut h, " Off", 2);
+    click_in_undo_line(&mut h, "Off", 1);
     assert!(h.text().contains(undo_line(false).as_str()));
     assert!(!h.app.settings().undo_allowed);
-    click_in_undo_line(&mut h, "[Off]", 1);
+    click_in_undo_line(&mut h, "● Off", 1);
     assert!(h.text().contains(undo_line(false).as_str()));
     assert!(!h.app.settings().undo_allowed);
-    click_in_undo_line(&mut h, " On ", 1);
+    click_in_undo_line(&mut h, "On", 1);
     assert!(h.text().contains(undo_line(true).as_str()));
     assert!(h.app.settings().undo_allowed);
     assert_eq!(h.app.screen(), Screen::GameSelect);

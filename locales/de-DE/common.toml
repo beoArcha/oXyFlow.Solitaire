@@ -10,7 +10,6 @@ quit = "Beenden"
 
 [select]
 title = "Spiel wählen"
-undo_hint = "{key} oder Klick schaltet Rückgängig für das nächste Spiel ein oder aus"
 slow_search = "{variant}  (Suche kann lange dauern)"
 no_search = "{variant}  (keine Suche nach lösbarem Spiel)"
 

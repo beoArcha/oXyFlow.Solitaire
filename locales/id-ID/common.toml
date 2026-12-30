@@ -10,7 +10,6 @@ quit = "Keluar"
 
 [select]
 title = "Pilih permainan"
-undo_hint = "{key} atau klik mengaktifkan atau menonaktifkan urungkan untuk permainan berikutnya"
 slow_search = "{variant}  (pencarian bisa lama)"
 no_search = "{variant}  (tidak ada pencarian pembagian yang bisa dimenangkan)"
 

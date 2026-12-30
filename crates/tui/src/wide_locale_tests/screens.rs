@@ -79,9 +79,9 @@ fn game_select_search_cursor_and_toggles_follow_cells_at_100_by_30() {
         let undo_before = h.app.settings().undo_allowed;
         let on_word = t("settings.value.on").into_owned();
         let off_word = t("settings.value.off").into_owned();
-        let switch_row = format!("[{on_word}]   {off_word} ");
+        let switch_row = format!("● {on_word}    {off_word}");
         let (ox, oy) = find_text_cell_in_rows(&buf, &switch_row, 15..29).expect("Undo toggle row");
-        let off_x = ox + text::columns_of(&format!("[{on_word}]   "));
+        let off_x = ox + text::columns_of(&format!("● {on_word}    "));
         h.click(off_x + text::columns_of(&off_word) - 1, oy);
         assert_ne!(h.app.settings().undo_allowed, undo_before);
     });

@@ -1,6 +1,6 @@
 //! Tab and Shift+Tab on the game selection: the variants list, the undo toggle, then the winnable toggle, wrapping.
 
-use oxysol_core::Variant;
+use oxysol_core::{MonteCarloRules, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use crate::action::Screen;
@@ -33,16 +33,12 @@ fn focused(h: &mut Harness) -> Option<String> {
         if text.starts_with("u: ") || text.starts_with("w: ") {
             return text;
         }
-        match text.strip_prefix('[') {
-            Some(_) => text,
-            None => {
-                let label = text.splitn(3, ' ').nth(2).unwrap_or_default().trim();
-                label
-                    .strip_suffix(['█', '░', '#', ':'])
-                    .map_or(label, str::trim_end)
-                    .to_owned()
-            }
-        }
+        Variant::ALL
+            .into_iter()
+            .map(label_of)
+            .filter(|label| text.contains(label.as_str()))
+            .max_by_key(|label| label.chars().count())
+            .unwrap_or(text)
     })
 }
 
@@ -54,6 +50,14 @@ fn label_of(variant: Variant) -> String {
 fn the_list_has_the_focus_at_first() {
     let mut h = select();
     assert_eq!(focused(&mut h), Some(label_of(Variant::ALL[0])));
+}
+
+#[test]
+fn the_focused_helper_names_monte_carlo_thirteens_in_full() {
+    let mut h = select();
+    let variant = Variant::MonteCarlo(MonteCarloRules::Thirteens);
+    h.focus_game_variant(variant);
+    assert_eq!(focused(&mut h), Some(label_of(variant)));
 }
 
 #[test]
@@ -144,7 +148,7 @@ fn the_toggle_is_drawn_as_a_button_and_marked_only_while_focused() {
     let mut h = select();
     assert!(!h.text().contains("► u: Undo"));
     h.press(KeyCode::Tab);
-    assert!(h.text().contains("► u: Undo  [On]"));
+    assert!(h.text().contains(&format!("► {}", toggle_on())));
     h.press(KeyCode::Tab);
     assert!(!h.text().contains("► u: Undo"));
     assert!(h.text().contains(toggle_on().as_str()));
@@ -185,15 +189,15 @@ fn the_blank_cells_of_a_hidden_key_are_no_part_of_the_switch() {
 
 #[test]
 fn under_the_quit_question_no_hint_of_the_game_list_names_a_key() {
-    let undo = "u or a click switches undo";
-    let fold = "Enter, Space, or Left/Right folds";
+    let fold = crate::i18n::t("menu.heading_hint").into_owned();
     let mut h = select();
     h.press(KeyCode::Up);
-    assert!(h.text().contains(undo) && h.text().contains(fold));
+    let before = h.text();
+    assert!(before.contains(&fold) && before.contains("u: Undo"));
     let open = h.lines();
     h.type_char('q');
     let text = h.text();
-    assert!(!text.contains(undo) && !text.contains(fold), "{text}");
+    assert!(!text.contains(&fold) && !text.contains("u: Undo"), "{text}");
     h.press(KeyCode::Esc);
     assert_eq!(h.lines(), open);
 }

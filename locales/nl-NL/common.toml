@@ -10,7 +10,6 @@ quit = "Afsluiten"
 
 [select]
 title = "Kies een spel"
-undo_hint = "{key} of een klik schakelt ongedaan maken in of uit voor het volgende spel"
 slow_search = "{variant}  (het zoeken kan lang duren)"
 no_search = "{variant}  (niet zoeken naar winbare spellen)"
 

@@ -10,7 +10,6 @@ quit = "Avsluta"
 
 [select]
 title = "Välj ett spel"
-undo_hint = "{key} eller ett klick slår på eller av ångra för nästa spel"
 slow_search = "{variant}  (sökningen kan ta lång tid)"
 no_search = "{variant}  (lösbara givar söks inte)"
 

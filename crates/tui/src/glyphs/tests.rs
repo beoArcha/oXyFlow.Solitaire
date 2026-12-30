@@ -31,7 +31,6 @@ fn ascii_set_is_pure_ascii() {
         &glyphs.title_separator,
         &glyphs.star,
         &glyphs.favourite,
-        &glyphs.not_favourite,
         &glyphs.achievement_unearned,
     ]);
     for text in all {

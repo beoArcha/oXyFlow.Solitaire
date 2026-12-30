@@ -512,6 +512,12 @@ fn is_focused_variant_line(line: &str, label: &str) -> bool {
     let s = line[at..].trim_end();
     let s = s.strip_suffix(['█', '░', '#', ':']).unwrap_or(s).trim_end();
     let r = s.trim_start_matches(['►', '>', ' ']);
-    let name = r.splitn(3, ' ').nth(2).map(str::trim);
-    !r.starts_with('[') && name.is_some_and(|n| n == label || n.starts_with(&format!("{label}  ")))
+    if r.starts_with('[') {
+        return false;
+    }
+    r.match_indices(label).any(|(at, _)| {
+        let before = at == 0 || r[..at].ends_with(' ');
+        let after = &r[at + label.len()..];
+        before && (after.is_empty() || after.starts_with("  "))
+    })
 }

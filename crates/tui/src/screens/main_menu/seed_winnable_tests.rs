@@ -9,8 +9,6 @@ use crate::test_support::{Harness, PLAIN};
 
 fn offers_toggle(text: &str) -> bool {
     text.contains(&t("settings.row.winnable_only").into_owned())
-        || text.contains(&t("menu.winnable.off_hint").into_owned())
-        || text.contains(&t("menu.winnable.on_hint").into_owned())
 }
 
 fn winnable_on(winnable_only: bool) -> MemoryStorage {
@@ -53,10 +51,6 @@ fn the_normal_new_game_list_keeps_the_winnable_toggle() {
     let text = h.text();
     assert!(
         text.contains(&t("settings.row.winnable_only").into_owned()),
-        "{text}"
-    );
-    assert!(
-        text.contains(&t("menu.winnable.off_hint").into_owned()),
         "{text}"
     );
 }

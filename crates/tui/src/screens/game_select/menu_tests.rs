@@ -175,12 +175,18 @@ fn a_favourite_is_still_there_after_a_restart() {
 }
 
 #[test]
-fn a_favourite_is_marked_without_colour() {
+fn a_favourite_is_marked_without_colour_and_the_other_games_carry_no_favourite_mark() {
     let mut h = select_with(vec![Variant::ALL[0]], PLAIN);
     let glyphs = Glyphs::new(GlyphMode::Ascii);
-    let text = h.text();
+    let lines = h.lines();
+    let text = lines.join("\n");
     assert!(text.contains(&format!("{} ", glyphs.favourite)));
-    assert!(text.contains(&format!("{} ", glyphs.not_favourite)));
+    let other = label_of(Variant::ALL[1]);
+    let line = lines
+        .iter()
+        .find(|line| line.contains(&other))
+        .expect("the game row is drawn");
+    assert!(!line.contains(glyphs.favourite), "{line}");
 }
 
 #[test]

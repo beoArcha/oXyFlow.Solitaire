@@ -10,7 +10,6 @@ quit = "Quitter"
 
 [select]
 title = "Choisir une partie"
-undo_hint = "{key} ou un clic active/désactive l'annulation pour la prochaine partie"
 slow_search = "{variant}  (la recherche peut durer longtemps)"
 no_search = "{variant}  (pas de recherche de donnes gagnables)"
 
