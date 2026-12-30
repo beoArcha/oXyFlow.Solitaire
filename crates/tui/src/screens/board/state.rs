@@ -20,11 +20,11 @@ use crate::caps::ColorDepth;
 use crate::clock::{GameClock, Instant};
 use crate::game_ui::family_ui;
 use crate::layout::{self, BoardGeometry};
-use crate::screens::ViewCtx;
 use crate::settings::{Aids, CardSizeSetting, InterfaceSize, Settings};
 use crate::solver::{DealCheck, Win};
 use crate::storage::GameId;
 use crate::theme::Theme;
+use crate::view::ViewCtx;
 use crate::widgets::moves::PanelMap;
 
 /// Fallback terminal size assumed before the first draw or resize event.

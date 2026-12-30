@@ -67,7 +67,7 @@ fn panel_words(h: &mut Harness) -> String {
 /// A game whose deal is hard and whose rest is easy, both asked about after one move.
 pub(super) fn answered(size: (u16, u16)) -> Harness {
     let mut h = game(Proof::Unknown, Proof::Unknown, size);
-    h.app.apply(crate::screens::Effect::Start {
+    h.app.apply(crate::effect::Effect::Start {
         variant: Variant::Klondike(DrawCount::One),
         seed: Some(SEED),
         undo_allowed: true,
@@ -110,7 +110,7 @@ fn before_the_first_move_the_length_is_that_of_the_deal() {
     let mut h = game(Proof::Unknown, Proof::Unknown, STANDARD);
     h.solver.borrow_mut().verdicts.insert(SEED, Proof::Winnable);
     rate(&h, Some(Difficulty::VeryHard), None);
-    h.app.apply(crate::screens::Effect::Start {
+    h.app.apply(crate::effect::Effect::Start {
         variant: Variant::Klondike(DrawCount::One),
         seed: Some(SEED),
         undo_allowed: true,
@@ -170,7 +170,7 @@ fn a_move_forgets_the_level_of_the_position_and_keeps_that_of_the_deal() {
 /// A game after one move with the question about the deal and the one about the position still open.
 fn both_open(size: (u16, u16)) -> Harness {
     let mut h = game(Proof::Unknown, Proof::Unknown, size);
-    h.app.apply(crate::screens::Effect::Start {
+    h.app.apply(crate::effect::Effect::Start {
         variant: Variant::Klondike(DrawCount::One),
         seed: Some(SEED),
         undo_allowed: true,
@@ -301,7 +301,7 @@ fn every_level_fits_the_smallest_screen_in_every_language() {
         for level in LEVELS {
             let mut h = crowded(locale, Proof::Winnable, Proof::Winnable);
             rate(&h, level, level);
-            h.app.apply(crate::screens::Effect::Start {
+            h.app.apply(crate::effect::Effect::Start {
                 variant: Variant::Klondike(DrawCount::One),
                 seed: Some(SEED),
                 undo_allowed: false,

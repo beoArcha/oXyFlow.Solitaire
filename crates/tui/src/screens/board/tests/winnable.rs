@@ -6,9 +6,9 @@ use ratatui::crossterm::event::KeyCode;
 
 use super::footer::board_game;
 use crate::action::{BoardCommand, BoardInput};
+use crate::effect::Effect;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::Input;
-use crate::screens::Effect;
 use crate::solver::{Answer, DealCheck, Lane, Proof};
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
 

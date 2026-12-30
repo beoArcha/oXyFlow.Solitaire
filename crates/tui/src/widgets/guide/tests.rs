@@ -13,10 +13,10 @@ use crate::audio::AudioStatus;
 use crate::glyphs::{Glyphs, is_wgl4};
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::primary_key;
-use crate::screens::ViewCtx;
 use crate::settings::{GlyphMode, Settings, WasteKey};
 use crate::test_support::{TRUE_COLOR, contains_wrapped};
 use crate::theme::{Theme, ThemeId};
+use crate::view::ViewCtx;
 
 const MODES: [GlyphMode; 2] = [GlyphMode::Unicode, GlyphMode::Ascii];
 const KEYS_WIDTH: usize = 60;

@@ -6,12 +6,13 @@ use super::season_art::PICTURE_GAP;
 use super::{MainMenu, MenuFocus, Stage};
 use crate::action::MenuCommand;
 use crate::card_style::SeasonPictures;
+use crate::effect::Effect;
 use crate::glyphs::GlyphMode;
 use crate::i18n::{t, tf};
 use crate::screens::settings::{changes_text, last_day_text};
-use crate::screens::{Effect, ViewCtx};
 use crate::settings::seasons::{SeasonDue, SeasonMoment};
 use crate::settings::{Settings, TerminalKind};
+use crate::view::ViewCtx;
 use crate::widgets::controls::button::Button;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

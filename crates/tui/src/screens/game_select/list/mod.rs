@@ -12,7 +12,7 @@ use ratatui::layout::Rect;
 use super::rows::{FocusItem, Heading, Row, resolve_position};
 use crate::action::Nav;
 use crate::mouse::{contains, left_press, wheel_action};
-use crate::screens::ViewCtx;
+use crate::view::ViewCtx;
 use crate::widgets::menu_list::Highlight;
 use crate::widgets::scrollbar;
 

@@ -11,11 +11,11 @@ use super::season_rows::button_text;
 use super::season_text::days_text;
 use super::values::ARROWS_FRAMING;
 use crate::i18n::t;
-use crate::screens::ViewCtx;
 use crate::settings::Settings;
 use crate::settings::seasons::{Season, SeasonStart};
 use crate::text::{columns_of, width as text_width};
 use crate::theme::Token;
+use crate::view::ViewCtx;
 
 /// Free columns between the days, the button and the choice.
 const GAP: usize = 2;

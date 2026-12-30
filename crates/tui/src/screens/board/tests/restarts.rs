@@ -4,9 +4,9 @@
 use oxysol_core::{DrawCount, PyramidRules, Variant};
 
 use super::{board, start, start_no_undo};
+use crate::effect::Effect;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::Input;
-use crate::screens::Effect;
 use crate::settings::Settings;
 use crate::solver::Proof;
 use crate::storage::memory::MemoryStorage;

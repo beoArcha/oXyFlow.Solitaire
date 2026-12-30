@@ -24,11 +24,11 @@ use crate::audio::{AudioStatus, MusicGenre, StyleInfo};
 use crate::caps::{ColorDepth, TerminalCaps};
 use crate::glyphs::Glyphs;
 use crate::i18n::{Locale, set_locale, t};
-use crate::screens::ViewCtx;
 use crate::screens::settings::SettingsScreen;
 use crate::settings::{AuraStyle, Settings};
 use crate::test_support::{PLAIN, TRUE_COLOR, sound_styles};
 use crate::theme::{Theme, ThemeId};
+use crate::view::ViewCtx;
 use crate::widgets::slider::TRACK_WIDTH;
 use crate::widgets::sound_row::SoundRow;
 

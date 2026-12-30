@@ -13,9 +13,9 @@ use ratatui::widgets::{Block, Clear, Paragraph};
 use super::BUTTON_GAP;
 use crate::action::Nav;
 use crate::mouse::{contains, left_press};
-use crate::screens::ViewCtx;
 use crate::text::{columns_of as width_of, wrap};
 use crate::theme::Token;
+use crate::view::ViewCtx;
 use crate::widgets::controls::Ground;
 use crate::widgets::controls::button::{Button, Focus, place};
 

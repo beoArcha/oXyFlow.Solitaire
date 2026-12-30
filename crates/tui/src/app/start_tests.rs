@@ -10,10 +10,10 @@ use ratatui::crossterm::event::KeyCode;
 use ratatui::layout::Rect;
 
 use super::*;
+use crate::effect::Effect;
 use crate::events::{AppEvent, Observer, Outbox};
 use crate::i18n::{self, Locale};
 use crate::input::Input;
-use crate::screens::Effect;
 use crate::settings::Settings;
 use crate::storage::memory::{HistoryRow, MemoryStorage};
 use crate::storage::{GameId, Outcome, SavedGame};

@@ -6,8 +6,8 @@ use super::guidance_parts::SEPARATOR_KEY;
 use super::header::Answers;
 use crate::clock::Instant;
 use crate::i18n::t;
-use crate::screens::ViewCtx;
 use crate::theme::Token;
+use crate::view::ViewCtx;
 use crate::widgets::overlay::{GuideContent, QuickBoardView, WinSummary, WinnableAnswers};
 
 impl BoardScreen {

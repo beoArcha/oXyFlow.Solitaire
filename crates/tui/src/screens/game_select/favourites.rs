@@ -1,7 +1,8 @@
 use super::rows::{self, FocusItem, Heading, items};
-use super::{Effect, Focus, GameSelect};
-use crate::screens::ViewCtx;
+use super::{Focus, GameSelect};
+use crate::effect::Effect;
 use crate::settings::Settings;
+use crate::view::ViewCtx;
 use oxysol_core::Variant;
 
 impl GameSelect {

@@ -5,8 +5,8 @@
 use super::options::Field;
 use super::values::is_unavailable;
 use crate::console::FontFacts;
-use crate::screens::ViewCtx;
 use crate::settings::{AidBlocker, AuraStyle, HintMode, Settings};
+use crate::view::ViewCtx;
 
 /// The switch row whose setting blocks `field`, regardless of device availability.
 const fn dependent_switch(

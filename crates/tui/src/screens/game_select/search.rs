@@ -10,9 +10,9 @@ use ratatui::widgets::Paragraph;
 
 use crate::action::GameSelectCommand;
 use crate::i18n::{t, tf};
-use crate::screens::ViewCtx;
 use crate::text::columns_of;
 use crate::theme::Token;
+use crate::view::ViewCtx;
 use crate::widgets::controls::Ground;
 use crate::widgets::controls::button::{self, Button, centred_in};
 use crate::widgets::controls::keys::labelled;

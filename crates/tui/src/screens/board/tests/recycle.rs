@@ -15,7 +15,7 @@ const SEED: u64 = 5;
 
 fn start_ascii(variant: Variant, seed: u64) -> Harness {
     let mut h = Harness::with(MemoryStorage::default(), PLAIN, 120, 40);
-    h.app.apply(crate::screens::Effect::Start {
+    h.app.apply(crate::effect::Effect::Start {
         variant,
         seed: Some(seed),
         undo_allowed: true,

@@ -2,9 +2,9 @@ use oxysol_core::{DrawCount, PileRef, PyramidRules, SuitCount, Variant, YukonRul
 use ratatui::layout::Rect;
 
 use crate::caps::TerminalCaps;
+use crate::effect::Effect;
 use crate::i18n::{Locale, set_locale, t};
 use crate::layout::BoardGeometry;
-use crate::screens::Effect;
 use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR};

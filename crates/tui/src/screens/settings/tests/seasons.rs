@@ -213,7 +213,7 @@ fn a_setting_held_by_a_season_says_so_until_the_player_changes_it() {
         focus_in_tab(&mut h, tab, field);
         assert!(!h.text().contains(&note), "{field:?}");
     }
-    h.app.apply(crate::screens::Effect::Apply(
+    h.app.apply(crate::effect::Effect::Apply(
         h.app.settings().with_season(WINTER, true),
     ));
     for (tab, field) in rows {

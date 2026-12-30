@@ -10,8 +10,8 @@ use ratatui::style::Modifier;
 
 use crate::action::Screen;
 use crate::clock::{Date, Zone};
+use crate::effect::Effect;
 use crate::i18n::{Locale, set_locale, t, tf};
-use crate::screens::Effect;
 use crate::screens::settings::{changes_text, last_day_text};
 use crate::settings::Settings;
 use crate::settings::seasons::SEASONS;

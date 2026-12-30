@@ -6,7 +6,7 @@ use oxysol_core::notation::{NotationError, read_move};
 use thiserror::Error;
 
 use super::BoardScreen;
-use crate::screens::Effect;
+use crate::effect::Effect;
 use crate::storage::counters::MoveSource;
 
 /// Why a move code was not played. Every variant leaves the game, its history and its counters as

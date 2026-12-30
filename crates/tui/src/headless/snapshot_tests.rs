@@ -10,15 +10,15 @@ use crate::app::{App, Deps, DisplayDeps, Zone};
 use crate::audio::{AudioStatus, NullAudio};
 use crate::clipboard::NullClipboard;
 use crate::dialog::DialogRequest;
+use crate::effect::Effect;
 use crate::export::NullExporter;
 use crate::glyphs::Glyphs;
-use crate::screens::Effect;
-use crate::screens::ViewCtx;
 use crate::settings::{DockSide, Settings};
 use crate::solver::NullSolver;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{TEST_VERSION, TRUE_COLOR, sound_styles};
 use crate::theme::{Theme, UserTheme};
+use crate::view::ViewCtx;
 use crate::widgets::overlay::{
     self, BoardView, GraphicsCheck, GuideWindow, HelpWindow, HowToPlay, MovesWindow, QuickOptions,
     SearchProgress, TextDialog, WinSummary,

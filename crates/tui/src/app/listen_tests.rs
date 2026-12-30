@@ -18,9 +18,9 @@ use crate::audio::{
     SoundSample,
 };
 use crate::celebration::CelebrationId;
+use crate::effect::Effect;
 use crate::i18n::{Locale, set_locale, t};
 use crate::input::Input;
-use crate::screens::Effect;
 use crate::screens::settings::options::{Field, SoundField};
 use crate::screens::settings::tabs::{Tab, tab_keys};
 use crate::settings::{CelebrationChoice, Settings};

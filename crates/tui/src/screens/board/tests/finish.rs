@@ -7,7 +7,7 @@ use ratatui::crossterm::event::KeyCode;
 
 use super::{board, moves_made, status};
 use crate::Modal;
-use crate::screens::Effect;
+use crate::effect::Effect;
 use crate::screens::board::status as board_status;
 use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;

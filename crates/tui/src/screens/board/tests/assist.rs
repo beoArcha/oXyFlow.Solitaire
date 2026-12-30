@@ -7,7 +7,7 @@ use oxysol_core::{DrawCount, PileRef, Variant};
 
 use super::finish::{KLONDIKE_SEED, at_forced_win};
 use super::{board, moves_made, put_cursor, session, start, start_no_undo};
-use crate::screens::Effect;
+use crate::effect::Effect;
 use crate::storage::AssistCounters;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};

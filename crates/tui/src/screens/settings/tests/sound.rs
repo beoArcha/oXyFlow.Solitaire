@@ -14,10 +14,10 @@ use super::{focus_in_tab, goto_settings, line_of};
 use crate::app::FontFacts;
 use crate::audio::{AudioChannel, AudioStatus, MusicGenre, SILENT};
 use crate::caps::ColorDepth;
+use crate::effect::Effect;
 use crate::glyphs::Glyphs;
 use crate::i18n::t;
 use crate::input::Input;
-use crate::screens::{Effect, ViewCtx};
 use crate::settings::{GlyphMode, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR, music_off};
@@ -25,6 +25,7 @@ use crate::theme::Theme;
 use crate::theme::ThemeId;
 use crate::theme::Token;
 use crate::theme::contrast::contrast_ratio;
+use crate::view::ViewCtx;
 
 const SOUND_ROWS: [SoundSlider; 5] = SoundSlider::ALL;
 

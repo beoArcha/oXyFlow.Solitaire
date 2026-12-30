@@ -11,14 +11,15 @@
 
 use ratatui::layout::Rect;
 
-use super::{Effect, ViewCtx};
 use crate::action::Action;
+use crate::effect::Effect;
 use crate::game_ui::variant_label_key;
 use crate::i18n::{t, tf};
 use crate::settings::GameGroup;
 #[cfg(test)]
 use crate::settings::{VALUE_OFF_KEY, VALUE_ON_KEY};
 use crate::solver::{slow_to_prove, solver_covers};
+use crate::view::ViewCtx;
 use crate::widgets::footer::FooterMap;
 use crate::widgets::menu_list::Highlight;
 use oxysol_core::{Catalog, GameFamily, GameOptions, Variant};

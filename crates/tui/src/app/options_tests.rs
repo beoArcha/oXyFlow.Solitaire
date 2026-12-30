@@ -5,7 +5,7 @@ use oxysol_core::{DrawCount, GameOptions, Session, StockPasses, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use super::*;
-use crate::screens::Effect;
+use crate::effect::Effect;
 use crate::settings::Settings;
 use crate::solver::DealCheck;
 use crate::storage::memory::{HistoryRow, MemoryStorage};

@@ -3,8 +3,8 @@
 
 use ratatui::layout::Rect;
 
-use crate::screens::ViewCtx;
 use crate::text::columns_of;
+use crate::view::ViewCtx;
 
 /// The arrows of the focused row: the row's index and the cell of each arrow.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

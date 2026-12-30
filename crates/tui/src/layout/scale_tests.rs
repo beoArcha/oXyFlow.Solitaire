@@ -10,9 +10,9 @@ use super::{
     compute_for_scale,
 };
 use crate::action::Screen;
+use crate::effect::Effect;
 use crate::game_ui::family_ui;
 use crate::i18n::{Locale, set_locale, t};
-use crate::screens::Effect;
 use crate::settings::{DockSide, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR, both_panels, close_label};

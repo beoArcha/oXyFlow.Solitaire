@@ -14,11 +14,11 @@ use crate::caps::ColorDepth;
 use crate::glyphs::Glyphs;
 use crate::i18n::{self, Locale, t};
 use crate::input::primary_key;
-use crate::screens::ViewCtx;
 use crate::settings::{DockSide, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
 use crate::theme::{Theme, ThemeId, Token};
+use crate::view::ViewCtx;
 use crate::widgets::overlay::how_to_play::content::Kind;
 use crate::widgets::overlay::{HelpWindow, help};
 

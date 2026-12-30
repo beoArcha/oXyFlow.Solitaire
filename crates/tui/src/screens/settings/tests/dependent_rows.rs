@@ -202,7 +202,7 @@ fn active_blocked_and_unavailable_are_distinct_without_color_and_aligned() {
     let mut popular_screen = crate::screens::settings::SettingsScreen::new();
     let settings = Settings::default();
     let glyphs = crate::glyphs::Glyphs::new(settings.glyph_mode);
-    let popular_ctx = crate::screens::ViewCtx {
+    let popular_ctx = crate::view::ViewCtx {
         theme: &theme,
         glyphs: &glyphs,
         settings: &settings,

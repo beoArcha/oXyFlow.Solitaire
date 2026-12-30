@@ -3,9 +3,9 @@ use ratatui::crossterm::event::KeyCode;
 use super::super::options::Field;
 use super::super::tabs::Tab;
 use super::{bare, focus_in_tab, line_of, open_settings, switch_to_tab};
+use crate::effect::Effect;
 use crate::export::{ExportFormat, ExportView};
 use crate::i18n::{Locale, set_locale, t};
-use crate::screens::Effect;
 use crate::settings::Settings;
 
 fn normalized(text: &str) -> String {

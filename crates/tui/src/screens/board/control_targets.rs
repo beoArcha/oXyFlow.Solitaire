@@ -2,7 +2,7 @@
 
 use super::BoardScreen;
 use crate::click_targets::{Regions, key_name};
-use crate::screens::ViewCtx;
+use crate::view::ViewCtx;
 use crate::widgets::footer::FooterMap;
 
 impl BoardScreen {

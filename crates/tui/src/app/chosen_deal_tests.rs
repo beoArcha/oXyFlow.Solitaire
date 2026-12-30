@@ -2,8 +2,8 @@ use oxysol_core::{DrawCount, Session, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use super::*;
+use crate::effect::Effect;
 use crate::input::Input;
-use crate::screens::Effect;
 use crate::settings::Settings;
 use crate::solver::{DealCheck, Proof};
 use crate::storage::memory::{HistoryRow, MemoryStorage};

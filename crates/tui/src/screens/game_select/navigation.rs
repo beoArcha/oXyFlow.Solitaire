@@ -1,8 +1,9 @@
 use super::list::ListView;
 use super::rows::{FocusItem, Heading, Row};
-use super::{Effect, Focus, GameSelect};
+use super::{Focus, GameSelect};
 use crate::action::Nav;
-use crate::screens::ViewCtx;
+use crate::effect::Effect;
+use crate::view::ViewCtx;
 use oxysol_core::Variant;
 
 impl GameSelect {

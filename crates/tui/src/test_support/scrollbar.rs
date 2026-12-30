@@ -5,8 +5,8 @@ use ratatui::crossterm::event::{KeyModifiers, MouseEvent, MouseEventKind};
 
 use crate::action::Screen;
 use crate::caps::TerminalCaps;
+use crate::effect::Effect;
 use crate::input::Input;
-use crate::screens::Effect;
 use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
 

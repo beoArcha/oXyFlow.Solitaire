@@ -13,16 +13,17 @@ use crate::action::GameSelectCommand;
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::mouse::contains;
-use crate::screens::ViewCtx;
 use crate::settings::{Settings, VALUE_OFF_KEY, VALUE_ON_KEY};
 use crate::solver::solver_covers;
 use crate::text::columns_of as width_of;
 use crate::theme::Token;
+use crate::view::ViewCtx;
 use crate::widgets::controls::keys::keyed;
 use crate::widgets::focus::marker;
 use crate::widgets::menu_list::Highlight;
 
-use super::{Effect, Focus, GameSelect};
+use super::{Focus, GameSelect};
+use crate::effect::Effect;
 
 /// The click cells of one switch: the label (which flips the value), the On answer and the
 /// Off answer.

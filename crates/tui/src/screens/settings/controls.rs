@@ -14,7 +14,8 @@ use super::view::is_unavailable_field;
 use crate::action::{Action, Nav, Screen, SettingsCommand, SettingsInput};
 use crate::audio::ChannelSettings;
 use crate::dialog::DialogRequest;
-use crate::screens::{Effect, ViewCtx};
+use crate::effect::Effect;
+use crate::view::ViewCtx;
 use crate::widgets::sound_row::{self, KeyOutcome};
 
 impl SettingsScreen {

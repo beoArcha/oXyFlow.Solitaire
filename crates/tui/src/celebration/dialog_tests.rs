@@ -14,10 +14,10 @@ use crate::audio::AudioStatus;
 use crate::glyphs::Glyphs;
 use crate::i18n::{self, Locale, t};
 use crate::layout::InterfaceSize;
-use crate::screens::ViewCtx;
 use crate::settings::{GlyphMode, Settings};
 use crate::test_support::TRUE_COLOR;
 use crate::theme::{Theme, Token};
+use crate::view::ViewCtx;
 use crate::widgets::overlay::{self, BoardView, PersonalBest, WinDialog, WinState, WinSummary};
 
 const AREA: Rect = Rect::new(0, 0, 100, 30);

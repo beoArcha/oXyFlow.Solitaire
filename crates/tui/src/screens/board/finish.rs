@@ -13,7 +13,7 @@ use super::status;
 use crate::action::{BoardCommand, BoardInput};
 use crate::audio::SoundCue;
 use crate::clock::Instant;
-use crate::screens::Effect;
+use crate::effect::Effect;
 use crate::storage::counters::MoveSource;
 
 /// The time between two finishing moves: slow enough to follow, fast enough not to drag.

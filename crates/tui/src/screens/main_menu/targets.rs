@@ -2,7 +2,7 @@
 
 use super::{MainMenu, Stage, entries};
 use crate::click_targets::Regions;
-use crate::screens::ViewCtx;
+use crate::view::ViewCtx;
 use crate::widgets::footer::FooterMap;
 
 impl MainMenu {

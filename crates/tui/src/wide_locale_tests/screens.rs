@@ -17,16 +17,17 @@ use crate::action::{Nav, Screen};
 use crate::app::FontFacts;
 use crate::audio::AudioStatus;
 use crate::celebration;
+use crate::effect::Effect;
 use crate::glyphs::Glyphs;
 use crate::i18n::t;
 use crate::screens::main_menu::MenuItem;
 use crate::screens::settings::Tab;
-use crate::screens::{Effect, ViewCtx};
 use crate::settings::{GlyphMode, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
 use crate::text;
 use crate::theme::Theme;
+use crate::view::ViewCtx;
 use crate::widgets::controls::keys::keyed;
 use crate::widgets::overlay::{self, BoardView, WinState, WinSummary};
 

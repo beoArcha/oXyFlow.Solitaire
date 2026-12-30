@@ -10,11 +10,11 @@ use ratatui::layout::Rect;
 use super::*;
 use crate::audio::AudioStatus;
 use crate::glyphs::Glyphs;
-use crate::screens::ViewCtx;
 use crate::settings::{GlyphMode, Settings};
 use crate::test_support::TRUE_COLOR;
 use crate::test_support::{compute, compute_with};
 use crate::theme::{Theme, ThemeId};
+use crate::view::ViewCtx;
 use crate::widgets::card::label;
 use crate::widgets::pile::{self, Marks};
 

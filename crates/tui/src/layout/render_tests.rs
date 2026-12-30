@@ -9,12 +9,12 @@ use super::*;
 use crate::audio::AudioStatus;
 use crate::caps::TerminalCaps;
 use crate::glyphs::Glyphs;
-use crate::screens::ViewCtx;
 use crate::settings::{GlyphMode, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::compute;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR, compute_on_screen};
 use crate::theme::{Theme, ThemeId};
+use crate::view::ViewCtx;
 use crate::widgets::card::{self, Face, Hint, Mark, label};
 use crate::widgets::pile::{self, CardPos, Marks};
 

@@ -10,8 +10,8 @@ use crate::action::{BoardCommand, BoardInput, Screen, SearchCommand};
 use crate::audio::AudioStatus;
 use crate::click_targets::Regions;
 use crate::click_targets::{Target, TargetKind};
+use crate::effect::Effect;
 use crate::layout::InterfaceSize;
-use crate::screens::Effect;
 use crate::settings::Settings;
 
 const AREA: Rect = Rect::new(0, 0, 100, 30);

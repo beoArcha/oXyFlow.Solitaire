@@ -8,10 +8,10 @@ use super::footer::{each_locale, sized};
 use crate::Modal;
 use crate::action::{Action, BoardCommand, BoardInput, Nav};
 use crate::board_entries::{BOARD_ENTRIES, Listed};
+use crate::effect::Effect;
 use crate::i18n::{Locale, t, tf};
 use crate::input::{Input, primary_key, primary_key_event};
 use crate::layout::InterfaceSize;
-use crate::screens::Effect;
 use crate::test_support::Harness;
 
 const SMALLEST: (u16, u16) = (100, 30);

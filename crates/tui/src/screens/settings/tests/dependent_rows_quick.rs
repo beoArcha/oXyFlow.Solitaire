@@ -17,13 +17,14 @@ use crate::action::{Action, Nav, Screen};
 use crate::app::FontFacts;
 use crate::audio::{AudioStatus, MusicGenre, SoundCue};
 use crate::caps::ColorDepth;
+use crate::effect::Effect;
 use crate::glyphs::Glyphs;
 use crate::i18n::{Locale, set_locale, t};
 use crate::layout::InterfaceSize;
-use crate::screens::{Effect, ViewCtx};
 use crate::settings::{Aid, Settings};
 use crate::test_support::{Harness, TRUE_COLOR, music_off};
 use crate::theme::{Theme, ThemeId};
+use crate::view::ViewCtx;
 use crate::widgets::overlay::{self, BoardView, QuickOptions};
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);

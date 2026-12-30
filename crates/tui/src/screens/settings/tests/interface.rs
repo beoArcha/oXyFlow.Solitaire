@@ -21,9 +21,9 @@ fn look_fields() -> Vec<Field> {
 use oxysol_core::{DrawCount, PyramidRules, Variant};
 
 use crate::action::Screen;
+use crate::effect::Effect;
 use crate::i18n::{Locale, set_locale, t};
 use crate::layout::InterfaceSize;
-use crate::screens::Effect;
 use crate::settings::{AuraColour, AuraSize, AuraStyle, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};

@@ -6,12 +6,14 @@ use ratatui::style::{Modifier, Style};
 use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
+use super::SettingsScreen;
 use super::options::Field;
 use super::tabs::Tab;
-use super::{Effect, SettingsScreen, ViewCtx};
 use crate::audio::{AudioStatus, SoundSample};
+use crate::effect::Effect;
 use crate::settings::{Settings, SoundField};
 use crate::theme::Token;
+use crate::view::ViewCtx;
 
 /// Localization key of the reason for a sound whose level is 0%.
 pub(crate) const LEVEL_ZERO_KEY: &str = "settings.audio.level_zero";

@@ -18,16 +18,17 @@ use crate::action::{Nav, SettingsInput};
 use crate::app::FontFacts;
 use crate::audio::AudioStatus;
 use crate::caps::TerminalCaps;
+use crate::effect::Effect;
 use crate::game_ui::{rules_name_key, variant_label_key};
 use crate::glyphs::Glyphs;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::screens::settings::SettingsScreen;
-use crate::screens::{Effect, ViewCtx};
 use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR, sound_styles};
 use crate::theme::Theme;
 use crate::view::SavedSummary;
+use crate::view::ViewCtx;
 
 fn make_screen_on_rules(
     settings: &Settings,

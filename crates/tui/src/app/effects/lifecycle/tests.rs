@@ -3,7 +3,7 @@
 use oxysol_core::{FreeCellRules, Move, Session, Variant};
 use tracing::Level;
 
-use crate::screens::Effect;
+use crate::effect::Effect;
 use crate::storage::memory::{HistoryRow, MemoryStorage};
 use crate::storage::{GameId, SavedGame};
 use crate::test_support::{Harness, TRUE_COLOR, capture_logs};

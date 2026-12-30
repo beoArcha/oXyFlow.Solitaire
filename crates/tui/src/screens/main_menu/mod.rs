@@ -34,13 +34,14 @@ use self::seed_screen::SeedScreen;
 use super::game_select::GameSelect;
 #[cfg(feature = "dev")]
 use super::game_select::Purpose;
-use super::{Effect, ViewCtx};
 use crate::action::{Action, MainMenuInput, Nav, Screen};
 use crate::clock::Zone;
+use crate::effect::Effect;
 use crate::i18n::Locale;
 use crate::settings::seasons::SeasonDue;
 use crate::settings::{GameGroup, Settings};
 use crate::storage::{GameRecord, StorageError};
+use crate::view::ViewCtx;
 use crate::widgets::footer::FooterMap;
 use crate::widgets::language_picker::LanguagePicker;
 use crate::widgets::menu_list::{Highlight, MenuList};

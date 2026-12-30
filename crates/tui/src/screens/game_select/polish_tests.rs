@@ -2,8 +2,8 @@
 //! The expected text is read from the locale; only the en-US spelling check names English words.
 
 use crate::action::{GameSelectCommand, Nav, Screen};
+use crate::effect::Effect;
 use crate::i18n::{Locale, set_locale, t, tf};
-use crate::screens::Effect;
 use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};

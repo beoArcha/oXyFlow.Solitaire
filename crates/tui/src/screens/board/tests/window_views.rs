@@ -9,11 +9,11 @@ use crate::action::{BoardCommand, BoardInput};
 use crate::audio::AudioStatus;
 use crate::glyphs::Glyphs;
 use crate::i18n::Locale;
-use crate::screens::ViewCtx;
 use crate::settings::GlyphMode;
 use crate::solver::Proof;
 use crate::test_support::{Harness, TRUE_COLOR};
 use crate::theme::{Theme, ThemeId};
+use crate::view::ViewCtx;
 use crate::widgets::overlay::{QuickBoardView, WinSummary, WinnableAnswers};
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);

@@ -11,10 +11,10 @@ use ratatui::style::Modifier;
 use super::{Marks, draw};
 use crate::audio::AudioStatus;
 use crate::glyphs::Glyphs;
-use crate::screens::ViewCtx;
 use crate::settings::{GlyphMode, Settings};
 use crate::test_support::TRUE_COLOR;
 use crate::theme::{Theme, ThemeId};
+use crate::view::ViewCtx;
 
 const AREA: Rect = Rect::new(0, 0, 120, 40);
 const SEED: u64 = 7;

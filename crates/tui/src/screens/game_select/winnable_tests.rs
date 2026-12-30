@@ -354,7 +354,7 @@ fn every_scorpion_variant_searches_for_a_winnable_deal_and_checks_chosen_and_res
         assert!(h.text().contains("This deal: √ winnable"), "{rules:?}");
 
         let before_start = h.solver.borrow().submitted.len();
-        h.app.apply(crate::screens::Effect::Start {
+        h.app.apply(crate::effect::Effect::Start {
             variant,
             seed: Some(42),
             undo_allowed: true,
@@ -376,7 +376,7 @@ fn every_scorpion_variant_searches_for_a_winnable_deal_and_checks_chosen_and_res
             ..MemoryStorage::default()
         };
         let mut h2 = Harness::with(saved_storage, TRUE_COLOR, 120, 40);
-        h2.app.apply(crate::screens::Effect::Resume);
+        h2.app.apply(crate::effect::Effect::Resume);
         assert_eq!(h2.app.screen(), Screen::Board, "{rules:?}");
         assert!(!h2.solver.borrow().submitted.is_empty(), "{rules:?}");
     }

@@ -3,7 +3,7 @@
 
 use crate::action::Screen;
 use crate::dialog::{DialogRequest, QUIT_PROMPT};
-use crate::screens::Effect;
+use crate::effect::Effect;
 use crate::screens::listed_enum;
 #[cfg(any(test, feature = "dev"))]
 use ratatui::crossterm::event::KeyCode;

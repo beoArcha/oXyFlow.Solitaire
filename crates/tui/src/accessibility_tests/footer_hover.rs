@@ -7,9 +7,9 @@ use ratatui::style::Modifier;
 
 use super::footer::{each_locale, sized};
 use crate::action::BoardCommand;
+use crate::effect::Effect;
 use crate::i18n::{Locale, tf};
 use crate::input::{Input, primary_key};
-use crate::screens::Effect;
 use crate::test_support::Harness;
 
 fn board(locale: Locale) -> Harness {

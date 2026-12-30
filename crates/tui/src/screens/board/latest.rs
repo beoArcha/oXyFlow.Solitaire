@@ -10,9 +10,9 @@ use ratatui::layout::Rect;
 
 use super::header::RIGHT_EDGE_MARGIN;
 use crate::i18n::t;
-use crate::screens::ViewCtx;
 use crate::text::columns_of;
 use crate::theme::Token;
+use crate::view::ViewCtx;
 use crate::widgets::guide;
 
 fn corner_ready(ctx: &ViewCtx<'_>) -> bool {

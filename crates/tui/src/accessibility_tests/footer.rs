@@ -7,9 +7,9 @@ use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseEvent, MouseEventKin
 use ratatui::style::Modifier;
 
 use crate::action::{Action, BoardCommand, GameSelectCommand, Nav, Screen, StatsCommand};
+use crate::effect::Effect;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::{Input, primary_key, primary_key_event};
-use crate::screens::Effect;
 use crate::settings::Settings;
 use crate::storage::Outcome;
 use crate::storage::memory::{HistoryRow, MemoryStorage};

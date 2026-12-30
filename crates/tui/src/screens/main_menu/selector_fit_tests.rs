@@ -5,9 +5,9 @@ use oxysol_core::Variant;
 use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 
 use crate::action::{Nav, Screen};
+use crate::effect::Effect;
 use crate::i18n::{Locale, t, tf};
 use crate::input::{Input, primary_key};
-use crate::screens::Effect;
 use crate::settings::{GlyphMode, Settings};
 use crate::storage::Outcome;
 use crate::storage::memory::{HistoryRow, MemoryStorage};

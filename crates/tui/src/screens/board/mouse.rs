@@ -21,10 +21,11 @@ use super::winnable::{ASKED, BEST_MOVE_ASKED, WorkTarget};
 use super::{BoardScreen, status, toggle_guide};
 use crate::action::{BoardCommand, BoardInput, Nav};
 use crate::clock::Instant;
+use crate::effect::Effect;
 use crate::glyphs::Glyphs;
 use crate::mouse::{contains, left_press, left_release, right_press};
-use crate::screens::{Effect, ViewCtx};
 use crate::settings::WrongDrop;
+use crate::view::ViewCtx;
 use crate::widgets::guide;
 
 /// Longest pause between two presses on the same card that counts as a double click.

@@ -3,7 +3,7 @@
 
 use super::{Button, StatsScreen, Stop};
 use crate::action::Screen;
-use crate::screens::Effect;
+use crate::effect::Effect;
 use crate::widgets::focus::step;
 
 impl StatsScreen {

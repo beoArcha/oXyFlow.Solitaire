@@ -7,8 +7,9 @@ use super::options::{Field, SoundField, Step};
 use super::tabs::Tab;
 use super::view::is_unavailable_field;
 use crate::action::Nav;
+use crate::effect::Effect;
 use crate::mouse::{contains, left_press, wheel_action};
-use crate::screens::{Effect, ViewCtx};
+use crate::view::ViewCtx;
 use crate::widgets::scrollbar::{self, Metrics};
 use crate::widgets::sound_row::RowOutcome;
 

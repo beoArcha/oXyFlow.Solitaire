@@ -9,9 +9,9 @@ use super::tabs::HelpTab;
 use super::{guide_window, help};
 use crate::Modal;
 use crate::caps::TerminalCaps;
+use crate::effect::Effect;
 use crate::i18n::{self, Locale};
 use crate::input::Input;
-use crate::screens::Effect;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR, is_wgl4_or_locale_script};
 

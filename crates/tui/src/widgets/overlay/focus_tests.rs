@@ -6,9 +6,9 @@ use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use super::{HelpTab, WinDialog, WinSummary, handle, help};
 use crate::Modal;
 use crate::action::{BoardCommand, BoardInput, Screen};
+use crate::effect::Effect;
 use crate::i18n::t;
 use crate::input::action_for_key;
-use crate::screens::Effect;
 use crate::widgets::overlay::TextDialog;
 
 fn send(modal: &mut Modal, code: KeyCode, modifiers: KeyModifiers) -> Option<Effect> {

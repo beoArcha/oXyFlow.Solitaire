@@ -8,9 +8,9 @@ use ratatui::widgets::{Block, BorderType, Widget};
 use crate::action::BoardCommand;
 use crate::i18n::t;
 use crate::input::primary_key;
-use crate::screens::ViewCtx;
 use crate::text::{clip, columns_of};
 use crate::theme::Token;
+use crate::view::ViewCtx;
 use crate::widgets::guide::ASCII_BORDER;
 
 /// Localization key of the close-gaps button label, shared with the possible moves panel.

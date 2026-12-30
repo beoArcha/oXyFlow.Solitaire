@@ -5,7 +5,7 @@ use super::records::{WonGame, personal_best};
 use crate::Modal;
 use crate::action::Screen;
 use crate::dialog::DialogRequest;
-use crate::screens::Effect;
+use crate::effect::Effect;
 use crate::storage::memory::{HistoryRow, MemoryStorage};
 use crate::storage::{GameId, Outcome};
 use crate::test_support::{Harness, TRUE_COLOR, capture_logs};

@@ -1,7 +1,7 @@
 //! Screens and what they share with the application shell.
 //!
-//! A screen never touches the application directly. It receives a read-only [`ViewCtx`], and what
-//! it wants done comes back as an [`Effect`] that `App` applies.
+//! A screen never touches the application directly. It receives a read-only `ViewCtx`, and what
+//! it wants done comes back as an `Effect` that `App` applies.
 
 pub mod achievements;
 pub mod board;
@@ -10,9 +10,6 @@ pub mod latest;
 pub mod main_menu;
 pub mod settings;
 pub mod stats;
-
-pub use crate::effect::Effect;
-pub use crate::view::ViewCtx;
 
 /// Declares an enum together with its `ALL`, both from one list of variants in the order they are
 /// written. A list written twice drifts: a variant missing from a hand-written `ALL` still
