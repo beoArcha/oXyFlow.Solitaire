@@ -12,7 +12,7 @@ to udělá se všemi najednou; zůstanou jazyk, slabý zrak, oblíbené hry, sta
 - **Devět stylů líce:** mezinárodní, francouzský, německý, italský, španělský, portugalský, švýcarský, maďarský a
   ruský, každý
   s vlastními znaky barev nebo písmeny na klucích, dámách a králích.
-- **Tři styly rubu:** Mřížka, Ornament a Sněhuláci. **Barva rubu** je samostatná volba.
+- **Čtyři styly rubu:** Mřížka, Karneval, Ornament a Sněhuláci. **Barva rubu** je samostatná volba.
 - **Barva líce:** podle motivu, bílá, slonovinová, světle šedá nebo tmavá.
 - **Čtyřbarevný balíček:** piky černé, srdce červená, káry modré a kříže zelené.
 - **Velikost karet:** `]` karty zvětší, `[` je zmenší a `0` nechá hru zvolit velikost, která se do okna vejde.

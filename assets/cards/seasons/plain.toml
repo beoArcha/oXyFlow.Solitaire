@@ -11,7 +11,9 @@
 # no drawing is only spaces.
 #
 # `winter-holidays` has no back entry here because it uses `backs/snowman`,
-# whose plain drawing is in `assets/cards/backs/snowman/style.toml`.
+# and `carnival` has none because it has its own `style.toml`; their plain
+# drawings are in `assets/cards/backs/snowman/style.toml` and
+# `assets/cards/backs/carnival/style.toml`.
 
 # Winter Holidays
 [pictures."seasons/winter-holidays/snowman"]
@@ -104,14 +106,6 @@ ascii = "}{"
 [pictures."seasons/carnival/confetti"]
 unicode = "►▪"
 ascii = ">*"
-
-[backs."backs/carnival".tile]
-unicode = "×"
-ascii = "\\"
-
-[backs."backs/carnival".mosaic]
-unicode = ["∞×", "×∞"]
-ascii = ["/\\", "\\/"]
 
 # Hanami
 [pictures."seasons/hanami/cherry-blossom"]

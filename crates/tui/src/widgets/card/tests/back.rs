@@ -4,7 +4,7 @@ use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 
 use super::*;
-use crate::card_style::{CardStyles, FONT_FIRST, FONT_LAST};
+use crate::card_style::{CardStyles, FONT_FIRST, FONT_LAST, SEASON_FIRST, SEASON_LAST};
 use crate::layout::SIZES;
 use crate::settings::CardBack;
 use crate::widgets::card::back::pattern;
@@ -172,7 +172,7 @@ fn the_back_styles_have_different_tiles_and_mosaics_in_every_glyph_mode() {
             .map(|id| pattern(&Fixture::styled(mode, "international", id).glyphs).to_owned())
             .collect();
         let mosaics: Vec<[String; 2]> = back_ids().iter().map(|id| mosaic_of(id, mode)).collect();
-        assert_eq!(tiles.len(), 3);
+        assert_eq!(tiles.len(), 4);
         for (index, tile) in tiles.iter().enumerate() {
             for other in &tiles[index + 1..] {
                 assert_ne!(tile, other, "{mode:?}");
@@ -198,6 +198,23 @@ fn the_snowman_back_draws_in_every_glyph_mode() {
     assert_eq!(tile(GlyphMode::Ascii), "*");
     for mode in ALL_MODES {
         let grid = stock_grid("snowman", mode, (11, 9));
+        assert!(grid.iter().any(|row| row.contains(tile(mode))), "{mode:?}");
+    }
+}
+
+#[test]
+fn the_carnival_back_draws_in_every_glyph_mode() {
+    let tile = |mode| pattern(&Fixture::styled(mode, "international", "carnival").glyphs);
+    let font = tile(GlyphMode::Font);
+    assert!(
+        font.chars()
+            .all(|c| (SEASON_FIRST..=SEASON_LAST).contains(&u32::from(c))),
+        "{font:?}"
+    );
+    assert_eq!(tile(GlyphMode::Unicode), "◊");
+    assert_eq!(tile(GlyphMode::Ascii), "x");
+    for mode in ALL_MODES {
+        let grid = stock_grid("carnival", mode, (11, 9));
         assert!(grid.iter().any(|row| row.contains(tile(mode))), "{mode:?}");
     }
 }

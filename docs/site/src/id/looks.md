@@ -11,7 +11,7 @@ mengembalikan nilai bawaannya, tekan <kbd>Backspace</kbd> di baris itu atau klik
 
 - **Sembilan gaya muka:** Internasional, Prancis, Jerman, Italia, Spanyol, Portugis, Swiss, Hungaria dan Rusia, masing-masing
   dengan tanda jenis atau huruf sendiri di jack, ratu dan raja.
-- **Tiga gaya punggung:** Kisi, Ornamen dan Manusia salju. **Warna punggung** adalah pilihan terpisah.
+- **Empat gaya punggung:** Kisi, Karnaval, Ornamen dan Manusia salju. **Warna punggung** adalah pilihan terpisah.
 - **Warna muka:** warna tema, putih, gading, abu muda atau gelap.
 - **Dek empat warna:** sekop hitam, hati merah, wajik biru dan keriting hijau.
 - **Ukuran kartu:** `]` membuat kartu lebih besar, `[` membuatnya lebih kecil dan `0` membiarkan permainan memilih

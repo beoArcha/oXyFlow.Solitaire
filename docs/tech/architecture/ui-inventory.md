@@ -411,7 +411,7 @@ Card styles (`card_style.rs`) are data in `assets/cards/`:
 
 - Nine faces: International (default), French, German, Hungarian, Italian, Portuguese, Russian, Spanish and Swiss. They differ in the
   suit symbols, the court letters or both.
-- Three backs: Lattice (▒, ASCII `#`, default), Ornament (┼, `%`), and Snowmen (`*`, `*`; in Font mode a tile of snowmen).
+- Four backs: Lattice (▒, ASCII `#`, default), Carnival (◊, `x`), Ornament (┼, `%`), and Snowmen (`*`, `*`; in Font mode a tile of snowmen).
 - In Font mode a card shows one large glyph, the court emblem or the suit, instead of the block picture. The glyphs are in the
   Private Use Area, U+E6BC to U+E6FF (`assets/cards/codepoints.toml`). International, French, German and Italian have them; the
   other five draw Unicode.
@@ -481,7 +481,7 @@ typed number field receives it as text.
 | Language | the complete locales | tabs Popular and Display | `i18n/locale.rs` (`offered`); `settings.rs` | own setting (language) |
 | Theme | Dark, Light, High Contrast, Monokai, Dracula, Nord, Gruvbox, Snowy Holidays, Fireworks Eve, Tokyo Night, Miami Day, Rio by Day, Venice by Night, Custom (when `theme.toml` valid) | tabs Popular and Display; `assets/themes/*.toml` + optional `theme.toml` | `options.rs`, `settings.rs` | theme |
 | Face style | the folders of `assets/cards/fronts/` | tab Cards | `card_style.rs`; `settings.rs` | card face |
-| Back style | Lattice, Ornament (`assets/cards/backs/`) | tab Cards | `card_style.rs`; `settings.rs` | card back |
+| Back style | Lattice, Carnival, Ornament, Snowmen (`assets/cards/backs/`) | tab Cards | `card_style.rs`; `settings.rs` | card back |
 | Symbols | Unicode, ASCII, oXySol font | tab Display; the font draws as Unicode until it is confirmed (`drawn_glyph_mode`) | `options.rs`; `settings.rs` | glyphs |
 | Reduced motion | on / off | tab Display, after Interface size; shows final static celebration frame at once | `options.rs`; `settings.rs` | own setting (`reduced_motion`) |
 | Color depth | Auto, 16, 256, True color | tab Display; Auto = detected; Windows detects TrueColor (`detect_color`) | `options.rs`; `settings.rs` | own setting (color mode) |

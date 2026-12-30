@@ -11,7 +11,7 @@ standardvärdet genom att trycka på <kbd>Backsteg</kbd> på den raden eller kli
 
 - **Nio framsidestilar:** internationell, fransk, tysk, italiensk, spansk, portugisisk, schweizisk, ungersk och rysk,
   var och en med sina egna färgtecken eller bokstäver på knektar, damer och kungar.
-- **Tre baksidestilar:** Gitter, Ornament och Snögubbar. **Baksidans färg** är ett eget val.
+- **Fyra baksidestilar:** Gitter, Karneval, Ornament och Snögubbar. **Baksidans färg** är ett eget val.
 - **Framsidans färg:** temats färg, vit, elfenben, ljusgrå eller mörk.
 - **Kortlek med fyra färger:** svarta spader, röda hjärter, blå ruter och gröna klöver.
 - **Kortstorlek:** `]` gör korten större, `[` gör dem mindre och `0` låter spelet välja den storlek som får plats i

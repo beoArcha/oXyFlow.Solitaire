@@ -145,7 +145,7 @@ fn the_fronts_and_backs_of_the_card_are_found_the_default_first() {
             "swiss"
         ]
     );
-    assert_eq!(backs, ["lattice", "ornament", "snowman"]);
+    assert_eq!(backs, ["lattice", "carnival", "ornament", "snowman"]);
 }
 
 #[test]
@@ -376,7 +376,11 @@ fn every_font_key_of_an_embedded_manifest_is_in_the_registry_inside_the_font_ran
         let Some(code) = code else {
             panic!("`{key}` is not in codepoints.toml");
         };
-        assert!((FONT_FIRST..=FONT_LAST).contains(&code), "{key}");
+        assert!(
+            (FONT_FIRST..=FONT_LAST).contains(&code)
+                || (SEASON_FIRST..=SEASON_LAST).contains(&code),
+            "{key}"
+        );
     }
 }
 
@@ -424,9 +428,10 @@ fn every_embedded_unicode_symbol_is_wgl4_and_every_ascii_symbol_is_ascii() {
 fn the_font_glyphs_of_the_embedded_styles_lie_in_the_private_use_area_range() {
     let styles = embedded().styles;
     let in_range = |glyph: &str| {
-        glyph
-            .chars()
-            .all(|c| (FONT_FIRST..=FONT_LAST).contains(&u32::from(c)))
+        glyph.chars().all(|c| {
+            (FONT_FIRST..=FONT_LAST).contains(&u32::from(c))
+                || (SEASON_FIRST..=SEASON_LAST).contains(&u32::from(c))
+        })
     };
     for front in styles.fronts() {
         if FONTLESS_FRONTS.contains(&front.id.as_str()) {

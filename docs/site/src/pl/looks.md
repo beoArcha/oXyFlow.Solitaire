@@ -11,7 +11,7 @@ wartość domyślną, naciśnij <kbd>Backspace</kbd> w tym wierszu albo kliknij 
 
 - **Dziewięć stylów awersów:** Międzynarodowy, Francuski, Niemiecki, Włoski, Hiszpański, Portugalski, Szwajcarski,
   Węgierski i Rosyjski, każdy z własnymi znakami kolorów albo literami na waletach, damach i królach.
-- **Trzy style rewersów:** Kratka, Ornament i Bałwanki. **Kolor rewersów** wybiera się osobno.
+- **Cztery style rewersów:** Kratka, Karnawał, Ornament i Bałwanki. **Kolor rewersów** wybiera się osobno.
 - **Kolor awersów:** kolor motywu, biały, kremowy, jasnoszary albo ciemny.
 - **Talia czterokolorowa:** piki są czarne, kiery czerwone, kara niebieskie, a trefle zielone.
 - **Rozmiar kart:** `]` powiększa karty, `[` je zmniejsza, a `0` pozwala grze wybrać rozmiar dopasowany do okna.
