@@ -61,6 +61,36 @@ pub(super) fn sanitized(stored: &Value, settings: &Settings, bad: &[String]) -> 
     kept
 }
 
+/// The kept copy of the stored row, completed at every path the file did not name with the loaded
+/// value, so an older file's missing keys are not mistaken for changes in the first save.
+pub(super) fn completed(stored: &Value, settings: &Settings, bad: &[String]) -> Value {
+    let kept = sanitized(stored, settings, bad);
+    let Ok(loaded) = serde_json::to_value(settings) else {
+        return kept;
+    };
+    complete(&kept, &loaded)
+}
+
+fn complete(kept: &Value, loaded: &Value) -> Value {
+    match (kept, loaded) {
+        (Value::Object(kept_map), Value::Object(loaded_map)) => {
+            let mut filled = kept_map.clone();
+            for (key, loaded_value) in loaded_map {
+                match filled.get(key) {
+                    Some(kept_value) => {
+                        filled.insert(key.clone(), complete(kept_value, loaded_value));
+                    }
+                    None => {
+                        filled.insert(key.clone(), loaded_value.clone());
+                    }
+                }
+            }
+            Value::Object(filled)
+        }
+        _ => kept.clone(),
+    }
+}
+
 fn prune_object(map: &mut Map<String, Value>, prefix: &[String], bad: &mut Vec<String>) {
     for key in map.keys().cloned().collect::<Vec<_>>() {
         let Some(value) = map.get(&key).cloned() else {

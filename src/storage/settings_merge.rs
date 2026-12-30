@@ -17,7 +17,11 @@ pub(super) fn merge(stored: &Value, kept: &Value, new: &Value) -> Value {
     for (key, new_value) in new_map {
         let kept_value = kept_map.get(key);
         match kept_value {
-            Some(kept_value) if kept_value == new_value => {}
+            Some(kept_value) if kept_value == new_value => {
+                if !merged.contains_key(key) {
+                    merged.insert(key.clone(), new_value.clone());
+                }
+            }
             Some(kept_value @ Value::Object(_)) if new_value.is_object() => {
                 let nested = match merged.get(key) {
                     Some(stored_value @ Value::Object(_)) => {

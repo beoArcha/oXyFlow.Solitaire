@@ -6,7 +6,7 @@ use oxysol_tui::settings::{
 use oxysol_tui::theme::ThemeId;
 use serde_json::{Value, json};
 
-use super::{read, sanitized};
+use super::{completed, read, sanitized};
 
 fn good_row() -> Value {
     json!({
@@ -274,4 +274,34 @@ fn a_row_that_names_only_the_language_loads_like_the_last_release() {
     let (settings, _) = read(&json!({"locale": "pl-PL"})).expect("a short row reads");
     let (released, _) = read(&row_of_the_last_release()).expect("the released row reads");
     assert_eq!(settings, released);
+}
+
+#[test]
+fn completed_fills_missing_paths_with_the_loaded_values() {
+    let stored = json!({"guide_panel": true, "audio": {"master": 33}});
+    let (settings, bad) = read(&stored).expect("the row reads");
+    assert!(bad.is_empty(), "{bad:?}");
+    let kept = completed(&stored, &settings, &bad);
+    assert_eq!(
+        kept,
+        serde_json::to_value(&settings).expect("the settings are written again")
+    );
+    assert_eq!(kept["guide_panel"], json!(true));
+    assert_eq!(kept["audio"]["master"], json!(33));
+}
+
+#[test]
+fn completed_keeps_unknown_keys_and_carries_loaded_values_at_bad_paths() {
+    let mut stored = bad_row();
+    stored["from_a_newer_version"] = json!(1);
+    let (settings, bad) = read(&stored).expect("the row reads with fallbacks");
+    let kept = completed(&stored, &settings, &bad);
+    assert_eq!(kept["from_a_newer_version"], json!(1));
+    assert_eq!(kept["theme"], json!("dark"));
+    assert_eq!(kept["locale"], json!("en-US"));
+    assert_eq!(kept["audio"]["master"], json!(70));
+    assert_eq!(
+        kept["guide_panel"],
+        serde_json::to_value(&settings).expect("the settings are written again")["guide_panel"]
+    );
 }
