@@ -54,6 +54,11 @@ impl Model for Position {
     fn settle(&mut self, _moves: &mut Vec<Move>) {}
 
     #[inline]
+    fn is_dead(&self) -> bool {
+        super::dead::is_dead(self)
+    }
+
+    #[inline]
     fn score(&self) -> u32 {
         self.cards_left()
     }
