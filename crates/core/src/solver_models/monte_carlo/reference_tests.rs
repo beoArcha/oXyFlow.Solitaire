@@ -8,6 +8,13 @@ use crate::pile::{PileRef, PileSnapshot};
 use crate::solver_models::tests::{Table, can_win, check_table_rules};
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashSet};
+use std::hash::Hash;
+
+pub(super) trait RefBoard: Clone + Eq + Hash {
+    fn is_won(&self) -> bool;
+    fn cards_left(&self) -> usize;
+    fn legal_transitions(&self) -> Vec<(Move, Self)>;
+}
 
 const ROWS: usize = 5;
 const COLS: usize = 5;
@@ -175,11 +182,25 @@ impl ReferenceTable {
     }
 }
 
+impl RefBoard for ReferenceTable {
+    fn is_won(&self) -> bool {
+        self.stock.is_empty() && self.grid.iter().all(Option::is_none)
+    }
+
+    fn cards_left(&self) -> usize {
+        ReferenceTable::cards_left(self)
+    }
+
+    fn legal_transitions(&self) -> Vec<(Move, Self)> {
+        ReferenceTable::legal_transitions(self)
+    }
+}
+
 impl Table for ReferenceTable {
     type Key = Self;
 
     fn is_won(&self) -> bool {
-        self.stock.is_empty() && self.grid.iter().all(Option::is_none)
+        RefBoard::is_won(self)
     }
 
     fn successors(&self) -> impl Iterator<Item = Self> {
@@ -191,10 +212,10 @@ impl Table for ReferenceTable {
     }
 }
 
-/// Plain complete search with full `(grid, stock)` visited keys. Returns `Some(Ok(moves))` if
-/// winnable, `Some(Err(()))` if exhausted without a win, or `None` if `limit` is exceeded.
-pub(super) fn search_reference(
-    start: ReferenceTable,
+/// Plain complete search with full visited keys. Returns `Some(Ok(moves))` if winnable,
+/// `Some(Err(()))` if exhausted without a win, or `None` if `limit` is exceeded.
+pub(super) fn search_reference<B: RefBoard>(
+    start: B,
     limit: usize,
 ) -> (Option<Result<Vec<Move>, ()>>, usize) {
     if start.is_won() {
@@ -202,7 +223,7 @@ pub(super) fn search_reference(
     }
     let mut seen = HashSet::from([start.clone()]);
     let mut open = BinaryHeap::from([(Reverse(start.cards_left()), 0usize)]);
-    let mut nodes: Vec<(ReferenceTable, Option<(usize, Move)>)> = vec![(start, None)];
+    let mut nodes: Vec<(B, Option<(usize, Move)>)> = vec![(start, None)];
     while let Some((_, at)) = open.pop() {
         let transitions = nodes[at].0.legal_transitions();
         for (mv, next) in transitions {

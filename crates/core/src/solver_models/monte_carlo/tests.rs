@@ -7,19 +7,19 @@ use super::position::Position;
 use super::reference_tests::{CLASSIC, CLASSIC_VERDICTS, ReferenceTable, search_reference};
 use super::steps::Step;
 use crate::card::{Card, CardId, Rank, Suit};
-use crate::game::{MonteCarloRules, Variant, deal};
+use crate::game::{GameOptions, MonteCarloRules, Variant, deal, deal_with};
 use crate::pile::{PileRef, PileSnapshot, TableCard};
 use crate::rng::SplitMix64;
 use crate::solver_models::search::{
-    Model, Outcome, StepBuf, Strategy, run, run_best_first_table, run_stored,
+    Model, Outcome, StepBuf, Strategy, VisitedKey, run, run_best_first_table, run_stored,
 };
 use crate::solver_models::tests::{
-    CodecContract, Faults, NO_HOOKS, Picks, Tally, advanced, same_moves, walk,
+    CodecContract, Faults, NO_HOOKS, Picks, Tally, advanced, same_moves, walk, walk_with,
 };
 
 pub(super) const COMPARE_BUDGET: u64 = 100_000;
 
-fn make_card(id: u16, rank: Rank) -> TableCard {
+pub(super) fn make_card(id: u16, rank: Rank) -> TableCard {
     TableCard {
         card: Card {
             id: CardId(id),
@@ -183,28 +183,124 @@ pub(super) fn check_direct_and_replay(variant: Variant, rules: MonteCarloRules) 
     });
 }
 
-pub(super) fn check_mid_game_positions(variant: Variant, rules: MonteCarloRules, least: Tally) {
+pub(super) fn check_mid_game_positions_for<M, B>(
+    variant: Variant,
+    options: GameOptions,
+    stride: usize,
+    read_model: impl Fn(&[PileSnapshot]) -> M,
+    read_ref: impl Fn(&[PileSnapshot]) -> B,
+    least: Tally,
+    label: &str,
+) where
+    M: Model,
+    B: super::reference_tests::RefBoard,
+{
     let mut tally = Tally::default();
-    walk(variant, |game, seed, history| {
-        if history.len() % 5 != 0 || game.is_won() {
+    walk_with(variant, options, |game, seed, history| {
+        if history.len() % stride != 0 || game.is_won() {
             return;
         }
         let piles = game.piles();
-        let Some(ref_result) =
-            search_reference(ReferenceTable::from_piles_for(rules, &piles), 5_000).0
-        else {
+        let Some(ref_result) = search_reference(read_ref(&piles), 5_000).0 else {
             return;
         };
         let truth = ref_result.is_ok();
-        let position = Position::from_piles(rules, &piles).unwrap();
+        let position = read_model(&piles);
         let searched = run(Strategy::DepthFirst, &position, COMPARE_BUDGET, NO_HOOKS);
-        let ctx = format!("{rules:?} seed {seed} step {}", history.len());
+        let ctx = format!("{label} seed {seed} step {}", history.len());
         tally.judge_model(&ctx, truth, &position, &searched.outcome);
         if let Outcome::Won(moves) = searched.outcome {
             assert!(advanced(game, &moves).is_won(), "{ctx}");
         }
     });
-    tally.assert_at_least(least, &format!("{rules:?} mid-game positions"));
+    tally.assert_at_least(least, label);
+}
+
+pub(super) fn check_mid_game_positions(variant: Variant, rules: MonteCarloRules, least: Tally) {
+    check_mid_game_positions_for(
+        variant,
+        GameOptions::DEFAULT,
+        5,
+        |piles| Position::from_piles(rules, piles).unwrap(),
+        |piles| ReferenceTable::from_piles_for(rules, piles),
+        least,
+        &format!("{rules:?} mid-game positions"),
+    );
+}
+
+pub(super) struct PinnedSpec {
+    pub(super) variant: Variant,
+    pub(super) options: GameOptions,
+    pub(super) dfs_total: u64,
+    pub(super) dfs_max: u64,
+    pub(super) require_root_dead: bool,
+    pub(super) label: &'static str,
+}
+
+pub(super) fn check_all_200_pinned_seeds_for<M>(
+    spec: PinnedSpec,
+    verdicts: &[bool; 200],
+    read_model: impl Fn(&[PileSnapshot]) -> M,
+) where
+    M: Model,
+    M::Key: VisitedKey,
+{
+    let mut root_dead = 0u32;
+    let mut dfs_total_nodes = 0u64;
+    let mut dfs_max_nodes = 0u64;
+    for (seed, &expected) in verdicts.iter().enumerate() {
+        let seed = u64::try_from(seed).unwrap();
+        let game = deal_with(spec.variant, seed, spec.options);
+        let position = read_model(&game.piles());
+        assert!(
+            !(position.is_dead() && expected),
+            "{} seed {seed}: false dead",
+            spec.label
+        );
+        root_dead += u32::from(position.is_dead());
+        let dfs = run(Strategy::DepthFirst, &position, COMPARE_BUDGET, NO_HOOKS);
+        dfs_total_nodes += dfs.nodes;
+        dfs_max_nodes = dfs_max_nodes.max(dfs.nodes);
+        let bfs = run_best_first_table(&position, COMPARE_BUDGET, NO_HOOKS);
+        for (name, searched) in [("DFS", dfs), ("BFS", bfs)] {
+            match searched.outcome {
+                Outcome::Won(moves) => {
+                    assert!(
+                        expected,
+                        "{} {name} seed {seed}: false winnable",
+                        spec.label
+                    );
+                    let mut replay = deal_with(spec.variant, seed, spec.options);
+                    for mv in moves {
+                        replay.apply(mv).unwrap();
+                    }
+                    assert!(
+                        replay.is_won(),
+                        "{} {name} seed {seed}: moves did not win",
+                        spec.label
+                    );
+                }
+                Outcome::Exhausted(_) => {
+                    assert!(
+                        !expected,
+                        "{} {name} seed {seed}: false unwinnable",
+                        spec.label
+                    );
+                }
+                Outcome::OutOfBudget | Outcome::Stopped => {
+                    panic!(
+                        "{} {name} seed {seed}: unknown at budget {COMPARE_BUDGET}",
+                        spec.label
+                    );
+                }
+            }
+        }
+    }
+    if spec.require_root_dead {
+        assert!(root_dead > 0, "expected dead test to catch dead roots");
+    }
+    assert_eq!(dfs_total_nodes, spec.dfs_total);
+    assert_eq!(dfs_max_nodes, spec.dfs_max);
 }
 
 pub(super) fn check_all_200_pinned_seeds(
@@ -215,49 +311,22 @@ pub(super) fn check_all_200_pinned_seeds(
     expected_dfs_max: u64,
     require_root_dead: bool,
 ) {
-    let mut root_dead = 0u32;
-    let mut dfs_total_nodes = 0u64;
-    let mut dfs_max_nodes = 0u64;
-    for (seed, &expected) in verdicts.iter().enumerate() {
-        let seed = u64::try_from(seed).unwrap();
-        let game = deal(variant, seed);
-        let position = Position::from_piles(rules, &game.piles()).unwrap();
-        assert!(
-            !(position.is_dead() && expected),
-            "{rules:?} seed {seed}: false dead"
-        );
-        root_dead += u32::from(position.is_dead());
-        let dfs = run(Strategy::DepthFirst, &position, COMPARE_BUDGET, NO_HOOKS);
-        dfs_total_nodes += dfs.nodes;
-        dfs_max_nodes = dfs_max_nodes.max(dfs.nodes);
-        let bfs = run_best_first_table(&position, COMPARE_BUDGET, NO_HOOKS);
-        for (name, searched) in [("DFS", dfs), ("BFS", bfs)] {
-            match searched.outcome {
-                Outcome::Won(moves) => {
-                    assert!(expected, "{rules:?} {name} seed {seed}: false winnable");
-                    let mut replay = deal(variant, seed);
-                    for mv in moves {
-                        replay.apply(mv).unwrap();
-                    }
-                    assert!(
-                        replay.is_won(),
-                        "{rules:?} {name} seed {seed}: moves did not win"
-                    );
-                }
-                Outcome::Exhausted(_) => {
-                    assert!(!expected, "{rules:?} {name} seed {seed}: false unwinnable");
-                }
-                Outcome::OutOfBudget | Outcome::Stopped => {
-                    panic!("{rules:?} {name} seed {seed}: unknown at budget {COMPARE_BUDGET}");
-                }
-            }
-        }
-    }
-    if require_root_dead {
-        assert!(root_dead > 0, "expected dead test to catch dead roots");
-    }
-    assert_eq!(dfs_total_nodes, expected_dfs_total);
-    assert_eq!(dfs_max_nodes, expected_dfs_max);
+    let label = match rules {
+        MonteCarloRules::Classic => "Classic",
+        MonteCarloRules::Thirteens => "Thirteens",
+    };
+    check_all_200_pinned_seeds_for(
+        PinnedSpec {
+            variant,
+            options: GameOptions::DEFAULT,
+            dfs_total: expected_dfs_total,
+            dfs_max: expected_dfs_max,
+            require_root_dead,
+            label,
+        },
+        verdicts,
+        |piles| Position::from_piles(rules, piles).unwrap(),
+    );
 }
 
 #[test]
