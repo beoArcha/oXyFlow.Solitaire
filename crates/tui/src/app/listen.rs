@@ -7,13 +7,6 @@ use crate::audio::{MusicGenre, PieceInfo, SoundSample};
 use crate::settings::{CelebrationChoice, CelebrationFamilies, CelebrationFamily, SoundField};
 use crate::view::PlayingPiece;
 
-/// The tags of the win families. A winter piece also has the tag of its solo, so `winter` is first.
-const WIN_FAMILIES: [(&str, CelebrationFamily); 3] = [
-    ("winter", CelebrationFamily::WinterHolidays),
-    ("drums", CelebrationFamily::DrumRoll),
-    ("trumpets", CelebrationFamily::Trumpets),
-];
-
 /// What the interface names a piece by. The piece of the main menu without a genre is in none.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum PieceGroup {
@@ -24,12 +17,11 @@ pub(super) enum PieceGroup {
 impl PieceGroup {
     pub(super) fn of(piece: &PieceInfo) -> Option<Self> {
         let genre = piece.tags.iter().find_map(|tag| MusicGenre::from_id(tag));
-        let family = WIN_FAMILIES
+        let family = CelebrationFamily::ALL
             .into_iter()
-            .find(|(tag, _)| piece.tags.iter().any(|candidate| candidate == tag));
-        genre
-            .map(Self::Genre)
-            .or(family.map(|(_, family)| Self::Win(family)))
+            .rev()
+            .find(|family| piece.tags.iter().any(|tag| tag.as_str() == family.tag()));
+        genre.map(Self::Genre).or(family.map(Self::Win))
     }
 
     pub(super) const fn label_key(self) -> &'static str {

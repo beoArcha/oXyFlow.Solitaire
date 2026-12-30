@@ -13,6 +13,16 @@ pub enum CelebrationFamily {
 
 impl CelebrationFamily {
     pub const ALL: [Self; 3] = [Self::DrumRoll, Self::Trumpets, Self::WinterHolidays];
+
+    /// The manifest tag of the pieces of this family. A season tag stands next to the solo tag of
+    /// a win piece, so season families come after the classic families in [`Self::ALL`].
+    pub const fn tag(self) -> &'static str {
+        match self {
+            Self::DrumRoll => "drums",
+            Self::Trumpets => "trumpets",
+            Self::WinterHolidays => "winter",
+        }
+    }
 }
 
 /// The celebration families allowed for the win screen. The player chooses one family or Random,

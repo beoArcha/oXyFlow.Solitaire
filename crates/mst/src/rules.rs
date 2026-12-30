@@ -1,7 +1,7 @@
 //! Validation rules checked on parsed `.mst` sheets beyond grammar and MIDI limits.
 
 mod sections;
-mod tags;
+pub(crate) mod tags;
 
 use std::collections::HashSet;
 
