@@ -14,7 +14,10 @@ priority and the clipboard. Part of the [architecture contract](README.md).
   how to react (alert, defaults) and logs there. A settings save merges (O-152): `SqliteStorage` keeps
   the JSON it last read or wrote, reads the stored JSON in the same transaction, and writes the new
   value only for the keys whose value differs from that kept one, so another window's unrelated change
-  survives; nested objects merge key by key and a list is replaced as a whole. A key that neither
+  survives; nested objects merge key by key and a list is replaced as a whole. An unchanged key keeps
+  its stored value when there is one and is written when the stored row lacks it, and the kept copy of
+  an older row is completed with the loaded values at every path the file did not name, so the first
+  save of a missing key does not overwrite what another window wrote for it. A key that neither
   window knows (written by a newer version) stays. A settings read is per key (O-187): a value this
   build cannot read, such as a theme or a language of a newer version or a wrong type inside the
   sound settings, counts as missing for its own key only (a list as a whole), every other setting

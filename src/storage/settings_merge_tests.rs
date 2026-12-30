@@ -185,6 +185,17 @@ fn merge_keeps_a_stored_only_key_and_writes_a_key_new_in_new() {
     );
 }
 
+#[test]
+fn merge_inserts_an_unchanged_key_when_the_stored_row_lacks_it() {
+    let stored = json!({"guide_panel": true});
+    let kept = json!({"guide_panel": true, "undo_allowed": true});
+    let new = json!({"guide_panel": true, "undo_allowed": true});
+    assert_eq!(
+        merge(&stored, &kept, &new),
+        json!({"guide_panel": true, "undo_allowed": true})
+    );
+}
+
 fn base_settings() -> Settings {
     Settings {
         guide_panel: false,

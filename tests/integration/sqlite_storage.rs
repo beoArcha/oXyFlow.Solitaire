@@ -12,6 +12,7 @@ use super::support::home::TempHome;
 mod files;
 mod saved_games;
 mod seasons;
+mod settings_older_row;
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 

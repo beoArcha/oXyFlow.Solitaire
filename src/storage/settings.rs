@@ -59,7 +59,7 @@ pub(super) fn read(storage: &SqliteStorage) -> Result<Option<Settings>, Fault> {
     for key in &bad {
         tracing::warn!(key = %key, "stored setting could not be read; using its default");
     }
-    let kept = settings_read::sanitized(&value, &settings, &bad);
+    let kept = settings_read::completed(&value, &settings, &bad);
     storage.kept_settings.replace(Some(kept));
     Ok(Some(settings))
 }
