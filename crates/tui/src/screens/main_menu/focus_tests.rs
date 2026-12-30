@@ -240,6 +240,9 @@ fn typed_digits_go_to_the_field_only_while_it_has_the_focus() {
     h.type_char('9');
     assert!(h.text().contains("[ 429_"));
     h.press(KeyCode::Delete);
+    assert!(h.text().contains("[ 429_"));
+    h.press(KeyCode::Left);
+    h.press(KeyCode::Delete);
     assert!(h.text().contains("[ 42_"));
     h.press(KeyCode::Backspace);
     assert!(h.text().contains("[ 4_"));

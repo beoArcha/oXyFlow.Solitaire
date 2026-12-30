@@ -56,7 +56,7 @@
 ## Oyun menüsü
 
 - **/** — Oyunları ada göre ara
-- **f** — Favori (Bir oyun seç)
+- **f / Ctrl+F** — Favori (Bir oyun seç)
 - **u** — Geri almayı aç/kapat (Bir oyun seç)
 - **w** — Kazanılabilir: aç/kapat (Bir oyun seç)
 - **Sol / Sağ** — Aileyi kapat veya aç

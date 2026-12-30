@@ -56,7 +56,7 @@
 ## Menú de juego
 
 - **/** — Buscar juegos por nombre
-- **f** — Favorito (Elige una partida)
+- **f / Ctrl+F** — Favorito (Elige una partida)
 - **u** — Deshacer sí/no (Elige una partida)
 - **w** — Partidas ganables sí/no (Elige una partida)
 - **Izq. / Der.** — Plegar o desplegar familia

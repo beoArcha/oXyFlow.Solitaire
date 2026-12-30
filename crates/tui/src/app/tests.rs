@@ -215,7 +215,7 @@ fn help_and_rules_keys_open_their_overlays_outside_a_text_field() {
 }
 
 #[test]
-fn help_and_rules_keys_are_typed_into_the_seed_field() {
+fn help_and_rules_keys_do_not_open_overlays_in_the_seed_field() {
     let mut h = Harness::new();
     h.press(KeyCode::Down);
     h.press(KeyCode::Enter);
@@ -225,8 +225,8 @@ fn help_and_rules_keys_are_typed_into_the_seed_field() {
     h.type_char('?');
     h.type_char('i');
     assert!(h.app.modal().is_none());
-    assert!(h.text().contains("1?i_"));
-    h.press(KeyCode::Enter);
+    assert!(h.text().contains("1_"));
+    assert!(!h.text().contains('?'));
     assert!(h.text().contains("A seed is a whole number"));
     h.press(KeyCode::Esc);
     h.type_char('?');

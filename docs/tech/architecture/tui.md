@@ -491,8 +491,12 @@ content, not theme tokens (T-34).
 `Seed options`). Enter on a game opens the seed screen of that variant (`main_menu/seed_screen.rs`, `SeedScreen`),
 and no effect leaves the list. The game list of this flow does not offer the winnable-deals toggle (its `w` key does
 nothing there): the seed chosen next is always dealt as typed. The seed screen's options, in order:
-**Type a seed** (the typing page, `seed.rs`: the same validation, Continue and Back; Continue returns
-`Effect::Start` with `Some(seed)`, as a typed seed always did); **Played seeds** (`seed_played.rs`: the games of that
+**Type a seed** (the typing page, `seed.rs`: a caret shown as `_` moves with Left, Right, Home and End; typing inserts
+digits at the caret and rejects any other character with `menu.seed.error_not_numeric` without inserting it, while
+Control and Alt combinations are ignored; the next accepted edit clears the message; Backspace and Delete remove around
+the caret; a click in the field focuses it and places the caret at the clicked column; Continue and Back keep their Tab
+order and Left/Right still switch between the buttons; Continue returns `Effect::Start` with `Some(seed)`, as a typed
+seed always did); **Played seeds** (`seed_played.rs`: the games of that
 variant in the history, newest first, one row per game named `1970-01-01 00:01 · Won · seed 10` in the statistics'
 zone, under the prompt `menu.seed.played_prompt`, "Deals you have played, newest first." in English; with no game, or an unreadable history, the options show `menu.seed.played_none` or
 `menu.seed.history_unreadable` and start nothing); **Random replay** (one of those played seeds, picked by
@@ -869,19 +873,22 @@ its catalog (`Deps::catalog`, handed in as `Catalog::STANDARD`, which holds `Gam
 marks the star), the favourites group first; a favourite appears only
 there. A folded or unfolded group is a `GameGroup` — `Favourites` or `Family(GameFamily)` — saved as `favourites` or
 the `GameFamily::key()` of the family, so the saved settings of an older version read back unchanged. A star (`Glyphs::star`, `*` in ASCII) marks the popular games (`family_ui(family).popular`, exhaustive on `GameFamily`). `Settings::favourites` (a list of
-variants, an older value without the field loads as empty) is toggled by `GameSelectCommand::ToggleFavourite` (`f`) or a click on the
+variants, an older value without the field loads as empty) is toggled by `GameSelectCommand::ToggleFavourite` (`f`, or
+`Ctrl+F` while typing in the search) or a click on the
 marks, through `Effect::Apply`. Headings also take the focus and carry `[-]` (open) or `[+]` (folded, with the game
 count) in both Unicode and ASCII modes; Enter, Space or a click on a heading, and Left/Right on a heading or any
 variant of it, fold and unfold the group (`Settings::folded_families`; a family
 that is not in it is open). `/` or a click on the field opens a search that filters by variant name while typing
 (`GameSelect::captures_text`, so letters are text and not shortcuts) and temporarily opens matching folded groups
-without changing `folded_families`; Esc closes it first and a second Esc goes back. The list scrolls to keep the
+without changing `folded_families`; Esc closes it first and a second Esc goes back. Once a game really starts on the
+board (`App::goto`), the search is closed and emptied while favourites, folded groups, the focused game and the toggles
+stay as they are; cancelling the "start over saved game" question or a winnable-deal search leaves the search open. The list scrolls to keep the
 focused row (and its heading when a variant is focused) in view; the mouse wheel scrolls by 3 rows without moving
 focus off a visible row (moving focus to the nearest visible variant if it leaves the view), PageUp/PageDown move
 focus by one page, Home/End jump to the first/last variant, and when the list is longer than its view it draws the
 shared vertical scroll bar (`widgets/scrollbar`) at its right edge (a click on the track pages, dragging the thumb
 scrolls). The key line names only the keys that act in the current focus and that no button or switch names (`Fold`/`Unfold` on
-a heading, `Play`/`Seed options` on a variant, `On/Off` on a switch, `Clear` and `F1: Help` while typing in search). The search
+a heading, `Play`/`Seed options` on a variant, `On/Off` on a switch, `Ctrl+F: Favorite`, `Clear` and `F1: Help` while typing in search). The search
 button `[ /: Search ]` becomes the field `[ Search: … ]` while it is open.
 *Variant presentation table (P7-60, T-72):* `game_ui/variant_ui.rs` holds one exhaustive `const fn variant_ui(variant) -> VariantUi`
 over every concrete `Variant` (no `_` or `Family(_)` arm) with literal localization keys (`difficulty_key`,

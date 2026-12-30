@@ -27,6 +27,7 @@ impl App {
         }
         if in_game {
             self.screens.menu.show_items();
+            self.screens.select.clear_search();
         }
         if was_in_game && screen == Screen::MainMenu {
             self.screens.menu.focus_resume();

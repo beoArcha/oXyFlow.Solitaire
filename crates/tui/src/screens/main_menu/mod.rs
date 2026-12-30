@@ -331,6 +331,8 @@ mod resume_tests;
 #[cfg(test)]
 mod season_offer_tests;
 #[cfg(test)]
+mod seed_field_tests;
+#[cfg(test)]
 mod seed_flow_tests;
 #[cfg(test)]
 mod seed_history_flow_tests;

@@ -229,6 +229,11 @@ impl GameSelect {
         self.search.is_some()
     }
 
+    /// Closes and empties the search once a game has started, keeping the rest of the menu state.
+    pub(crate) fn clear_search(&mut self) {
+        self.search = None;
+    }
+
     fn rows(&self, ctx: &ViewCtx<'_>) -> Vec<Row> {
         rows::build(
             self.catalog,

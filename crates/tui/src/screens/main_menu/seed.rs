@@ -30,7 +30,7 @@ use crate::widgets::footer::FooterMap;
 const FIELD_WIDTH: usize = 22;
 /// Longest seed text the field accepts, in characters.
 const MAX_SEED_LENGTH: usize = 32;
-/// Marker drawn after the seed text while the field has the focus.
+/// Marker drawn at the caret position while the field has the focus.
 const CARET: &str = "_";
 
 /// Why typed text is not a seed.
@@ -110,9 +110,11 @@ const BACK: usize = 2;
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct SeedField {
     text: String,
+    caret: usize,
     error: Option<SeedError>,
     focus: usize,
     field: Option<Rect>,
+    text_x: u16,
     buttons: Vec<(Button, Rect)>,
 }
 
@@ -145,9 +147,10 @@ impl SeedField {
         STOPS.get(self.focus).copied().unwrap_or(Stop::Field)
     }
 
-    /// Handles a key press. Tab and Shift+Tab move the focus. With the field focused, characters
-    /// are typed, Backspace or Delete deletes and Enter submits; with a button focused, Enter or
-    /// Space presses it and Left and Right switch between the two buttons.
+    /// Handles a key press. Tab and Shift+Tab move the focus. With the field focused, digits are
+    /// inserted at the caret, Left/Right/Home/End move it, Backspace and Delete remove around it
+    /// and Enter submits; with a button focused, Enter or Space presses it and Left and Right
+    /// switch between the two buttons.
     pub fn handle_key(&mut self, key: &KeyEvent, action: Option<Nav>) -> Step {
         if let Some(forward) = action.and_then(tab_forward) {
             self.focus = step(self.focus, STOPS.len(), forward);
@@ -186,31 +189,83 @@ impl SeedField {
     }
 
     fn type_key(&mut self, key: &KeyEvent) -> Step {
+        if key.code == KeyCode::Enter {
+            return self.submit();
+        }
+        if self.move_caret(key.code) {
+            return Step::Stay;
+        }
+        self.edit_key(key);
+        Step::Stay
+    }
+
+    fn move_caret(&mut self, code: KeyCode) -> bool {
+        match code {
+            KeyCode::Left => self.caret = self.caret.saturating_sub(1),
+            KeyCode::Right => self.caret = (self.caret + 1).min(self.text.len()),
+            KeyCode::Home => self.caret = 0,
+            KeyCode::End => self.caret = self.text.len(),
+            _ => return false,
+        }
+        true
+    }
+
+    fn edit_key(&mut self, key: &KeyEvent) {
         match key.code {
-            KeyCode::Enter => self.submit(),
-            KeyCode::Backspace | KeyCode::Delete => {
-                self.text.pop();
-                self.error = None;
-                Step::Stay
-            }
-            KeyCode::Char(c) if !key.modifiers.contains(KeyModifiers::CONTROL) => {
-                if self.text.chars().count() < MAX_SEED_LENGTH {
-                    self.text.push(c);
+            KeyCode::Backspace => self.delete_before(),
+            KeyCode::Delete => self.delete_at(),
+            KeyCode::Char(c) if is_typed_key(key) => {
+                if c.is_ascii_digit() {
+                    self.insert_digit(c);
+                } else {
+                    self.error = Some(SeedError::NotNumeric);
                 }
-                self.error = None;
-                Step::Stay
             }
-            _ => Step::Stay,
+            _ => {}
         }
     }
 
-    /// Handles a click on the field or one of the buttons: the field takes the focus, the button
-    /// takes the focus and is pressed.
+    fn insert_digit(&mut self, c: char) {
+        if self.text.len() < MAX_SEED_LENGTH {
+            let pos = self.caret.min(self.text.len());
+            self.text.insert(pos, c);
+            self.caret = pos + 1;
+            self.error = None;
+        }
+    }
+
+    fn delete_before(&mut self) {
+        let pos = self.caret.min(self.text.len());
+        if pos > 0 {
+            self.caret = pos - 1;
+            self.text.remove(self.caret);
+            self.error = None;
+        }
+    }
+
+    fn delete_at(&mut self) {
+        let pos = self.caret.min(self.text.len());
+        if pos < self.text.len() {
+            self.text.remove(pos);
+            self.error = None;
+        }
+    }
+
+    /// Handles a click on the field or one of the buttons: the field takes the focus and puts the
+    /// caret at the clicked place; the button takes the focus and is pressed.
     pub fn handle_mouse(&mut self, event: &MouseEvent) -> Step {
         let Some(cell) = left_press(event) else {
             return Step::Stay;
         };
         if self.field.is_some_and(|area| contains(area, cell)) {
+            let was_focused = self.stop() == Stop::Field;
+            let raw = usize::from(cell.0.saturating_sub(self.text_x));
+            let index = if was_focused && raw > self.caret {
+                raw - 1
+            } else {
+                raw
+            };
+            self.caret = index.min(self.text.len());
             self.focus_on(Stop::Field);
             return Step::Stay;
         }
@@ -318,8 +373,14 @@ impl SeedField {
 
     fn draw_field(&mut self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>, muted: bool) {
         let focused = self.stop() == Stop::Field;
-        let caret = if focused { CARET } else { "" };
-        let shown = format!("{}{caret}", self.text);
+        let pos = self.caret.min(self.text.len());
+        let (before, after) = self.text.split_at(pos);
+        let shown = if focused {
+            format!("{before}{CARET}{after}")
+        } else {
+            self.text.clone()
+        };
+        let prefix = format!("{} [ ", marker(ctx, focused));
         let field = format!(
             "{} [ {}]",
             marker(ctx, focused),
@@ -327,15 +388,11 @@ impl SeedField {
         );
         let width = columns_of(&field);
         let x = area.x + area.width.saturating_sub(width) / 2;
-        self.field = Some(Rect::new(x, area.y, width, 1));
-        let style = if focused && !muted {
-            ctx.theme.focus()
-        } else if focused {
-            ctx.theme.style(Token::TextMuted, Token::Background)
-        } else {
-            ctx.theme.base()
-        };
-        draw_line(frame, area, &field, style);
+        let rect = Rect::new(x, area.y, width, 1);
+        self.field = Some(rect);
+        self.text_x = x + columns_of(&prefix);
+        let style = field_style(ctx, focused, muted);
+        frame.render_widget(Paragraph::new(Line::styled(field, style)), rect);
     }
 
     fn draw_buttons(&mut self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
@@ -357,6 +414,21 @@ impl SeedField {
             button.draw(frame, rect, focus, Ground::Screen, ctx);
             self.buttons.push((id, rect));
         }
+    }
+}
+
+fn is_typed_key(key: &KeyEvent) -> bool {
+    !key.modifiers
+        .intersects(KeyModifiers::CONTROL | KeyModifiers::ALT)
+}
+
+fn field_style(ctx: &ViewCtx<'_>, focused: bool, muted: bool) -> Style {
+    if !focused {
+        ctx.theme.base()
+    } else if muted {
+        ctx.theme.style(Token::TextMuted, Token::Background)
+    } else {
+        ctx.theme.focus()
     }
 }
 

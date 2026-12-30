@@ -223,9 +223,13 @@ fn the_largest_seed_is_accepted() {
 fn a_non_numeric_seed_is_refused_with_a_message() {
     let mut h = Harness::new();
     open_typing(&mut h);
-    type_text(&mut h, "4x2");
-    h.press(KeyCode::Enter);
+    type_text(&mut h, "4x");
     assert!(h.text().contains("A seed is a whole number"));
+    assert!(h.text().contains("4_"));
+    assert!(!h.text().contains("4x"));
+    type_text(&mut h, "2");
+    assert!(!h.text().contains("A seed is a whole number"));
+    assert!(h.text().contains("42_"));
     assert!(h.text().contains("New game from seed"));
     assert!(h.app.board().session().is_none());
     assert!(h.storage.borrow().history.is_empty());
@@ -248,10 +252,11 @@ fn backspace_deletes_a_character_and_clears_the_message() {
     let mut h = Harness::new();
     open_typing(&mut h);
     type_text(&mut h, "7a");
-    h.press(KeyCode::Enter);
     assert!(h.text().contains("A seed is a whole number"));
+    assert!(h.text().contains("7_"));
     h.press(KeyCode::Backspace);
     assert!(!h.text().contains("A seed is a whole number"));
+    type_text(&mut h, "7");
     h.press(KeyCode::Enter);
     assert_eq!(h.app.screen(), Screen::Board);
     assert!(h.app.board().session().is_some_and(|s| s.seed() == 7));

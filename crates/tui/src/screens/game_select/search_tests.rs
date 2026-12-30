@@ -327,3 +327,124 @@ fn the_search_works_in_the_games_of_a_seed() {
     h.press(KeyCode::Esc);
     assert!(!h.text().contains(&t("menu.search.label").into_owned()));
 }
+
+#[test]
+fn ctrl_f_toggles_favourite_while_typing_and_shows_in_hints() {
+    use ratatui::crossterm::event::{KeyEvent, KeyModifiers};
+
+    let mut h = select();
+    let target = Variant::ALL[Variant::ALL.len() - 1];
+    let name = label_of(target);
+    h.type_char('/');
+    type_text(&mut h, &name);
+    let hint = crate::widgets::controls::keys::labelled("Ctrl+F", &t("menu.footer.favorite"));
+    assert!(h.text().contains(&hint), "{}", h.text());
+    let ctrl_f = KeyEvent::new(KeyCode::Char('f'), KeyModifiers::CONTROL);
+    h.send(crate::input::Input::Key(ctrl_f));
+    assert_eq!(h.app.settings().favourites, vec![target]);
+    assert_eq!(shown(&mut h), vec![target]);
+    assert_eq!(focused_label(&mut h), Some(name.clone()));
+    h.send(crate::input::Input::Key(ctrl_f));
+    assert!(h.app.settings().favourites.is_empty());
+    assert_eq!(shown(&mut h), vec![target]);
+    assert_eq!(focused_label(&mut h), Some(name.clone()));
+    h.press(KeyCode::Esc);
+    let outside_hint = crate::widgets::controls::keys::labelled("f", &t("menu.footer.favorite"));
+    assert!(h.text().contains(&outside_hint), "{}", h.text());
+    h.type_char('f');
+    assert_eq!(h.app.settings().favourites, vec![target]);
+}
+
+#[test]
+fn starting_a_game_from_search_empties_and_closes_search_keeping_menu_state() {
+    use crate::settings::{GameGroup, Settings};
+
+    let favourite = Variant::ALL[0];
+    let target = Variant::ALL[Variant::ALL.len() - 1];
+    let folded = GameGroup::Family(target.family());
+    let storage = MemoryStorage {
+        settings: Some(Settings {
+            favourites: vec![favourite],
+            folded_families: vec![folded],
+            undo_allowed: false,
+            winnable_only: false,
+            ..Settings::default()
+        }),
+        ..MemoryStorage::new()
+    };
+    let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);
+    h.app.apply(Effect::Goto(Screen::GameSelect));
+    h.type_char('/');
+    type_text(&mut h, &label_of(target));
+    h.press(KeyCode::Enter);
+    assert_eq!(h.app.screen(), Screen::Board);
+    h.app.apply(Effect::Goto(Screen::GameSelect));
+    assert!(h.text().contains(&closed_search_field()), "{}", h.text());
+    assert_eq!(h.app.settings().favourites, vec![favourite]);
+    assert_eq!(h.app.settings().folded_families, vec![folded]);
+    assert!(!h.app.settings().undo_allowed);
+    assert!(!h.app.settings().winnable_only);
+}
+
+#[test]
+fn starting_a_game_by_mouse_from_search_empties_and_closes_search() {
+    let mut h = select();
+    let target = Variant::ALL[Variant::ALL.len() - 1];
+    h.type_char('/');
+    type_text(&mut h, &label_of(target));
+    let (column, row) = h
+        .find(&format!("·   {}", label_of(target)))
+        .unwrap_or_default();
+    h.click(column + 4, row);
+    assert_eq!(h.app.screen(), Screen::Board);
+    h.app.apply(Effect::Goto(Screen::GameSelect));
+    assert!(h.text().contains(&closed_search_field()), "{}", h.text());
+}
+
+#[test]
+fn cancelling_start_over_saved_game_keeps_the_search_open() {
+    use oxysol_core::DrawCount;
+
+    let mut h = Harness::new();
+    h.app.apply(Effect::Start {
+        variant: Variant::Klondike(DrawCount::One),
+        seed: Some(7),
+        undo_allowed: true,
+    });
+    h.type_char('s');
+    h.app.apply(Effect::Goto(Screen::GameSelect));
+    let target = Variant::ALL[Variant::ALL.len() - 1];
+    let name = label_of(target);
+    h.type_char('/');
+    type_text(&mut h, &name);
+    h.press(KeyCode::Enter);
+    assert!(h.app.modal().is_some());
+    h.press(KeyCode::Esc);
+    assert!(h.app.modal().is_none());
+    assert_eq!(h.app.screen(), Screen::GameSelect);
+    assert!(h.text().contains(&format!("{name}_")), "{}", h.text());
+}
+
+#[test]
+fn cancelling_winnable_search_keeps_the_search_open() {
+    use crate::settings::Settings;
+
+    let storage = MemoryStorage {
+        settings: Some(Settings {
+            winnable_only: true,
+            ..Settings::default()
+        }),
+        ..MemoryStorage::new()
+    };
+    let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);
+    h.app.apply(Effect::Goto(Screen::GameSelect));
+    let target = Variant::Klondike(oxysol_core::DrawCount::One);
+    let name = label_of(target);
+    h.type_char('/');
+    type_text(&mut h, &name);
+    h.press(KeyCode::Enter);
+    assert_eq!(h.app.screen(), Screen::GameSelect);
+    h.press(KeyCode::Esc);
+    assert_eq!(h.app.screen(), Screen::GameSelect);
+    assert!(h.text().contains(&format!("{name}_")), "{}", h.text());
+}

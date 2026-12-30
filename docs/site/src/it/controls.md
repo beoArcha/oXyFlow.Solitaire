@@ -56,7 +56,7 @@
 ## Menu partite
 
 - **/** — Cerca un gioco per nome
-- **f** — Preferito (Scegli una partita)
+- **f / Ctrl+F** — Preferito (Scegli una partita)
 - **u** — Annulla sì/no (Scegli una partita)
 - **w** — Partite vincibili sì/no (Scegli una partita)
 - **Sinistra / Destra** — Chiudi o apri la famiglia

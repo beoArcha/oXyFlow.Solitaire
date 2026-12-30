@@ -109,13 +109,15 @@ fn j_sed_02_a_wrong_seed_says_what_is_wrong_and_a_right_one_deals() {
                 h.press(KeyCode::Enter);
             }
         };
-        for (typed, error) in [
-            ("", "Type a seed first."),
+        for (typed, shown, error) in [
+            ("", "", "Type a seed first."),
             (
                 "abc",
+                "[ _",
                 "A seed is a whole number: use the digits 0 to 9 only.",
             ),
             (
+                "99999999999999999999999",
                 "99999999999999999999999",
                 "This seed is too large. The largest seed is 18446744073709551615.",
             ),
@@ -131,10 +133,15 @@ fn j_sed_02_a_wrong_seed_says_what_is_wrong_and_a_right_one_deals() {
             for c in typed.chars() {
                 h.type_char(c);
             }
-            submit(&mut h);
+            if typed != "abc" {
+                submit(&mut h);
+            }
             let text = h.text();
-            for part in [typed, error] {
+            for part in [shown, error] {
                 assert!(text.contains(part), "{part}: {text}");
+            }
+            if typed == "abc" {
+                assert!(!text.contains("abc"), "{text}");
             }
             assert_nothing_started(&h);
         }
@@ -147,7 +154,7 @@ fn j_sed_02_a_wrong_seed_says_what_is_wrong_and_a_right_one_deals() {
 }
 
 #[test]
-fn j_sed_02_the_field_takes_the_letters_that_are_shortcuts_elsewhere() {
+fn j_sed_02_the_field_rejects_shortcut_letters_without_running_them() {
     let folder = tempfile::tempdir().expect("a folder for the database");
     let mut h = Setup::returning_player().open(folder.path());
     open_options(&mut h, KLONDIKE_ONE_LABEL);
@@ -155,7 +162,12 @@ fn j_sed_02_the_field_takes_the_letters_that_are_shortcuts_elsewhere() {
     for c in ['?', 'i', 'q'] {
         h.type_char(c);
     }
-    assert!(h.text().contains("[ ?iq"), "{}", h.text());
+    let text = h.text();
+    assert!(text.contains("[ _"), "{text}");
+    assert!(
+        text.contains("A seed is a whole number: use the digits 0 to 9 only."),
+        "{text}"
+    );
     assert_nothing_started(&h);
 
     h.press(KeyCode::Tab);

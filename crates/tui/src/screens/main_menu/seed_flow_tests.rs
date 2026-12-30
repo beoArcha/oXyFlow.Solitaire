@@ -141,7 +141,7 @@ fn a_click_on_the_field_gives_it_the_focus_back_without_starting_the_game() {
     let (column, row) = h.find("123").unwrap_or_default();
     h.click(column, row);
     let text = h.text();
-    assert!(text.contains("[ 123_"), "{text}");
+    assert!(text.contains("[ _123"), "{text}");
     assert_eq!(h.app.screen(), Screen::MainMenu);
     assert!(h.app.board().session().is_none());
 }

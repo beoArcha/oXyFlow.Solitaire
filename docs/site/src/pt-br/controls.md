@@ -56,7 +56,7 @@
 ## Menu de jogo
 
 - **/** — Buscar jogos pelo nome
-- **f** — Favorito (Selecione um jogo)
+- **f / Ctrl+F** — Favorito (Selecione um jogo)
 - **u** — Desfazer lig./desl. (Selecione um jogo)
 - **w** — Partidas vencíveis lig/desl (Selecione um jogo)
 - **Esquerda / Direita** — Recolher/expandir a família

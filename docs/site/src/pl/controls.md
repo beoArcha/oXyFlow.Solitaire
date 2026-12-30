@@ -56,7 +56,7 @@
 ## Menu gry
 
 - **/** — Szukaj gry po nazwie
-- **f** — Ulubione (Wybierz grę)
+- **f / Ctrl+F** — Ulubione (Wybierz grę)
 - **u** — Cofanie wł./wył. (Wybierz grę)
 - **w** — Rozdania do wygrania wł/wył (Wybierz grę)
 - **Lewo / Prawo** — Zwiń lub rozwiń rodzinę
