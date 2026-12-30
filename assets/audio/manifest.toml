@@ -185,6 +185,14 @@ file = "music/menu_3.mid"
 sha512 = "89bc9e34da985093453e6381600e27f9215fa628f4448cf536c1c27cea1af4e22ffa84593dfefa3bb801421b5109aee8eb1e2515077154d28a88a1d5f47ca612"
 
 [[sound]]
+id = "menu_4"
+kind = "music"
+title = "Pull Up a Chair"
+tags = ["main-menu", "pop"]
+file = "music/menu_4.mid"
+sha512 = "c1361d80296bab32f0b03e6c8725ad4d552217dfc2cce8515b0a3ed542ec54bec541423b7a35c786a5df16eeef7f38baf070e0eac80c9ebef0d26b98914f7eb2"
+
+[[sound]]
 id = "menu_5"
 kind = "music"
 title = "Before the Doors Open"

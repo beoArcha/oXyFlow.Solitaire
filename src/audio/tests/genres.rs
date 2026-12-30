@@ -119,13 +119,15 @@ fn the_menu_has_its_two_carols_only_while_the_genre_is_on() {
     let everything_else = MusicGenres::CLASSIC;
     assert_eq!(
         drawn_in_menu(&lib, everything_else),
-        piece_set(&["menu_1", "menu_5", "menu_6", "menu_7"])
+        piece_set(&["menu_1", "menu_4", "menu_5", "menu_6", "menu_7"])
     );
     let mut every_genre = everything_else;
     every_genre.set(MusicGenre::Holiday, true);
     assert_eq!(
         drawn_in_menu(&lib, every_genre),
-        piece_set(&["menu_1", "menu_2", "menu_3", "menu_5", "menu_6", "menu_7"])
+        piece_set(&[
+            "menu_1", "menu_2", "menu_3", "menu_4", "menu_5", "menu_6", "menu_7"
+        ])
     );
 }
 
@@ -142,4 +144,9 @@ fn the_menu_plays_its_calm_piece_only_while_the_genre_is_on() {
 #[test]
 fn the_menu_plays_its_jazz_piece_only_while_the_genre_is_on() {
     assert_menu_genre_switch(MusicGenre::Jazz, "menu_5");
+}
+
+#[test]
+fn the_menu_plays_its_pop_piece_only_while_the_genre_is_on() {
+    assert_menu_genre_switch(MusicGenre::Pop, "menu_4");
 }
