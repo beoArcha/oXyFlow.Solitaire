@@ -11,7 +11,7 @@ impl App {
     /// begins with, so a new player's next start is not taken for an upgrade.
     pub(super) fn load_stored_state(&mut self) {
         let mut without_settings = false;
-        let settings_result = self.storage.borrow().load_settings();
+        let settings_result = self.services.storage.borrow().load_settings();
         match settings_result {
             Ok(Some(stored)) => {
                 self.settings = Settings {
@@ -28,7 +28,7 @@ impl App {
                 self.push_alert(Modal::alert("common.error.settings_load"));
             }
         }
-        let game_result = self.storage.borrow().load_game();
+        let game_result = self.services.storage.borrow().load_game();
         match game_result {
             Ok(saved) => self.saved = saved,
             Err(error) => {
@@ -60,7 +60,7 @@ impl App {
         if self.saved.is_some() {
             return true;
         }
-        let storage = self.storage.borrow();
+        let storage = self.services.storage.borrow();
         let played = storage
             .history()
             .and_then(|games| Ok(!games.is_empty() || storage.counters()? != Counters::default()));

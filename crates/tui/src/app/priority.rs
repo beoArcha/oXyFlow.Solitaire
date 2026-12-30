@@ -57,6 +57,20 @@ impl PriorityState {
             outcome: PriorityOutcome::Applied,
         }
     }
+
+    pub(super) fn sync(&mut self, setting: ProcessPriority) {
+        let wanted = self.flag.unwrap_or(setting);
+        if self.asked == Some(wanted) {
+            return;
+        }
+        self.asked = Some(wanted);
+        self.outcome = self.control.apply(wanted);
+    }
+
+    pub(super) fn setting_changed(&mut self, setting: ProcessPriority) {
+        self.flag = None;
+        self.sync(setting);
+    }
 }
 
 impl App {
@@ -64,18 +78,12 @@ impl App {
     /// system once; a refusal stays the outcome the Settings row shows, so nothing repeats per
     /// frame.
     pub(super) fn sync_priority(&mut self) {
-        let state = &mut self.priority;
-        let wanted = state.flag.unwrap_or(self.settings.process_priority);
-        if state.asked == Some(wanted) {
-            return;
-        }
-        state.asked = Some(wanted);
-        state.outcome = state.control.apply(wanted);
+        self.services.sync_priority(self.settings.process_priority);
     }
 
     /// The player changed the setting: a flag was only for the start, so it stops applying.
     pub(super) fn priority_setting_changed(&mut self) {
-        self.priority.flag = None;
-        self.sync_priority();
+        self.services
+            .priority_setting_changed(self.settings.process_priority);
     }
 }

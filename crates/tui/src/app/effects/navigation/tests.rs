@@ -26,7 +26,7 @@ impl Exporter for FailingExporter {
 #[test]
 fn export_failure_logs_the_step_and_its_source_chain() {
     let mut h = Harness::new();
-    h.app.exporter = Box::new(FailingExporter);
+    h.app.services.exporter = Box::new(FailingExporter);
     h.press(ratatui::crossterm::event::KeyCode::Enter);
     h.press(ratatui::crossterm::event::KeyCode::Enter);
 

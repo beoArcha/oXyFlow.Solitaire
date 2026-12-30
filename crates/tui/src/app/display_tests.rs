@@ -434,12 +434,12 @@ fn refused_full_screen_is_logged_once_and_again_after_a_success() {
 
     obeys.set(true);
     h.app.sync_full_screen();
-    assert!(h.app.full_screen.active);
+    assert!(h.app.services.full_screen.active);
     h.app.apply_settings(Settings {
         full_screen: FullScreen::Off,
         ..h.app.settings().clone()
     });
-    assert!(!h.app.full_screen.active);
+    assert!(!h.app.services.full_screen.active);
 
     obeys.set(false);
     let after_success = capture_logs(|| {

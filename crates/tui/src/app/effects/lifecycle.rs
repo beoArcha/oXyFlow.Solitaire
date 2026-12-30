@@ -89,7 +89,7 @@ impl App {
                 self.begin_search(variant, options, undo_allowed);
             }
             None => {
-                let seed = (self.seeds)();
+                let seed = self.services.next_seed();
                 self.begin_game(variant, seed, options, undo_allowed, Origin::Fresh);
             }
         }
@@ -116,13 +116,14 @@ impl App {
         self.drop_best_line();
         self.clear_deal_moves();
         self.drop_winnable();
-        self.solver.cancel(Lane::Deals);
+        self.services.solver.cancel(Lane::Deals);
         self.check = None;
         tracing::info!(?variant, seed, ?options, ?origin, "new game dealt");
-        let recorded = self
-            .storage
-            .borrow_mut()
-            .start_game(variant, seed, options, undo_allowed);
+        let recorded =
+            self.services
+                .storage
+                .borrow_mut()
+                .start_game(variant, seed, options, undo_allowed);
         let id = recorded.as_ref().ok().copied();
         let start = Start {
             id,
@@ -198,7 +199,7 @@ impl App {
                     self.screens.board.set_restarts(counters.restarts);
                 }
                 self.enter_board();
-                self.solver.cancel(Lane::Deals);
+                self.services.solver.cancel(Lane::Deals);
                 if solvable {
                     self.start_check(variant, seed, options);
                 }

@@ -44,8 +44,13 @@ impl Calendar {
         Box::new(move || (clock.borrow_mut())())
     }
 
+    /// The time zone of the player's calendar.
+    pub(super) fn zone(&self) -> Zone {
+        self.zone
+    }
+
     /// The day in the time zone of the player, or `None` when the seasons do not follow the date.
-    fn today(&self) -> Option<Date> {
+    pub(super) fn today(&self) -> Option<Date> {
         let now = self.seasons_follow.then(|| (self.clock.borrow_mut())())?;
         Some(Date::at(now, self.zone))
     }
@@ -55,7 +60,7 @@ impl App {
     /// Turns the automatic seasons on or off and hands the menu its question, when the date asks for
     /// it and the menu shows its items.
     pub(super) fn attend_seasons(&mut self) {
-        let Some(today) = self.calendar.today().filter(|_| self.is_calm()) else {
+        let Some(today) = self.services.today().filter(|_| self.is_calm()) else {
             return;
         };
         let question = self.settings.season_question(SEASONS, today);
@@ -108,7 +113,7 @@ impl App {
 
     /// Stores for how long a season that the player switched by hand is on or off.
     pub(super) fn note_season_switches(&self, settings: &mut Settings) {
-        if let Some(today) = self.calendar.today() {
+        if let Some(today) = self.services.today() {
             settings.note_season_switches(&self.settings.seasons, SEASONS, today);
         }
     }
@@ -120,7 +125,7 @@ impl App {
         if self.settings_write_failed {
             return;
         }
-        let stored = self.storage.borrow().stored_seasons();
+        let stored = self.services.storage.borrow().stored_seasons();
         match stored {
             Ok(Some(seasons)) if seasons != self.settings.seasons => {
                 self.show_settings(Settings {

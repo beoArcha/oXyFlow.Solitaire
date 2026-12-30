@@ -11,7 +11,7 @@ impl App {
             let win = &mut dialog.win;
             if win.stop_sound {
                 win.stop_sound = false;
-                self.audio.stop(AudioChannel::WinMusic);
+                self.services.audio.stop(AudioChannel::WinMusic);
             }
             let next_win = win.win_channel.clamped();
             if next_win != self.settings.audio.win_music.clamped() {

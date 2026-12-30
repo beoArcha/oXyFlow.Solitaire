@@ -59,7 +59,7 @@ impl App {
             elapsed_ms: millis(self.screens.board.elapsed(self.now)),
             undo_allowed: self.screens.board.undo_allowed(),
         };
-        let result = self.storage.borrow_mut().save_game(&game);
+        let result = self.services.storage.borrow_mut().save_game(&game);
         self.saved = Some(game);
         self.note_write(result, "the game could not be saved");
         self.write_assist(id);
@@ -76,7 +76,7 @@ impl App {
         if now == known {
             return;
         }
-        let result = self.storage.borrow_mut().record_assist(id, now);
+        let result = self.services.storage.borrow_mut().record_assist(id, now);
         if result.is_ok() {
             self.assist_written = Some((id, now));
         }
@@ -95,12 +95,13 @@ impl App {
         let variant = session.map(|s| s.variant());
         let moves = session.map_or(0, |s| move_count(s.moves_made()));
         self.write_assist(id);
-        let finished = self
-            .storage
-            .borrow_mut()
-            .finish_game(id, Outcome::Won, elapsed_ms, moves);
+        let finished =
+            self.services
+                .storage
+                .borrow_mut()
+                .finish_game(id, Outcome::Won, elapsed_ms, moves);
         self.note_write(finished, "the won game could not be recorded");
-        let cleared = self.storage.borrow_mut().clear_game();
+        let cleared = self.services.storage.borrow_mut().clear_game();
         self.note_write(cleared, "the saved game could not be removed");
         tracing::info!(
             id = id.0,
@@ -124,7 +125,7 @@ impl App {
         if self.screens.board.restart(self.now)
             && let Some(id) = self.screens.board.game_id()
         {
-            let result = self.storage.borrow_mut().record_restart(id);
+            let result = self.services.storage.borrow_mut().record_restart(id);
             self.note_write(result, "the restart could not be recorded");
         }
         true
@@ -133,7 +134,7 @@ impl App {
     /// The counters of a resumed game, from its history row; zero when there is no such row or
     /// they cannot be read.
     pub(super) fn stored_counters(&self, id: GameId) -> GameCounters {
-        match self.storage.borrow().game_counters(id) {
+        match self.services.storage.borrow().game_counters(id) {
             Ok(counters) => counters.unwrap_or_default(),
             Err(error) => {
                 tracing::warn!(
@@ -152,14 +153,14 @@ impl App {
             return;
         };
         let moves = move_count(saved.record.cursor);
-        let finished = self.storage.borrow_mut().finish_game(
+        let finished = self.services.storage.borrow_mut().finish_game(
             saved.id,
             Outcome::Abandoned,
             saved.elapsed_ms,
             moves,
         );
         self.note_write(finished, "the abandoned game could not be recorded");
-        let cleared = self.storage.borrow_mut().clear_game();
+        let cleared = self.services.storage.borrow_mut().clear_game();
         self.note_write(cleared, "the saved game could not be removed");
         tracing::info!(
             id = saved.id.0,
@@ -176,14 +177,15 @@ impl App {
     pub(super) fn discard_unusable_save(&mut self, game: Option<Unusable>) {
         self.saved = None;
         let finished = match game {
-            Some((id, elapsed_ms, moves)) => {
-                self.storage
-                    .borrow_mut()
-                    .finish_game(id, Outcome::Abandoned, elapsed_ms, moves)
-            }
+            Some((id, elapsed_ms, moves)) => self.services.storage.borrow_mut().finish_game(
+                id,
+                Outcome::Abandoned,
+                elapsed_ms,
+                moves,
+            ),
             None => Ok(()),
         };
-        let cleared = self.storage.borrow_mut().clear_game();
+        let cleared = self.services.storage.borrow_mut().clear_game();
         let result = finished.and(cleared);
         if let Err(error) = result {
             tracing::warn!(

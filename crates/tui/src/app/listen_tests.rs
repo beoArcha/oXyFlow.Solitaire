@@ -144,7 +144,7 @@ fn open_sound_tab_with(
         cues: Vec::new(),
         configured: 0,
     }));
-    h.app.audio = Box::new(SpyAudio {
+    h.app.services.audio = Box::new(SpyAudio {
         spy: Rc::clone(&spy),
         pieces,
         playing_piece: None,

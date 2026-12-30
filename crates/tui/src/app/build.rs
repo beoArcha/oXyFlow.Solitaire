@@ -9,6 +9,7 @@ use super::display::FullScreenState;
 use super::priority::PriorityState;
 use super::screen::Screens;
 use super::seasons::Calendar;
+use super::services::Services;
 use super::{App, Deps, Modal};
 use crate::action::Screen;
 use crate::card_style::CardStyles;
@@ -64,16 +65,20 @@ impl App {
             Rc::clone(&storage),
             calendar.clock(),
         )));
-        let mut app = Self {
+        let services = Services::new(
             storage,
             audio,
             clipboard,
             exporter,
             seeds,
-            celebrations: CelebrationPicker::new(celebration_seed),
+            CelebrationPicker::new(celebration_seed),
             solver,
-            full_screen: FullScreenState::new(display),
-            priority: PriorityState::new(priority),
+            calendar,
+            FullScreenState::new(display),
+            PriorityState::new(priority),
+        );
+        let mut app = Self {
+            services,
             search: None,
             check: None,
             winnable: None,
@@ -97,7 +102,6 @@ impl App {
                 &settings.back_style,
             ),
             own_look: None,
-            calendar,
             locale_baseline: None,
             ascii_run: None,
             settings,
@@ -111,7 +115,6 @@ impl App {
             pending_alerts: VecDeque::new(),
             quit_asked: None,
             dock: overlay::dock::DockState::default(),
-            zone,
             sample: None,
             sample_piece: None,
             player_open: false,
@@ -137,7 +140,7 @@ impl App {
             apply_calls: 0,
         };
         app.load_stored_state();
-        if app.storage.borrow().damaged_database_set_aside() {
+        if app.services.storage.borrow().damaged_database_set_aside() {
             app.push_alert(Modal::alert("common.error.database_damaged"));
         }
         if let Some(locale) = start_locale {
@@ -218,19 +221,19 @@ impl App {
             saved_game = self.saved.is_some(),
             saved_variant = ?self.saved.as_ref().map(|saved| saved.record.variant),
             saved_moves = self.saved.as_ref().map(|saved| saved.record.cursor),
-            audio_status = ?self.audio.status(),
+            audio_status = ?self.services.audio.status(),
             audio_enabled = self.settings.audio.enabled,
             audio_master = self.settings.audio.master,
             game_music_enabled = self.settings.audio.game_music.enabled,
             menu_music_enabled = self.settings.audio.menu_music.enabled,
             sound_style = %self.settings.sound_style,
-            terminal = ?self.full_screen.facts.kind,
-            owns_window = self.full_screen.facts.owns_window,
+            terminal = ?self.services.full_screen.facts.kind,
+            owns_window = self.services.full_screen.facts.owns_window,
             glyph_mode = ?self.settings.drawn_glyph_mode(self.console_shows_card_font()),
             color = ?self.settings.color_depth(&self.caps),
             unicode = self.caps.unicode,
-            card_font = ?self.full_screen.card_font,
-            console_face = ?self.full_screen.face,
+            card_font = ?self.services.full_screen.card_font,
+            console_face = ?self.services.full_screen.face,
             front_style = %self.settings.front_style,
             back_style = %self.settings.back_style,
             "startup state ready"
@@ -238,7 +241,7 @@ impl App {
     }
 
     fn load_latest_achievement(&mut self) {
-        match self.storage.borrow().earned_achievements() {
+        match self.services.storage.borrow().earned_achievements() {
             Ok(earned) => self.latest_achievement = latest_earned(&earned),
             Err(error) => {
                 tracing::warn!(

@@ -85,8 +85,8 @@ impl App {
                 Effect::None
             }
             Input::Tick => {
-                self.audio.tick(now);
-                let audio_status = self.audio.status();
+                self.services.audio.tick(now);
+                let audio_status = self.services.audio.status();
                 if let Some(Modal::Win(dialog)) = &mut self.modal {
                     dialog.win.tick(now, &mut dialog.focus);
                     dialog.win.set_audio_status(audio_status, &mut dialog.focus);
@@ -168,7 +168,7 @@ impl App {
 
     pub(super) fn play_board_cues(&mut self) {
         for cue in self.screens.board.take_cues() {
-            self.audio.play(cue);
+            self.services.audio.play(cue);
         }
     }
 
@@ -177,7 +177,7 @@ impl App {
             return Effect::None;
         }
         if let Some(step) = super::font_step_for_key(&key)
-            && self.full_screen.font.step(step)
+            && self.services.full_screen.font.step(step)
         {
             return Effect::None;
         }

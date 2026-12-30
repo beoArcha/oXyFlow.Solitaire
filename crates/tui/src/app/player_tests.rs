@@ -69,7 +69,7 @@ impl Player {
         let mut h = Harness::with(storage, caps, 100, 30);
         let audio = SimulatedAudio::new(status, pieces);
         let sound = audio.sound();
-        h.app.audio = Box::new(audio);
+        h.app.services.audio = Box::new(audio);
         h.app.apply(Effect::Goto(Screen::Settings));
         for _ in tab_keys(Tab::default().index(), Tab::Sound.index()) {
             h.press(KeyCode::Tab);

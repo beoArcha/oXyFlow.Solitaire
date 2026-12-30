@@ -334,7 +334,7 @@ fn setup_screen_for_action(screen: Screen, action: Action) -> (Harness, Rc<Cell<
             }
         }
         Screen::Settings => {
-            h.app.audio = Box::new(SampleSpy(Rc::clone(&samples)));
+            h.app.services.audio = Box::new(SampleSpy(Rc::clone(&samples)));
             h.app.apply(Effect::Goto(Screen::Settings));
             if matches!(
                 action,

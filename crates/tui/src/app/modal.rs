@@ -26,7 +26,7 @@ impl App {
             }
             DialogRequest::QuickOptions => Modal::Quick(QuickOptions::new(
                 &self.settings,
-                self.audio.status().is_ready(),
+                self.services.audio.status().is_ready(),
             )),
             DialogRequest::Player => Modal::Player(PlayerWindow::default()),
             DialogRequest::Win => Modal::win(self.screens.board.win_summary(self.now)),

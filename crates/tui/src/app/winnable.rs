@@ -171,7 +171,7 @@ impl App {
         }
         let id = self.next_query_id();
         self.screens.board.start_here_work(self.now);
-        self.solver.submit(Query {
+        self.services.solver.submit(Query {
             id,
             variant: spot.variant,
             seed: spot.seed,
@@ -246,7 +246,7 @@ impl App {
         if let Some(asked) = self.winnable.take()
             && asked.stage.is_checking()
         {
-            self.solver.cancel(Lane::Position);
+            self.services.solver.cancel(Lane::Position);
         }
         self.screens.board.set_here(DealCheck::Unchecked);
         self.screens.board.clear_best_move_wait();
@@ -290,7 +290,7 @@ impl App {
             return;
         }
         if self.check.take().is_some() {
-            self.solver.cancel(Lane::Deals);
+            self.services.solver.cancel(Lane::Deals);
         }
         self.screens
             .board
@@ -308,7 +308,7 @@ impl App {
         let refutes = proof == Proof::Unwinnable && stage.is_open_to_refute();
         if refutes {
             if stage.is_checking() {
-                self.solver.cancel(Lane::Position);
+                self.services.solver.cancel(Lane::Position);
             }
             self.set_stage(Stage::Known(Proof::Unwinnable));
         }
