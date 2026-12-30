@@ -117,13 +117,24 @@ impl SeedScreen {
                 let press = (!rows.is_empty()).then_some(PLAY_KEY);
                 self.draw_list(frame, area, ctx, &heading, &rows, press);
             }
-            Page::Levels(entries) => {
-                let rows = seed_levels::rows(entries);
+            Page::Levels { entries, marks } => {
+                let rows = seed_levels::rows(entries, marks, ctx.glyphs);
                 let prompt = t("menu.seed.levels_prompt").into_owned();
+                let legend = if notice.is_empty() && !rows.is_empty() {
+                    tf(
+                        "menu.seed.levels_legend",
+                        &[
+                            ("won", ctx.glyphs.proof_winnable),
+                            ("played", ctx.glyphs.entry_on),
+                        ],
+                    )
+                } else {
+                    notice
+                };
                 let heading = Heading {
                     title: &title,
                     prompt: &prompt,
-                    notice: &notice,
+                    notice: &legend,
                 };
                 let press = (!rows.is_empty()).then_some(PLAY_KEY);
                 self.draw_list(frame, area, ctx, &heading, &rows, press);

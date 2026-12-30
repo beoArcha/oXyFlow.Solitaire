@@ -39,6 +39,58 @@ impl Buttons {
     }
 }
 
+/// Smallest part of the file name kept when even the date tail does not fit.
+const MIN_FILE_TAIL: usize = 6;
+
+fn clip_export(event: &Event, room: usize, unicode: bool) -> String {
+    let text = &event.text;
+    if text_width(text) <= room {
+        return text.to_owned();
+    }
+    let Some(span) = event.path.as_ref() else {
+        return clip_start(text, room, unicode);
+    };
+    let (Some(prefix), Some(path), Some(suffix)) = (
+        text.get(..span.start),
+        text.get(span.clone()),
+        text.get(span.end..),
+    ) else {
+        return clip_start(text, room, unicode);
+    };
+    if let Some(folder_text) = &event.folder_text
+        && text_width(folder_text) <= room
+    {
+        return folder_text.clone();
+    }
+    let Some((folder, file)) = path.rsplit_once('/') else {
+        return clip_start(text, room, unicode);
+    };
+    let ellipsis = if unicode { "\u{2026}" } else { "..." };
+    let last = folder.rsplit('/').next().unwrap_or(folder);
+    let folded = if folder == last {
+        format!("{folder}/")
+    } else if folder.starts_with("~/") {
+        format!("~/{ellipsis}/{last}/")
+    } else {
+        format!("{ellipsis}/{last}/")
+    };
+    let prefix_fixed = text_width(prefix) + text_width(&folded) + text_width(suffix);
+    let bare_fixed = text_width(&folded) + text_width(suffix);
+    let prefix_budget = room.saturating_sub(prefix_fixed);
+    let bare_budget = room.saturating_sub(bare_fixed);
+    let (head, budget) = if prefix_budget >= MIN_FILE_TAIL {
+        (prefix, prefix_budget)
+    } else if bare_budget >= MIN_FILE_TAIL {
+        ("", bare_budget)
+    } else {
+        return clip_start(text, room, unicode);
+    };
+    format!(
+        "{head}{folded}{}{suffix}",
+        clip_start(file, budget, unicode)
+    )
+}
+
 fn event_token(tone: Tone) -> Token {
     match tone {
         Tone::Success => Token::Success,
@@ -63,7 +115,13 @@ fn draw_now(
     ctx: &ViewCtx<'_>,
 ) -> Option<Rect> {
     let width = usize::from(area.width);
-    let budget = EVENT_WIDTH.min(width / 2);
+    let budget = if event.is_some_and(|event| event.path.is_some()) {
+        width
+            .saturating_sub(text_width(&guidance.now_line(width)))
+            .saturating_sub(1)
+    } else {
+        EVENT_WIDTH.min(width / 2)
+    };
     let shortest_body = guidance.shorter.last().unwrap_or(&guidance.now);
     let min_now = text_width(&tf("board.action.now", &[("text", shortest_body)]));
     let shown = event
@@ -71,7 +129,7 @@ fn draw_now(
             let sign = event_sign(event.tone, ctx.glyphs.unicode);
             let room = budget.saturating_sub(text_width(sign));
             let body = if event.from_end {
-                clip_start(&event.text, room, ctx.glyphs.unicode)
+                clip_export(event, room, ctx.glyphs.unicode)
             } else {
                 clip(&event.text, room)
             };
@@ -172,5 +230,37 @@ mod tests {
         assert_eq!(event_sign(Tone::Error, true), "× ");
         assert_eq!(event_sign(Tone::Success, false), "+ ");
         assert_eq!(event_sign(Tone::Error, false), "x ");
+    }
+
+    fn exported(text: &str, path: &str, folder_text: Option<&str>) -> Event {
+        let start = text.find(path).unwrap_or_default();
+        Event {
+            text: text.to_owned(),
+            tone: Tone::Success,
+            from_end: true,
+            path: Some(start..start + path.len()),
+            folder_text: folder_text.map(str::to_owned),
+        }
+    }
+
+    #[test]
+    fn an_export_path_keeps_the_full_path_then_the_whole_folder_then_folds_it() {
+        let path = "~/AppData/Roaming/oXyFlow/oXySol/snapshots/klondike_one-20261212-101530.json";
+        let text = format!("Saved {path}");
+        let folder = "Saved in ~/AppData/Roaming/oXyFlow/oXySol/snapshots";
+        let event = exported(&text, path, Some(folder));
+        assert_eq!(clip_export(&event, 90, true), text);
+        assert_eq!(clip_export(&event, 60, true), folder);
+        let folded = clip_export(&event, 40, true);
+        assert!(
+            folded.starts_with("Saved ~/\u{2026}/snapshots/"),
+            "{folded}"
+        );
+        assert!(folded.contains('\u{2026}'), "{folded}");
+        assert!(folded.chars().count() <= 40, "{folded}");
+        let ascii = clip_export(&event, 40, false);
+        assert!(ascii.starts_with("Saved ~/.../snapshots/"), "{ascii}");
+        assert!(ascii.contains("..."), "{ascii}");
+        assert!(ascii.is_ascii(), "{ascii}");
     }
 }

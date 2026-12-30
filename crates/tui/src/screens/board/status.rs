@@ -123,6 +123,8 @@ pub(super) struct Event {
     pub text: String,
     pub tone: Tone,
     pub from_end: bool,
+    pub path: Option<std::ops::Range<usize>>,
+    pub folder_text: Option<String>,
 }
 
 impl Event {
@@ -131,15 +133,24 @@ impl Event {
             text,
             tone,
             from_end: false,
+            path: None,
+            folder_text: None,
         }
     }
 
-    /// An event a narrow row cuts at its start, keeping the end of the text.
-    const fn ending(text: String, tone: Tone) -> Self {
+    /// An event whose text names an exported path that a narrow row keeps visible with its folder.
+    fn exported(
+        text: String,
+        path: std::ops::Range<usize>,
+        folder_text: Option<String>,
+        tone: Tone,
+    ) -> Self {
         Self {
             text,
             tone,
             from_end: true,
+            path: Some(path),
+            folder_text,
         }
     }
 }
@@ -243,10 +254,14 @@ impl BoardScreen {
             StatusNote::SeedCopy { copied: false, .. } => {
                 Event::new(t("board.status.seed_copy_failed").into_owned(), Tone::Error)
             }
-            StatusNote::Exported(name) => Event::ending(
-                tf("board.status.exported", &[("name", name.as_str())]),
-                Tone::Success,
-            ),
+            StatusNote::Exported(path) => {
+                let text = tf("board.status.exported", &[("path", path.as_str())]);
+                let start = text.find(path.as_str()).unwrap_or(text.len());
+                let folder = path.rsplit_once('/').map(|(folder, _)| folder);
+                let folder_text =
+                    folder.map(|folder| tf("board.status.exported_folder", &[("folder", folder)]));
+                Event::exported(text, start..start + path.len(), folder_text, Tone::Success)
+            }
             StatusNote::ExportFailed => {
                 Event::new(t("board.status.export_failed").into_owned(), Tone::Error)
             }

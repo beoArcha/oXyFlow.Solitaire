@@ -10,7 +10,7 @@ use crate::Modal;
 use crate::action::{BoardCommand, BoardInput};
 use crate::effect::Effect;
 use crate::export::{ExportFormat, ExportView};
-use crate::i18n::{Locale, set_locale, t};
+use crate::i18n::{Locale, set_locale, t, tf};
 use crate::settings::Settings;
 use crate::test_support::{PLAIN, both_panels};
 use crate::widgets::controls::keys::labelled;
@@ -18,10 +18,14 @@ use crate::widgets::controls::keys::labelled;
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 const SEED: u64 = 5;
 const STANDARD: (u16, u16) = (130, 40);
+const WIDE: (u16, u16) = (200, 40);
 const COMPACT: (u16, u16) = (100, 30);
 /// The columns the status line keeps for its text: the event row's 42 cells minus the 2-cell sign.
 const EVENT_CELLS: usize = 40;
-const NAME: &str = "klondike_one-20261212-101530.json";
+const FOLDER: &str = "~/AppData/Roaming/oXyFlow/oXySol/snapshots";
+const SHOWN: &str =
+    "Saved ~/AppData/Roaming/oXyFlow/oXySol/snapshots/klondike_one-20261212-101530.json";
+const FOLDER_SHOWN: &str = "Saved in ~/AppData/Roaming/oXyFlow/oXySol/snapshots";
 
 fn game_at(size: (u16, u16)) -> Harness {
     let storage = MemoryStorage {
@@ -51,7 +55,7 @@ fn exports(h: &Harness) -> Vec<crate::test_doubles::ExportedGame> {
 
 #[test]
 fn the_export_key_writes_the_player_json_and_the_now_row_names_the_file() {
-    let mut h = game_at(STANDARD);
+    let mut h = game_at(WIDE);
     h.type_char('x');
     let written = exports(&h);
     assert_eq!(written.len(), 1, "one export for one press");
@@ -59,7 +63,7 @@ fn the_export_key_writes_the_player_json_and_the_now_row_names_the_file() {
     assert_eq!(written[0].view, ExportView::Player);
     assert_eq!(written[0].format, ExportFormat::Json);
     let now = now_row(&mut h);
-    assert!(now.contains(&format!("Saved {NAME}")), "{now}");
+    assert!(now.contains(SHOWN), "{now}");
 }
 
 #[test]
@@ -89,7 +93,7 @@ fn a_refusal_of_the_moves_panel_replaces_the_export_note() {
     }
     assert!(board(&h).panel_focus.is_some(), "the panel has the focus");
     h.type_char('x');
-    assert!(now_row(&mut h).contains(&format!("Saved {NAME}")));
+    assert!(now_row(&mut h).contains(FOLDER_SHOWN));
     for _ in 0..20 {
         let index = board(&h).panel_focus.unwrap_or_default();
         let inactive = board(&h)
@@ -101,7 +105,7 @@ fn a_refusal_of_the_moves_panel_replaces_the_export_note() {
         }
         h.press(KeyCode::Down);
     }
-    assert!(now_row(&mut h).contains(&format!("Saved {NAME}")));
+    assert!(now_row(&mut h).contains(FOLDER_SHOWN));
     h.press(KeyCode::Enter);
     let now = now_row(&mut h);
     assert!(now.contains(&*t("board.status.not_possible")), "{now}");
@@ -118,7 +122,7 @@ fn a_solver_answer_replaces_the_export_note() {
     h.solver.borrow_mut().held = true;
     super::winnable::ask_after_a_move(&mut h);
     h.type_char('x');
-    assert!(now_row(&mut h).contains(&format!("Saved {NAME}")));
+    assert!(now_row(&mut h).contains(FOLDER_SHOWN));
     h.solver.borrow_mut().release(2);
     h.send(crate::input::Input::Tick);
     let now = now_row(&mut h);
@@ -177,11 +181,11 @@ fn a_click_on_the_export_row_of_the_moves_window_writes_the_export_at_100_by_30(
     assert_eq!(exports(&h).len(), 1);
     h.press(KeyCode::Esc);
     let now = now_row(&mut h);
-    assert!(now.contains(&format!("Saved {NAME}")), "{now}");
+    assert!(now.contains(FOLDER_SHOWN), "{now}");
 }
 
 #[test]
-fn a_long_file_name_keeps_its_date_time_and_extension_when_the_row_is_narrow() {
+fn a_narrow_row_keeps_the_whole_folder_and_drops_the_long_file_name() {
     let scorpion = Variant::Scorpion(ScorpionRules::ThreeBlindMice);
     let mut h = Harness::with(MemoryStorage::default(), TRUE_COLOR, COMPACT.0, COMPACT.1);
     h.app.apply(Effect::Start {
@@ -192,13 +196,13 @@ fn a_long_file_name_keeps_its_date_time_and_extension_when_the_row_is_narrow() {
     h.lines();
     h.type_char('x');
     let now = now_row(&mut h);
-    assert!(now.trim_end().ends_with("-20261212-101530.json"), "{now}");
-    assert!(now.contains('…'), "the cut is marked: {now}");
-    assert!(!now.contains("scorpion_three_blind_mice"));
+    assert!(now.contains(FOLDER_SHOWN), "{now}");
+    assert!(!now.contains("scorpion_three_blind_mice"), "{now}");
+    assert!(!now.contains(".json"), "{now}");
 }
 
 #[test]
-fn the_ascii_mode_marks_the_cut_of_a_long_file_name_with_three_dots() {
+fn the_ascii_mode_shows_the_whole_folder_message() {
     let scorpion = Variant::Scorpion(ScorpionRules::ThreeBlindMice);
     let mut h = Harness::with(MemoryStorage::default(), PLAIN, COMPACT.0, COMPACT.1);
     h.app.apply(Effect::Start {
@@ -209,8 +213,47 @@ fn the_ascii_mode_marks_the_cut_of_a_long_file_name_with_three_dots() {
     h.lines();
     h.type_char('x');
     let now = now_row(&mut h);
-    assert!(now.trim_end().ends_with("-20261212-101530.json"), "{now}");
-    assert!(now.contains("..."), "{now}");
+    assert!(now.contains(FOLDER_SHOWN), "{now}");
+    assert!(now.is_ascii(), "{now}");
+}
+
+#[test]
+fn the_export_key_works_in_every_locale_in_ascii_and_high_contrast_at_100_by_30() {
+    for locale in Locale::offered() {
+        for (caps, theme) in [
+            (PLAIN, crate::theme::ThemeId::Dark),
+            (TRUE_COLOR, crate::theme::ThemeId::HighContrast),
+        ] {
+            set_locale(locale);
+            let settings = Settings {
+                locale,
+                theme,
+                ..Settings::for_caps(&caps)
+            };
+            let storage = MemoryStorage {
+                settings: Some(settings),
+                ..MemoryStorage::default()
+            };
+            let mut h = Harness::with(storage, caps, 100, 30);
+            h.app.apply(Effect::Start {
+                variant: KLONDIKE,
+                seed: Some(SEED),
+                undo_allowed: true,
+            });
+            h.type_char('x');
+            assert_eq!(exports(&h).len(), 1, "{locale:?} {caps:?}");
+            let text = h.text();
+            let line = text
+                .lines()
+                .find(|line| {
+                    line.contains("Saved") || line.contains("snap") || line.contains(FOLDER)
+                })
+                .unwrap_or(&text);
+            let message = tf("board.status.exported_folder", &[("folder", FOLDER)]);
+            assert!(text.contains(&*message), "{locale:?} {caps:?}: {line}");
+        }
+    }
+    set_locale(Locale::EnUs);
 }
 
 #[test]

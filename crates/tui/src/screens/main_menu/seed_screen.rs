@@ -10,9 +10,11 @@ mod input;
 #[cfg(feature = "dev")]
 mod targets;
 
+use std::collections::HashMap;
+
 use super::seed::{SeedField, Step};
 use super::seed_levels::{LevelSeed, Lookup};
-use super::seed_played::Played;
+use super::seed_played::{DealMark, Played};
 use crate::action::Action;
 use crate::i18n::t;
 use crate::storage::GameRecord;
@@ -89,7 +91,10 @@ enum Page {
     Options,
     Typing(SeedField),
     Played,
-    Levels(Vec<LevelSeed>),
+    Levels {
+        entries: Vec<LevelSeed>,
+        marks: HashMap<u64, DealMark>,
+    },
 }
 
 /// The seed screen of one game variant.
@@ -167,7 +172,7 @@ impl SeedScreen {
             Page::Options => 0,
             Page::Typing(_) => 1,
             Page::Played => 2,
-            Page::Levels(_) => 3,
+            Page::Levels { .. } => 3,
         }
     }
 
@@ -175,7 +180,7 @@ impl SeedScreen {
     pub(super) fn focus_row(&self) -> usize {
         match &self.page {
             Page::Typing(field) => field.focus_row(),
-            Page::Options | Page::Played | Page::Levels(_) => self.list.focus(),
+            Page::Options | Page::Played | Page::Levels { .. } => self.list.focus(),
         }
     }
 
@@ -208,7 +213,7 @@ impl SeedScreen {
                 self.notice,
                 None,
             ),
-            Page::Levels(_) => (
+            Page::Levels { .. } => (
                 "seed_levels",
                 "level_seed",
                 Some(self.list.focus()),
@@ -228,7 +233,7 @@ impl SeedScreen {
     pub fn back(&mut self) -> Outcome {
         match self.page {
             Page::Options => Outcome::Leave,
-            Page::Typing(_) | Page::Played | Page::Levels(_) => {
+            Page::Typing(_) | Page::Played | Page::Levels { .. } => {
                 self.show(Page::Options);
                 Outcome::Stay
             }
@@ -287,7 +292,7 @@ impl SeedScreen {
 
     fn start_level(&self, index: usize) -> Outcome {
         match &self.page {
-            Page::Levels(entries) => {
+            Page::Levels { entries, .. } => {
                 entries
                     .get(index)
                     .map_or(Outcome::Stay, |entry| Outcome::Start {

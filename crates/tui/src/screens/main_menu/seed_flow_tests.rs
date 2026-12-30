@@ -5,12 +5,16 @@
 
 use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 
+use super::seed_levels::mark_sign;
+use super::seed_played::DealMark;
 use crate::action::Screen;
 use crate::game_ui::variant_label_key;
+use crate::glyphs::{GlyphMode, Glyphs};
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::Input;
 use crate::settings::Settings;
-use crate::storage::memory::MemoryStorage;
+use crate::storage::Outcome;
+use crate::storage::memory::{HistoryRow, MemoryStorage};
 use crate::test_support::{Harness, PLAIN};
 use crate::widgets::controls::keys::labelled;
 use oxysol_core::curated::{self, Difficulty};
@@ -233,6 +237,51 @@ fn the_typing_page_and_its_pasted_deal_message_fit_at_100_by_30_in_every_locale(
         );
         assert!(text.contains(&message), "{locale:?}\n{text}");
         assert!(text.contains("golf 42"), "{locale:?}\n{text}");
+        set_locale(Locale::EnUs);
+    }
+}
+
+#[test]
+fn the_levels_legend_and_marks_fit_at_100_by_30_in_every_locale() {
+    let variant = Variant::ALL[0];
+    let seeds = curated::seeds(variant, Difficulty::VeryEasy);
+    for locale in Locale::offered() {
+        let mut storage = locale_storage(locale);
+        storage.history = vec![
+            HistoryRow::finished(1, variant, seeds[0], Outcome::Won, 60_000),
+            HistoryRow::finished(2, variant, seeds[1], Outcome::Abandoned, 60_000),
+        ];
+        let mut h = Harness::with(storage, PLAIN, 100, 30);
+        open_game_list(&mut h);
+        h.press(KeyCode::Enter);
+        for _ in 0..3 {
+            h.press(KeyCode::Down);
+        }
+        h.press(KeyCode::Enter);
+        let glyphs = Glyphs::new(GlyphMode::Ascii);
+        let legend = tf(
+            "menu.seed.levels_legend",
+            &[("won", glyphs.proof_winnable), ("played", glyphs.entry_on)],
+        );
+        let row = |seed: u64, mark: DealMark| {
+            let level = t("menu.seed.level.very_easy");
+            let seed = seed.to_string();
+            let label = tf(
+                "menu.seed.level_seed",
+                &[("level", level.as_ref()), ("seed", seed.as_str())],
+            );
+            format!("{} {label}", mark_sign(mark, &glyphs))
+        };
+        let text = h.text();
+        assert!(text.contains(&legend), "{locale:?}\n{text}");
+        assert!(
+            text.contains(&row(seeds[0], DealMark::Won)),
+            "{locale:?}\n{text}"
+        );
+        assert!(
+            text.contains(&row(seeds[1], DealMark::Played)),
+            "{locale:?}\n{text}"
+        );
         set_locale(Locale::EnUs);
     }
 }

@@ -55,7 +55,7 @@ pub struct ExportRequest<'a> {
 /// Writes the export of a game in progress beside the database. Implementations must never block
 /// for long and never fail the game.
 pub trait Exporter {
-    /// Writes the export and returns the name of the file it wrote, without its folder.
+    /// Writes the export and returns the short, private path it wrote: the folder and the file.
     fn export(&mut self, request: ExportRequest<'_>) -> Result<String, ExportError>;
 }
 

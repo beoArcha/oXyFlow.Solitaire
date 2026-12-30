@@ -2,10 +2,14 @@
 //! level first. The seeds are read through a [`Lookup`], so a test can give the screen seeds of
 //! its own; the screen itself passes `oxysol_core::curated::seeds`.
 
+use std::collections::HashMap;
+
 use oxysol_core::Variant;
 use oxysol_core::curated::Difficulty;
 
 use super::list;
+use super::seed_played::DealMark;
+use crate::glyphs::Glyphs;
 use crate::i18n::{t, tf};
 use crate::widgets::menu_list::Row;
 
@@ -43,17 +47,31 @@ pub const fn level_key(level: Difficulty) -> &'static str {
     }
 }
 
-/// One row per curated seed, named by its level: `Very easy: 1234`.
-pub fn rows(entries: &[LevelSeed]) -> Vec<Row> {
+/// Sign marking a curated deal in the active glyph mode.
+pub const fn mark_sign(mark: DealMark, glyphs: &Glyphs) -> &'static str {
+    match mark {
+        DealMark::Won => glyphs.proof_winnable,
+        DealMark::Played => glyphs.entry_on,
+        DealMark::Unplayed => " ",
+    }
+}
+
+/// One row per curated seed, marked with its history state: `√ Very easy: 1234`.
+pub fn rows(entries: &[LevelSeed], marks: &HashMap<u64, DealMark>, glyphs: &Glyphs) -> Vec<Row> {
     let labels: Vec<String> = entries
         .iter()
         .map(|entry| {
             let level = t(level_key(entry.level));
             let seed = entry.seed.to_string();
-            tf(
+            let mark = marks
+                .get(&entry.seed)
+                .copied()
+                .unwrap_or(DealMark::Unplayed);
+            let label = tf(
                 "menu.seed.level_seed",
                 &[("level", level.as_ref()), ("seed", seed.as_str())],
-            )
+            );
+            format!("{} {label}", mark_sign(mark, glyphs))
         })
         .collect();
     list::label_rows(labels)

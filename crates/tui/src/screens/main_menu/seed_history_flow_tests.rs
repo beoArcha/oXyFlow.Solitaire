@@ -3,14 +3,18 @@
 
 use ratatui::crossterm::event::KeyCode;
 
+use super::seed_levels::mark_sign;
+use super::seed_played::DealMark;
 use crate::action::Screen;
 use crate::effect::Effect;
 use crate::game_ui::variant_label_key;
+use crate::glyphs::{GlyphMode, Glyphs};
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::storage::Outcome;
 use crate::storage::memory::{HistoryRow, MemoryStorage};
 use crate::test_support::{Harness, PLAIN};
 use oxysol_core::Variant;
+use oxysol_core::curated::{self, Difficulty};
 
 /// The game of the history: the first variant of the list, so the game list needs no moves.
 const PLAYED: Variant = Variant::ALL[0];
@@ -87,6 +91,62 @@ fn the_played_seeds_are_listed_newest_first_with_result_and_time() {
     assert!(first < second, "{text}");
     assert!(!text.contains("seed 20"), "{text}");
     assert!(text.contains(&t("menu.seed.played_prompt").into_owned()));
+}
+
+#[test]
+fn levels_mark_won_and_played_deals_and_keep_the_marks_when_history_changes() {
+    let seeds = curated::seeds(PLAYED, Difficulty::VeryEasy);
+    assert!(seeds.len() >= 3, "curated seeds for {PLAYED:?}");
+    let storage = MemoryStorage {
+        settings: Some(crate::settings::Settings {
+            locale: Locale::EnUs,
+            ..crate::settings::Settings::for_caps(&PLAIN)
+        }),
+        history: vec![
+            HistoryRow::finished(1, PLAYED, seeds[0], Outcome::Won, 60_000),
+            HistoryRow::finished(2, PLAYED, seeds[1], Outcome::Abandoned, 60_000),
+        ],
+        ..MemoryStorage::new()
+    };
+    let mut h = Harness::with(storage, PLAIN, 100, 30);
+    open_seed_options(&mut h);
+    for _ in 0..3 {
+        h.press(KeyCode::Down);
+    }
+    h.press(KeyCode::Enter);
+    let glyphs = Glyphs::new(GlyphMode::Ascii);
+    let legend = tf(
+        "menu.seed.levels_legend",
+        &[("won", glyphs.proof_winnable), ("played", glyphs.entry_on)],
+    );
+    let row = |seed: u64, mark: DealMark| {
+        let level = t("menu.seed.level.very_easy");
+        let seed = seed.to_string();
+        let label = tf(
+            "menu.seed.level_seed",
+            &[("level", level.as_ref()), ("seed", seed.as_str())],
+        );
+        format!("{} {label}", mark_sign(mark, &glyphs))
+    };
+    let text = h.text();
+    assert!(text.contains(&legend), "{text}");
+    assert!(text.contains(&row(seeds[0], DealMark::Won)), "{text}");
+    assert!(text.contains(&row(seeds[1], DealMark::Played)), "{text}");
+    assert!(text.contains(&row(seeds[2], DealMark::Unplayed)), "{text}");
+    assert!(!text.contains(&row(seeds[2], DealMark::Won)), "{text}");
+    h.storage.borrow_mut().history.push(HistoryRow::finished(
+        3,
+        PLAYED,
+        seeds[2],
+        Outcome::Won,
+        60_000,
+    ));
+    let after = h.text();
+    assert!(!after.contains(&row(seeds[2], DealMark::Won)), "{after}");
+    assert!(
+        after.contains(&row(seeds[2], DealMark::Unplayed)),
+        "{after}"
+    );
 }
 
 #[test]

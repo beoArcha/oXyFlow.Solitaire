@@ -318,6 +318,8 @@ fn assert_shows(view: ExportView, export: &Export) {
     assert_eq!(pile("T7").last().map(String::as_str), Some("8H"));
 }
 
+/// The length of the temporary folder decides whether the file name still fits, so only the folder
+/// is asserted here.
 #[test]
 fn j_brd_20_the_game_is_exported_as_the_settings_say() {
     let exports: [fn(&mut Harness); 2] = [|h| h.type_char('x'), |h| h.click_on("Export the game")];
@@ -343,7 +345,9 @@ fn j_brd_20_the_game_is_exported_as_the_settings_say() {
             export(&mut h);
             let (name, text) = only_export(folder.path());
             assert!(name.ends_with(extension), "{name}");
-            assert_now(&mut h, &format!("√ Saved {name}"));
+            let line = now_line(&mut h);
+            assert!(line.contains("√ Saved "), "{line}");
+            assert!(line.contains("/snapshots"), "{line}");
             assert_shows(view, &read_export(format, &text));
         }
     }

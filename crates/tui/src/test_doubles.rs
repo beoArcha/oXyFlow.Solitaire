@@ -175,6 +175,9 @@ pub struct ExporterLog {
     pub failing: bool,
 }
 
+/// Folder the recording exporter reports for its written files.
+pub const RECORDED_EXPORT_FOLDER: &str = "~/AppData/Roaming/oXyFlow/oXySol/snapshots";
+
 /// Exporter double: records each request and names the file it "wrote".
 pub struct RecordingExporter(pub Rc<RefCell<ExporterLog>>);
 
@@ -191,7 +194,9 @@ impl Exporter for RecordingExporter {
             format: request.format,
             elapsed_seconds: request.elapsed_seconds,
         });
-        Ok(format!("{game}-20261212-101530.json"))
+        Ok(format!(
+            "{RECORDED_EXPORT_FOLDER}/{game}-20261212-101530.json"
+        ))
     }
 }
 

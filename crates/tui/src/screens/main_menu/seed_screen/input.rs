@@ -44,7 +44,7 @@ impl SeedScreen {
                     None => Outcome::Stay,
                 }
             }
-            Page::Levels(entries) => {
+            Page::Levels { entries, .. } => {
                 let Some(action) = action else {
                     return Outcome::Stay;
                 };
@@ -74,7 +74,7 @@ impl SeedScreen {
                 Some(index) => self.start_played(index),
                 None => Outcome::Stay,
             },
-            Page::Levels(entries) => {
+            Page::Levels { entries, .. } => {
                 let count = entries.len();
                 match self.list.on_mouse(event, count) {
                     Some(index) => self.start_level(index),
@@ -107,7 +107,8 @@ impl SeedScreen {
                 Some(notice) => self.refuse(notice),
                 None => {
                     let entries = seed_levels::entries(self.variant, self.lookup);
-                    self.show(Page::Levels(entries));
+                    let marks = self.played.seed_marks();
+                    self.show(Page::Levels { entries, marks });
                 }
             },
             None => {}
