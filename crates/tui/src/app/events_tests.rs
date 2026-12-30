@@ -55,7 +55,7 @@ impl Observer for SeedCopyNoticeObserver {
     fn on_event(&mut self, event: &AppEvent, out: &mut Outbox) {
         if matches!(event, AppEvent::GameStarted { .. }) {
             out.push_notice(
-                Notice::new(TEST_ICON, "board.status.seed_copied").with_arg("seed", "42"),
+                Notice::new(TEST_ICON, "board.status.seed_copied").with_arg("deal", "42"),
             );
         }
     }
@@ -218,8 +218,8 @@ fn with_first_game_earned(settings: Option<Settings>) -> MemoryStorage {
 #[test]
 fn two_notices_show_in_order_and_expire_on_the_menu_and_board() {
     let mut h = Harness::with(with_first_game_earned(None), TRUE_COLOR, 120, 40);
-    let first = Notice::new(TEST_ICON, "board.status.seed_copied").with_arg("seed", "11");
-    let second = Notice::new(SECOND_ICON, "board.status.seed_copied").with_arg("seed", "22");
+    let first = Notice::new(TEST_ICON, "board.status.seed_copied").with_arg("deal", "11");
+    let second = Notice::new(SECOND_ICON, "board.status.seed_copied").with_arg("deal", "22");
     h.app.register_observer(Box::new(MultiNoticeObserver {
         notices: vec![first.clone(), second.clone()],
     }));
@@ -274,7 +274,7 @@ fn board_and_menu_show_notice_at_100x30_and_160x50_in_every_offered_locale() {
                 start_klondike(&mut h);
 
                 let expected = Notice::new(TEST_ICON, "board.status.seed_copied")
-                    .with_arg("seed", "42")
+                    .with_arg("deal", "42")
                     .formatted(caps.unicode);
                 let board_text = h.text();
                 assert!(
@@ -320,7 +320,7 @@ fn narrow_board_lets_notice_give_way_before_cutting_now_text() {
         log: Rc::new(RefCell::new(Vec::new())),
         emit: Some(
             Notice::new(TEST_ICON, "board.status.seed_copied")
-                .with_arg("seed", "123456789012345678901234567890"),
+                .with_arg("deal", "123456789012345678901234567890"),
         ),
     }));
     start_klondike(&mut h);

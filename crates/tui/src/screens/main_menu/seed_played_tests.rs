@@ -2,6 +2,8 @@
 //! random replay pick, and the message when no game was played. The mouse and the whole flow are
 //! in `seed_flow_tests`.
 
+use std::time::Instant;
+
 use ratatui::crossterm::event::{KeyCode, KeyEvent};
 
 use super::seed_played::Played;
@@ -62,6 +64,7 @@ fn press(screen: &mut SeedScreen, action: Nav) -> Outcome {
         &KeyEvent::from(KeyCode::Null),
         Some(action),
         oxysol_core::GameOptions::DEFAULT,
+        Instant::now(),
     )
 }
 
@@ -70,6 +73,7 @@ fn enter(screen: &mut SeedScreen) -> Outcome {
         &KeyEvent::from(KeyCode::Enter),
         Some(Nav::Select),
         oxysol_core::GameOptions::DEFAULT,
+        Instant::now(),
     )
 }
 

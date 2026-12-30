@@ -312,10 +312,10 @@ fn j_sta_04_the_seed_is_copied_or_shown_where_it_cannot_be() {
     let games = [31, 32].map(|seed| Played::won(KLONDIKE, seed));
     for copy in copies {
         for (has_clipboard, notice, token) in [
-            (true, "Seed 31 copied", Token::Accent),
+            (true, "Copied klondike_one 31", Token::Accent),
             (
                 false,
-                "Could not copy the seed — it is shown here: 31",
+                "Could not copy the deal — it is shown here: klondike_one 31",
                 Token::Error,
             ),
         ] {
@@ -329,7 +329,14 @@ fn j_sta_04_the_seed_is_copied_or_shown_where_it_cannot_be() {
             copy(&mut h);
             assert_shown(&mut h, notice);
             assert_eq!(ink_of(&mut h, notice), theme_color(token));
-            assert_eq!(h.copied(), if has_clipboard { &["31"][..] } else { &[] });
+            assert_eq!(
+                h.copied(),
+                if has_clipboard {
+                    &["klondike_one 31"][..]
+                } else {
+                    &[]
+                }
+            );
             h.press(KeyCode::Up);
             assert_hidden(&mut h, notice);
         }

@@ -124,16 +124,19 @@ fn the_play_button_replays_the_selected_seed() {
 }
 
 #[test]
-fn c_and_the_copy_button_put_the_seed_on_the_clipboard_and_announce_it() {
+fn c_and_the_copy_button_put_the_deal_on_the_clipboard_and_announce_it() {
     let mut h = open_stats(three_games(), 100, 30);
     h.type_char('c');
-    assert_eq!(h.clipboard.borrow().copies, ["33"]);
-    assert!(h.text().contains("Seed 33 copied"));
+    assert_eq!(h.clipboard.borrow().copies, ["klondike_one 33"]);
+    assert!(h.text().contains("Copied klondike_one 33"));
     h.press(KeyCode::Down);
-    assert!(!h.text().contains("Seed 33 copied"));
+    assert!(!h.text().contains("Copied klondike_one 33"));
     click_text(&mut h, "Copy seed ]");
-    assert_eq!(h.clipboard.borrow().copies, ["33", "22"]);
-    assert!(h.text().contains("Seed 22 copied"));
+    assert_eq!(
+        h.clipboard.borrow().copies,
+        ["klondike_one 33", "free_cell 22"]
+    );
+    assert!(h.text().contains("Copied free_cell 22"));
 }
 
 #[test]
@@ -154,7 +157,7 @@ fn a_failed_copy_is_announced_with_the_seed_shown_as_text() {
     assert!(h.clipboard.borrow().copies.is_empty());
     let text = h.text();
     assert!(
-        text.contains("Could not copy the seed — it is shown here: 33"),
+        text.contains("Could not copy the deal — it is shown here: klondike_one 33"),
         "{text}"
     );
 }

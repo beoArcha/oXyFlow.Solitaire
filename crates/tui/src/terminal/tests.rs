@@ -16,6 +16,10 @@ fn key(c: char) -> Input {
 fn events_are_translated_to_inputs() {
     let press = KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE);
     assert_eq!(translate(Event::Key(press)), Input::Key(press));
+    assert_eq!(
+        translate(Event::Paste("golf 42".to_owned())),
+        Input::Paste("golf 42".to_owned())
+    );
     assert_eq!(translate(Event::Resize(80, 24)), Input::Resize(80, 24));
     assert_eq!(translate(Event::FocusLost), Input::Tick);
     let click = MouseEvent {
@@ -144,6 +148,25 @@ fn unwinding_after_the_panic_hook_does_not_restore_again() {
 fn a_terminal_that_never_entered_game_mode_is_left_alone() {
     assert!(GameMode::new(COUNTED).end().is_empty());
     assert_eq!(RESTORES.get(), 0);
+}
+
+#[test]
+fn bracketed_paste_is_used_only_where_crossterm_reads_it() {
+    assert!(uses_bracketed_paste(false));
+    assert!(!uses_bracketed_paste(true));
+}
+
+#[test]
+fn bracketed_paste_is_switched_off_only_where_it_was_switched_on() {
+    let has_disable = |steps: &'static [RestoreStep]| {
+        steps
+            .iter()
+            .any(|(name, _)| *name == "disable bracketed paste")
+    };
+    assert!(has_disable(restore_steps(true)), "{RESTORE_STEPS:?}");
+    assert!(!has_disable(restore_steps(false)));
+    assert_eq!(restore_steps(true).len(), 5);
+    assert_eq!(restore_steps(false).len(), 4);
 }
 
 const FAILING_FIRST: &[RestoreStep] = &[

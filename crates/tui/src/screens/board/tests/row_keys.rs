@@ -149,7 +149,7 @@ fn a_row_key_leaves_the_moves_panel_for_the_board_in_every_variant() {
         ] {
             let key = Input::Key(KeyEvent::new(code, modifiers));
             let mut plain = wide(variant);
-            plain.send(key);
+            plain.send(key.clone());
             let mut h = wide(variant);
             assert!(board(&h).moves_shown(), "{variant:?}");
             h.app.board_mut().panel_focus = Some(0);

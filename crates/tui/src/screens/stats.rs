@@ -35,7 +35,7 @@ use crate::clock::Zone;
 use crate::effect::Effect;
 use crate::storage::GameRecord;
 use crate::widgets::footer::FooterMap;
-use oxysol_core::Catalog;
+use oxysol_core::{Catalog, Variant};
 
 const TITLE_ROWS: u16 = 1;
 const GAP_ROWS: u16 = 1;
@@ -90,8 +90,8 @@ enum Stop {
 /// What happened to the last copy, shown on the status line until the selection moves.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Notice {
-    Copied(u64),
-    CopyFailed(u64),
+    Copied(Variant, u64),
+    CopyFailed(Variant, u64),
     AlreadyChecked,
     NothingToCheck,
     NoCheck,
@@ -189,12 +189,12 @@ impl StatsScreen {
         self.load_failed = true;
     }
 
-    /// Records how the last copy of `seed` ended, for the status line.
-    pub fn announce_copy(&mut self, seed: u64, copied: bool) {
+    /// Records how the last copy of `variant` and `seed` ended, for the status line.
+    pub fn announce_copy(&mut self, variant: Variant, seed: u64, copied: bool) {
         self.notice = Some(if copied {
-            Notice::Copied(seed)
+            Notice::Copied(variant, seed)
         } else {
-            Notice::CopyFailed(seed)
+            Notice::CopyFailed(variant, seed)
         });
     }
 
@@ -227,20 +227,26 @@ impl StatsScreen {
         };
         let last_error = if self.load_failed {
             Some(t("stats.load_failed").into_owned())
-        } else if let Some(Notice::CopyFailed(seed)) = self.notice {
-            Some(tf("stats.copy_failed", &[("seed", &seed.to_string())]))
+        } else if let Some(Notice::CopyFailed(variant, seed)) = self.notice {
+            Some(tf(
+                "stats.copy_failed",
+                &[("deal", &crate::clipboard::format_deal(variant, seed))],
+            ))
         } else {
             None
         };
         let status_line = self.progress_text().or_else(|| match self.notice {
-            Some(Notice::Copied(seed)) => Some(tf("stats.copied", &[("seed", &seed.to_string())])),
+            Some(Notice::Copied(variant, seed)) => Some(tf(
+                "stats.copied",
+                &[("deal", &crate::clipboard::format_deal(variant, seed))],
+            )),
             Some(Notice::AlreadyChecked) => Some(t("stats.check.already").into_owned()),
             Some(Notice::NothingToCheck) => Some(t("stats.check.nothing").into_owned()),
             Some(Notice::NoCheck) => Some(t("board.status.winnable_off").into_owned()),
             Some(Notice::Finished(total)) => {
                 Some(tf("stats.check.finished", &[("total", &total.to_string())]))
             }
-            Some(Notice::CopyFailed(_)) | None => None,
+            Some(Notice::CopyFailed(..)) | None => None,
         });
         DevStats {
             focus_target,

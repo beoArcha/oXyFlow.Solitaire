@@ -1,4 +1,3 @@
-use super::seed::parse_seed;
 use super::{MainMenu, items};
 use crate::Modal;
 use crate::action::Screen;
@@ -305,6 +304,7 @@ fn a_non_numeric_seed_is_refused_with_a_message() {
     assert!(h.text().contains("A seed is a whole number"));
     assert!(h.text().contains("4_"));
     assert!(!h.text().contains("4x"));
+    h.now += std::time::Duration::from_millis(600);
     type_text(&mut h, "2");
     assert!(!h.text().contains("A seed is a whole number"));
     assert!(h.text().contains("42_"));
@@ -330,6 +330,8 @@ fn backspace_deletes_a_character_and_clears_the_message() {
     let mut h = Harness::new();
     open_typing(&mut h);
     type_text(&mut h, "7a");
+    h.now += std::time::Duration::from_millis(600);
+    h.send(crate::input::Input::Tick);
     assert!(h.text().contains("A seed is a whole number"));
     assert!(h.text().contains("7_"));
     h.press(KeyCode::Backspace);
@@ -422,15 +424,21 @@ fn the_polish_seed_item_fits_at_100_by_30() {
 
 #[test]
 fn the_seed_parser_accepts_digits_and_names_each_refusal() {
-    use super::seed::SeedError;
-    assert_eq!(parse_seed("0"), Ok(0));
-    assert_eq!(parse_seed("00042"), Ok(42));
-    assert_eq!(parse_seed(""), Err(SeedError::Empty));
-    assert_eq!(parse_seed("-1"), Err(SeedError::NotNumeric));
-    assert_eq!(parse_seed("1 2"), Err(SeedError::NotNumeric));
+    use crate::clipboard::{DealError, ParsedDeal, parse_deal};
+    let plain = |seed| {
+        Ok(ParsedDeal {
+            variant: None,
+            seed,
+        })
+    };
+    assert_eq!(parse_deal("0"), plain(0));
+    assert_eq!(parse_deal("00042"), plain(42));
+    assert_eq!(parse_deal(""), Err(DealError::Empty));
+    assert_eq!(parse_deal("-1"), Err(DealError::NotNumeric));
+    assert_eq!(parse_deal("1 2"), Err(DealError::NotNumeric));
     assert_eq!(
-        parse_seed("18446744073709551616"),
-        Err(SeedError::OutOfRange)
+        parse_deal("18446744073709551616"),
+        Err(DealError::OutOfRange)
     );
 }
 

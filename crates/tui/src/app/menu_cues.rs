@@ -152,7 +152,7 @@ impl App {
         match input {
             Input::Key(key) => key.kind != KeyEventKind::Release && !self.edits_text(key),
             Input::Mouse(event) => event.kind != MouseEventKind::Moved,
-            Input::Resize(..) | Input::Tick => false,
+            Input::Paste(_) | Input::Resize(..) | Input::Tick => false,
         }
     }
 

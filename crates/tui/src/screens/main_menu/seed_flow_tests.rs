@@ -176,6 +176,68 @@ fn the_mouse_chooses_a_game_then_types_a_seed_for_it() {
 }
 
 #[test]
+fn a_copied_deal_pasted_into_the_seed_field_starts_the_same_game() {
+    let variant = Variant::Yukon(YukonRules::Alaska);
+    let mut h = Harness::new();
+    h.app.apply(crate::effect::Effect::Start {
+        variant,
+        seed: Some(77),
+        undo_allowed: true,
+    });
+    h.type_char('c');
+    let copied = h.clipboard.borrow().copies.clone();
+    assert_eq!(copied, ["yukon_alaska 77"]);
+    h.app.apply(crate::effect::Effect::Goto(Screen::MainMenu));
+    open_game_list(&mut h);
+    h.focus_game_variant(variant);
+    h.press(KeyCode::Enter);
+    h.press(KeyCode::Enter);
+    h.send(Input::Paste(copied[0].clone()));
+    let game = t(&variant_label_key(variant)).into_owned();
+    let message = tf("menu.seed.pasted_deal", &[("game", game.as_str())]);
+    let text = h.text();
+    assert!(text.contains("yukon_alaska 77"), "{text}");
+    assert!(text.contains(&message), "{text}");
+    h.press(KeyCode::Enter);
+    assert_eq!(h.app.screen(), Screen::Board);
+    assert!(
+        h.app
+            .board()
+            .session()
+            .is_some_and(|s| s.variant() == variant && s.seed() == 77)
+    );
+}
+
+#[test]
+fn the_typing_page_and_its_pasted_deal_message_fit_at_100_by_30_in_every_locale() {
+    for locale in Locale::offered() {
+        let storage = MemoryStorage {
+            settings: Some(Settings {
+                locale,
+                low_vision_offered: true,
+                ..Settings::for_caps(&PLAIN)
+            }),
+            ..MemoryStorage::new()
+        };
+        let mut h = Harness::with(storage, PLAIN, 100, 30);
+        open_game_list(&mut h);
+        h.press(KeyCode::Enter);
+        h.press(KeyCode::Enter);
+        h.send(Input::Paste("golf 42".to_owned()));
+        let game = t(&variant_label_key(Variant::Golf)).into_owned();
+        let message = tf("menu.seed.pasted_deal", &[("game", game.as_str())]);
+        let text = h.text();
+        assert!(
+            text.contains(&t("menu.seed.prompt").into_owned()),
+            "{locale:?}\n{text}"
+        );
+        assert!(text.contains(&message), "{locale:?}\n{text}");
+        assert!(text.contains("golf 42"), "{locale:?}\n{text}");
+        set_locale(Locale::EnUs);
+    }
+}
+
+#[test]
 fn the_mouse_reaches_the_levels_and_the_footer_back_returns_to_the_options() {
     let mut h = Harness::with(
         MemoryStorage::new(),

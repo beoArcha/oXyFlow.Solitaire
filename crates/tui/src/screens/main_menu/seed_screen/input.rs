@@ -11,12 +11,19 @@ use oxysol_core::GameOptions;
 
 impl SeedScreen {
     /// Handles a key press mapped to `action` on the current page. `options` are the game options of
-    /// the settings, which decide whether the levels are offered.
-    pub fn handle(&mut self, key: &KeyEvent, action: Option<Nav>, options: GameOptions) -> Outcome {
+    /// the settings, which decide whether the levels are offered, and `now` times out an
+    /// incomplete single-key paste prefix.
+    pub fn handle(
+        &mut self,
+        key: &KeyEvent,
+        action: Option<Nav>,
+        options: GameOptions,
+        now: crate::clock::Instant,
+    ) -> Outcome {
         self.notice = None;
         match &mut self.page {
             Page::Typing(field) => {
-                let step = field.handle_key(key, action);
+                let step = field.handle_key(key, action, now);
                 self.after_field(step)
             }
             Page::Options => {
@@ -74,6 +81,20 @@ impl SeedScreen {
                     None => Outcome::Stay,
                 }
             }
+        }
+    }
+
+    /// Handles a bracketed paste event when the typing page has the focus.
+    pub fn handle_paste(&mut self, text: &str) {
+        if let Page::Typing(field) = &mut self.page {
+            field.handle_paste(text);
+        }
+    }
+
+    /// Expires an incomplete single-key deal paste prefix on the typing page.
+    pub fn on_tick(&mut self, now: crate::clock::Instant) {
+        if let Page::Typing(field) = &mut self.page {
+            field.on_tick(now);
         }
     }
 

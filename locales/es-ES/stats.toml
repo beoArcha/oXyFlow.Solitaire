@@ -5,8 +5,8 @@ empty = "Aún no hay partidas jugadas. Inicia una desde el menú principal."
 load_failed = "No se pudo leer el historial de partidas."
 position = "Partida {current} de {total}"
 position_note = "Las partidas en curso no se cuentan."
-copied = "Semilla {seed} copiada"
-copy_failed = "No se pudo copiar la semilla; aquí la tienes: {seed}"
+copied = "Copiada: {deal}"
+copy_failed = "No se pudo copiar la partida; se muestra aquí: {deal}"
 
 [mode]
 undo = "con deshacer"

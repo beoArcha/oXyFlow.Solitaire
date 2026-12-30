@@ -265,8 +265,8 @@ fn j_brd_19_the_seed_is_copied_by_key_and_by_a_click_on_it() {
                 },
             );
             copy(&mut h);
-            assert_eq!(h.copied(), ["5"]);
-            assert_now(&mut h, "√ Seed 5 copied");
+            assert_eq!(h.copied(), ["klondike_one 5"]);
+            assert_now(&mut h, "√ Copied klondike_one 5");
         }
     }
 }
@@ -276,7 +276,7 @@ fn j_brd_19_a_missing_clipboard_is_said() {
     let folder = folder();
     let mut h = klondike_at(&folder, MINIMUM_SIZE);
     h.type_char('c');
-    assert_now(&mut h, "× Could not copy the seed");
+    assert_now(&mut h, "× Could not copy the deal");
 }
 
 /// The name and the text of the only export under `folder`.

@@ -5,8 +5,8 @@ empty = "Noch keine Spiele gespielt. Starte eines im Hauptmenü."
 load_failed = "Der Spielverlauf konnte nicht gelesen werden."
 position = "Spiel {current} von {total}"
 position_note = "Laufende Spiele zählen nicht mit."
-copied = "Seed {seed} kopiert"
-copy_failed = "Seed konnte nicht kopiert werden — er wird hier angezeigt: {seed}"
+copied = "Kopiert: {deal}"
+copy_failed = "Das Spiel konnte nicht kopiert werden – es wird hier angezeigt: {deal}"
 
 [mode]
 undo = "mit Rückg."

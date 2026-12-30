@@ -7,7 +7,10 @@ use std::time::Duration;
 use ratatui::Terminal;
 use ratatui::backend::CrosstermBackend;
 use ratatui::crossterm::cursor::{Hide, Show};
-use ratatui::crossterm::event::{self, DisableMouseCapture, EnableMouseCapture, Event};
+use ratatui::crossterm::event::{
+    self, DisableBracketedPaste, DisableMouseCapture, EnableBracketedPaste, EnableMouseCapture,
+    Event,
+};
 use ratatui::crossterm::execute;
 use ratatui::crossterm::terminal::{
     EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode,
@@ -35,7 +38,21 @@ pub struct RestoreFailure {
 /// The name of a step for the log, and the step.
 type RestoreStep = (&'static str, fn() -> io::Result<()>);
 
-const RESTORE_STEPS: [RestoreStep; 4] = [
+const RESTORE_STEPS: [RestoreStep; 5] = [
+    ("show cursor", || execute!(io::stdout(), Show)),
+    ("disable bracketed paste", || {
+        execute!(io::stdout(), DisableBracketedPaste)
+    }),
+    ("disable mouse capture", || {
+        execute!(io::stdout(), DisableMouseCapture)
+    }),
+    ("leave alternate screen", || {
+        execute!(io::stdout(), LeaveAlternateScreen)
+    }),
+    ("disable raw mode", disable_raw_mode),
+];
+
+const WINDOWS_RESTORE_STEPS: [RestoreStep; 4] = [
     ("show cursor", || execute!(io::stdout(), Show)),
     ("disable mouse capture", || {
         execute!(io::stdout(), DisableMouseCapture)
@@ -45,6 +62,20 @@ const RESTORE_STEPS: [RestoreStep; 4] = [
     }),
     ("disable raw mode", disable_raw_mode),
 ];
+
+/// Whether bracketed paste is switched on: crossterm reports a paste as `Event::Paste` only on
+/// Unix-like terminals, so Windows keeps the key-by-key way and never receives the mode.
+const fn uses_bracketed_paste(windows: bool) -> bool {
+    !windows
+}
+
+const fn restore_steps(bracketed_paste: bool) -> &'static [RestoreStep] {
+    if bracketed_paste {
+        &RESTORE_STEPS
+    } else {
+        &WINDOWS_RESTORE_STEPS
+    }
+}
 
 /// Whether the terminal is in game mode now, and how to leave that mode.
 ///
@@ -56,7 +87,7 @@ struct GameMode {
     steps: &'static [RestoreStep],
 }
 
-static GAME_MODE: GameMode = GameMode::new(&RESTORE_STEPS);
+static GAME_MODE: GameMode = GameMode::new(restore_steps(uses_bracketed_paste(cfg!(windows))));
 
 impl GameMode {
     const fn new(steps: &'static [RestoreStep]) -> Self {
@@ -107,6 +138,14 @@ fn enter_game_mode() -> io::Result<TerminalGuard<'static>> {
     enable_raw_mode()?;
     let guard = GAME_MODE.begin();
     execute!(io::stdout(), EnterAlternateScreen, EnableMouseCapture, Hide)?;
+    if uses_bracketed_paste(cfg!(windows))
+        && let Err(error) = execute!(io::stdout(), EnableBracketedPaste)
+    {
+        tracing::warn!(
+            error = &error as &dyn std::error::Error,
+            "bracketed paste could not be enabled"
+        );
+    }
     Ok(guard)
 }
 
@@ -121,6 +160,7 @@ pub(crate) fn translate(event: Event) -> Input {
     match event {
         Event::Key(key) => Input::Key(key),
         Event::Mouse(mouse) => Input::Mouse(mouse),
+        Event::Paste(text) => Input::Paste(text),
         Event::Resize(width, height) => Input::Resize(width, height),
         _ => Input::Tick,
     }

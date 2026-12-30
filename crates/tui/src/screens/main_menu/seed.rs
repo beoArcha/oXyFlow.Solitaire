@@ -6,8 +6,12 @@
 #[cfg(feature = "dev")]
 mod targets;
 
+mod field;
+
+use std::time::Duration;
+
+use oxysol_core::Variant;
 use ratatui::Frame;
-use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseEvent};
 use ratatui::layout::{Alignment, Constraint, Layout, Rect};
 use ratatui::style::Style;
 use ratatui::text::Line;
@@ -15,60 +19,36 @@ use ratatui::widgets::Paragraph;
 
 use super::BUTTON_GAP;
 use crate::action::Nav;
-use crate::i18n::t;
-use crate::mouse::{contains, left_press};
+use crate::clipboard::{DealError, MAX_DEAL_TEXT};
+use crate::clock::Instant;
+use crate::game_ui::variant_label_key;
+use crate::i18n::{t, tf};
 use crate::text::{columns_of, pad_right};
 use crate::theme::Token;
 use crate::view::ViewCtx;
 use crate::widgets::controls::heading::draw_screen_title;
 use crate::widgets::controls::keys::{BUTTONS_KEY, CHOOSE_KEY, KeyLine, NEXT_FIELD_KEY};
 use crate::widgets::controls::{Ground, button};
-use crate::widgets::focus::{marker, step, tab_forward};
+use crate::widgets::focus::marker;
 use crate::widgets::footer::FooterMap;
 
 /// Columns the seed field pads its text to; a longer text widens the field.
 const FIELD_WIDTH: usize = 22;
-/// Longest seed text the field accepts, in characters.
-const MAX_SEED_LENGTH: usize = 32;
+/// Longest seed or copied-deal text the field accepts, in characters.
+const MAX_FIELD_LENGTH: usize = MAX_DEAL_TEXT;
+/// How long an incomplete single-key paste prefix waits for the next key.
+const PASTE_PREFIX_TIMEOUT: Duration = Duration::from_millis(500);
+/// Longest gap between keys that still belong to one key-by-key paste.
+const KEY_PASTE_BURST: Duration = Duration::from_millis(100);
 /// Marker drawn at the caret position while the field has the focus.
 const CARET: &str = "_";
-
-/// Why typed text is not a seed.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum SeedError {
-    Empty,
-    NotNumeric,
-    OutOfRange,
-}
-
-impl SeedError {
-    /// Localization key of the message shown under the field.
-    pub const fn message_key(self) -> &'static str {
-        match self {
-            SeedError::Empty => "menu.seed.error_empty",
-            SeedError::NotNumeric => "menu.seed.error_not_numeric",
-            SeedError::OutOfRange => "menu.seed.error_out_of_range",
-        }
-    }
-}
-
-/// Parses typed text as a decimal `u64`.
-pub fn parse_seed(text: &str) -> Result<u64, SeedError> {
-    if text.is_empty() {
-        return Err(SeedError::Empty);
-    }
-    if !text.bytes().all(|byte| byte.is_ascii_digit()) {
-        return Err(SeedError::NotNumeric);
-    }
-    text.parse::<u64>().map_err(|_| SeedError::OutOfRange)
-}
 
 /// What the seed stage asks the menu to do after an event.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Step {
     Stay,
     Back,
-    Submit(u64),
+    Submit { variant: Option<Variant>, seed: u64 },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -111,7 +91,13 @@ const BACK: usize = 2;
 pub struct SeedField {
     text: String,
     caret: usize,
-    error: Option<SeedError>,
+    error: Option<DealError>,
+    pending: String,
+    pending_at: Option<Instant>,
+    pending_fast: bool,
+    deal_before: Option<(String, usize)>,
+    deal_at: Option<Instant>,
+    refused_at: Option<Instant>,
     focus: usize,
     field: Option<Rect>,
     text_x: u16,
@@ -140,170 +126,15 @@ impl SeedField {
             Stop::Button(Button::Continue) => "continue",
             Stop::Button(Button::Back) => "back",
         };
-        (target, self.error.map(SeedError::message_key))
+        (target, self.error.map(DealError::message_key))
     }
 
     fn stop(&self) -> Stop {
         STOPS.get(self.focus).copied().unwrap_or(Stop::Field)
     }
+}
 
-    /// Handles a key press. Tab and Shift+Tab move the focus. With the field focused, digits are
-    /// inserted at the caret, Left/Right/Home/End move it, Backspace and Delete remove around it
-    /// and Enter submits; with a button focused, Enter or Space presses it and Left and Right
-    /// switch between the two buttons.
-    pub fn handle_key(&mut self, key: &KeyEvent, action: Option<Nav>) -> Step {
-        if let Some(forward) = action.and_then(tab_forward) {
-            self.focus = step(self.focus, STOPS.len(), forward);
-            return Step::Stay;
-        }
-        match self.stop() {
-            Stop::Field => self.type_key(key),
-            Stop::Button(button) => match action {
-                Some(Nav::Select) => self.press(button),
-                Some(Nav::Left | Nav::Right) => {
-                    self.focus = if self.focus == CONTINUE {
-                        BACK
-                    } else {
-                        CONTINUE
-                    };
-                    Step::Stay
-                }
-                Some(
-                    Nav::Up
-                    | Nav::Down
-                    | Nav::FocusNext
-                    | Nav::FocusPrevious
-                    | Nav::Back
-                    | Nav::PageUp
-                    | Nav::PageDown
-                    | Nav::Home
-                    | Nav::End
-                    | Nav::Quit
-                    | Nav::ForceQuit
-                    | Nav::Help
-                    | Nav::Rules,
-                )
-                | None => Step::Stay,
-            },
-        }
-    }
-
-    fn type_key(&mut self, key: &KeyEvent) -> Step {
-        if key.code == KeyCode::Enter {
-            return self.submit();
-        }
-        if self.move_caret(key.code) {
-            return Step::Stay;
-        }
-        self.edit_key(key);
-        Step::Stay
-    }
-
-    fn move_caret(&mut self, code: KeyCode) -> bool {
-        match code {
-            KeyCode::Left => self.caret = self.caret.saturating_sub(1),
-            KeyCode::Right => self.caret = (self.caret + 1).min(self.text.len()),
-            KeyCode::Home => self.caret = 0,
-            KeyCode::End => self.caret = self.text.len(),
-            _ => return false,
-        }
-        true
-    }
-
-    fn edit_key(&mut self, key: &KeyEvent) {
-        match key.code {
-            KeyCode::Backspace => self.delete_before(),
-            KeyCode::Delete => self.delete_at(),
-            KeyCode::Char(c) if is_typed_key(key) => {
-                if c.is_ascii_digit() {
-                    self.insert_digit(c);
-                } else {
-                    self.error = Some(SeedError::NotNumeric);
-                }
-            }
-            _ => {}
-        }
-    }
-
-    fn insert_digit(&mut self, c: char) {
-        if self.text.len() < MAX_SEED_LENGTH {
-            let pos = self.caret.min(self.text.len());
-            self.text.insert(pos, c);
-            self.caret = pos + 1;
-            self.error = None;
-        }
-    }
-
-    fn delete_before(&mut self) {
-        let pos = self.caret.min(self.text.len());
-        if pos > 0 {
-            self.caret = pos - 1;
-            self.text.remove(self.caret);
-            self.error = None;
-        }
-    }
-
-    fn delete_at(&mut self) {
-        let pos = self.caret.min(self.text.len());
-        if pos < self.text.len() {
-            self.text.remove(pos);
-            self.error = None;
-        }
-    }
-
-    /// Handles a click on the field or one of the buttons: the field takes the focus and puts the
-    /// caret at the clicked place; the button takes the focus and is pressed.
-    pub fn handle_mouse(&mut self, event: &MouseEvent) -> Step {
-        let Some(cell) = left_press(event) else {
-            return Step::Stay;
-        };
-        if self.field.is_some_and(|area| contains(area, cell)) {
-            let was_focused = self.stop() == Stop::Field;
-            let raw = usize::from(cell.0.saturating_sub(self.text_x));
-            let index = if was_focused && raw > self.caret {
-                raw - 1
-            } else {
-                raw
-            };
-            self.caret = index.min(self.text.len());
-            self.focus_on(Stop::Field);
-            return Step::Stay;
-        }
-        let Some(button) = self
-            .buttons
-            .iter()
-            .find(|(_, area)| contains(*area, cell))
-            .map(|(button, _)| *button)
-        else {
-            return Step::Stay;
-        };
-        self.focus_on(Stop::Button(button));
-        self.press(button)
-    }
-
-    fn focus_on(&mut self, stop: Stop) {
-        if let Some(index) = STOPS.iter().position(|candidate| *candidate == stop) {
-            self.focus = index;
-        }
-    }
-
-    fn press(&mut self, button: Button) -> Step {
-        match button {
-            Button::Continue => self.submit(),
-            Button::Back => Step::Back,
-        }
-    }
-
-    fn submit(&mut self) -> Step {
-        match parse_seed(&self.text) {
-            Ok(seed) => Step::Submit(seed),
-            Err(error) => {
-                self.error = Some(error);
-                Step::Stay
-            }
-        }
-    }
-
+impl SeedField {
     /// Draws the title, the prompt, the field, the message, the buttons and the key line, whose mouse
     /// targets it returns. While `muted` (a docked pane or a window has the keys) the field keeps its
     /// marker but loses the focus style.
@@ -340,13 +171,23 @@ impl SeedField {
         draw_screen_title(frame, title_area, title, ctx);
         draw_line(frame, prompt_area, &t("menu.seed.prompt"), ctx.theme.base());
         self.draw_field(frame, field_area, ctx, muted);
-        let message = self.error.map(|error| t(error.message_key()).into_owned());
-        draw_line(
-            frame,
-            error_area,
-            message.as_deref().unwrap_or(""),
-            ctx.theme.style(Token::Error, Token::Background),
-        );
+        let (message, style) = match self.error {
+            Some(error) => (
+                t(error.message_key()).into_owned(),
+                ctx.theme.style(Token::Error, Token::Background),
+            ),
+            None => match self.deal_variant() {
+                Some(variant) => {
+                    let game = t(&variant_label_key(variant)).into_owned();
+                    (
+                        tf("menu.seed.pasted_deal", &[("game", game.as_str())]),
+                        ctx.theme.base(),
+                    )
+                }
+                None => (String::new(), ctx.theme.base()),
+            },
+        };
+        draw_line(frame, error_area, &message, style);
         self.draw_buttons(frame, buttons_area, ctx);
         self.key_line().draw(frame, keys_area, Ground::Screen, ctx)
     }
@@ -415,11 +256,6 @@ impl SeedField {
             self.buttons.push((id, rect));
         }
     }
-}
-
-fn is_typed_key(key: &KeyEvent) -> bool {
-    !key.modifiers
-        .intersects(KeyModifiers::CONTROL | KeyModifiers::ALT)
 }
 
 fn field_style(ctx: &ViewCtx<'_>, focused: bool, muted: bool) -> Style {

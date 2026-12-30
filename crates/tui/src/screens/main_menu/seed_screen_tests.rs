@@ -45,7 +45,12 @@ fn fake(variant: Variant, level: Difficulty) -> &'static [u64] {
 }
 
 fn press_with(screen: &mut SeedScreen, action: Nav, options: GameOptions) -> Outcome {
-    screen.handle(&KeyEvent::from(KeyCode::Null), Some(action), options)
+    screen.handle(
+        &KeyEvent::from(KeyCode::Null),
+        Some(action),
+        options,
+        Instant::now(),
+    )
 }
 
 fn press(screen: &mut SeedScreen, action: Nav) -> Outcome {
@@ -54,13 +59,18 @@ fn press(screen: &mut SeedScreen, action: Nav) -> Outcome {
 
 fn type_digits(screen: &mut SeedScreen, digits: &str) {
     for c in digits.chars() {
-        screen.handle(&KeyEvent::from(KeyCode::Char(c)), None, DEFAULT);
+        screen.handle(
+            &KeyEvent::from(KeyCode::Char(c)),
+            None,
+            DEFAULT,
+            Instant::now(),
+        );
     }
 }
 
 fn enter_with(screen: &mut SeedScreen, options: GameOptions) -> Outcome {
     let key = KeyEvent::from(KeyCode::Enter);
-    screen.handle(&key, Some(Nav::Select), options)
+    screen.handle(&key, Some(Nav::Select), options, Instant::now())
 }
 
 fn enter(screen: &mut SeedScreen) -> Outcome {

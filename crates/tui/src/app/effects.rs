@@ -81,7 +81,7 @@ impl App {
             }
             Effect::HowToPlay => self.open_how_to_play(),
             Effect::Listen => self.toggle_sample(),
-            Effect::CopySeed(seed) => self.copy_seed(seed),
+            Effect::CopySeed { variant, seed } => self.copy_deal(variant, seed),
             Effect::Export => self.export_game(),
             Effect::Winnable => self.ask_winnable(),
             Effect::BestMove => self.ask_best_move(true),

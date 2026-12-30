@@ -103,21 +103,21 @@ impl App {
             .set_history(history, self.services.zone(), fresh_seed);
     }
 
-    /// Copies a seed to the clipboard and announces the result on the statistics and board
-    /// screens. A failure is logged here, once per attempt, and the seed stays visible as text.
-    pub(super) fn copy_seed(&mut self, seed: u64) {
-        let copied = match self.services.copy_seed(seed) {
+    /// Copies a game and seed to the clipboard and announces the result on the statistics and board
+    /// screens. A failure is logged here, once per attempt, and the deal stays visible as text.
+    pub(super) fn copy_deal(&mut self, variant: oxysol_core::Variant, seed: u64) {
+        let copied = match self.services.copy_deal(variant, seed) {
             Ok(()) => true,
             Err(error) => {
                 tracing::warn!(
                     error = &error as &dyn std::error::Error,
-                    "the seed could not be copied"
+                    "the deal could not be copied"
                 );
                 false
             }
         };
-        self.screens.stats.announce_copy(seed, copied);
-        self.screens.board.announce_copy(seed, copied);
+        self.screens.stats.announce_copy(variant, seed, copied);
+        self.screens.board.announce_copy(variant, seed, copied);
     }
 
     /// Writes the export of the running game and announces the file name, or that it failed.

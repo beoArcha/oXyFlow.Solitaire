@@ -5,8 +5,8 @@ empty = "Nessuna partita giocata finora. Iniziane una dal menu principale."
 load_failed = "Impossibile leggere la cronologia delle partite."
 position = "Partita {current} di {total}"
 position_note = "Le partite in corso non contano."
-copied = "Seed {seed} copiato"
-copy_failed = "Impossibile copiare il seed — eccolo qui: {seed}"
+copied = "Copiata: {deal}"
+copy_failed = "Impossibile copiare la partita — è mostrata qui: {deal}"
 
 [mode]
 undo = "con annulla"

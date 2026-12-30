@@ -195,7 +195,10 @@ fn board_header_controls_and_side_panels_work_in_wide_locale() {
 
         let (sx, sy) = find_text_cell(&buf, "42").expect("seed drawn in header");
         h.click(sx, sy);
-        assert_eq!(h.clipboard.borrow().copies, vec!["42".to_owned()]);
+        assert_eq!(
+            h.clipboard.borrow().copies,
+            vec!["klondike_one 42".to_owned()]
+        );
 
         h.resize(130, 30);
         let buf = draw_buffer(&mut h);
@@ -203,7 +206,10 @@ fn board_header_controls_and_side_panels_work_in_wide_locale() {
         h.clipboard.borrow_mut().copies.clear();
         let (sx, sy) = find_text_cell(&buf, "42").expect("seed drawn in guide game box");
         h.click(sx, sy);
-        assert_eq!(h.clipboard.borrow().copies, vec!["42".to_owned()]);
+        assert_eq!(
+            h.clipboard.borrow().copies,
+            vec!["klondike_one 42".to_owned()]
+        );
     });
 }
 

@@ -66,7 +66,7 @@ impl App {
                 MouseEventKind::Drag(MouseButton::Left) | MouseEventKind::Up(MouseButton::Left)
             ),
             Input::Key(key) => key.kind == KeyEventKind::Release,
-            Input::Resize(..) => false,
+            Input::Paste(_) | Input::Resize(..) => false,
         };
         if !goes_on {
             self.overlays.dock.holds_press = false;

@@ -5,8 +5,8 @@ empty = "Henüz oyun oynanmadı. Ana menüden bir oyun başlatın."
 load_failed = "Oyun geçmişi okunamadı."
 position = "Oyun {current}/{total}"
 position_note = "Sürmekte olan oyunlar sayılmaz."
-copied = "Tohum {seed} kopyalandı"
-copy_failed = "Tohum kopyalanamadı — burada gösteriliyor: {seed}"
+copied = "Kopyalandı: {deal}"
+copy_failed = "El kopyalanamadı — burada gösteriliyor: {deal}"
 
 [mode]
 undo = "geri al"
