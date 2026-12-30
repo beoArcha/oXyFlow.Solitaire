@@ -28,12 +28,13 @@ use crate::widgets::scrollbar;
 
 const HEADING_ROWS: u16 = 1;
 const GAP_ROWS: u16 = 1;
+const NOTE_ROWS: u16 = 1;
 const STATUS_ROWS: u16 = 1;
 const KEY_LINE_ROWS: u16 = 1;
 const SETTING_ROWS: u16 = 1;
 /// Rows of the body that are not pieces.
 const FIXED_ROWS: u16 =
-    HEADING_ROWS + GAP_ROWS + 2 * SETTING_ROWS + GAP_ROWS + STATUS_ROWS + KEY_LINE_ROWS;
+    HEADING_ROWS + GAP_ROWS + 2 * SETTING_ROWS + GAP_ROWS + NOTE_ROWS + STATUS_ROWS + KEY_LINE_ROWS;
 /// Rows of the box around the body: the border, the button row and the gap above it.
 const FRAME_ROWS: u16 = 4;
 /// Rows of the screen that stay free above and below the box.
@@ -65,7 +66,7 @@ pub(super) fn row_areas(body: Rect) -> (Rect, Rect) {
     (timbre.inner(margin), sound.inner(margin))
 }
 
-fn parts(body: Rect) -> [Rect; 8] {
+fn parts(body: Rect) -> [Rect; 9] {
     Layout::vertical([
         Constraint::Length(HEADING_ROWS),
         Constraint::Fill(1),
@@ -73,10 +74,37 @@ fn parts(body: Rect) -> [Rect; 8] {
         Constraint::Length(SETTING_ROWS),
         Constraint::Length(SETTING_ROWS),
         Constraint::Length(GAP_ROWS),
+        Constraint::Length(NOTE_ROWS),
         Constraint::Length(STATUS_ROWS),
         Constraint::Length(KEY_LINE_ROWS),
     ])
     .areas(body)
+}
+
+fn not_picked_text(row: &PieceRow) -> Option<String> {
+    let reason = row.not_picked?;
+    Some(match reason.name {
+        Some(name) => tf(reason.key, &[("name", &t(name))]),
+        None => t(reason.key).into_owned(),
+    })
+}
+
+fn note_text(state: &PlayerWindow) -> String {
+    state
+        .rows
+        .get(state.chosen)
+        .and_then(not_picked_text)
+        .unwrap_or_default()
+}
+
+fn note_width(state: &PlayerWindow) -> usize {
+    state
+        .rows
+        .iter()
+        .filter_map(not_picked_text)
+        .map(|line| text_width(&line))
+        .max()
+        .unwrap_or_default()
 }
 
 fn playing_text(row: &PieceRow, position: Duration) -> String {
@@ -163,6 +191,7 @@ pub(in crate::widgets::overlay) fn geometry_for(
     let buttons = buttons(state);
     let text = u16::try_from(
         table_width(&state.rows)
+            .max(note_width(state))
             .max(status_width(state))
             .max(rows::row_width(state))
             .max(longest_key_line(state)),
@@ -184,7 +213,7 @@ pub(in crate::widgets::overlay) fn geometry_for(
 }
 
 fn signs(chosen: bool, playing: bool, ctx: &ViewCtx<'_>) -> String {
-    let playing = if playing { ctx.glyphs.listen_stop } else { " " };
+    let playing = if playing { ctx.glyphs.now_playing } else { " " };
     format!("{}{playing} ", marker(ctx, chosen))
 }
 
@@ -226,7 +255,7 @@ pub(in crate::widgets::overlay) fn draw(
 ) -> FooterMap {
     let geometry = geometry_for(area, state, ctx.settings.interface_size);
     dialog::draw_box(frame, &geometry, &t("settings.row.player"), ctx);
-    let [heading, list, .., status, keys] = parts(geometry.body);
+    let [heading, list, .., note, status, keys] = parts(geometry.body);
     let margin = Margin::new(MARGIN_COLUMNS, 0);
     let muted = ctx.theme.style(Token::TextMuted, Token::Surface);
     let blank = " ".repeat(SIGN_COLUMNS);
@@ -238,6 +267,10 @@ pub(in crate::widgets::overlay) fn draw(
     draw_list(frame, list, state, ctx);
     let (timbre, sound) = row_areas(geometry.body);
     rows::draw(frame, timbre, sound, state, ctx);
+    frame.render_widget(
+        Paragraph::new(Line::styled(note_text(state), muted)),
+        note.inner(margin),
+    );
     frame.render_widget(
         Paragraph::new(Line::styled(
             status_text(state),

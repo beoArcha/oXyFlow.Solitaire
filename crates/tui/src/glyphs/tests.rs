@@ -164,6 +164,18 @@ fn the_listen_icons_differ_in_both_sets_and_are_allowed() {
     for icon in [ascii.listen_play, ascii.listen_stop] {
         assert!(icon.is_ascii(), "{icon:?}");
     }
+    for mode in [GlyphMode::Font, GlyphMode::Unicode, GlyphMode::Ascii] {
+        let glyphs = Glyphs::new(mode);
+        assert_ne!(glyphs.now_playing, glyphs.listen_stop, "{mode:?}");
+        assert_ne!(glyphs.now_playing, glyphs.focus_left, "{mode:?}");
+        assert_eq!(glyphs.now_playing.chars().count(), 1, "{mode:?}");
+    }
+    assert_eq!(unicode.now_playing, "♫");
+    for ch in unicode.now_playing.chars() {
+        assert!(is_wgl4(ch), "non-WGL4 char {ch:?}");
+    }
+    assert_eq!(ascii.now_playing, "~");
+    assert!(ascii.now_playing.is_ascii());
 }
 
 #[test]

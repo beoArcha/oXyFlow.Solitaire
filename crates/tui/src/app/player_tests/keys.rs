@@ -362,6 +362,12 @@ fn a_click_on_the_key_line_does_what_the_key_does() {
     player.click_text(&keyed(Nav::Select, &t("settings.player.play")));
     assert_eq!(player.playing().as_deref(), Some(FIRST));
     assert_eq!(focus_place(&player), 0);
+    player.h.advance(0);
+    player.h.advance(12);
+    assert!(player.has_line("0:12 / 1:36"));
+    player.click_text(&keyed(Nav::Select, &t("settings.player.restart")));
+    assert_eq!(player.playing().as_deref(), Some(FIRST));
+    assert!(player.has_line("0:00 / 1:36"));
 }
 
 #[test]

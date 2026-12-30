@@ -348,7 +348,9 @@ impl SettingsScreen {
             (total, fields.len(), next_first)
         };
         self.first_shown[tab_index] = new_first;
-        draw_title(frame, title_area, shown < total, focus, field_count, ctx);
+        if !ctx.keys_covered || area.width < frame.area().width {
+            draw_title(frame, title_area, shown < total, focus, field_count, ctx);
+        }
         self.tab_bar = Some(draw_tabs(frame, tab_area, self.tab, ctx));
 
         let block = block_width(&plans);
