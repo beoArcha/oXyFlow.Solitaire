@@ -18,3 +18,5 @@ mod tests;
 pub(crate) use model::recipe;
 #[cfg(test)]
 pub(in crate::solver_models) use position::Position;
+#[cfg(test)]
+pub(in crate::solver_models) use steps::Step;

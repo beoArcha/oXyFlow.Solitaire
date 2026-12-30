@@ -171,3 +171,25 @@ fn auto_close_all_200_pinned_seeds_match_reference() {
         false,
     );
 }
+
+#[test]
+fn thirteens_auto_close_pinned_unwinnable_full_deals_match_reference_and_node_counts() {
+    for (seed, expected_nodes) in [(830u64, 1u64), (444, 9), (905, 14), (291, 154), (473, 383)] {
+        let piles = THIRTEENS_AUTO_CLOSE.deal(seed).piles();
+        let position = THIRTEENS_AUTO_CLOSE.position(&piles);
+        let searched = run(Strategy::DepthFirst, &position, COMPARE_BUDGET, NO_HOOKS);
+        assert!(
+            matches!(searched.outcome, Outcome::Exhausted(_)),
+            "Thirteens auto_close seed {seed}: expected unwinnable"
+        );
+        assert_eq!(
+            searched.nodes, expected_nodes,
+            "Thirteens auto_close seed {seed}: node count mismatch"
+        );
+        assert_eq!(
+            THIRTEENS_AUTO_CLOSE.reference(&piles, 100_000),
+            Some(false),
+            "Thirteens auto_close seed {seed}: reference expected unwinnable"
+        );
+    }
+}

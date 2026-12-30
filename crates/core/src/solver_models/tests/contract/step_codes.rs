@@ -2,7 +2,7 @@
 
 use crate::solver_models::search::Model;
 use crate::solver_models::{
-    canfield, freecell, golf, klondike, pyramid, scorpion, spider, tripeaks, yukon,
+    canfield, freecell, golf, klondike, monte_carlo, pyramid, scorpion, spider, tripeaks, yukon,
 };
 use std::fmt::Debug;
 
@@ -388,6 +388,81 @@ fn canfield_step_codes_round_trip_extremes_and_reject_invalid() {
             },
             talon(73, home),
             talon(0, Dest::Column(4)),
+        ],
+    );
+}
+
+#[test]
+fn monte_carlo_and_nestor_step_codes_round_trip_extremes_and_reject_invalid() {
+    use monte_carlo::{Position, Step};
+    assert_round_trip::<Position>(
+        &[
+            Step::Close,
+            Step::Remove {
+                first: 0,
+                second: 1,
+            },
+            Step::Remove {
+                first: 23,
+                second: 24,
+            },
+            Step::RemoveLone { slot: 0 },
+            Step::RemoveLone { slot: 24 },
+        ],
+        &[
+            Step::Remove {
+                first: 0,
+                second: 0,
+            },
+            Step::Remove {
+                first: 1,
+                second: 0,
+            },
+            Step::Remove {
+                first: 4,
+                second: 5,
+            },
+            Step::Remove {
+                first: 0,
+                second: 24,
+            },
+            Step::Remove {
+                first: 25,
+                second: 26,
+            },
+            Step::RemoveLone { slot: 25 },
+            Step::RemoveLone { slot: u8::MAX },
+        ],
+    );
+    use monte_carlo::nestor::{Position as NestorPosition, Step as NestorStep};
+    assert_round_trip::<NestorPosition>(
+        &[
+            NestorStep {
+                first: 0,
+                second: 1,
+            },
+            NestorStep {
+                first: 10,
+                second: 11,
+            },
+        ],
+        &[
+            NestorStep {
+                first: 0,
+                second: 0,
+            },
+            NestorStep {
+                first: 2,
+                second: 1,
+            },
+            NestorStep {
+                first: 0,
+                second: 12,
+            },
+            NestorStep {
+                first: 12,
+                second: 13,
+            },
         ],
     );
 }
