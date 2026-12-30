@@ -47,26 +47,49 @@ impl CelebrationChoice {
     }
 }
 
+impl CelebrationFamily {
+    /// The music genre that a season family follows; `None` for the classic families.
+    pub const fn genre(self) -> Option<MusicGenre> {
+        match self {
+            Self::DrumRoll | Self::Trumpets => None,
+            Self::WinterHolidays => Some(MusicGenre::Holiday),
+        }
+    }
+}
+
 impl Settings {
     /// The families a win draws from: the chosen one, or those of the seasons that are on. Random
-    /// takes the winter holidays in only while their music genre is on, so that nobody meets them
-    /// unasked; whether music plays at all does not matter.
+    /// takes a season family in only while its music genre is on, so that nobody meets it unasked;
+    /// whether music plays at all does not matter.
     pub fn win_families(&self) -> CelebrationFamilies {
         let random =
             self.celebrations == CelebrationFamilies::CLASSIC || self.celebrations.is_empty();
         if !random {
             return self.celebrations;
         }
-        CelebrationFamilies {
-            winter_holidays: self.audio.genres.contains(MusicGenre::Holiday),
-            ..CelebrationFamilies::CLASSIC
+        let mut families = CelebrationFamilies::CLASSIC;
+        for family in CelebrationFamily::ALL {
+            if let Some(genre) = family.genre() {
+                families.set(family, self.audio.genres.contains(genre));
+            }
         }
+        families
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_season_family_follows_its_genre_and_a_classic_family_none() {
+        assert_eq!(CelebrationFamily::DrumRoll.genre(), None);
+        assert_eq!(CelebrationFamily::Trumpets.genre(), None);
+        assert_eq!(
+            CelebrationFamily::WinterHolidays.genre(),
+            Some(MusicGenre::Holiday)
+        );
+    }
 
     #[test]
     fn celebration_and_motion_settings_default_and_round_trip() {

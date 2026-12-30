@@ -5,7 +5,7 @@ use oxysol_audio::{Assets, Audition, MAX_CLIPS};
 use oxysol_tui::audio::SoundSample;
 use oxysol_tui::settings::{CelebrationChoice, CelebrationFamilies};
 
-use super::sample::{Turns, clips, listen_plan};
+use super::sample::{ROW_COUNT, Row, Turns, clips, listen_plan};
 use super::step::load_library;
 use super::*;
 
@@ -193,6 +193,20 @@ fn a_music_sample_is_a_piece_of_an_allowed_genre_for_at_most_ten_seconds() {
     };
     assert_eq!(chosen.piece, Some(id));
     assert_eq!(longest, LONGEST_MUSIC);
+}
+
+#[test]
+fn every_sample_row_has_a_distinct_slot_below_row_count() {
+    let rows = std::iter::once(Row::Music)
+        .chain(MusicGenre::ALL.map(Row::Genre))
+        .chain([Row::FadesOnWin, Row::Win]);
+    let mut slots = BTreeSet::new();
+    for row in rows {
+        let slot = row.slot();
+        assert!(slot < ROW_COUNT, "{row:?}: slot {slot} >= {ROW_COUNT}");
+        assert!(slots.insert(slot), "{row:?}: duplicate slot {slot}");
+    }
+    assert_eq!(slots.len(), ROW_COUNT);
 }
 
 #[test]

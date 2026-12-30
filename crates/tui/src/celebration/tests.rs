@@ -2,6 +2,15 @@ use super::*;
 use crate::celebration::{CelebrationFamilies, CelebrationFamily};
 use crate::glyphs::is_wgl4;
 
+#[test]
+fn every_family_has_its_own_tag() {
+    let tags: std::collections::BTreeSet<&str> = CelebrationFamily::ALL
+        .into_iter()
+        .map(CelebrationFamily::tag)
+        .collect();
+    assert_eq!(tags.len(), CelebrationFamily::ALL.len());
+}
+
 fn empty_families() -> CelebrationFamilies {
     CelebrationFamilies {
         drum_roll: false,
