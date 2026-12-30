@@ -312,7 +312,12 @@ fn the_game_list_has_one_form_at_every_focus_in_every_language() {
         ("heading", &[Up], CHOOSE, vec![press("menu.footer.fold")]),
         ("undo", &[Tab], sideways, vec![toggle]),
         ("winnable", &[Tab, Tab], sideways, vec![toggle]),
-        ("search", &[Char('/')], CHOOSE, vec![play]),
+        (
+            "search",
+            &[Char('/')],
+            CHOOSE,
+            vec![play, (favourite, "menu.footer.favorite")],
+        ),
     ];
     each_locale(|locale| {
         for (name, presses, moves, mut entries) in states.clone() {

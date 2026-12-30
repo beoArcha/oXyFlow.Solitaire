@@ -102,9 +102,14 @@ impl GameSelect {
             line = line.one(Nav::Select, &t(label));
         }
         let typing = self.captures_text();
-        if on_list && !typing && matches!(focused, Some(FocusItem::Variant(_))) {
+        if on_list && matches!(focused, Some(FocusItem::Variant(_))) {
             let favourite = GameSelectCommand::ToggleFavourite;
-            line = line.one(favourite, &t("menu.footer.favorite"));
+            let label = t("menu.footer.favorite");
+            line = if typing {
+                line.one_beside_text(favourite, &label)
+            } else {
+                line.one(favourite, &label)
+            };
         }
         let back = if self.searching() {
             "menu.footer.clear"

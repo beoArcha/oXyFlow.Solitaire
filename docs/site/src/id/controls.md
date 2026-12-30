@@ -56,7 +56,7 @@
 ## Menu permainan
 
 - **/** — Cari menurut nama
-- **f** — Favorit (Pilih permainan)
+- **f / Ctrl+F** — Favorit (Pilih permainan)
 - **u** — Alihkan urungkan (Pilih permainan)
 - **w** — Alihkan pembagian bisa dimenangkan (Pilih permainan)
 - **Kiri / Kanan** — Lipat atau buka keluarga

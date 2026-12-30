@@ -218,7 +218,10 @@ pub const KEY_TABLE: [Binding; 60] = [
     board(BoardCommand::CopySeed, HelpGroup::Game, &[KeySpec::ch('c')]),
     board(BoardCommand::Export, HelpGroup::Game, &[KeySpec::ch('x')]),
     game_select(GameSelectCommand::Search, &[KeySpec::ch('/')]),
-    game_select(GameSelectCommand::ToggleFavourite, &[KeySpec::ch('f')]),
+    game_select(
+        GameSelectCommand::ToggleFavourite,
+        &[KeySpec::ch('f'), KeySpec::ctrl('f')],
+    ),
     game_select(GameSelectCommand::ToggleUndo, &[KeySpec::ch('u')]),
     game_select(GameSelectCommand::ToggleWinnable, &[KeySpec::ch('w')]),
     Binding {

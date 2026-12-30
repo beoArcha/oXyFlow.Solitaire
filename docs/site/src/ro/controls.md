@@ -56,7 +56,7 @@
 ## Meniu joc
 
 - **/** — Caută după nume
-- **f** — Favorit (Alege un joc)
+- **f / Ctrl+F** — Favorit (Alege un joc)
 - **u** — Anulare: pornit/oprit (Alege un joc)
 - **w** — Mâini câștigabile: da/nu (Alege un joc)
 - **Stânga / Dreapta** — Pliază sau desfă familia

@@ -56,7 +56,7 @@
 ## Game menu
 
 - **/** — Search games by name
-- **f** — Favorite (Choose a game)
+- **f / Ctrl+F** — Favorite (Choose a game)
 - **u** — Undo on or off (Choose a game)
 - **w** — Winnable deals on or off (Choose a game)
 - **Left / Right** — Fold or unfold the family

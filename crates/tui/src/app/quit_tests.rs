@@ -444,7 +444,8 @@ fn q_types_into_focused_text_fields_instead_of_quitting() {
     seed.type_char('q');
     assert!(!seed.app.should_quit());
     assert!(!quit_question(&mut seed));
-    assert!(seed.text().contains("q_"));
+    assert!(seed.text().contains("[ _"));
+    assert!(seed.text().contains("A seed is a whole number"));
 
     let mut typed = Harness::new();
     typed.app.apply(Effect::Goto(Screen::Settings));

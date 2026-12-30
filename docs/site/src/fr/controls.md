@@ -56,7 +56,7 @@
 ## Menu de jeu
 
 - **/** — Chercher par nom
-- **f** — Favori (Choisir une partie)
+- **f / Ctrl+F** — Favori (Choisir une partie)
 - **u** — Annuler oui/non (Choisir une partie)
 - **w** — Gagnables oui/non (Choisir une partie)
 - **Gauche / Droite** — Replier/déplier

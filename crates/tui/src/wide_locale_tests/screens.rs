@@ -106,11 +106,14 @@ fn seed_screen_cursor_frame_and_buttons_follow_cells_at_100_by_30() {
         h.type_char('中');
         h.type_char('文');
         let buf = draw_buffer(&mut h);
-        assert_buffer_clean(&buf, "seed typing with wide chars", false);
+        assert_buffer_clean(&buf, "seed typing rejects wide chars", false);
         let (bracket_after, row_after) = find_text_cell(&buf, "]").expect("closing bracket stays");
         assert_eq!((bracket_before, row), (bracket_after, row_after));
-        let (cx, cy) = find_text_cell(&buf, "中文_").expect("seed caret after wide chars");
-        assert_eq!(buf[(cx + 4, cy)].symbol(), "_");
+        assert!(find_text_cell(&buf, "中文").is_none());
+        let error = t("menu.seed.error_not_numeric").into_owned();
+        assert!(find_text_cell(&buf, &error).is_some());
+        let (cx, cy) = find_text_cell(&buf, "[ _").expect("seed caret stays at start");
+        assert_eq!(buf[(cx + 2, cy)].symbol(), "_");
 
         let back = t("menu.seed.back").into_owned();
         let (bx, by) = find_text_cell(&buf, &back).expect("Back button drawn");

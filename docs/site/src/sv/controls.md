@@ -56,7 +56,7 @@
 ## Spelmenyn
 
 - **/** — Sök spel efter namn
-- **f** — Favorit (Välj ett spel)
+- **f / Ctrl+F** — Favorit (Välj ett spel)
 - **u** — Ångra på eller av (Välj ett spel)
 - **w** — Lösbara givar på eller av (Välj ett spel)
 - **Vänster / Höger** — Fäll ihop eller ut familjen

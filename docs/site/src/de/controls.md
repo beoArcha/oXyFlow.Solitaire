@@ -56,7 +56,7 @@
 ## Spielmenü
 
 - **/** — Spiele nach Namen suchen
-- **f** — Favorit (Spiel wählen)
+- **f / Ctrl+F** — Favorit (Spiel wählen)
 - **u** — Rückgängig an/aus (Spiel wählen)
 - **w** — Lösbare Spiele an/aus (Spiel wählen)
 - **Links / Rechts** — Familie ein-/ausklappen

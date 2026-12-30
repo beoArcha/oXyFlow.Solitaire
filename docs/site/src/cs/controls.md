@@ -56,7 +56,7 @@
 ## Nabídka hry
 
 - **/** — Hledat hry podle názvu
-- **f** — Oblíbená (Vyberte hru)
+- **f / Ctrl+F** — Oblíbená (Vyberte hru)
 - **u** — Vracení tahů zap./vyp. (Vyberte hru)
 - **w** — Vyhratelná rozdání zap./vyp. (Vyberte hru)
 - **Levá / Pravá** — Sbalit či rozbalit rodinu

@@ -56,7 +56,7 @@
 ## Spelmenu
 
 - **/** — Zoek spellen op naam
-- **f** — Favoriet (Kies een spel)
+- **f / Ctrl+F** — Favoriet (Kies een spel)
 - **u** — Ongedaan maken aan/uit (Kies een spel)
 - **w** — Winbare spellen aan/uit (Kies een spel)
 - **Links / Rechts** — Familie in- of uitklappen
