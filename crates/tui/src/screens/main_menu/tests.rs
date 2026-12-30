@@ -2,13 +2,91 @@ use super::seed::parse_seed;
 use super::{MainMenu, items};
 use crate::Modal;
 use crate::action::Screen;
-use crate::i18n::Locale;
+use crate::caps::ColorDepth;
+use crate::i18n::{Locale, set_locale};
 use crate::settings::{GameGroup, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, TEST_VERSION, TRUE_COLOR};
+use crate::theme::{Theme, Token};
 use crate::widgets::overlay::TextDialog;
 use oxysol_core::{Catalog, GameFamily, Session, Variant};
 use ratatui::crossterm::event::KeyCode;
+
+fn assert_focus_bar(h: &mut Harness, label: &str, width: u16) {
+    let (column, row) = h.find(label).expect("the focused label is drawn");
+    let x = column
+        .checked_sub(2)
+        .expect("two columns of marker before the label");
+    let bg = Theme::new(h.app.settings().theme, ColorDepth::TrueColor).color(Token::FocusBg);
+    let buffer = h.terminal.backend().buffer();
+    for column in x..x + width {
+        assert_eq!(buffer[(column, row)].bg, bg, "column {column} of {label}");
+    }
+    if x > 0 {
+        assert_ne!(buffer[(x - 1, row)].bg, bg, "left of {label}");
+    }
+    let right = x + width;
+    if right < buffer.area.width {
+        assert_ne!(buffer[(right, row)].bg, bg, "right of {label}");
+    }
+}
+
+fn plain_menu() -> Harness {
+    set_locale(Locale::EnUs);
+    Harness::with(
+        MemoryStorage {
+            settings: Some(Settings {
+                low_vision_offered: true,
+                ..Settings::for_caps(&TRUE_COLOR)
+            }),
+            ..MemoryStorage::new()
+        },
+        TRUE_COLOR,
+        100,
+        30,
+    )
+}
+
+#[test]
+fn the_focus_bar_spans_the_list_in_the_menu_and_on_the_seed_options() {
+    let entries = [
+        "New game",
+        "New game from seed",
+        "Statistics",
+        "Achievements",
+        "Settings",
+        "How to play",
+        "Help",
+        "Quit",
+    ];
+    let menu_width = entries
+        .iter()
+        .map(|text| crate::text::width(text))
+        .max()
+        .unwrap_or(0) as u16
+        + 2;
+    let mut menu = plain_menu();
+    assert_focus_bar(&mut menu, "New game", menu_width);
+
+    let choices = [
+        "Type a seed",
+        "Played seeds",
+        "Random replay",
+        "Difficulty levels",
+    ];
+    let seed_width = choices
+        .iter()
+        .map(|text| crate::text::width(text))
+        .max()
+        .unwrap_or(0) as u16
+        + 2;
+    let mut seed = plain_menu();
+    seed.press(KeyCode::Down);
+    seed.press(KeyCode::Enter);
+    seed.press(KeyCode::Enter);
+    assert_eq!(seed.app.screen(), Screen::MainMenu);
+    assert_focus_bar(&mut seed, "Type a seed", seed_width);
+}
 
 fn with_save() -> MemoryStorage {
     MemoryStorage {

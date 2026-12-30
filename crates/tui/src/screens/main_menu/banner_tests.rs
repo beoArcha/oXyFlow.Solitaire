@@ -11,21 +11,29 @@ use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
 use crate::theme::ThemeId;
 use crate::widgets::controls::keys::labelled;
 
+fn keyed_word(key: &str, word_key: &str) -> String {
+    labelled(key, &t(word_key))
+}
+
+fn button(key: &str, word_key: &str) -> String {
+    format!("[ {} ]", keyed_word(key, word_key))
+}
+
+fn focused_button(key: &str, word_key: &str) -> String {
+    format!("► {} ◄", keyed_word(key, word_key))
+}
+
 #[test]
 fn banner_is_shown_once_with_no_modal_and_old_settings_show_it() {
     let mut fresh = Harness::new();
     assert!(fresh.app.modal().is_none());
     let prompt = t("menu.low_vision.prompt").into_owned();
     assert!(fresh.text().contains(&prompt));
+    assert!(fresh.text().contains(&button("y", "menu.low_vision.yes")));
     assert!(
         fresh
             .text()
-            .contains(&format!("[ {} ]", t("menu.low_vision.yes")))
-    );
-    assert!(
-        fresh
-            .text()
-            .contains(&format!("[ {} ]", t("menu.low_vision.not_now")))
+            .contains(&button("n", "menu.low_vision.not_now"))
     );
 
     let old: Settings = toml::from_str("volume = 40").unwrap_or_default();
@@ -47,14 +55,14 @@ fn banner_is_shown_once_with_no_modal_and_old_settings_show_it() {
 fn keyboard_focuses_banner_without_colour_and_yes_turns_low_vision_on_and_saves() {
     let mut h = Harness::new();
     h.press(KeyCode::Right);
-    let yes_text = format!("► {} ◄", t("menu.low_vision.yes"));
+    let yes_text = focused_button("y", "menu.low_vision.yes");
     let (col, row) = h.find(&yes_text).expect("focused Yes button has ►");
     let cell = &h.terminal.backend().buffer()[(col + 2, row)];
     assert!(cell.modifier.contains(Modifier::REVERSED));
     assert!(cell.modifier.contains(Modifier::BOLD));
 
     h.press(KeyCode::Right);
-    let not_now_text = format!("► {} ◄", t("menu.low_vision.not_now"));
+    let not_now_text = focused_button("n", "menu.low_vision.not_now");
     assert!(h.text().contains(&not_now_text));
 
     h.press(KeyCode::Left);
@@ -89,7 +97,7 @@ fn keyboard_not_now_keeps_low_vision_off_and_saves() {
 fn mouse_clicks_on_yes_and_not_now_save_and_dismiss_the_banner() {
     let mut yes = Harness::new();
     let (col, row) = yes
-        .find(&format!("[ {} ]", t("menu.low_vision.yes")))
+        .find(&button("y", "menu.low_vision.yes"))
         .expect("Yes button");
     yes.click(col + 1, row);
     assert!(yes.app.settings().low_vision);
@@ -105,7 +113,7 @@ fn mouse_clicks_on_yes_and_not_now_save_and_dismiss_the_banner() {
 
     let mut no = Harness::new();
     let (col, row) = no
-        .find(&format!("[ {} ]", t("menu.low_vision.not_now")))
+        .find(&button("n", "menu.low_vision.not_now"))
         .expect("Not now button");
     no.click(col + 1, row);
     assert!(!no.app.settings().low_vision);
@@ -186,8 +194,8 @@ fn banner_fits_at_both_reference_sizes_across_all_nine_locales_and_ascii() {
 #[test]
 fn banner_is_reachable_by_down_tab_and_shift_tab_and_esc_leaves_it() {
     let mut h = Harness::new();
-    let yes_focused = format!("► {} ◄", t("menu.low_vision.yes"));
-    let not_now_focused = format!("► {} ◄", t("menu.low_vision.not_now"));
+    let yes_focused = focused_button("y", "menu.low_vision.yes");
+    let not_now_focused = focused_button("n", "menu.low_vision.not_now");
 
     for _ in 0..7 {
         h.press(KeyCode::Down);
@@ -220,9 +228,17 @@ fn banner_is_reachable_by_down_tab_and_shift_tab_and_esc_leaves_it() {
 fn answering_the_banner_shows_the_whole_notice_and_the_keys_in_every_locale() {
     for locale in Locale::ALL {
         set_locale(locale);
-        for (button_key, notice_key) in [
-            ("menu.low_vision.yes", "menu.low_vision.accepted_notice"),
-            ("menu.low_vision.not_now", "menu.low_vision.declined_notice"),
+        for (key, word_key, notice_key) in [
+            (
+                "y",
+                "menu.low_vision.yes",
+                "menu.low_vision.accepted_notice",
+            ),
+            (
+                "n",
+                "menu.low_vision.not_now",
+                "menu.low_vision.declined_notice",
+            ),
         ] {
             let mut h = Harness::with(
                 MemoryStorage {
@@ -237,8 +253,8 @@ fn answering_the_banner_shows_the_whole_notice_and_the_keys_in_every_locale() {
                 30,
             );
             let (col, row) = h
-                .find(&format!("[ {} ]", t(button_key)))
-                .unwrap_or_else(|| panic!("{locale:?}: missing {button_key}"));
+                .find(&button(key, word_key))
+                .unwrap_or_else(|| panic!("{locale:?}: missing {word_key}"));
             h.click(col + 1, row);
             let notice = t(notice_key).into_owned();
             assert!(
@@ -345,4 +361,77 @@ fn banner_footer_names_select_and_back_and_clicks_match_keys_on_both_buttons() {
         }
     }
     set_locale(Locale::EnUs);
+}
+
+#[test]
+fn the_y_and_n_keys_answer_the_low_vision_offer_from_the_items_and_the_banner() {
+    set_locale(Locale::EnUs);
+    for (key, on) in [('y', true), ('n', false)] {
+        let mut h = Harness::new();
+        h.type_char(key);
+        assert_eq!(h.app.settings().low_vision, on);
+        assert!(h.app.settings().low_vision_offered);
+        assert!(!h.text().contains(&*t("menu.low_vision.prompt")));
+
+        let mut focused = Harness::new();
+        focused.press(KeyCode::Tab);
+        focused.type_char(key);
+        assert_eq!(focused.app.settings().low_vision, on);
+        assert!(focused.app.settings().low_vision_offered);
+        assert!(!focused.text().contains(&*t("menu.low_vision.prompt")));
+    }
+}
+
+#[test]
+fn every_locale_shows_the_key_of_both_low_vision_buttons() {
+    for locale in Locale::offered() {
+        set_locale(locale);
+        let mut h = Harness::with(
+            MemoryStorage {
+                settings: Some(Settings {
+                    locale,
+                    ..Settings::for_caps(&TRUE_COLOR)
+                }),
+                ..MemoryStorage::default()
+            },
+            TRUE_COLOR,
+            100,
+            30,
+        );
+        let text = h.text();
+        for (key, word_key) in [
+            ("y", "menu.low_vision.yes"),
+            ("n", "menu.low_vision.not_now"),
+        ] {
+            let expected = button(key, word_key);
+            assert!(
+                text.contains(&expected),
+                "{locale:?}: {expected:?} in {text}"
+            );
+        }
+    }
+    set_locale(Locale::EnUs);
+}
+
+#[test]
+fn the_offer_is_not_made_when_the_theme_is_high_contrast_already() {
+    set_locale(Locale::EnUs);
+    let settings = Settings {
+        theme: ThemeId::HighContrast,
+        low_vision_offered: false,
+        ..Settings::for_caps(&TRUE_COLOR)
+    };
+    let mut h = Harness::with(
+        MemoryStorage {
+            settings: Some(settings),
+            ..MemoryStorage::default()
+        },
+        TRUE_COLOR,
+        100,
+        30,
+    );
+    assert!(!h.text().contains(&*t("menu.low_vision.prompt")));
+    assert!(!h.app.settings().low_vision_offered);
+    assert!(!h.app.settings().low_vision);
+    assert!(h.text().contains("New game"));
 }

@@ -1,7 +1,8 @@
-use ratatui::crossterm::event::MouseEvent;
+use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseEvent};
 
 use super::banner::{self, BannerButton, BannerOutcome};
 use super::items::{Activation, MenuItem, activation, entries};
+use super::offer::Offer;
 use super::{MainMenu, MenuFocus, Stage, language_effect};
 use crate::action::Nav;
 use crate::dialog::{DialogRequest, QUIT_PROMPT};
@@ -14,15 +15,26 @@ use crate::widgets::language_picker::Pointed;
 use crate::widgets::menu_list::MenuList;
 
 impl MainMenu {
-    pub(super) fn handle_items(&mut self, action: Option<Nav>, ctx: &ViewCtx<'_>) -> Effect {
+    pub(super) fn handle_items(
+        &mut self,
+        key: &KeyEvent,
+        action: Option<Nav>,
+        ctx: &ViewCtx<'_>,
+    ) -> Effect {
         let entries = entries(ctx.saved.is_some());
-        let Some(action) = action else {
-            return Effect::None;
-        };
         if self.picker.is_open() {
+            let Some(action) = action else {
+                return Effect::None;
+            };
             let chosen = self.picker.on_action(action, ctx.settings.locale);
             return language_effect(chosen, ctx.settings);
         }
+        if let Some(effect) = self.low_vision_key(key, ctx) {
+            return effect;
+        }
+        let Some(action) = action else {
+            return Effect::None;
+        };
         let offered = self.offer(ctx.settings).is_some();
         if !offered {
             self.clear_banner_focus();
@@ -62,6 +74,26 @@ impl MainMenu {
                 .map_or(Effect::None, |item| self.activate(*item)),
             None => Effect::None,
         }
+    }
+
+    /// The key of one of the low-vision offer's buttons, from anywhere on the item page.
+    fn low_vision_key(&mut self, key: &KeyEvent, ctx: &ViewCtx<'_>) -> Option<Effect> {
+        let Offer::LowVision = self.offer(ctx.settings)? else {
+            return None;
+        };
+        if key
+            .modifiers
+            .intersects(KeyModifiers::CONTROL | KeyModifiers::ALT)
+        {
+            return None;
+        }
+        let agreed = match key.code {
+            KeyCode::Char('y') => true,
+            KeyCode::Char('n') => false,
+            _ => return None,
+        };
+        self.focus = MenuFocus::Items;
+        Some(Offer::LowVision.effect(agreed, ctx))
     }
 
     /// Whether the next Tab press gives the focus to the language selector, as the key line says.

@@ -198,7 +198,7 @@ fn the_main_menu_has_one_form_at_every_focus_in_every_language() {
         ),
     ];
     each_locale(|locale| {
-        let answers = [yes.1, not_now.1].map(|key| t(key).into_owned());
+        let answers = [labelled("y", &t(yes.1)), labelled("n", &t(not_now.1))];
         for (name, offer, presses, moves, entries) in &states {
             Shown {
                 name,

@@ -3,10 +3,11 @@
 use ratatui::crossterm::event::KeyCode;
 
 use crate::action::Screen;
-use crate::i18n::Locale;
+use crate::i18n::{Locale, t};
 use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN};
+use crate::widgets::controls::keys::labelled;
 use crate::widgets::focus::marked_text;
 
 const FIRST: &str = "New game";
@@ -120,10 +121,11 @@ fn up_from_selector_wraps_to_quit_when_banner_absent_or_banner_first() {
     fresh.press(KeyCode::Up);
     assert!(selector_focused(&mut fresh));
     fresh.press(KeyCode::Up);
+    let yes = labelled("y", &t("menu.low_vision.yes"));
     assert!(
         focused(&mut fresh)
             .as_deref()
-            .is_some_and(|text| text.starts_with("Yes ◄"))
+            .is_some_and(|text| text.starts_with(&format!("{yes} ◄")))
     );
     fresh.press(KeyCode::Up);
     assert_eq!(focused(&mut fresh).as_deref(), Some(QUIT));
@@ -154,7 +156,8 @@ fn the_tab_hint_shows_only_while_tab_goes_straight_to_the_language() {
     let mut h = Harness::new();
     assert!(!h.text().contains(TAB_HINT), "Tab goes to the offer first");
     h.press(KeyCode::Tab);
-    assert!(focused(&mut h).is_some_and(|text| text.starts_with("Yes ◄")));
+    let yes = labelled("y", &t("menu.low_vision.yes"));
+    assert!(focused(&mut h).is_some_and(|text| text.starts_with(&format!("{yes} ◄"))));
     assert!(!h.text().contains(TAB_HINT));
     h.press(KeyCode::Tab);
     assert!(h.text().contains(TAB_HINT));

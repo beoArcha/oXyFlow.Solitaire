@@ -478,7 +478,7 @@ The top-left corner of the main menu (`widgets/language_picker/`, state `Languag
 drawn by `MainMenu::draw_items` last, over the logo area). `Tab` and `Shift+Tab` go between the items list, the low-vision
 offer when shown, and the selector (keeping the menu row); `Up` from the first item reaches the selector, and `Down` from
 the last reaches the offer when shown, else wraps to the first item. While a button of the low-vision offer has the focus,
-the key line names Left/Right (Choose), Enter by the word of that button and `Esc: Back` (plus `Tab: Language` when focused on `Not now`). The selector carries the marker and the focus style like any other.
+the key line names Left/Right (Choose), Enter by the word of that button and `Esc: Back` (plus `Tab: Language` when focused on `Not now`). The low-vision offer's buttons name their own keys `y: Yes` and `n: Not now`, which answer from anywhere on the item page; the offer is not made when the theme is High Contrast already. The selector carries the marker and the focus style like any other.
 Layout in Unicode with colors: `◄ [flag] ► ▼` over four rows (the flag is 4 × 2 cells of `▀` with foreground and background
 from the 4 × 4 pixel grid of `i18n::flags::flag(locale)`, surrounded by a one-cell frame in the selector's text style so the
 white stripes stay visible on light grounds, and the language code under the right arrow). In ASCII glyph mode or at
@@ -815,8 +815,10 @@ without a date. An automatic season goes on or off with a notice of ten seconds.
 application takes over the seasons that are stored now (`Storage::stored_seasons`), because another window may have answered; the storage then merges the next save against
 them. Questions come one after the other: ends before beginnings, then in the order of `SEASONS`.
 *The offer in the main menu:* `main_menu/offer.rs` says what the box under the list (`banner.rs`) asks: low vision on the first start, then the question about a season. The box
-wraps its words and grows with them. The focus stays on the list; Tab, Left, Right or Down past the last item reach the buttons, `y` (`MenuCommand::AcceptSeason`) agrees from
-anywhere on the item page, and a click answers. The answer is `Effect::AnswerSeason { due, agreed }`.
+wraps its words and grows with them. The focus stays on the list; Tab, Left, Right or Down past the last item reach the buttons, and a click answers. The low-vision offer shows
+`y: Yes` and `n: Not now` on its buttons, and those keys answer from anywhere on the item page; it is not offered when `Settings::theme` is High Contrast already. The season
+offer takes `y` (`MenuCommand::AcceptSeason`) from anywhere on the item page; its answer is `Effect::AnswerSeason { due, agreed }`. The main menu list and the seed pages pad
+every row to the widest, so the focus bar of the chosen entry spans the whole list.
 *Seasons tab (T-116):* `settings/season_rows.rs` builds the sections of the tab from a list of seasons (`sections(SEASONS)`): two rows for all of
 them, the international seasons, then those of each language under its own name. `SeasonField` is `Asked` (`Settings::seasons_asked`: `Local`, the
 international seasons and those of the language of the game, or `All`), `AllStarts` (the beginning of every season at once; `Mixed` while they
@@ -1294,7 +1296,7 @@ Highlights are passed as `widgets::pile::Marks` (focus, selected run, targets, h
 
 ### Low-vision mode (P3-34)
 
-`Settings::low_vision` toggles the preset (`Settings::with_low_vision(on, classic_console)`, saving the prior `theme`, `card_size`, `aura_size` and `console_font_size` in `Settings::low_vision_saved` so turning it off restores every value): `ThemeId::HighContrast`, `CardSizeSetting::Auto`, `AuraSize::Thick`, and (when in an owned classic Windows console) `console_font_size >= 24`; every part stays adjustable afterwards. Other terminals show the font-enlargement hint in the `Low vision` row's description. In low-vision mode `Theme::with_low_vision(true)` enforces 7:1 contrast and sets `TextMuted = Text`, card drawing draws rank/suit/aura/borders in bold, doubles the focus marker where space permits, marks all four target corners and widens empty target slots (`+++`), and `layout::compute_with` widens tableau/waste/pyramid steps when room allows. On first start (`!Settings::low_vision_offered`), `MainMenu` shows an inline one-time banner (`screens/main_menu/banner.rs`) with `Yes` / `Not now` buttons (keyboard `Left`/`Right` from the menu list, `Enter`/`Space`, and mouse); either choice sets `low_vision_offered = true` and saves.
+`Settings::low_vision` toggles the preset (`Settings::with_low_vision(on, classic_console)`, saving the prior `theme`, `card_size`, `aura_size` and `console_font_size` in `Settings::low_vision_saved` so turning it off restores every value): `ThemeId::HighContrast`, `CardSizeSetting::Auto`, `AuraSize::Thick`, and (when in an owned classic Windows console) `console_font_size >= 24`; every part stays adjustable afterwards. Other terminals show the font-enlargement hint in the `Low vision` row's description. In low-vision mode `Theme::with_low_vision(true)` enforces 7:1 contrast and sets `TextMuted = Text`, card drawing draws rank/suit/aura/borders in bold, doubles the focus marker where space permits, marks all four target corners and widens empty target slots (`+++`), and `layout::compute_with` widens tableau/waste/pyramid steps when room allows. On first start (`!Settings::low_vision_offered`, unless the theme is High Contrast already), `MainMenu` shows an inline one-time banner (`screens/main_menu/banner.rs`) with `y: Yes` / `n: Not now` buttons (keyboard `y`/`n`, `Left`/`Right` from the menu list, `Enter`/`Space`, and mouse); either choice sets `low_vision_offered = true` and saves.
 
 ### Readable card faces (P3-14, replaces the P3-13 pixel font)
 

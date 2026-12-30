@@ -181,16 +181,16 @@ fn j_mnu_04_yes_turns_low_vision_on_and_the_offer_does_not_come_back() {
         let mut h = Setup::at_minimum_size().open(folder.path());
         assert!(h.text().contains(PROMPT));
         if keys.is_empty() {
-            h.click_on("[ Yes ]");
+            h.click_on("[ y: Yes ]");
         } else {
             for key in keys {
                 h.press(*key);
             }
-            assert_eq!(focused(&mut h).as_deref(), Some("Yes ◄"));
+            assert_eq!(focused(&mut h).as_deref(), Some("y: Yes ◄"));
             h.press(KeyCode::Tab);
-            assert_eq!(focused(&mut h).as_deref(), Some("Not now ◄"));
+            assert_eq!(focused(&mut h).as_deref(), Some("n: Not now ◄"));
             h.press(KeyCode::BackTab);
-            assert_eq!(focused(&mut h).as_deref(), Some("Yes ◄"));
+            assert_eq!(focused(&mut h).as_deref(), Some("y: Yes ◄"));
             h.press(KeyCode::Enter);
         }
 
@@ -220,11 +220,11 @@ fn j_mnu_05_not_now_keeps_low_vision_off_and_the_offer_does_not_come_back() {
         let mut h = Setup::at_minimum_size().open(folder.path());
         let before = h.app.settings().clone();
         if by_click {
-            h.click_on("[ Not now ]");
+            h.click_on("[ n: Not now ]");
         } else {
             h.press(KeyCode::Right);
             h.press(KeyCode::Right);
-            assert_eq!(focused(&mut h).as_deref(), Some("Not now ◄"));
+            assert_eq!(focused(&mut h).as_deref(), Some("n: Not now ◄"));
             h.press(KeyCode::Enter);
         }
 

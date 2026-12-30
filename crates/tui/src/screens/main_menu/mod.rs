@@ -10,6 +10,7 @@ mod banner;
 mod dev_state;
 mod input;
 mod items;
+mod list;
 mod offer;
 mod render;
 mod resume;
@@ -219,7 +220,7 @@ impl MainMenu {
             Some(MainMenuInput::GameSelect(_)) | None => None,
         };
         match &mut self.stage {
-            Stage::Items => self.handle_items(nav, ctx),
+            Stage::Items => self.handle_items(key, nav, ctx),
             Stage::Games(picker) => {
                 let purpose = picker.purpose();
                 let effect = picker.handle(key, action.map(MainMenuInput::into_game_select), ctx);

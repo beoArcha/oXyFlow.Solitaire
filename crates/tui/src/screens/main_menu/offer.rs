@@ -9,9 +9,11 @@ use crate::card_style::SeasonPictures;
 use crate::effect::Effect;
 use crate::glyphs::GlyphMode;
 use crate::i18n::{t, tf};
+use crate::input::KeySpec;
 use crate::screens::settings::{changes_text, last_day_text};
 use crate::settings::seasons::{SeasonDue, SeasonMoment};
 use crate::settings::{Settings, TerminalKind};
+use crate::theme::ThemeId;
 use crate::view::ViewCtx;
 use crate::widgets::controls::button::Button;
 
@@ -28,8 +30,8 @@ impl Offer {
                 title_strip: None,
                 prompt: t("menu.low_vision.prompt").into_owned(),
                 detail: None,
-                yes: Button::new(t("menu.low_vision.yes")),
-                not_now: Button::new(t("menu.low_vision.not_now")),
+                yes: Button::with_own_key(KeySpec::ch('y'), t("menu.low_vision.yes")),
+                not_now: Button::with_own_key(KeySpec::ch('n'), t("menu.low_vision.not_now")),
             },
             Offer::Season(due) => season_text(due, mode),
         }
@@ -90,12 +92,13 @@ fn low_vision_effect(agreed: bool, ctx: &ViewCtx<'_>) -> Effect {
 }
 
 impl MainMenu {
-    /// What the box under the list offers now, if anything.
+    /// What the box under the list offers now, if anything. A theme that is High Contrast
+    /// already needs no low-vision offer.
     pub(super) fn offer(&self, settings: &Settings) -> Option<Offer> {
-        if settings.low_vision_offered {
-            self.season.map(Offer::Season)
-        } else {
+        if !settings.low_vision_offered && settings.theme != ThemeId::HighContrast {
             Some(Offer::LowVision)
+        } else {
+            self.season.map(Offer::Season)
         }
     }
 
