@@ -10,6 +10,7 @@ use crate::input::Input;
 #[cfg(test)]
 use ratatui::crossterm::event::KeyEventKind;
 
+use self::saves::Saves;
 use self::screen::{Active, ActiveMut, Screens};
 use self::services::Services;
 use self::solver_state::SolverState;
@@ -25,7 +26,6 @@ use crate::i18n::{self, Locale};
 use crate::screens::board::BoardScreen;
 use crate::settings::seasons::Look;
 use crate::settings::{Settings, SoundField};
-use crate::storage::{AssistCounters, GameId, SavedGame};
 use crate::theme::{Theme, UserTheme};
 use crate::view::PlayingPiece;
 use crate::widgets::footer::FooterMap;
@@ -86,11 +86,7 @@ pub struct App {
     ascii_run: Option<ascii_run::AsciiRun>,
     theme: Theme,
     glyphs: Glyphs,
-    saved: Option<SavedGame>,
-    writes_failed: Vec<&'static str>,
-    assist_written: Option<(GameId, AssistCounters)>,
-    settings_write_failed: bool,
-    menu_history_read_failed: bool,
+    saves: Saves,
     screen: Screen,
     modal: Option<Modal>,
     pending_alerts: VecDeque<Modal>,
@@ -114,7 +110,6 @@ pub struct App {
     pending_events: Vec<AppEvent>,
     notices: NoticeQueue,
     latest_achievement: Option<LatestAchievement>,
-    game_restarted: bool,
     quit: bool,
     #[cfg(test)]
     apply_calls: usize,
@@ -186,7 +181,7 @@ impl App {
 
     #[cfg(test)]
     pub(crate) fn has_saved_game(&self) -> bool {
-        self.saved.is_some()
+        self.saves.has_saved()
     }
 
     #[cfg(test)]
@@ -289,6 +284,7 @@ mod priority;
 mod quick;
 mod quit;
 mod records;
+mod saves;
 mod screen;
 mod search;
 mod seasons;

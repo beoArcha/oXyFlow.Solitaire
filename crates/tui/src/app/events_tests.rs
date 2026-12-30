@@ -11,8 +11,8 @@ use super::*;
 use crate::events::{AppEvent, Icon, NOTICE_DURATION, Notice, Observer, Outbox};
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::settings::{GlyphMode, Settings};
-use crate::storage::Storage;
 use crate::storage::memory::MemoryStorage;
+use crate::storage::{SavedGame, Storage};
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR, capture_logs};
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);

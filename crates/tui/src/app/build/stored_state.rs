@@ -30,7 +30,7 @@ impl App {
         }
         let game_result = self.services.storage.borrow().load_game();
         match game_result {
-            Ok(saved) => self.saved = saved,
+            Ok(saved) => self.saves.set_saved(saved),
             Err(error) => {
                 tracing::warn!(
                     error = &error as &dyn std::error::Error,
@@ -57,7 +57,7 @@ impl App {
     /// that stay when the history is cleared. What cannot be read counts as played, because the
     /// older settings are the quiet ones.
     fn has_played_before(&self) -> bool {
-        if self.saved.is_some() {
+        if self.saves.has_saved() {
             return true;
         }
         let storage = self.services.storage.borrow();

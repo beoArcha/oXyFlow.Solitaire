@@ -1,8 +1,6 @@
 //! What the main menu and the win dialog read from the saved game and the stored wins: the summary
 //! that the Resume row names, and the personal bests of a won game.
 
-use std::time::Duration;
-
 use oxysol_core::Variant;
 
 use super::persist::{millis, move_count};
@@ -34,11 +32,7 @@ pub fn personal_best(best: (Option<u64>, Option<u32>), game: WonGame) -> Persona
 impl App {
     /// The saved game as the Resume row names it; `None` without a save.
     pub(super) fn saved_summary(&self) -> Option<SavedSummary> {
-        self.saved.as_ref().map(|saved| SavedSummary {
-            variant: saved.record.variant,
-            elapsed: Duration::from_millis(saved.elapsed_ms),
-            moves: saved.record.cursor,
-        })
+        self.saves.summary()
     }
 
     /// Fills the personal bests into a win dialog. Other dialogs pass through.

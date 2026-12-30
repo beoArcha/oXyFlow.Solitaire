@@ -7,7 +7,7 @@ use std::time::Duration;
 use super::{App, Modal};
 use crate::action::Screen;
 use crate::events::AppEvent;
-use crate::storage::{AssistCounters, GameCounters, GameId, Outcome, SavedGame, StorageError};
+use crate::storage::{GameCounters, GameId, Outcome, SavedGame, StorageError};
 
 const WRITE_FAILED_ALERT: &str = "common.error.storage";
 
@@ -32,7 +32,7 @@ impl App {
             if let Some(session) = self.screens.board.session() {
                 self.emit(AppEvent::GameWon {
                     variant: session.variant(),
-                    restarted: self.game_restarted,
+                    restarted: self.saves.is_restarted(),
                     without_help: self.screens.board.without_help(),
                 });
             }
@@ -60,7 +60,7 @@ impl App {
             undo_allowed: self.screens.board.undo_allowed(),
         };
         let result = self.services.storage.borrow_mut().save_game(&game);
-        self.saved = Some(game);
+        self.saves.set_saved(Some(game));
         self.note_write(result, "the game could not be saved");
         self.write_assist(id);
     }
@@ -69,25 +69,16 @@ impl App {
     /// that a move which counts nothing and a resume do not write.
     fn write_assist(&mut self, id: GameId) {
         let now = self.screens.board.assist();
-        let known = self
-            .assist_written
-            .filter(|(written, _)| *written == id)
-            .map_or_else(AssistCounters::default, |(_, counters)| counters);
-        if now == known {
-            return;
+        if self.saves.write_assist(&self.services.storage, id, now) {
+            self.push_alert(Modal::alert(WRITE_FAILED_ALERT));
         }
-        let result = self.services.storage.borrow_mut().record_assist(id, now);
-        if result.is_ok() {
-            self.assist_written = Some((id, now));
-        }
-        self.note_write(result, "the assist counters could not be recorded");
     }
 
     fn finish_won(&mut self) {
         let Some(id) = self.screens.board.game_id() else {
             return;
         };
-        if self.saved.take().is_none() {
+        if self.saves.take_saved().is_none() {
             return;
         }
         let elapsed_ms = millis(self.screens.board.elapsed(self.now));
@@ -149,7 +140,7 @@ impl App {
     /// Closes the stored game as abandoned before another one is dealt over it.
     pub(super) fn abandon_saved(&mut self) {
         self.save_board();
-        let Some(saved) = self.saved.take() else {
+        let Some(saved) = self.saves.take_saved() else {
             return;
         };
         let moves = move_count(saved.record.cursor);
@@ -175,7 +166,7 @@ impl App {
     /// Drops a save that cannot be used. The caller alerts the player; a failure here is only
     /// logged, once, because there is nothing left to protect.
     pub(super) fn discard_unusable_save(&mut self, game: Option<Unusable>) {
-        self.saved = None;
+        self.saves.set_saved(None);
         let finished = match game {
             Some((id, elapsed_ms, moves)) => self.services.storage.borrow_mut().finish_game(
                 id,
@@ -198,16 +189,8 @@ impl App {
     /// Reports a failed write once per operation until that write succeeds again: one log
     /// record and one alert.
     pub(super) fn note_write(&mut self, result: Result<(), StorageError>, what: &'static str) {
-        match result {
-            Ok(()) => self.writes_failed.retain(|operation| *operation != what),
-            Err(error) => {
-                if self.writes_failed.contains(&what) {
-                    return;
-                }
-                self.writes_failed.push(what);
-                tracing::warn!(error = &error as &dyn std::error::Error, "{what}");
-                self.push_alert(Modal::alert(WRITE_FAILED_ALERT));
-            }
+        if self.saves.note_write(result, what) {
+            self.push_alert(Modal::alert(WRITE_FAILED_ALERT));
         }
     }
 
