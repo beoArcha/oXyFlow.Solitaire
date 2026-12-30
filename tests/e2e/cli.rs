@@ -197,7 +197,7 @@ fn j_per_03_a_saved_game_is_given_up_by_the_command_line_game_and_another_settin
     let history = storage.history().expect("the history reads back");
     assert_eq!(history.len(), 2, "{history:?}");
     assert_eq!(history[0].variant, KLONDIKE);
-    assert_eq!(history[0].outcome, Some(oxysol_tui::Outcome::Abandoned));
+    assert_eq!(history[0].outcome, None);
     assert_eq!(history[1].variant, Variant::Golf);
     assert_eq!(history[1].seed, 5);
     let saved = storage.load_settings().expect("the settings read back");

@@ -44,6 +44,7 @@ fn select_label_key(
     rows: &[Row],
     focused: Option<FocusItem>,
     filtering: bool,
+    waiting: &[Variant],
 ) -> Option<&'static str> {
     if focus != Focus::List {
         return Some("settings.footer.toggle");
@@ -52,7 +53,8 @@ fn select_label_key(
         return None;
     }
     match focused {
-        Some(FocusItem::Variant(_)) => Some(match purpose {
+        Some(FocusItem::Variant(variant)) => Some(match purpose {
+            Purpose::Play if waiting.contains(&variant) => "menu.resume",
             Purpose::Play => "menu.footer.play",
             Purpose::BeforeSeed => "menu.footer.seed_options",
         }),
@@ -99,7 +101,14 @@ impl GameSelect {
             line = line.several(&[Nav::Up, Nav::Down], &t(CHOOSE_KEY));
         }
         line = line.may_drop().one(Nav::FocusNext, &t(NEXT_FIELD_KEY));
-        if let Some(label) = select_label_key(self.purpose, self.focus, rows, focused, filtering) {
+        if let Some(label) = select_label_key(
+            self.purpose,
+            self.focus,
+            rows,
+            focused,
+            filtering,
+            ctx.waiting_games,
+        ) {
             line = line.one(Nav::Select, &t(label));
         }
         let typing = self.captures_text();
@@ -138,6 +147,7 @@ impl GameSelect {
         let content = Content {
             rows,
             favourites: &ctx.settings.favourites,
+            waiting: ctx.waiting_games,
             label_of: &label,
         };
         self.list

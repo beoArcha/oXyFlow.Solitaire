@@ -364,7 +364,7 @@ fn every_scorpion_variant_searches_for_a_winnable_deal_and_checks_chosen_and_res
 
         let record = Session::new(variant, 7).record();
         let saved_storage = MemoryStorage {
-            game: Some(crate::storage::SavedGame {
+            saved: crate::storage::memory::SavedDeals::with_game(crate::storage::SavedGame {
                 id: crate::storage::GameId(1),
                 record,
                 elapsed_ms: 1_000,

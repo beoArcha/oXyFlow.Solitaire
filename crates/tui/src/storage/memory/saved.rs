@@ -5,12 +5,13 @@ use std::collections::BTreeMap;
 
 use oxysol_core::Variant;
 
-use super::super::{SavedGame, StorageError, StoredGame};
+use super::super::{GameId, SavedGame, StorageError, StoredGame};
 
 #[derive(Debug, Clone)]
-pub(super) struct SavedEntry {
-    pub(super) seq: u64,
-    pub(super) state: Result<SavedGame, String>,
+struct SavedEntry {
+    seq: u64,
+    id: GameId,
+    state: Result<SavedGame, String>,
 }
 
 #[derive(Debug, Default)]
@@ -20,135 +21,123 @@ pub struct SavedDeals {
 }
 
 impl SavedDeals {
-    pub(super) fn load_latest(
-        &self,
-        legacy: Option<&SavedGame>,
-    ) -> Result<Option<SavedGame>, StorageError> {
-        let Some(entry) = self.latest_entry(legacy) else {
+    /// Builds a store seeded with `game` as its single waiting deal.
+    pub fn with_game(game: SavedGame) -> Self {
+        let mut saved = Self::default();
+        saved.save(&game);
+        saved
+    }
+
+    /// Builds a store seeded with `games` in order (the last item is the most recent).
+    pub fn with_games(games: impl IntoIterator<Item = SavedGame>) -> Self {
+        let mut saved = Self::default();
+        for game in games {
+            saved.save(&game);
+        }
+        saved
+    }
+
+    /// The most recently saved valid deal, if any.
+    pub fn latest(&self) -> Option<&SavedGame> {
+        self.entries
+            .values()
+            .max_by_key(|entry| entry.seq)
+            .and_then(|entry| entry.state.as_ref().ok())
+    }
+
+    /// The valid deal stored for `variant`, if any.
+    pub fn get(&self, variant: Variant) -> Option<&SavedGame> {
+        self.entries
+            .get(&variant_key(variant))
+            .and_then(|entry| entry.state.as_ref().ok())
+    }
+
+    /// Whether no deal (valid or damaged) is stored.
+    pub fn is_empty(&self) -> bool {
+        self.entries.is_empty()
+    }
+
+    /// Number of stored entries (valid or damaged).
+    pub fn len(&self) -> usize {
+        self.entries.len()
+    }
+
+    pub(super) fn load_latest(&self) -> Result<Option<SavedGame>, StorageError> {
+        let Some(entry) = self.entries.values().max_by_key(|entry| entry.seq) else {
             return Ok(None);
         };
-        match entry {
-            Found::Stored(stored) => stored_result(&stored.state).map(Some),
-            Found::Legacy(game) => Ok(Some(game.clone())),
-        }
+        stored_result(&entry.state).map(Some)
     }
 
-    pub(super) fn load_variant(
-        &self,
-        variant: Variant,
-        legacy: Option<&SavedGame>,
-    ) -> Result<Option<SavedGame>, StorageError> {
-        let key = variant_key(variant)?;
-        if let Some(entry) = self.entries.get(&key) {
-            return stored_result(&entry.state).map(Some);
-        }
-        Ok(legacy
-            .filter(|game| game.record.variant == variant)
-            .cloned())
+    pub(super) fn load_variant(&self, variant: Variant) -> Result<Option<SavedGame>, StorageError> {
+        let key = variant_key(variant);
+        self.entries
+            .get(&key)
+            .map(|entry| stored_result(&entry.state))
+            .transpose()
     }
 
-    pub(super) fn list(&self, legacy: Option<&SavedGame>) -> Result<Vec<StoredGame>, StorageError> {
+    pub(super) fn list(&self) -> Vec<StoredGame> {
         let mut rows: Vec<(u64, StoredGame)> = self
             .entries
             .iter()
-            .map(|(key, entry)| (entry.seq, to_stored_game(key, &entry.state)))
+            .map(|(key, entry)| (entry.seq, to_stored_game(key, entry)))
             .collect();
-        if let Some(game) = legacy {
-            let key = variant_key(game.record.variant)?;
-            if !self.entries.contains_key(&key) {
-                rows.push((
-                    0,
-                    StoredGame {
-                        variant: Some(game.record.variant),
-                        game: Ok(game.clone()),
-                    },
-                ));
-            }
-        }
         rows.sort_by_key(|left| std::cmp::Reverse(left.0));
-        Ok(rows.into_iter().map(|(_, row)| row).collect())
+        rows.into_iter().map(|(_, row)| row).collect()
     }
 
-    pub(super) fn save(
-        &mut self,
-        legacy: &mut Option<SavedGame>,
-        game: &SavedGame,
-    ) -> Result<(), StorageError> {
-        self.absorb_legacy(legacy)?;
-        let key = variant_key(game.record.variant)?;
+    /// Saves `game` under its own variant, marking it as the most recently played. An older
+    /// deal (`game.id` below the stored `id`) leaves the newer deal in place quietly.
+    pub fn save(&mut self, game: &SavedGame) {
+        let key = variant_key(game.record.variant);
+        if self
+            .entries
+            .get(&key)
+            .is_some_and(|existing| game.id.0 < existing.id.0)
+        {
+            return;
+        }
         let seq = self.take_seq();
         self.entries.insert(
             key,
             SavedEntry {
                 seq,
+                id: game.id,
                 state: Ok(game.clone()),
             },
         );
-        self.sync_legacy(legacy);
-        Ok(())
     }
 
-    pub(super) fn clear_latest(
-        &mut self,
-        legacy: &mut Option<SavedGame>,
-    ) -> Result<(), StorageError> {
-        self.absorb_legacy(legacy)?;
-        if let Some(key) = self.latest_stored_key() {
+    pub(super) fn clear_latest(&mut self) {
+        if let Some(key) = self.latest_key() {
             self.entries.remove(&key);
         }
-        self.sync_legacy(legacy);
-        Ok(())
     }
 
-    pub(super) fn clear_variant(
-        &mut self,
-        legacy: &mut Option<SavedGame>,
-        variant: Variant,
-    ) -> Result<(), StorageError> {
-        self.absorb_legacy(legacy)?;
-        let key = variant_key(variant)?;
-        self.entries.remove(&key);
-        self.sync_legacy(legacy);
-        Ok(())
+    pub(super) fn clear_variant(&mut self, variant: Variant, id: GameId) {
+        let key = variant_key(variant);
+        if self
+            .entries
+            .get(&key)
+            .is_some_and(|existing| existing.id == id)
+        {
+            self.entries.remove(&key);
+        }
     }
 
+    /// Inserts a damaged entry under `raw_variant` as the newest save, for tests.
     #[cfg(test)]
-    pub(super) fn insert_damaged(&mut self, raw_variant: &str, reason: &str) {
+    pub(crate) fn insert_damaged(&mut self, raw_variant: &str, id: GameId, reason: &str) {
         let seq = self.take_seq();
         self.entries.insert(
             raw_variant.to_owned(),
             SavedEntry {
                 seq,
+                id,
                 state: Err(reason.to_owned()),
             },
         );
-    }
-
-    fn absorb_legacy(&mut self, legacy: &mut Option<SavedGame>) -> Result<(), StorageError> {
-        let Some(game) = legacy.take() else {
-            return Ok(());
-        };
-        let key = variant_key(game.record.variant)?;
-        if !self.entries.contains_key(&key) {
-            let seq = self.take_seq();
-            self.entries.insert(
-                key,
-                SavedEntry {
-                    seq,
-                    state: Ok(game),
-                },
-            );
-        }
-        Ok(())
-    }
-
-    fn sync_legacy(&self, legacy: &mut Option<SavedGame>) {
-        *legacy = self
-            .entries
-            .values()
-            .filter_map(|entry| entry.state.as_ref().ok().map(|game| (entry.seq, game)))
-            .max_by_key(|(seq, _)| *seq)
-            .map(|(_, game)| game.clone());
     }
 
     fn take_seq(&mut self) -> u64 {
@@ -156,30 +145,16 @@ impl SavedDeals {
         self.next_seq
     }
 
-    fn latest_stored_key(&self) -> Option<String> {
+    fn latest_key(&self) -> Option<String> {
         self.entries
             .iter()
             .max_by_key(|(_, entry)| entry.seq)
             .map(|(key, _)| key.clone())
     }
-
-    fn latest_entry<'a>(&'a self, legacy: Option<&'a SavedGame>) -> Option<Found<'a>> {
-        let stored = self.entries.values().max_by_key(|entry| entry.seq);
-        match (stored, legacy) {
-            (Some(entry), _) => Some(Found::Stored(entry)),
-            (None, Some(game)) => Some(Found::Legacy(game)),
-            (None, None) => None,
-        }
-    }
 }
 
-enum Found<'a> {
-    Stored(&'a SavedEntry),
-    Legacy(&'a SavedGame),
-}
-
-fn variant_key(variant: Variant) -> Result<String, StorageError> {
-    Ok(variant.spec().name.to_owned())
+fn variant_key(variant: Variant) -> String {
+    variant.spec().name.to_owned()
 }
 
 fn stored_result(state: &Result<SavedGame, String>) -> Result<SavedGame, StorageError> {
@@ -188,11 +163,11 @@ fn stored_result(state: &Result<SavedGame, String>) -> Result<SavedGame, Storage
         .map_err(|reason| StorageError::Corrupt { reason })
 }
 
-fn to_stored_game(raw_key: &str, state: &Result<SavedGame, String>) -> StoredGame {
+fn to_stored_game(raw_key: &str, entry: &SavedEntry) -> StoredGame {
     let variant = Variant::DEFINED
         .into_iter()
         .find(|candidate| candidate.spec().name == raw_key);
-    let game = match (variant, state) {
+    let game = match (variant, &entry.state) {
         (Some(expected), Ok(saved)) if saved.record.variant != expected => {
             Err(StorageError::Corrupt {
                 reason: format!(
@@ -206,5 +181,9 @@ fn to_stored_game(raw_key: &str, state: &Result<SavedGame, String>) -> StoredGam
         }),
         (_, state) => stored_result(state),
     };
-    StoredGame { variant, game }
+    StoredGame {
+        variant,
+        id: entry.id,
+        game,
+    }
 }

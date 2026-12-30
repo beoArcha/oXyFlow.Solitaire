@@ -303,12 +303,14 @@ pub(super) fn storage_with_history_and_save() -> MemoryStorage {
     let mut storage = MemoryStorage::new();
     let variant = Variant::Klondike(DrawCount::One);
     let session = Session::new(variant, 12345);
-    storage.game = Some(SavedGame {
-        id: GameId(1),
-        record: session.record(),
-        elapsed_ms: 95_000,
-        undo_allowed: true,
-    });
+    storage.saved.save(
+        &(SavedGame {
+            id: GameId(1),
+            record: session.record(),
+            elapsed_ms: 95_000,
+            undo_allowed: true,
+        }),
+    );
     storage.history.push(HistoryRow::finished(
         1,
         variant,

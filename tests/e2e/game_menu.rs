@@ -244,7 +244,7 @@ fn j_gsl_03_a_favorite_moves_to_its_own_group_and_back() {
                 h.type_char('f');
             }
         };
-        toggle(&mut h, "* Spider, 2 suits");
+        toggle(&mut h, "*   Spider, 2 suits");
         assert_eq!(h.screen(), Screen::GameSelect);
         assert_eq!(h.saved_settings().favourites, [two_suits]);
         let starred = ["[-] Favorites", "♥ * Spider, 2 suits"];
@@ -261,7 +261,7 @@ fn j_gsl_03_a_favorite_moves_to_its_own_group_and_back() {
         assert_eq!(text[at + 1], starred[1]);
         assert_eq!(h.text().matches("Spider, 2 suits").count(), 1);
 
-        toggle(&mut h, "♥ * Spider, 2 suits");
+        toggle(&mut h, "♥ *   Spider, 2 suits");
         assert!(h.saved_settings().favourites.is_empty());
         assert!(!h.text().contains("[-] Favorites"));
         h.press(KeyCode::Home);

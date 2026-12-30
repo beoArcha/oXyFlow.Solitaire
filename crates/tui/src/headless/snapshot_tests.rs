@@ -79,6 +79,7 @@ fn overlay_rect_matches_drawn_border_for_every_modal() {
             audio_status: AudioStatus::NotBuilt,
             sound_styles: &styles,
             saved: None,
+            waiting_games: &[],
             pointer: None,
             now,
             font: Default::default(),

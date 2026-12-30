@@ -109,9 +109,7 @@ fn dealing_over_a_save_records_the_old_game_as_abandoned() {
     let home = TempHome::new();
     let mut player = launch(Box::new(home.open()));
     play_some_moves(&mut player);
-    player.press(KeyCode::Esc);
-    open_main_menu(&mut player, "new_game", true);
-    player.press(KeyCode::Enter);
+    player.type_char('n');
     assert_eq!(position(&player), Some(2), "the question comes first");
     player.press(KeyCode::Left);
     player.press(KeyCode::Enter);
@@ -203,6 +201,129 @@ fn a_corrupt_latest_save_is_discarded_and_an_older_valid_save_still_resumes() {
             .session()
             .is_some_and(|session| session.variant() == KLONDIKE && session.seed() == SEED)
     );
+}
+
+#[test]
+fn another_window_adding_updating_or_finishing_a_deal_while_the_list_is_open_never_loses_it() {
+    let home = TempHome::new();
+    let mut window1 = launch(Box::new(home.open()));
+    open_main_menu(&mut window1, "new_game", false);
+    assert_eq!(window1.app.screen(), Screen::GameSelect);
+
+    let mut window2 = home.open();
+    let mut klondike_session = Session::new(KLONDIKE, 101);
+    assert_eq!(klondike_session.apply(oxysol_core::Move::Stock), Ok(()));
+    let klondike_id = window2
+        .start_game(KLONDIKE, 101, oxysol_core::GameOptions::DEFAULT, true)
+        .expect("window 2 starts klondike");
+    window2
+        .save_game(&oxysol_tui::SavedGame {
+            id: klondike_id,
+            record: klondike_session.record(),
+            elapsed_ms: 8_000,
+            undo_allowed: true,
+        })
+        .expect("window 2 saves klondike");
+    drop(window2);
+
+    window1.press(KeyCode::Enter);
+    assert_eq!(window1.app.screen(), Screen::Board);
+    assert!(
+        window1
+            .app
+            .board()
+            .session()
+            .is_some_and(|s| s.variant() == KLONDIKE && s.seed() == 101 && s.moves_made() == 1),
+        "window 1 resumed window 2's deal instead of overwriting it"
+    );
+
+    window1.press(KeyCode::Esc);
+    open_main_menu(&mut window1, "new_game", true);
+    let mut window2 = home.open();
+    assert_eq!(klondike_session.apply(oxysol_core::Move::Stock), Ok(()));
+    window2
+        .save_game(&oxysol_tui::SavedGame {
+            id: klondike_id,
+            record: klondike_session.record(),
+            elapsed_ms: 19_000,
+            undo_allowed: true,
+        })
+        .expect("window 2 advances klondike");
+    drop(window2);
+
+    window1.press(KeyCode::Enter);
+    assert!(
+        window1
+            .app
+            .board()
+            .session()
+            .is_some_and(|s| s.moves_made() == 2),
+        "window 1 resumed window 2's updated deal"
+    );
+    assert_eq!(
+        window1.app.board().elapsed(window1.now()),
+        std::time::Duration::from_secs(19)
+    );
+
+    window1.press(KeyCode::Esc);
+    open_main_menu(&mut window1, "new_game", true);
+    let mut window2 = home.open();
+    window2
+        .finish_game(klondike_id, Outcome::Won, 25_000, 52)
+        .expect("window 2 finishes klondike");
+    window2
+        .clear_saved_game(KLONDIKE, klondike_id)
+        .expect("window 2 clears klondike");
+    drop(window2);
+
+    window1.press(KeyCode::Enter);
+    assert!(
+        window1
+            .app
+            .board()
+            .session()
+            .is_some_and(|s| s.variant() == KLONDIKE && s.seed() != 101 && s.moves_made() == 0),
+        "window 1 dealt a fresh game after window 2 finished it"
+    );
+    let history = home.open().history().expect("history reads");
+    assert_eq!(history[0].id, klondike_id);
+    assert_eq!(history[0].outcome, Some(Outcome::Won));
+}
+
+#[test]
+fn another_window_adding_a_deal_while_picking_a_seed_causes_a_question_before_replacing_it() {
+    let home = TempHome::new();
+    let mut window1 = launch(Box::new(home.open()));
+    let mut window2 = home.open();
+    let mut klondike_session = Session::new(KLONDIKE, 202);
+    assert_eq!(klondike_session.apply(oxysol_core::Move::Stock), Ok(()));
+    let id = window2
+        .start_game(KLONDIKE, 202, oxysol_core::GameOptions::DEFAULT, true)
+        .expect("window 2 starts klondike");
+    window2
+        .save_game(&oxysol_tui::SavedGame {
+            id,
+            record: klondike_session.record(),
+            elapsed_ms: 4_000,
+            undo_allowed: true,
+        })
+        .expect("window 2 saves klondike");
+    drop(window2);
+
+    open_main_menu(&mut window1, "new_game_from_seed", false);
+    window1.press(KeyCode::Enter);
+    window1.press(KeyCode::Enter);
+    window1.type_char('3');
+    window1.type_char('0');
+    window1.type_char('3');
+    window1.press(KeyCode::Enter);
+    assert!(matches!(
+        window1.app.modal(),
+        Some(oxysol_tui::Modal::Text(oxysol_tui::TextDialog::Confirm {
+            prompt: "menu.confirm.start_over_saved",
+            ..
+        }))
+    ));
 }
 
 #[test]

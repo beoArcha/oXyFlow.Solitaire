@@ -78,8 +78,8 @@ fn every_game_goes_from_the_menu_through_the_settings_to_quit_by_keyboard() {
         assert!(
             h.storage
                 .borrow()
-                .game
-                .as_ref()
+                .saved
+                .get(variant)
                 .is_some_and(|saved| saved.record.variant == variant),
             "{variant:?}: quitting keeps the game"
         );

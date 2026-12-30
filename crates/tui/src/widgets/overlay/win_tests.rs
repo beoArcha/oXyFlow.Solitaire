@@ -82,6 +82,7 @@ fn render_win_full(
         audio_status: AudioStatus::Ready,
         sound_styles: &[],
         saved: None,
+        waiting_games: &[],
         pointer: None,
         now,
         font: Default::default(),

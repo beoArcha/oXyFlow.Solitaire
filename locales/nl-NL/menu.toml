@@ -14,7 +14,7 @@ variant_hint = "{level}: {description}"
 undo_label = "Ongedaan maken"
 
 favourites = "Favorieten"
-legend = "{star} populair   {favourite} favoriet"
+legend = "{star} populair   {favourite} favoriet   {saved} opgeslagen"
 no_match = "Geen spel past: {text}"
 family_folded = "{title} ({count})"
 heading_hint = "Enter, Spatie of Links/Rechts vouwt deze groep in of uit"

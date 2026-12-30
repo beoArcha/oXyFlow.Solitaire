@@ -49,10 +49,12 @@ struct Hit {
     target: HitTarget,
 }
 
-/// What the list shows: the rows, the favourites and the name of each variant.
+/// What the list shows: the rows, the favourites, the games with a waiting deal and the name of
+/// each variant.
 pub(super) struct Content<'a> {
     pub rows: &'a [Row],
     pub favourites: &'a [Variant],
+    pub waiting: &'a [Variant],
     pub label_of: &'a dyn Fn(Variant) -> String,
 }
 

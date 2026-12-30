@@ -283,7 +283,7 @@ fn j_sed_04_a_played_seed_is_replayed_with_its_options_and_undo_mode() {
                 rows,
                 [
                     "2026-01-02 01:45 · Abandoned · seed 11",
-                    "2026-01-01 10:05 · Abandoned · seed 12",
+                    "2026-01-01 10:05 · In progress · seed 12",
                 ]
             );
             if by_click {

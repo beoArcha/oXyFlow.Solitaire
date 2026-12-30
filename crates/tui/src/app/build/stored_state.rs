@@ -1,14 +1,15 @@
-//! What a start reads from the storage: the settings and the saved game.
+//! What a start reads from the storage: the settings and all waiting saved games.
 
+use oxysol_core::Variant;
 use oxysol_core::achievements::Counters;
 
 use crate::app::{App, Modal};
 use crate::settings::Settings;
-use crate::storage::StorageError;
+use crate::storage::{GameId, StorageError, StoredGame};
 
 impl App {
-    /// Loads the settings and the saved game. A start without stored settings stores the ones it
-    /// begins with, so a new player's next start is not taken for an upgrade.
+    /// Loads the settings and all waiting saved games. A start without stored settings stores the
+    /// ones it begins with, so a new player's next start is not taken for an upgrade.
     pub(super) fn load_stored_state(&mut self) {
         let mut without_settings = false;
         let settings_result = self.services.storage.borrow().load_settings();
@@ -28,7 +29,7 @@ impl App {
                 self.push_alert(Modal::alert("common.error.settings_load"));
             }
         }
-        self.load_saved_game();
+        self.load_saved_games();
         if without_settings {
             if self.has_played_before() {
                 self.settings = Settings::for_upgrade(&self.view.caps);
@@ -37,43 +38,74 @@ impl App {
         }
     }
 
-    fn load_saved_game(&mut self) {
-        let game_result = self.services.storage.borrow().load_game();
-        match game_result {
-            Ok(saved) => self.saves.set_saved(saved),
-            Err(error) => self.handle_saved_game_error(error),
+    fn load_saved_games(&mut self) {
+        let result = self.services.storage.borrow().saved_games();
+        match result {
+            Ok(entries) => self.ingest_saved_entries(entries),
+            Err(error) => self.handle_saved_games_error(error),
         }
     }
 
-    fn handle_saved_game_error(&mut self, error: StorageError) {
+    fn ingest_saved_entries(&mut self, entries: Vec<StoredGame>) {
+        let mut valid = Vec::with_capacity(entries.len());
+        let mut to_clear: Vec<(Option<Variant>, GameId)> = Vec::new();
+        let mut alerted = false;
+        for (index, entry) in entries.into_iter().enumerate() {
+            match entry.game {
+                Ok(game) => valid.push(game),
+                Err(error) => {
+                    tracing::warn!(
+                        error = &error as &dyn std::error::Error,
+                        "saved game could not be loaded"
+                    );
+                    if !alerted {
+                        self.push_alert(Modal::alert("common.error.resume"));
+                        alerted = true;
+                    }
+                    if matches!(
+                        error,
+                        StorageError::Corrupt { .. } | StorageError::Incompatible { .. }
+                    ) && (entry.variant.is_some() || index == 0)
+                    {
+                        to_clear.push((entry.variant, entry.id));
+                    }
+                }
+            }
+        }
+        self.clear_corrupt_entries(to_clear);
+        self.saves.replace_all(valid);
+    }
+
+    fn clear_corrupt_entries(&mut self, entries: Vec<(Option<Variant>, GameId)>) {
+        for (variant, id) in entries {
+            let cleared = match variant {
+                Some(variant) => self
+                    .services
+                    .storage
+                    .borrow_mut()
+                    .clear_saved_game(variant, id),
+                None => self.services.storage.borrow_mut().clear_game(),
+            };
+            if let Err(error) = cleared {
+                tracing::warn!(
+                    error = &error as &dyn std::error::Error,
+                    "the unusable saved game could not be removed"
+                );
+            }
+        }
+    }
+
+    fn handle_saved_games_error(&mut self, error: StorageError) {
         tracing::warn!(
             error = &error as &dyn std::error::Error,
             "saved game could not be loaded"
         );
         self.push_alert(Modal::alert("common.error.resume"));
-        let unusable = matches!(
+        if matches!(
             error,
             StorageError::Corrupt { .. } | StorageError::Incompatible { .. }
-        );
-        if !unusable {
-            return;
-        }
-        let retry = matches!(error, StorageError::Corrupt { .. });
-        self.discard_unusable_save(None);
-        if retry {
-            self.load_next_saved_after_corrupt();
-        }
-    }
-
-    fn load_next_saved_after_corrupt(&mut self) {
-        match self.services.storage.borrow().load_game() {
-            Ok(saved) => self.saves.set_saved(saved),
-            Err(error) => {
-                tracing::warn!(
-                    error = &error as &dyn std::error::Error,
-                    "another saved game could not be loaded after discarding the damaged one"
-                );
-            }
+        ) {
+            self.discard_unusable_save(None);
         }
     }
 

@@ -35,6 +35,7 @@ fn drawn(mode: GlyphMode, draw: impl FnOnce(&mut ratatui::Frame, &ViewCtx<'_>)) 
         audio_status: AudioStatus::NoDevice,
         sound_styles: &[],
         saved: None,
+        waiting_games: &[],
         pointer: None,
         now: Instant::now(),
         font: FontFacts::default(),

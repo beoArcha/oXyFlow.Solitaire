@@ -49,6 +49,8 @@ pub struct ViewCtx<'a> {
     pub sound_styles: &'a [StyleInfo],
     /// The saved game, if any; `None` hides the Resume row.
     pub saved: Option<SavedSummary>,
+    /// Every game variant that has an unfinished deal waiting to be resumed.
+    pub waiting_games: &'a [Variant],
     /// The last cell the mouse reported; a footer button under it is drawn as hovered.
     pub pointer: Option<(u16, u16)>,
     pub now: Instant,

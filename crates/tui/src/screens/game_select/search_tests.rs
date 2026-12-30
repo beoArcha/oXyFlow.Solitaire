@@ -227,7 +227,7 @@ fn a_favourite_set_by_click_inside_a_search_keeps_the_filter_and_the_focus() {
     type_text(&mut h, &label_of(target));
     let needle = format!(" {} ", label_of(target));
     let (column, row) = h.find(&needle).unwrap_or_default();
-    h.click(column.saturating_sub(1), row);
+    h.click(column.saturating_sub(3), row);
     assert_eq!(h.app.screen(), Screen::GameSelect);
     assert_eq!(h.app.settings().favourites, vec![target]);
     assert_eq!(shown(&mut h), vec![target]);
@@ -391,17 +391,24 @@ fn starting_a_game_by_mouse_from_search_empties_and_closes_search() {
 
 #[test]
 fn cancelling_start_over_saved_game_keeps_the_search_open() {
-    use oxysol_core::DrawCount;
+    use oxysol_core::{DrawCount, Move, Session};
 
-    let mut h = Harness::new();
-    h.app.apply(Effect::Start {
-        variant: Variant::Klondike(DrawCount::One),
-        seed: Some(7),
-        undo_allowed: true,
-    });
-    h.type_char('s');
-    h.app.apply(Effect::Goto(Screen::GameSelect));
-    let target = Variant::ALL[Variant::ALL.len() - 1];
+    use crate::storage::memory::SavedDeals;
+    use crate::storage::{GameId, SavedGame};
+
+    let target = Variant::Klondike(DrawCount::One);
+    let mut session = Session::new(target, 7);
+    assert_eq!(session.apply(Move::Stock), Ok(()));
+    let storage = MemoryStorage {
+        saved: SavedDeals::with_game(SavedGame {
+            id: GameId(1),
+            record: session.record(),
+            elapsed_ms: 4_000,
+            undo_allowed: true,
+        }),
+        ..MemoryStorage::new()
+    };
+    let mut h = Harness::starting_with(storage, None, Some(99), None);
     let name = label_of(target);
     h.type_char('/');
     type_text(&mut h, &name);
@@ -409,7 +416,7 @@ fn cancelling_start_over_saved_game_keeps_the_search_open() {
     assert!(h.app.modal().is_some());
     h.press(KeyCode::Esc);
     assert!(h.app.modal().is_none());
-    assert_eq!(h.app.screen(), Screen::GameSelect);
+    assert_eq!(h.app.screen(), Screen::MainMenu);
     assert!(h.text().contains(&format!("{name}_")), "{}", h.text());
 }
 

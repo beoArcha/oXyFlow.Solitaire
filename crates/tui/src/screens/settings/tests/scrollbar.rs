@@ -110,6 +110,7 @@ impl ScrollScreen {
             audio_status: AudioStatus::Ready,
             sound_styles: sounds.as_slice(),
             saved: None,
+            waiting_games: &[],
             pointer: None,
             now: Instant::now(),
             font: FontFacts::default(),

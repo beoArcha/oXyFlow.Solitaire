@@ -37,7 +37,7 @@ fn populated_storage() -> MemoryStorage {
         undo_allowed: false,
     };
     MemoryStorage {
-        game: Some(saved),
+        saved: crate::storage::memory::SavedDeals::with_game(saved),
         history: vec![first, second],
         ..MemoryStorage::new()
     }
@@ -109,7 +109,7 @@ fn confirming_clear_empties_stats_played_seeds_and_proofs_while_keeping_saved_ga
     );
     assert_eq!(h.storage.borrow().history.len(), 2);
     assert!(h.storage.borrow().history.iter().all(|row| row.deleted));
-    assert!(h.storage.borrow().game.is_some());
+    assert!(h.storage.borrow().saved.latest().is_some());
 
     h.press(KeyCode::Esc);
     assert_eq!(h.app.screen(), Screen::MainMenu);

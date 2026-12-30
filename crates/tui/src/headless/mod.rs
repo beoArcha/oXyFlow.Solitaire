@@ -153,7 +153,9 @@ impl Headless {
     pub fn new(config: HeadlessConfig) -> io::Result<Self> {
         let mut memory = MemoryStorage::new();
         memory.settings = config.settings;
-        memory.game = config.saved;
+        if let Some(saved) = config.saved {
+            memory.saved.save(&saved);
+        }
         let storage = Rc::new(RefCell::new(memory));
         let clipboard = Rc::new(RefCell::new(ClipboardLog::default()));
         let exporter = Rc::new(RefCell::new(ExporterLog::default()));

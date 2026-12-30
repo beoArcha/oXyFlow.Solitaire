@@ -49,8 +49,8 @@ impl Storage for SqliteStorage {
         Ok(saved_game::remove_latest(self)?)
     }
 
-    fn clear_saved_game(&mut self, variant: Variant) -> Result<(), StorageError> {
-        Ok(saved_game::remove_variant(self, variant)?)
+    fn clear_saved_game(&mut self, variant: Variant, id: GameId) -> Result<(), StorageError> {
+        Ok(saved_game::remove_variant(self, variant, id)?)
     }
 
     fn start_game(

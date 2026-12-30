@@ -63,12 +63,14 @@ pub(super) fn at_forced_win(
         assert_eq!(session.apply(*mv), Ok(()));
     }
     let record: SessionRecord = session.record();
-    storage.game = Some(SavedGame {
-        id,
-        record,
-        elapsed_ms: 0,
-        undo_allowed: true,
-    });
+    storage.saved.save(
+        &(SavedGame {
+            id,
+            record,
+            elapsed_ms: 0,
+            undo_allowed: true,
+        }),
+    );
     let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);
     let settings = Settings {
         auto_finish,
@@ -136,7 +138,7 @@ fn the_played_out_win_is_recorded_with_every_move() {
     assert_eq!(rows[0].0, Outcome::Won);
     assert_eq!(rows[0].1, u32::try_from(base + finish).ok());
     assert!(
-        h.storage.borrow().game.is_none(),
+        h.storage.borrow().saved.is_empty(),
         "the saved game is closed"
     );
 }

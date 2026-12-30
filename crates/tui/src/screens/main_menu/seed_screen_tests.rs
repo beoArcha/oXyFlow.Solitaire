@@ -199,6 +199,7 @@ fn drawn(screen: &mut SeedScreen, options: GameOptions) -> String {
         audio_status: AudioStatus::NoDevice,
         sound_styles: &[],
         saved: None,
+        waiting_games: &[],
         pointer: None,
         now: Instant::now(),
         font: FontFacts::default(),

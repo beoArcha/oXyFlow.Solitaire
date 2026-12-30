@@ -36,7 +36,7 @@ fn saved_with_move() -> MemoryStorage {
     let mut session = Session::new(KLONDIKE, 9);
     assert_eq!(session.apply(Move::Stock), Ok(()));
     MemoryStorage {
-        game: Some(SavedGame {
+        saved: crate::storage::memory::SavedDeals::with_game(SavedGame {
             id: GameId(1),
             record: session.record(),
             elapsed_ms: 4_000,
@@ -124,10 +124,10 @@ fn winnable_only_with_a_chosen_seed_deals_that_seed_without_a_search() {
 }
 
 #[test]
-fn a_saved_game_is_abandoned_without_a_question_and_the_events_reach_late_observers() {
+fn starting_another_game_leaves_a_saved_game_waiting_and_sends_started_to_late_observers() {
     let old_record = Session::new(KLONDIKE, 9).record();
     let storage = MemoryStorage {
-        game: Some(SavedGame {
+        saved: crate::storage::memory::SavedDeals::with_game(SavedGame {
             id: GameId(1),
             record: old_record,
             elapsed_ms: 4_000,
@@ -139,10 +139,8 @@ fn a_saved_game_is_abandoned_without_a_question_and_the_events_reach_late_observ
     let mut h = Harness::starting_with(storage, Some(FREECELL), Some(3), None);
     assert_eq!(h.app.screen(), Screen::Board);
     assert!(h.app.modal().is_none());
-    assert_eq!(
-        h.storage.borrow().history[0].finished,
-        Some((Outcome::Abandoned, 4_000))
-    );
+    assert_eq!(h.storage.borrow().history[0].finished, None);
+    assert!(h.storage.borrow().saved.get(KLONDIKE).is_some());
     assert_eq!(h.storage.borrow().history.len(), 2);
     assert_eq!(
         h.app.board().session().map(Session::variant),
@@ -156,10 +154,9 @@ fn a_saved_game_is_abandoned_without_a_question_and_the_events_reach_late_observ
     h.send(Input::Tick);
     let seen = events.borrow().clone();
     assert!(
-        seen.contains(&AppEvent::GameAbandoned {
-            variant: KLONDIKE,
-            moved: false,
-        }),
+        !seen
+            .iter()
+            .any(|event| matches!(event, AppEvent::GameAbandoned { .. })),
         "{seen:?}"
     );
     assert!(
@@ -239,6 +236,7 @@ fn a_later_game_picker_does_not_hold_the_command_line_seed() {
     h.press(KeyCode::Down);
     h.press(KeyCode::Enter);
     assert_eq!(h.app.screen(), Screen::GameSelect);
+    h.press(KeyCode::Down);
     h.press(KeyCode::Enter);
     assert_eq!(h.app.screen(), Screen::Board);
     let seed = h.app.board().session().map(Session::seed);
@@ -347,10 +345,10 @@ fn a_failed_settings_load_does_not_save_the_run_language_over_the_default() {
 
 #[test]
 fn a_saved_game_with_a_move_asks_before_the_command_line_game_starts() {
-    let mut h = Harness::starting_with(saved_with_move(), Some(FREECELL), Some(3), None);
+    let mut h = Harness::starting_with(saved_with_move(), Some(KLONDIKE), Some(3), None);
     assert_eq!(h.app.screen(), Screen::MainMenu);
     assert!(asks_before_giving_up(h.app.modal()));
-    assert!(h.storage.borrow().game.is_some());
+    assert!(h.storage.borrow().saved.latest().is_some());
     assert_eq!(h.storage.borrow().history[0].finished, None);
 
     h.press(KeyCode::Left);
@@ -358,21 +356,21 @@ fn a_saved_game_with_a_move_asks_before_the_command_line_game_starts() {
     assert_eq!(h.app.screen(), Screen::Board);
     assert!(h.app.modal().is_none());
     let session = h.app.board().session();
-    assert_eq!(session.map(Session::variant), Some(FREECELL));
+    assert_eq!(session.map(Session::variant), Some(KLONDIKE));
     assert_eq!(session.map(Session::seed), Some(3));
     assert_eq!(
         h.storage.borrow().history[0].finished,
         Some((Outcome::Abandoned, 4_000))
     );
     assert_eq!(h.storage.borrow().history.len(), 2);
-    assert_eq!(h.storage.borrow().history[1].variant, FREECELL);
+    assert_eq!(h.storage.borrow().history[1].variant, KLONDIKE);
     assert_eq!(h.storage.borrow().history[1].seed, 3);
 }
 
 #[test]
 fn declining_keeps_the_saved_game_and_continue_resumes_it() {
     for key in [KeyCode::Enter, KeyCode::Esc] {
-        let mut h = Harness::starting_with(saved_with_move(), Some(FREECELL), Some(3), None);
+        let mut h = Harness::starting_with(saved_with_move(), Some(KLONDIKE), Some(3), None);
         assert!(asks_before_giving_up(h.app.modal()));
         h.press(key);
         assert!(h.app.modal().is_none(), "{key:?}");
@@ -380,7 +378,7 @@ fn declining_keeps_the_saved_game_and_continue_resumes_it() {
         {
             let stored = h.storage.borrow();
             assert_eq!(
-                stored.game.as_ref().map(|game| game.record.cursor),
+                stored.saved.latest().map(|game| game.record.cursor),
                 Some(1),
                 "{key:?}"
             );
@@ -403,7 +401,7 @@ fn no_question_without_a_saved_game_or_when_no_move_was_made() {
     assert!(fresh.app.modal().is_none());
 
     let no_moves = MemoryStorage {
-        game: Some(SavedGame {
+        saved: crate::storage::memory::SavedDeals::with_game(SavedGame {
             id: GameId(1),
             record: Session::new(KLONDIKE, 9).record(),
             elapsed_ms: 4_000,
@@ -412,12 +410,12 @@ fn no_question_without_a_saved_game_or_when_no_move_was_made() {
         history: vec![HistoryRow::open(1, KLONDIKE, 9)],
         ..MemoryStorage::new()
     };
-    let h = Harness::starting_with(no_moves, Some(FREECELL), Some(3), None);
+    let h = Harness::starting_with(no_moves, Some(KLONDIKE), Some(3), None);
     assert_eq!(h.app.screen(), Screen::Board);
     assert!(h.app.modal().is_none());
     assert_eq!(
         h.app.board().session().map(Session::variant),
-        Some(FREECELL)
+        Some(KLONDIKE)
     );
     assert_eq!(h.app.board().session().map(Session::seed), Some(3));
     assert_eq!(
@@ -429,9 +427,9 @@ fn no_question_without_a_saved_game_or_when_no_move_was_made() {
 #[test]
 fn before_yes_nothing_is_written_and_no_abandoned_event_is_sent() {
     let storage = saved_with_move();
-    let game = storage.game.clone();
+    let game = storage.saved.latest().cloned();
     let history = storage.history.clone();
-    let mut h = Harness::starting_with(storage, Some(FREECELL), Some(3), None);
+    let mut h = Harness::starting_with(storage, Some(KLONDIKE), Some(3), None);
     let events = Rc::new(RefCell::new(Vec::new()));
     h.app
         .register_observer(Box::new(CaptureEvents(Rc::clone(&events))));
@@ -439,7 +437,7 @@ fn before_yes_nothing_is_written_and_no_abandoned_event_is_sent() {
     assert!(asks_before_giving_up(h.app.modal()));
     assert!(events.borrow().is_empty(), "{:?}", events.borrow());
     let stored = h.storage.borrow();
-    assert_eq!(stored.game, game);
+    assert_eq!(stored.saved.latest().cloned(), game);
     assert_eq!(stored.history, history);
     drop(stored);
 
@@ -454,7 +452,7 @@ fn before_yes_nothing_is_written_and_no_abandoned_event_is_sent() {
         "{seen:?}"
     );
     assert!(
-        seen.contains(&AppEvent::GameStarted { variant: FREECELL }),
+        seen.contains(&AppEvent::GameStarted { variant: KLONDIKE }),
         "{seen:?}"
     );
 }
@@ -463,7 +461,7 @@ fn before_yes_nothing_is_written_and_no_abandoned_event_is_sent() {
 fn a_startup_alert_and_the_saved_game_question_both_appear() {
     let mut storage = saved_with_move();
     storage.settings_load_fails = true;
-    let mut h = Harness::starting_with(storage, Some(FREECELL), Some(3), None);
+    let mut h = Harness::starting_with(storage, Some(KLONDIKE), Some(3), None);
     assert_eq!(h.app.screen(), Screen::MainMenu);
     assert_eq!(
         h.app.modal(),
@@ -480,7 +478,7 @@ fn a_startup_alert_and_the_saved_game_question_both_appear() {
     assert_eq!(h.app.screen(), Screen::Board);
     assert_eq!(
         h.app.board().session().map(Session::variant),
-        Some(FREECELL)
+        Some(KLONDIKE)
     );
     assert_eq!(h.app.board().session().map(Session::seed), Some(3));
 }
@@ -489,7 +487,7 @@ fn a_startup_alert_and_the_saved_game_question_both_appear() {
 fn the_saved_game_question_fits_at_100_by_30_in_every_offered_locale() {
     for locale in Locale::offered() {
         let mut h =
-            Harness::starting_with(saved_with_move(), Some(FREECELL), Some(3), Some(locale));
+            Harness::starting_with(saved_with_move(), Some(KLONDIKE), Some(3), Some(locale));
         h.resize(100, 30);
         assert!(asks_before_giving_up(h.app.modal()), "{locale:?}");
         let Some(Modal::Text(dialog)) = h.app.modal() else {

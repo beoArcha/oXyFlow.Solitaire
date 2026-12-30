@@ -222,7 +222,7 @@ fn a_win_runs_both_observers_and_the_save_without_borrow_conflicts() {
     h.advance(1);
     assert!(h.app.board().is_won());
     let storage = h.storage.borrow();
-    assert!(storage.game.is_none());
+    assert!(storage.saved.is_empty());
     assert_eq!(storage.counters.get(keys::WINS), 1);
     assert!(storage.achievements.contains_key(ids::FIRST_WIN));
     assert!(storage.achievements.contains_key(ids::WIN_AFTER_RESTART));

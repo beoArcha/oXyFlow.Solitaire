@@ -276,7 +276,7 @@ impl View {
         &'a self,
         settings: &'a Settings,
         services: &Services,
-        saves: &Saves,
+        saves: &'a Saves,
         events: &'a Events,
         now: Instant,
     ) -> ViewCtx<'a> {
@@ -288,6 +288,7 @@ impl View {
             audio_status: services.audio.status(),
             sound_styles: &self.sound_styles,
             saved: saves.summary(),
+            waiting_games: saves.waiting_variants(),
             pointer: self.pointer,
             now,
             font: services.font_facts(),

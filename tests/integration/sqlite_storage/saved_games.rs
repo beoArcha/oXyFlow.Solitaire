@@ -88,7 +88,7 @@ fn finishing_abandoning_restarting_or_clearing_one_game_leaves_the_other() {
         .finish_game(klondike.id, Outcome::Abandoned, 10_000, 1)
         .expect("abandon Klondike");
     storage
-        .clear_saved_game(KLONDIKE)
+        .clear_saved_game(KLONDIKE, klondike.id)
         .expect("clear Klondike save");
 
     assert!(matches!(storage.load_saved_game(KLONDIKE), Ok(None)));
@@ -160,7 +160,7 @@ fn two_windows_saving_different_and_same_variants_keep_each_others_deals() {
         .expect("second overwrites Klondike");
     assert_eq!(
         first.load_saved_game(KLONDIKE).expect("last write wins"),
-        Some(second_klondike)
+        Some(second_klondike.clone())
     );
     assert_eq!(
         first.load_saved_game(SPIDER).expect("Spider still intact"),
@@ -168,7 +168,7 @@ fn two_windows_saving_different_and_same_variants_keep_each_others_deals() {
     );
 
     first
-        .clear_saved_game(KLONDIKE)
+        .clear_saved_game(KLONDIKE, second_klondike.id)
         .expect("first clears only Klondike");
     assert_eq!(second.load_game().expect("Spider survives"), Some(spider));
 }
@@ -256,4 +256,142 @@ fn an_unknown_variant_key_or_mismatched_record_fails_only_its_own_row() {
     assert!(matches!(listed[1].game, Err(StorageError::Corrupt { .. })));
     assert_eq!(listed[2].variant, Some(KLONDIKE));
     assert_eq!(listed[2].game.as_ref().ok(), Some(&klondike));
+}
+
+#[test]
+fn saving_an_older_deal_from_another_window_does_not_overwrite_the_newer_deal() {
+    let home = TempHome::new();
+    let mut window1 = home.open();
+    let mut window2 = home.open();
+
+    let deal_a = deal_with_stock_moves(&mut window1, KLONDIKE, 10, 1, 5_000, true);
+    window2
+        .finish_game(deal_a.id, Outcome::Abandoned, 5_000, 1)
+        .expect("window 2 abandons A");
+    let deal_b = deal_with_stock_moves(&mut window2, KLONDIKE, 20, 1, 2_000, true);
+    assert!(deal_b.id.0 > deal_a.id.0);
+
+    let mut deal_a_later = deal_a.clone();
+    deal_a_later.elapsed_ms = 12_000;
+    window1
+        .save_game(&deal_a_later)
+        .expect("window 1 saves A after its next move");
+
+    assert_eq!(
+        window2
+            .load_saved_game(KLONDIKE)
+            .expect("read Klondike save"),
+        Some(deal_b),
+        "deal B must keep the slot when window 1 saves older deal A"
+    );
+}
+
+#[test]
+fn clearing_an_older_deal_from_another_window_does_not_remove_the_newer_deal() {
+    let home = TempHome::new();
+    let mut window1 = home.open();
+    let mut window2 = home.open();
+
+    let deal_a = deal_with_stock_moves(&mut window1, KLONDIKE, 10, 1, 5_000, true);
+    window2
+        .finish_game(deal_a.id, Outcome::Abandoned, 5_000, 1)
+        .expect("window 2 abandons A");
+    let deal_b = deal_with_stock_moves(&mut window2, KLONDIKE, 20, 1, 2_000, true);
+    assert!(deal_b.id.0 > deal_a.id.0);
+
+    window1
+        .finish_game(deal_a.id, Outcome::Won, 15_000, 52)
+        .expect("window 1 finishes A");
+    window1
+        .clear_saved_game(KLONDIKE, deal_a.id)
+        .expect("window 1 clears A");
+
+    assert_eq!(
+        window2
+            .load_saved_game(KLONDIKE)
+            .expect("read Klondike save"),
+        Some(deal_b),
+        "deal B must keep the slot when window 1 finishes and clears older deal A"
+    );
+}
+
+#[test]
+fn single_window_save_update_win_and_give_up_work_with_id_checks() {
+    let home = TempHome::new();
+    let mut storage = home.open();
+    let mut deal_a = deal_with_stock_moves(&mut storage, KLONDIKE, 10, 1, 5_000, true);
+    deal_a.elapsed_ms = 9_000;
+    storage.save_game(&deal_a).expect("update own deal");
+    assert_eq!(
+        storage.load_saved_game(KLONDIKE).expect("load own deal"),
+        Some(deal_a.clone())
+    );
+
+    storage
+        .finish_game(deal_a.id, Outcome::Abandoned, 9_000, 1)
+        .expect("give up deal A");
+    storage
+        .clear_saved_game(KLONDIKE, deal_a.id)
+        .expect("clear deal A");
+    assert_eq!(storage.load_saved_game(KLONDIKE).expect("cleared"), None);
+
+    let deal_b = deal_with_stock_moves(&mut storage, KLONDIKE, 20, 1, 3_000, true);
+    assert_eq!(
+        storage.load_saved_game(KLONDIKE).expect("deal B stored"),
+        Some(deal_b.clone())
+    );
+    storage
+        .finish_game(deal_b.id, Outcome::Won, 15_000, 52)
+        .expect("win deal B");
+    storage
+        .clear_saved_game(KLONDIKE, deal_b.id)
+        .expect("clear deal B");
+    assert_eq!(storage.load_saved_game(KLONDIKE).expect("cleared"), None);
+}
+
+#[test]
+fn clearing_a_corrupt_save_uses_its_game_id_and_leaves_a_newer_deal_alone() {
+    let home = TempHome::new();
+    let mut window1 = home.open();
+    let mut window2 = home.open();
+    let deal_a = deal_with_stock_moves(&mut window1, KLONDIKE, 10, 1, 5_000, true);
+    {
+        let conn = home.connect();
+        conn.execute(
+            "UPDATE saved_games SET record = 'not json' WHERE variant = '{\"klondike\":\"one\"}'",
+            [],
+        )
+        .expect("corrupt deal A");
+    }
+    let listed = window1.saved_games().expect("list corrupt row");
+    assert_eq!(listed.len(), 1);
+    assert_eq!(listed[0].variant, Some(KLONDIKE));
+    assert_eq!(listed[0].id, deal_a.id);
+    assert!(matches!(listed[0].game, Err(StorageError::Corrupt { .. })));
+
+    let deal_b = deal_with_stock_moves(&mut window2, KLONDIKE, 20, 1, 2_000, true);
+    window1
+        .clear_saved_game(KLONDIKE, listed[0].id)
+        .expect("stale corrupt clear is a no-op");
+    assert_eq!(
+        window2.load_saved_game(KLONDIKE).expect("deal B survives"),
+        Some(deal_b.clone())
+    );
+
+    let mut storage = home.open();
+    {
+        let conn = home.connect();
+        conn.execute(
+            "UPDATE saved_games SET record = 'still bad' WHERE variant = '{\"klondike\":\"one\"}'",
+            [],
+        )
+        .expect("corrupt deal B");
+    }
+    storage
+        .clear_saved_game(KLONDIKE, deal_b.id)
+        .expect("matching corrupt clear removes row");
+    assert_eq!(
+        storage.load_saved_game(KLONDIKE).expect("row removed"),
+        None
+    );
 }

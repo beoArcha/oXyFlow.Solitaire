@@ -273,12 +273,43 @@ fn memory_storage_keeps_one_deal_per_variant_and_resumes_the_last_played() {
     assert!(matches!(storage.load_game(), Ok(Some(ref g)) if *g == s_saved));
     assert!(matches!(storage.load_saved_game(klondike), Ok(Some(ref g)) if *g == k_saved));
     assert!(matches!(storage.load_saved_game(spider), Ok(Some(ref g)) if *g == s_saved));
-    assert_eq!(storage.game.as_ref(), Some(&s_saved));
+    assert_eq!(storage.saved.latest(), Some(&s_saved));
 
-    assert!(storage.clear_saved_game(spider).is_ok());
+    assert!(storage.clear_saved_game(spider, s_saved.id).is_ok());
     assert!(matches!(storage.load_saved_game(spider), Ok(None)));
     assert!(matches!(storage.load_game(), Ok(Some(ref g)) if *g == k_saved));
-    assert_eq!(storage.game.as_ref(), Some(&k_saved));
+    assert_eq!(storage.saved.latest(), Some(&k_saved));
+}
+
+#[test]
+fn memory_storage_does_not_overwrite_or_clear_a_newer_deal_with_an_older_id() {
+    let mut storage = MemoryStorage::new();
+    let klondike = Variant::Klondike(DrawCount::One);
+    let deal_a = SavedGame {
+        id: GameId(1),
+        record: Session::new(klondike, 10).record(),
+        elapsed_ms: 5_000,
+        undo_allowed: true,
+    };
+    let deal_b = SavedGame {
+        id: GameId(2),
+        record: Session::new(klondike, 20).record(),
+        elapsed_ms: 2_000,
+        undo_allowed: true,
+    };
+    assert!(storage.save_game(&deal_a).is_ok());
+    assert!(storage.save_game(&deal_b).is_ok());
+
+    let mut deal_a_later = deal_a.clone();
+    deal_a_later.elapsed_ms = 12_000;
+    assert!(storage.save_game(&deal_a_later).is_ok());
+    assert_eq!(storage.saved.get(klondike), Some(&deal_b));
+
+    assert!(storage.clear_saved_game(klondike, deal_a.id).is_ok());
+    assert_eq!(storage.saved.get(klondike), Some(&deal_b));
+
+    assert!(storage.clear_saved_game(klondike, deal_b.id).is_ok());
+    assert_eq!(storage.saved.get(klondike), None);
 }
 
 #[test]
@@ -293,7 +324,9 @@ fn memory_storage_isolates_a_damaged_save_from_the_others() {
         undo_allowed: true,
     };
     assert!(storage.save_game(&k_saved).is_ok());
-    storage.saved.insert_damaged(spider.spec().name, "bad json");
+    storage
+        .saved
+        .insert_damaged(spider.spec().name, GameId(2), "bad json");
 
     assert!(matches!(
         storage.load_game(),
@@ -332,7 +365,7 @@ fn memory_storage_clear_game_removes_only_the_latest_row() {
         undo_allowed: true,
     };
     let mut storage = MemoryStorage {
-        game: Some(k_saved.clone()),
+        saved: crate::storage::memory::SavedDeals::with_game(k_saved.clone()),
         ..MemoryStorage::new()
     };
     assert!(storage.save_game(&s_saved).is_ok());

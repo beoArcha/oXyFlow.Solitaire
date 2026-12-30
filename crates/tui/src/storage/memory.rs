@@ -103,10 +103,7 @@ impl HistoryRow {
 #[derive(Debug, Default)]
 pub struct MemoryStorage {
     pub settings: Option<Settings>,
-    /// Compatibility mirror of the most recently saved valid game. Tests may also seed a single
-    /// game directly here at construction time.
-    pub game: Option<SavedGame>,
-    /// Per-variant unfinished deals, kept in sync with `game` by the `Storage` methods.
+    /// Per-variant unfinished deals, ordered by a monotonic save sequence.
     pub saved: SavedDeals,
     pub history: Vec<HistoryRow>,
     pub counters: Counters,
@@ -165,32 +162,35 @@ impl Storage for MemoryStorage {
 
     fn load_game(&self) -> Result<Option<SavedGame>, StorageError> {
         self.check()?;
-        self.saved.load_latest(self.game.as_ref())
+        self.saved.load_latest()
     }
 
     fn load_saved_game(&self, variant: Variant) -> Result<Option<SavedGame>, StorageError> {
         self.check()?;
-        self.saved.load_variant(variant, self.game.as_ref())
+        self.saved.load_variant(variant)
     }
 
     fn saved_games(&self) -> Result<Vec<StoredGame>, StorageError> {
         self.check()?;
-        self.saved.list(self.game.as_ref())
+        Ok(self.saved.list())
     }
 
     fn save_game(&mut self, game: &SavedGame) -> Result<(), StorageError> {
         self.check()?;
-        self.saved.save(&mut self.game, game)
+        self.saved.save(game);
+        Ok(())
     }
 
     fn clear_game(&mut self) -> Result<(), StorageError> {
         self.check()?;
-        self.saved.clear_latest(&mut self.game)
+        self.saved.clear_latest();
+        Ok(())
     }
 
-    fn clear_saved_game(&mut self, variant: Variant) -> Result<(), StorageError> {
+    fn clear_saved_game(&mut self, variant: Variant, id: GameId) -> Result<(), StorageError> {
         self.check()?;
-        self.saved.clear_variant(&mut self.game, variant)
+        self.saved.clear_variant(variant, id);
+        Ok(())
     }
 
     fn start_game(

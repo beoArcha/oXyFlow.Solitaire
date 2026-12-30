@@ -16,7 +16,8 @@ use crate::widgets::menu_list::Highlight;
 
 /// Columns of the focus marker and the space after it.
 const MARKER_COLUMNS: usize = 2;
-const MARKS_WIDTH: usize = 6;
+/// Focus marker, space, favourite, space, popular star, space, waiting mark, space.
+const MARKS_WIDTH: usize = 8;
 pub(super) const MARKS_OFFSET: u16 = MARKER_COLUMNS as u16;
 pub(super) const MARKS_CELLS: u16 = 3;
 /// Columns past the widest row: a gap and the scroll bar.
@@ -104,8 +105,13 @@ pub(super) fn draw_item(
     } else {
         " "
     };
+    let saved = if content.waiting.contains(&variant) {
+        ctx.glyphs.saved
+    } else {
+        " "
+    };
     let text = format!(
-        "{} {favourite} {star} {}",
+        "{} {favourite} {star} {saved} {}",
         marker(ctx, focused),
         (content.label_of)(variant)
     );

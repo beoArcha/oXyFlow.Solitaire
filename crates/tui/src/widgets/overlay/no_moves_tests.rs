@@ -106,7 +106,7 @@ fn resumed_with_dialog_caps(
             no_moves_dialog,
             ..Settings::default()
         }),
-        game: Some(SavedGame {
+        saved: crate::storage::memory::SavedDeals::with_game(SavedGame {
             id: GameId(1),
             record: session.record(),
             elapsed_ms: 0,
@@ -161,6 +161,7 @@ fn assert_locale_fits(locale: Locale, unicode: bool, can_undo: bool, kind: DeadE
         audio_status: AudioStatus::NotBuilt,
         sound_styles: &[],
         saved: None,
+        waiting_games: &[],
         pointer: None,
         now: Instant::now(),
         font: FontFacts::default(),

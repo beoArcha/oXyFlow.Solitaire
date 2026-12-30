@@ -210,6 +210,7 @@ fn active_blocked_and_unavailable_are_distinct_without_color_and_aligned() {
         audio_status: crate::audio::AudioStatus::NoDevice,
         sound_styles: &styles,
         saved: None,
+        waiting_games: &[],
         pointer: None,
         now: std::time::Instant::now(),
         font: FontFacts::default(),

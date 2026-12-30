@@ -19,7 +19,7 @@ fn almost_won(last: &mut Option<Move>) -> Harness {
         assert_eq!(session.apply(*mv), Ok(()));
     }
     let storage = MemoryStorage {
-        game: Some(SavedGame {
+        saved: crate::storage::memory::SavedDeals::with_game(SavedGame {
             id: GameId(1),
             record: session.record(),
             elapsed_ms: 30_000,
@@ -37,7 +37,7 @@ fn almost_won(last: &mut Option<Move>) -> Harness {
 fn a_won_game_is_recorded_as_won_and_its_save_removed() {
     let mut last = None;
     let mut h = almost_won(&mut last);
-    assert!(h.storage.borrow().game.is_some());
+    assert!(h.storage.borrow().saved.latest().is_some());
     h.advance(15);
     let Some(Move::Remove { first, second }) = last else {
         unreachable!("pyramid moves are removals")
@@ -52,7 +52,7 @@ fn a_won_game_is_recorded_as_won_and_its_save_removed() {
         Some(Modal::Win(WinDialog { focus: 0, .. }))
     ));
     let storage = h.storage.borrow();
-    assert!(storage.game.is_none());
+    assert!(storage.saved.is_empty());
     assert_eq!(
         storage.history[0].moves,
         u32::try_from(hint_moves(PYRAMID, 2).len()).ok()
@@ -78,5 +78,5 @@ fn leaving_after_a_win_does_not_bring_the_save_back() {
     }
     h.press(KeyCode::Enter);
     h.press(KeyCode::Esc);
-    assert!(h.storage.borrow().game.is_none());
+    assert!(h.storage.borrow().saved.is_empty());
 }

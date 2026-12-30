@@ -30,7 +30,7 @@ fn saved(moves: usize) -> MemoryStorage {
         assert_eq!(session.apply(Move::Stock), Ok(()));
     }
     MemoryStorage {
-        game: Some(SavedGame {
+        saved: crate::storage::memory::SavedDeals::with_game(SavedGame {
             id: GameId(2),
             record: session.record(),
             elapsed_ms: 4_000,
@@ -112,8 +112,7 @@ fn from_the_game_list(h: &mut Harness) {
 
 type Way = (&'static str, Option<u64>, fn(&mut Harness));
 
-const WAYS: [Way; 7] = [
-    ("game list", None, to_the_game_list),
+const WAYS: [Way; 6] = [
     ("--seed game list", Some(7), |_| {}),
     ("typed seed", None, to_a_typed_seed),
     ("played seeds", None, to_the_played_seeds),
@@ -143,7 +142,7 @@ fn every_way_to_a_new_game_asks_before_it_gives_up_the_saved_game() {
             h.press(no);
             assert!(h.app.modal().is_none(), "{name}");
             assert_eq!(place(&h), asked_from, "{name}: No returns to the same row");
-            let kept = h.storage.borrow().game.as_ref().map(|game| game.id);
+            let kept = h.storage.borrow().saved.latest().map(|game| game.id);
             assert_eq!(kept, Some(GameId(2)), "{name}: No keeps the saved game");
             assert_eq!(h.storage.borrow().history[1].finished, None, "{name}");
         }
@@ -183,25 +182,30 @@ fn a_saved_game_without_a_move_is_replaced_without_a_question() {
 }
 
 #[test]
-fn a_click_in_the_game_list_asks_too() {
+fn a_click_on_another_variant_in_the_game_list_starts_it_without_asking_and_keeps_the_saved_game() {
     let mut h = harness(1);
     h.open_menu_entry("new_game");
     let Some((column, row)) = h.find("Klondike, Draw 3") else {
         unreachable!("the game list shows Klondike");
     };
     h.click(column, row);
-    assert_eq!(question(&h), Some(SAVED_QUESTION));
-    assert_eq!(h.storage.borrow().history.len(), 2);
+    assert!(h.app.modal().is_none());
+    assert_eq!(h.app.screen(), Screen::Board);
+    assert_eq!(h.storage.borrow().history.len(), 3);
+    assert_eq!(h.storage.borrow().history[1].finished, None);
+    assert!(h.storage.borrow().saved.get(KLONDIKE).is_some());
 }
 
 #[test]
-fn leaving_the_board_for_another_game_asks_too() {
+fn leaving_the_board_and_picking_the_same_game_from_the_list_resumes_it_without_asking() {
     let mut h = harness(0);
     h.app.apply(Effect::Resume);
     h.type_char('s');
     h.type_char('m');
     from_the_game_list(&mut h);
-    assert_eq!(question(&h), Some(SAVED_QUESTION));
+    assert!(h.app.modal().is_none());
+    assert_eq!(h.app.screen(), Screen::Board);
+    assert_eq!(h.app.board().session().map(Session::moves_made), Some(1));
 }
 
 #[test]

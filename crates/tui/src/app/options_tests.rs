@@ -126,7 +126,7 @@ fn same_seed_and_a_replay_keep_the_options_the_game_was_played_with() {
 fn a_saved_game_without_a_model_resumes_without_a_check() {
     let record = Session::new(NO_MODEL, 9).record();
     let storage = MemoryStorage {
-        game: Some(SavedGame {
+        saved: crate::storage::memory::SavedDeals::with_game(SavedGame {
             id: GameId(1),
             record,
             elapsed_ms: 1_000,

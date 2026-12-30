@@ -14,7 +14,7 @@ variant_hint = "{level}: {description}"
 undo_label = "Desfazer"
 
 favourites = "Favoritos"
-legend = "{star} popular   {favourite} favorito"
+legend = "{star} popular   {favourite} favorito   {saved} salvo"
 no_match = "Nenhum jogo corresponde: {text}"
 family_folded = "{title} ({count})"
 heading_hint = "Enter, Espaço ou Esquerda/Direita recolhe ou expande este grupo"

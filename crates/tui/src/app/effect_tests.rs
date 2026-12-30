@@ -266,7 +266,7 @@ fn unreadable_storage_at_startup_opens_an_alert_and_uses_defaults() {
 #[test]
 fn a_saved_game_can_be_resumed() {
     let storage = MemoryStorage {
-        game: Some(saved_game(
+        saved: crate::storage::memory::SavedDeals::with_game(saved_game(
             Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
             99,
         )),
@@ -286,7 +286,7 @@ fn an_unrestorable_saved_game_alerts_instead_of_starting() {
     let mut saved = saved_game(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 99);
     saved.record.cursor = 5;
     let storage = MemoryStorage {
-        game: Some(saved),
+        saved: crate::storage::memory::SavedDeals::with_game(saved),
         ..MemoryStorage::new()
     };
     let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);

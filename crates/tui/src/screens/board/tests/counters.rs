@@ -277,10 +277,10 @@ fn a_game_without_undo_stays_that_way_in_storage_and_after_a_resume() {
     let mut h = start_no_undo(KLONDIKE, SEED);
     assert!(!h.storage.borrow().history[0].undo_allowed);
     first_play(&mut h);
-    let saved = h.storage.borrow().game.clone();
+    let saved = h.storage.borrow().saved.latest().cloned();
     assert!(saved.as_ref().is_some_and(|game| !game.undo_allowed));
     let storage = MemoryStorage {
-        game: saved,
+        saved: crate::storage::memory::SavedDeals::with_games(saved),
         ..MemoryStorage::default()
     };
     let mut resumed = Harness::with(storage, TRUE_COLOR, 120, 40);

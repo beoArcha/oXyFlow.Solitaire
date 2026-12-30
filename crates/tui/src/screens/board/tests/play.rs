@@ -89,8 +89,8 @@ fn a_played_code_counts_and_ends_exactly_like_the_key_that_plays_it() {
 fn saved_record(h: &Harness) -> Option<(SessionRecord, bool)> {
     let storage = h.storage.borrow();
     storage
-        .game
-        .as_ref()
+        .saved
+        .latest()
         .map(|game| (game.record.clone(), game.undo_allowed))
 }
 
@@ -103,7 +103,7 @@ fn a_refused_play_changes_nothing_and_a_running_finish_goes_on() {
 
     let before = h.app.snapshot();
     let text = h.text();
-    let saved = h.storage.borrow().game.clone();
+    let saved = h.storage.borrow().saved.latest().cloned();
     let late = h.now + NOTICE_DURATION + Duration::from_secs(1);
     let error = h
         .app
@@ -116,7 +116,7 @@ fn a_refused_play_changes_nothing_and_a_running_finish_goes_on() {
     assert!(h.app.active_notice().is_some(), "the notice keeps its time");
     assert_eq!(moves_made(&h), 0, "no move was counted");
     assert_eq!(
-        h.storage.borrow().game,
+        h.storage.borrow().saved.latest().cloned(),
         saved,
         "a refused move writes no save"
     );

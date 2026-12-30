@@ -13,6 +13,9 @@ impl App {
         if self.screen == Screen::Stats && screen != Screen::Stats {
             self.stop_stats_check();
         }
+        if screen == Screen::MainMenu || screen == Screen::GameSelect {
+            self.refresh_saved_games();
+        }
         if screen == Screen::MainMenu {
             self.refresh_menu_history();
         }

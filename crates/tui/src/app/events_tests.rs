@@ -91,12 +91,14 @@ fn harness_one_move_from_win(undo_allowed: bool, restarts_before: u32) -> Harnes
     }
     assert!(!session.game().is_won());
     assert!(session.forced_finish().is_some());
-    storage.game = Some(SavedGame {
-        id,
-        record: session.record(),
-        elapsed_ms: 0,
-        undo_allowed,
-    });
+    storage.saved.save(
+        &(SavedGame {
+            id,
+            record: session.record(),
+            elapsed_ms: 0,
+            undo_allowed,
+        }),
+    );
     let mut h = Harness::with(storage, TRUE_COLOR, 100, 30);
     h.press(KeyCode::Enter);
     assert_eq!(h.app.screen(), Screen::Board);
@@ -396,12 +398,14 @@ fn resume_and_unusable_save_do_not_emit_start_or_abandon() {
     let mut bad_record = Session::new(KLONDIKE, KLONDIKE_SEED).record();
     bad_record.cursor = 99;
     let mut storage = MemoryStorage::new();
-    storage.game = Some(SavedGame {
-        id: crate::storage::GameId(1),
-        record: bad_record,
-        elapsed_ms: 0,
-        undo_allowed: true,
-    });
+    storage.saved.save(
+        &(SavedGame {
+            id: crate::storage::GameId(1),
+            record: bad_record,
+            elapsed_ms: 0,
+            undo_allowed: true,
+        }),
+    );
     let mut bad = Harness::with(storage, TRUE_COLOR, 100, 30);
     let bad_log = Rc::new(RefCell::new(Vec::new()));
     bad.app.register_observer(Box::new(RecordingObserver {
@@ -456,7 +460,7 @@ fn a_win_from_a_moves_window_button_emits_once_and_runs_apply_once() {
         }]
     );
     let storage = h.storage.borrow();
-    assert!(storage.game.is_none());
+    assert!(storage.saved.is_empty());
     assert!(matches!(
         storage.history[0].finished,
         Some((Outcome::Won, _))
@@ -471,7 +475,7 @@ fn a_board_move_without_effect_still_saves_via_sync_board() {
     h.type_char('s');
     assert_eq!(h.app.apply_calls(), before_apply);
     assert_eq!(
-        h.storage.borrow().game.as_ref().map(|g| g.record.cursor),
+        h.storage.borrow().saved.latest().map(|g| g.record.cursor),
         Some(1)
     );
 }

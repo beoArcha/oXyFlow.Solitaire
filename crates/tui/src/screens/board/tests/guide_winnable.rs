@@ -16,7 +16,7 @@ const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 #[test]
 fn the_winnable_verdict_shows_in_the_header_and_in_the_game_section_of_the_window() {
     let storage = MemoryStorage {
-        game: Some(SavedGame {
+        saved: crate::storage::memory::SavedDeals::with_game(SavedGame {
             id: GameId(7),
             record: Session::new(KLONDIKE, 5).record(),
             elapsed_ms: 1_000,

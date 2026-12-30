@@ -14,7 +14,7 @@ undo_label = "Cofanie"
 select_seed = "Wybierz grę dla ziarna {seed}"
 
 favourites = "Ulubione"
-legend = "{star} popularne   {favourite} ulubione"
+legend = "{star} popularne   {favourite} ulubione   {saved} zapisane"
 no_match = "Żadna gra nie pasuje: {text}"
 family_folded = "{title} ({count})"
 heading_hint = "Enter, Spacja lub Lewo/Prawo zwija lub rozwija tę grupę"

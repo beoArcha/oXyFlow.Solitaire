@@ -137,7 +137,7 @@ pub trait Storage {
     fn saved_games(&self) -> Result<Vec<StoredGame>, StorageError>;
     fn save_game(&mut self, game: &SavedGame) -> Result<(), StorageError>;
     fn clear_game(&mut self) -> Result<(), StorageError>;
-    fn clear_saved_game(&mut self, variant: Variant) -> Result<(), StorageError>;
+    fn clear_saved_game(&mut self, variant: Variant, id: GameId) -> Result<(), StorageError>;
     fn start_game(&mut self, variant: Variant, seed: u64, options: GameOptions, undo_allowed: bool) -> Result<GameId, StorageError>;  // history row; `GameRecord::options`, SQLite `games.options` JSON (default '{}')
     fn finish_game(&mut self, id: GameId, outcome: Outcome, elapsed_ms: u64, moves: u32) -> Result<(), StorageError>;
     fn record_restart(&mut self, id: GameId) -> Result<(), StorageError>;   // +1 restart of a game without undo (P4-05)
@@ -166,14 +166,14 @@ pub struct GameRecord {                   // one history row
 }
 pub struct GameCounters { pub restarts: u32, pub assist: AssistCounters }   // restarts of a game without undo; 0 for older rows and for games with undo
 pub struct SavedGame { pub id: GameId, pub record: SessionRecord, pub elapsed_ms: u64, pub undo_allowed: bool }  // serde default true
-pub struct StoredGame { pub variant: Option<Variant>, pub game: Result<SavedGame, StorageError> }  // one row of saved_games, newest save first
+pub struct StoredGame { pub variant: Option<Variant>, pub id: GameId, pub game: Result<SavedGame, StorageError> }  // one row of saved_games, newest save first
 pub enum StorageError {
     Io(std::io::Error),                              // file-level failure
     Corrupt { reason: String },                      // unreadable data (the app renames the file)
     Incompatible { found: u32, supported: u32 },     // schema newer than this build
     Backend { message: String },                     // any other backend failure, e.g. a rusqlite error
 }
-pub struct MemoryStorage { pub settings, pub game, pub history, pub counters, pub achievements, pub failing }   // test double and fallback
+pub struct MemoryStorage { pub settings, pub saved: SavedDeals, pub history, pub counters, pub achievements, pub failing }   // test double and fallback
 
 pub enum SoundCue { CardPick, CardPlace, CardFlip, StockDeal, Illegal, Undo, Hint, Celebration(CelebrationId), MenuMove, MenuSelect,
                     MenuOpen, MenuBack, MenuToggle, MenuStep(AudioChannel), MenuUnavailable }   // MenuStep names the adjusted channel
@@ -276,7 +276,7 @@ Terminal event → `input` maps it to a semantic `Action` → `App` hands key an
 current screen (or to the open modal) → the screen returns an `Effect` (`effect.rs`: `None`, `Goto`, `Start`, `Replay`, `SearchStep`, `Resume`,
 `Restart`, `SameSeed`, `GiveUp(Box<Effect>)` (the player agreed to lose the unfinished game), `Apply(Settings)`, `ResetSettings`, `Open(DialogRequest<Effect>)`, `CardSize(CardSizeSetting)`, `Board(BoardInput)`, `HowToPlay`, `Listen`, `CopySeed(u64)`, `Export`, `Winnable`, `CheckWinnable(Vec<CheckTarget>)`, `ClearHistory`, `Quit`; `Start` is
 `{ variant, seed: Option<u64>, undo_allowed: bool }`; `Replay` is `{ variant, seed, options, undo_allowed }`) → `App` applies it, turning each `DialogRequest` (`dialog.rs`: `Help`, `Guide`, `Moves`, `QuickOptions`, `Player`, `Win`, `Pause`, `Confirm`, `Alert`, `NoMoves`, `NoWin`) into a `Modal` (`widgets::overlay::Modal`) without screens or dialogs building modal state themselves. Screens read a `ViewCtx` (`view.rs`: `theme`, `glyphs`,
-`settings`, `caps`, `audio_status`, `sound_styles`, `saved: Option<SavedSummary>` (variant, elapsed, moves of the saved game, for the Resume row), `pointer`, clock instant `now`, `font: FontFacts`, active `notice`, `latest_achievement`, `playing_sample: Option<PlayingSample>`) and never change shared state or call `Storage` themselves.
+`settings`, `caps`, `audio_status`, `sound_styles`, `saved: Option<SavedSummary>` (variant, elapsed, moves of the most recently saved game, for the Resume row), `waiting_games: &'a [Variant]` (all variants with a waiting deal, for the game list mark), `pointer`, clock instant `now`, `font: FontFacts`, active `notice`, `latest_achievement`, `playing_sample: Option<PlayingSample>`) and never change shared state or call `Storage` themselves.
 
 ### Events and notifications (`events/`)
 
@@ -902,7 +902,7 @@ its catalog (`Deps::catalog`, handed in as `Catalog::STANDARD`, which holds `Gam
 (`game_ui.rs::family_title_key(family)` names the heading, `family_ui(family).popular`
 marks the star), the favourites group first; a favourite appears only
 there. A folded or unfolded group is a `GameGroup` — `Favourites` or `Family(GameFamily)` — saved as `favourites` or
-the `GameFamily::key()` of the family, so the saved settings of an older version read back unchanged. A star (`Glyphs::star`, `*` in ASCII) marks the popular games (`family_ui(family).popular`, exhaustive on `GameFamily`), a favourite carries `Glyphs::favourite`, and no other game carries a mark. `Settings::favourites` (a list of
+the `GameFamily::key()` of the family, so the saved settings of an older version read back unchanged. A star (`Glyphs::star`, `*` in ASCII) marks the popular games (`family_ui(family).popular`, exhaustive on `GameFamily`), a favourite carries `Glyphs::favourite`, `Glyphs::saved` (`■` in Unicode, `=` in ASCII) marks every game with an unfinished deal waiting to be resumed (named together in `menu.legend`), and no other game carries a mark. Choosing a game with a waiting deal from the list resumes that deal without a question (and its footer shows `menu.resume` for `Enter`); starting another game leaves every waiting deal untouched and asks nothing. The question (`menu.confirm.start_over_saved` or `board.confirm.new_game`) comes only when the same variant is dealt anew over a waiting deal with at least one move. Before entering the menu or game list and before dealing or resuming, `App` refreshes all waiting deals from `Storage::saved_games` so another window's deal is never overwritten without a question. `Settings::favourites` (a list of
 variants, an older value without the field loads as empty) is toggled by `GameSelectCommand::ToggleFavourite` (`f`, or
 `Ctrl+F` while typing in the search) or a click on the
 marks, through `Effect::Apply`. The undo and winnable switches show the chosen answer with `Glyphs::selected` (`● On`, `* On` in ASCII); one muted line under them is always reserved and shows `menu.winnable.no_search_hint` only while `winnable_only` is on and the focused game has no search for the current options (a focused switch keeps the note of the last focused game; a heading shows none). A free row stands between the search field with its legend and the first family, every row is padded so the focus bar spans the list, and the list stays one column on large windows. Headings also take the focus and carry `[-]` (open) or `[+]` (folded, with the game

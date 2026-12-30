@@ -129,7 +129,7 @@ fn a_resumed_game_is_checked_again() {
         undo_allowed: true,
     };
     let storage = MemoryStorage {
-        game: Some(saved),
+        saved: crate::storage::memory::SavedDeals::with_game(saved),
         history: vec![HistoryRow::open(7, KLONDIKE, 5)],
         ..MemoryStorage::default()
     };

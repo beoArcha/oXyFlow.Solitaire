@@ -416,7 +416,9 @@ fn g_and_v_save_immediately_and_survive_a_restart() {
 
     let storage = std::rc::Rc::new(std::cell::RefCell::new(MemoryStorage {
         settings: Some(stored),
-        game: h.storage.borrow().game.clone(),
+        saved: crate::storage::memory::SavedDeals::with_games(
+            h.storage.borrow().saved.latest().cloned(),
+        ),
         ..MemoryStorage::default()
     }));
     let clipboard = std::rc::Rc::new(std::cell::RefCell::new(ClipboardLog::default()));

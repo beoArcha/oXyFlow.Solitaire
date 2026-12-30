@@ -14,7 +14,7 @@ variant_hint = "{level}: {description}"
 undo_label = "Undo"
 
 favourites = "Favorites"
-legend = "{star} popular   {favourite} favorite"
+legend = "{star} popular   {favourite} favorite   {saved} saved"
 no_match = "No game matches: {text}"
 family_folded = "{title} ({count})"
 heading_hint = "Enter, Space, or Left/Right folds or unfolds this group"

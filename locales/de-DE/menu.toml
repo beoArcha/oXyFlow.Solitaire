@@ -14,7 +14,7 @@ variant_hint = "{level}: {description}"
 undo_label = "Rückgängig"
 
 favourites = "Favoriten"
-legend = "{star} beliebt   {favourite} Favorit"
+legend = "{star} beliebt   {favourite} Favorit   {saved} gespeichert"
 no_match = "Kein Spiel passt: {text}"
 family_folded = "{title} ({count})"
 heading_hint = "Enter, Leertaste oder Links/Rechts klappt diese Gruppe ein oder aus"
