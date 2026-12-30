@@ -135,7 +135,8 @@ fn start(args: &Cli) -> Result<(), AppError> {
     let level = std::env::var(logging::LEVEL_VARIABLE).ok();
     let diagnostics = start_logging(&paths, level.as_deref(), !logging::relaunched());
     panic_hook::install(paths.log_file(), diagnostics);
-    if console::owns_window() {
+    let kind = display::detect_terminal_kind(platform(), &|key: &str| std::env::var(key).ok());
+    if console::owns_window() && kind == TerminalKind::ClassicConsole {
         console::widen_owned_window();
     }
     tracing::info!(
@@ -182,7 +183,7 @@ fn start(args: &Cli) -> Result<(), AppError> {
         sound_styles: audio::style_list(),
         user_theme,
         solver: start_solver(Arc::clone(&native)),
-        display: display_deps(args, native),
+        display: display_deps(args, native, kind),
         version: env!("OXYSOL_VERSION"),
         zone,
         catalog: oxysol_core::Catalog::STANDARD,
@@ -219,8 +220,7 @@ fn zone_of(offset: Result<UtcOffset, IndeterminateOffset>) -> Zone {
     }
 }
 
-fn display_deps(args: &Cli, native: Arc<dyn Native>) -> DisplayDeps {
-    let kind = display::terminal_kind(platform(), &|key: &str| std::env::var(key).ok());
+fn display_deps(args: &Cli, native: Arc<dyn Native>, kind: TerminalKind) -> DisplayDeps {
     DisplayDeps {
         display: Box::new(display::ConsoleWindow::default()),
         facts: DisplayFacts {

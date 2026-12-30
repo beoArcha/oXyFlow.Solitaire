@@ -1519,3 +1519,13 @@ A review reports first; what must be repaired before the release becomes parts o
   Windows uninstaller are answered once by hand, because the test runs it silently.
 - **Acceptance:** tag `v0.9.<patch>` (stable) with all files; the owner installed it on Windows, with the fonts, and removed it again; the site is online in
   sixteen languages.
+
+### O-293 — A new window taken over by Windows Terminal
+
+- **Owner:** Medium
+- **Priority:** P1
+- **Depends on:** —
+- **Files:** `src/console/**`, `crates/tui/src/{terminal.rs,app/**,settings/**}`, `src/main.rs`, tests, `docs/tech/architecture/application.md`
+- **Problem:** when Windows Terminal is the default terminal and takes over a console created with `CREATE_NEW_CONSOLE` (`--new-window` or a double-click), `WT_SESSION` is absent. The game treated the window as the classic console, attempted to widen it and enter full screen, and accepted a reported full-screen switch that did not change the mode. A resize returning to the previous size between frames also left ratatui's previous buffer out of sync with the terminal.
+- **Scope:** recognize Windows Terminal by the console window class (`PseudoConsoleWindow`) and the classic console by `ConsoleWindowClass` even when `WT_SESSION` is inherited; keep startup widening, full screen, window size and console font off in Windows Terminal; verify `GetConsoleDisplayMode` after `SetConsoleDisplayMode`; request a full redraw through `redraw_all` on every resize (at most one clear per frame).
+- **Acceptance:** unit tests cover window-class recognition in both directions, mode verification, owned Windows Terminal settings/hints, and redraw after a resize back to the same size; `cargo xtask preflight --card O-293` and `cargo xtask check --quick` pass.

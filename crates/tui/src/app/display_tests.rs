@@ -525,3 +525,21 @@ fn refused_window_size_is_logged_once_and_again_after_a_success() {
         "{after_success:?}"
     );
 }
+
+#[test]
+fn owned_windows_terminal_switches_nothing_and_names_its_key() {
+    let (mut h, calls) = harness(
+        FullScreen::Auto,
+        facts(true, TerminalKind::WindowsTerminal, None),
+        true,
+    );
+    assert!(requests(&calls).is_empty());
+    assert!(sizes(&calls).is_empty());
+    assert_eq!(
+        h.app.services.full_screen.card_font,
+        CardFontState::Unavailable
+    );
+    assert_eq!(h.app.services.full_screen.face, CardFontState::Unavailable);
+    start_game(&mut h);
+    assert!(h.text().contains("Full screen: press F11 or Alt+Enter"));
+}

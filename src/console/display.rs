@@ -12,14 +12,54 @@ use oxysol_tui::{ConsoleDisplay, WindowFit};
 /// Environment variable set by Windows Terminal to identify its sessions.
 pub(crate) const WT_SESSION_VARIABLE: &str = "WT_SESSION";
 
-/// The kind of terminal on `platform`. `env` reads an environment variable. On Windows,
-/// `WT_SESSION` marks Windows Terminal; any other console is taken for the classic one.
-pub fn terminal_kind(platform: Platform, env: &dyn Fn(&str) -> Option<String>) -> TerminalKind {
+/// Window class of the classic Windows console host.
+pub(crate) const CLASSIC_CONSOLE_WINDOW_CLASS: &str = "ConsoleWindowClass";
+
+/// Window class of a pseudo console host (ConPTY), such as Windows Terminal.
+pub(crate) const PSEUDO_CONSOLE_WINDOW_CLASS: &str = "PseudoConsoleWindow";
+
+/// The kind of terminal on `platform`. `env` reads an environment variable. On Windows, the
+/// console window class decides when known: `ConsoleWindowClass` is the classic console even if
+/// `WT_SESSION` was inherited, and `PseudoConsoleWindow` is treated as Windows Terminal even
+/// without `WT_SESSION`. Otherwise `WT_SESSION` decides.
+pub fn terminal_kind(
+    platform: Platform,
+    env: &dyn Fn(&str) -> Option<String>,
+    window_class: Option<&str>,
+) -> TerminalKind {
     match platform {
-        Platform::Windows if env(WT_SESSION_VARIABLE).is_some() => TerminalKind::WindowsTerminal,
-        Platform::Windows => TerminalKind::ClassicConsole,
+        Platform::Windows => match window_class {
+            Some(PSEUDO_CONSOLE_WINDOW_CLASS) => TerminalKind::WindowsTerminal,
+            Some(CLASSIC_CONSOLE_WINDOW_CLASS) => TerminalKind::ClassicConsole,
+            _ if env(WT_SESSION_VARIABLE).is_some() => TerminalKind::WindowsTerminal,
+            _ => TerminalKind::ClassicConsole,
+        },
         Platform::MacOs => TerminalKind::MacOs,
         Platform::Linux => TerminalKind::Linux,
+    }
+}
+
+/// Detects the kind of terminal the running process is attached to.
+pub fn detect_terminal_kind(
+    platform: Platform,
+    env: &dyn Fn(&str) -> Option<String>,
+) -> TerminalKind {
+    let window_class = (platform == Platform::Windows)
+        .then(platform::console_window_class)
+        .flatten();
+    terminal_kind(platform, env, window_class.as_deref())
+}
+
+/// Confirms that the console's reported full-screen state matches the requested switch.
+#[cfg(any(windows, test))]
+fn verify_mode_result(requested: bool, actual: io::Result<bool>) -> io::Result<()> {
+    if actual? == requested {
+        Ok(())
+    } else {
+        Err(io::Error::new(
+            io::ErrorKind::Unsupported,
+            "the console did not change full-screen mode",
+        ))
     }
 }
 
@@ -122,10 +162,12 @@ mod platform {
     #[link(name = "user32")]
     unsafe extern "system" {
         fn PostMessageW(window: Handle, message: u32, w_param: usize, l_param: isize) -> i32;
+        fn GetClassNameW(window: Handle, class_name: *mut u16, max_count: i32) -> i32;
     }
 
     const CONSOLE_FULLSCREEN_MODE: u32 = 1;
     const CONSOLE_WINDOWED_MODE: u32 = 2;
+    const WINDOW_CLASS_BUFFER_LEN: usize = 64;
     const WM_SYSKEYDOWN: u32 = 0x0104;
     const WM_SYSKEYUP: u32 = 0x0105;
     const VK_RETURN: usize = 0x0D;
@@ -137,17 +179,46 @@ mod platform {
     /// Delay between consecutive full-screen state polls after posting Alt+Enter.
     const ALT_ENTER_POLL_INTERVAL: Duration = Duration::from_millis(20);
 
-    pub fn switch(full_screen: bool) -> io::Result<()> {
-        set_display_mode(full_screen).or_else(|refused| {
-            tracing::debug!(
-                error = &refused as &dyn std::error::Error,
-                "SetConsoleDisplayMode refused; trying Alt+Enter"
-            );
-            toggle_with_alt_enter(full_screen)
-        })
+    enum DisplayModeError {
+        Refused(io::Error),
+        NotApplied(io::Error),
     }
 
-    fn set_display_mode(full_screen: bool) -> io::Result<()> {
+    pub fn console_window_class() -> Option<String> {
+        // SAFETY: GetConsoleWindow takes no arguments and returns this console's window or null.
+        let window = unsafe { GetConsoleWindow() };
+        if window.is_null() {
+            return None;
+        }
+        let mut buffer = [0_u16; WINDOW_CLASS_BUFFER_LEN];
+        let max_count = i32::try_from(buffer.len()).ok()?;
+        // SAFETY: `window` is the non-null console window just returned; `buffer` holds `max_count` UTF-16 units and outlives the call.
+        let len = unsafe { GetClassNameW(window, buffer.as_mut_ptr(), max_count) };
+        if len <= 0 {
+            return None;
+        }
+        let len = usize::try_from(len).ok()?;
+        Some(String::from_utf16_lossy(&buffer[..len]))
+    }
+
+    pub fn switch(full_screen: bool) -> io::Result<()> {
+        if console_window_class().as_deref() == Some(super::PSEUDO_CONSOLE_WINDOW_CLASS) {
+            return Err(io::ErrorKind::Unsupported.into());
+        }
+        match set_display_mode(full_screen) {
+            Ok(()) => Ok(()),
+            Err(DisplayModeError::NotApplied(error)) => Err(error),
+            Err(DisplayModeError::Refused(refused)) => {
+                tracing::debug!(
+                    error = &refused as &dyn std::error::Error,
+                    "SetConsoleDisplayMode refused; trying Alt+Enter"
+                );
+                toggle_with_alt_enter(full_screen)
+            }
+        }
+    }
+
+    fn set_display_mode(full_screen: bool) -> Result<(), DisplayModeError> {
         let flags = if full_screen {
             CONSOLE_FULLSCREEN_MODE
         } else {
@@ -158,9 +229,10 @@ mod platform {
         // SAFETY: `output` is the process's stdout handle (null or redirected only fails); `dimensions` is a writable COORD that outlives the call.
         let accepted = unsafe { SetConsoleDisplayMode(output, flags, &mut dimensions) };
         if accepted == 0 {
-            return Err(io::Error::last_os_error());
+            return Err(DisplayModeError::Refused(io::Error::last_os_error()));
         }
-        Ok(())
+        super::verify_mode_result(full_screen, is_full_screen())
+            .map_err(DisplayModeError::NotApplied)
     }
 
     pub fn is_full_screen() -> io::Result<bool> {
@@ -213,51 +285,14 @@ mod platform {
 mod platform {
     use std::io;
 
+    pub fn console_window_class() -> Option<String> {
+        None
+    }
+
     pub fn switch(_full_screen: bool) -> io::Result<()> {
         Err(io::ErrorKind::Unsupported.into())
     }
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn no_env(_key: &str) -> Option<String> {
-        None
-    }
-
-    fn windows_terminal(key: &str) -> Option<String> {
-        (key == "WT_SESSION").then(|| "guid".to_owned())
-    }
-
-    #[test]
-    fn windows_terminal_is_told_apart_by_its_session_variable() {
-        assert_eq!(
-            terminal_kind(Platform::Windows, &windows_terminal),
-            TerminalKind::WindowsTerminal
-        );
-        assert_eq!(
-            terminal_kind(Platform::Windows, &no_env),
-            TerminalKind::ClassicConsole
-        );
-    }
-
-    #[test]
-    fn other_platforms_have_their_own_kind() {
-        assert_eq!(
-            terminal_kind(Platform::Linux, &windows_terminal),
-            TerminalKind::Linux
-        );
-        assert_eq!(terminal_kind(Platform::MacOs, &no_env), TerminalKind::MacOs);
-    }
-
-    #[cfg(not(windows))]
-    #[test]
-    fn a_platform_without_a_console_api_refuses() {
-        let mut window = ConsoleWindow::default();
-        assert!(!window.set_full_screen(true));
-        assert!(!window.set_window_size(130, 40));
-        assert_eq!(window.refit_window(), WindowFit::Kept);
-        assert!(!window.entered);
-    }
-}
+mod tests;
