@@ -24,7 +24,9 @@ fn enter_key(state: &PlayerWindow, focus: Focus) -> Option<&'static str> {
             Focus::Sound => state.available.then_some("settings.footer.toggle"),
             Focus::List if state.chosen_is_playing() => playable.then_some(RESTART_KEY),
             Focus::List => play,
-            Focus::Bar | Focus::Timbre | Focus::Button(_) => None,
+            Focus::Bar | Focus::Timbre | Focus::Equalizer | Focus::EqBand(_) | Focus::Button(_) => {
+                None
+            }
         };
     };
     match PlayerButton::ALL.get(index)? {
@@ -46,9 +48,19 @@ fn key_line_for(state: &PlayerWindow, focus: Focus, is_playing: bool) -> KeyLine
         Focus::List | Focus::Bar if is_playing => {
             line.several(&[Nav::Left, Nav::Right], &t(SEEK_KEY))
         }
-        Focus::Timbre if state.available => line.sideways_and_enter(&t(CHANGE_KEY)),
-        Focus::Sound if state.available => line.several(&[Nav::Left, Nav::Right], &t(CHANGE_KEY)),
-        Focus::List | Focus::Bar | Focus::Timbre | Focus::Sound | Focus::Button(_) => line,
+        Focus::Timbre | Focus::Equalizer if state.available => {
+            line.sideways_and_enter(&t(CHANGE_KEY))
+        }
+        Focus::Sound | Focus::EqBand(_) if state.available => {
+            line.several(&[Nav::Left, Nav::Right], &t(CHANGE_KEY))
+        }
+        Focus::List
+        | Focus::Bar
+        | Focus::Timbre
+        | Focus::Sound
+        | Focus::Equalizer
+        | Focus::EqBand(_)
+        | Focus::Button(_) => line,
     };
     let line = line.one(Nav::FocusNext, &t(NEXT_FIELD_KEY));
     match enter_key(state, focus) {
@@ -59,10 +71,11 @@ fn key_line_for(state: &PlayerWindow, focus: Focus, is_playing: bool) -> KeyLine
 
 /// Columns of the longest key line, so that the box does not change with the focus or playback.
 pub(super) fn longest_key_line(state: &PlayerWindow) -> usize {
-    (0..Focus::RING)
+    (0..Focus::ring(true))
         .flat_map(|place| {
-            [false, true]
-                .map(|playing| usize::from(key_line_for(state, Focus::at(place), playing).width()))
+            [false, true].map(|playing| {
+                usize::from(key_line_for(state, Focus::at(place, true), playing).width())
+            })
         })
         .max()
         .unwrap_or_default()

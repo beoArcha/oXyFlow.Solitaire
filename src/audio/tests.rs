@@ -263,6 +263,31 @@ fn settings_translation_maps_channels_genres_fades_and_scene() {
     assert_eq!(channel_tag(AudioChannel::WinMusic), "win");
     assert_eq!(channel_tag(AudioChannel::Effects), "effect");
     assert_eq!(runner.rules["interface"].level, INTERFACE_LEVEL);
+    assert_eq!(runner.equalizer, [0; 5]);
+
+    let custom = to_runner_settings(&AudioSettings {
+        style: "default".to_owned(),
+        audio: AudioOptions {
+            equalizer: oxysol_tui::audio::EqualizerOptions {
+                preset: oxysol_tui::audio::EqualizerPreset::Custom,
+                bands: [4, -2, 0, 3, -5],
+            },
+            ..AudioOptions::default()
+        },
+    });
+    assert_eq!(custom.equalizer, [4, -2, 0, 3, -5]);
+
+    let bass = to_runner_settings(&AudioSettings {
+        style: "default".to_owned(),
+        audio: AudioOptions {
+            equalizer: oxysol_tui::audio::EqualizerOptions {
+                preset: oxysol_tui::audio::EqualizerPreset::Bass,
+                bands: [0; 5],
+            },
+            ..AudioOptions::default()
+        },
+    });
+    assert_eq!(bass.equalizer, [6, 3, 0, -1, -2]);
 }
 
 #[test]
@@ -277,6 +302,7 @@ fn nothing_clips_with_every_level_at_100() {
         effects: oxysol_tui::audio::ChannelSettings::FULL,
         genres: MusicGenres::ALL,
         fades_on_win: false,
+        ..AudioOptions::default()
     };
     for style in style_list() {
         for (scene, win_id) in [

@@ -461,6 +461,12 @@ off_group = "Tidak dipilih permainan: {name} mati."
 next_field = "Bidang berikutnya"
 seek = "Geser"
 position = "Posisi"
+equalizer = "Ekualiser"
+eq_flat = "Datar"
+eq_bass = "Bas"
+eq_treble = "Trebel"
+eq_soft = "Lembut"
+eq_custom = "Kustom"
 
 [season]
 winter_holidays = "Liburan musim dingin"

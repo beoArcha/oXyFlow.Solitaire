@@ -3,9 +3,11 @@
 use ratatui::layout::Rect;
 
 use super::bar;
+use super::eq;
 use super::rows::record_sound;
 use super::view::{list_area, row_areas};
 use super::{PlayerButton, PlayerWindow};
+use crate::audio::EQ_BANDS;
 use crate::click_targets::Regions;
 use crate::widgets::overlay::dialog::Geometry;
 use crate::widgets::scrollbar;
@@ -18,27 +20,41 @@ pub(in crate::widgets::overlay) fn dev_regions(
     geometry: &Geometry,
     regions: &mut Regions,
 ) {
-    let list = list_area(geometry.body);
+    let show_bands = state.shows_eq_bands();
+    let list = list_area(geometry.body, show_bands);
     let metrics = state.metrics(area);
     if metrics.scrolls() {
         regions.cover(scrollbar::track_of(list));
     }
-    let (timbre, sound, position) = row_areas(geometry.body);
+    let areas = row_areas(geometry.body, show_bands);
     let mut progress = Slider::default();
-    bar::record_bar(&mut progress, state, position);
+    bar::record_bar(&mut progress, state, areas.position);
     if state.playing.is_some() {
         regions.slider("progress", progress.track());
     } else {
-        regions.entry("progress", position);
+        regions.entry("progress", areas.position);
     }
     if state.available {
         let mut row = state.sound_row.clone();
-        record_sound(&mut row, state.sound, sound);
+        record_sound(&mut row, state.sound, areas.sound);
         row.dev_regions("sound", false, regions);
     } else {
-        regions.entry("sound", sound);
+        regions.entry("sound", areas.sound);
     }
-    regions.entry("timbre", timbre);
+    regions.entry("timbre", areas.timbre);
+    regions.entry("equalizer", areas.equalizer);
+    if show_bands {
+        for (band, &rect) in areas.bands.iter().take(EQ_BANDS).enumerate() {
+            let id = format!("eq_band.{band}");
+            if state.available {
+                let mut slider = Slider::default();
+                eq::record_band(&mut slider, state, band, rect);
+                regions.slider(id, slider.track());
+            } else {
+                regions.entry(id, rect);
+            }
+        }
+    }
     for (button, rect) in PlayerButton::ALL.iter().zip(&geometry.buttons) {
         regions.button(button_id(*button), *rect);
     }

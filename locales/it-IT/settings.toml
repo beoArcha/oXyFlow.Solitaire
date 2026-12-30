@@ -461,6 +461,12 @@ off_group = "Non scelto dal gioco: {name} (disattivato)."
 next_field = "Campo successivo"
 seek = "Sposta"
 position = "Posizione"
+equalizer = "Equalizzatore"
+eq_flat = "Piatto"
+eq_bass = "Bassi"
+eq_treble = "Alti"
+eq_soft = "Morbido"
+eq_custom = "Personalizzato"
 
 [season]
 winter_holidays = "Feste d’inverno"

@@ -6,6 +6,7 @@
 //! and reports back through [`PlayerWindow::refresh`].
 
 mod bar;
+mod eq;
 mod input;
 mod key_line;
 mod rows;
@@ -22,7 +23,7 @@ pub(super) use self::input::{handle, handle_mouse_for};
 #[cfg(feature = "dev")]
 pub(super) use self::targets::dev_regions;
 pub(super) use self::view::{draw, geometry_for};
-use crate::audio::ChannelSettings;
+use crate::audio::{ChannelSettings, EQ_BANDS, EqualizerOptions};
 use crate::effect::Effect;
 use crate::settings::Step;
 use crate::widgets::scrollbar::Metrics;
@@ -67,6 +68,7 @@ pub(crate) struct PlayerSound {
     /// The name of the timbre.
     pub timbre: String,
     pub sound: ChannelSettings,
+    pub equalizer: EqualizerOptions,
     pub available: bool,
 }
 
@@ -78,6 +80,7 @@ pub(crate) enum PlayerRequest {
     Seek(Duration),
     Timbre(Step),
     Sound(ChannelSettings),
+    Equalizer(EqualizerOptions),
 }
 
 /// A button of the window, in the order they are drawn.
@@ -101,31 +104,50 @@ enum Focus {
     Timbre,
     Sound,
     Bar,
+    Equalizer,
+    EqBand(usize),
     Button(usize),
 }
 
 impl Focus {
-    /// The places before the buttons: the list and the three rows.
-    const BEFORE_BUTTONS: usize = 4;
-    const RING: usize = Self::BEFORE_BUTTONS + PlayerButton::ALL.len();
+    const BEFORE_BANDS: usize = 5;
 
-    const fn place(self) -> usize {
+    const fn before_buttons(show_bands: bool) -> usize {
+        if show_bands {
+            Self::BEFORE_BANDS + EQ_BANDS
+        } else {
+            Self::BEFORE_BANDS
+        }
+    }
+
+    const fn ring(show_bands: bool) -> usize {
+        Self::before_buttons(show_bands) + PlayerButton::ALL.len()
+    }
+
+    const fn place(self, show_bands: bool) -> usize {
         match self {
             Self::List => 0,
             Self::Timbre => 1,
             Self::Sound => 2,
             Self::Bar => 3,
-            Self::Button(index) => Self::BEFORE_BUTTONS + index,
+            Self::Equalizer => 4,
+            Self::EqBand(index) => Self::BEFORE_BANDS + index,
+            Self::Button(index) => Self::before_buttons(show_bands) + index,
         }
     }
 
-    const fn at(place: usize) -> Self {
+    const fn at(place: usize, show_bands: bool) -> Self {
+        let before_buttons = Self::before_buttons(show_bands);
+        if place >= before_buttons {
+            return Self::Button(place - before_buttons);
+        }
         match place {
             0 => Self::List,
             1 => Self::Timbre,
             2 => Self::Sound,
             3 => Self::Bar,
-            place => Self::Button(place - Self::BEFORE_BUTTONS),
+            4 => Self::Equalizer,
+            other => Self::EqBand(other - Self::BEFORE_BANDS),
         }
     }
 }
@@ -142,9 +164,11 @@ pub struct PlayerWindow {
     silence: Option<&'static str>,
     timbre: String,
     sound: ChannelSettings,
+    equalizer: EqualizerOptions,
     available: bool,
     progress_bar: Slider,
     sound_row: SoundRow,
+    eq_sliders: [Slider; EQ_BANDS],
     request: Option<PlayerRequest>,
     pub(super) refused: bool,
 }
@@ -169,7 +193,16 @@ impl PlayerWindow {
         self.silence = silence;
         self.timbre = sound.timbre;
         self.sound = sound.sound;
+        self.equalizer = sound.equalizer;
         self.available = sound.available;
+        if !self.shows_eq_bands() {
+            for slider in &mut self.eq_sliders {
+                slider.clear_drag();
+            }
+            if matches!(self.focus, Focus::EqBand(_)) {
+                self.focus = Focus::Equalizer;
+            }
+        }
     }
 
     /// The id of the piece that played at the last refresh.
@@ -200,18 +233,22 @@ impl PlayerWindow {
 
     /// Scrolls the list as little as needed to show the chosen piece in a window of `area`.
     pub(crate) fn reveal(&mut self, area: Rect) {
-        let shown = view::shown_rows(self.rows.len(), area);
+        let shown = view::shown_rows(self.rows.len(), area, self.shows_eq_bands());
         let earliest = (self.chosen + 1).saturating_sub(shown);
         self.first_shown = self.first_shown.clamp(earliest, self.chosen.max(earliest));
     }
 
     /// The place of the focus for the menu cues: a piece of the list, or a button after them.
     pub(super) fn focus_index(&self) -> usize {
+        let show_bands = self.shows_eq_bands();
         match self.focus {
             Focus::List => self.chosen,
-            focus @ (Focus::Bar | Focus::Timbre | Focus::Sound | Focus::Button(_)) => {
-                self.rows.len() + focus.place() - 1
-            }
+            focus @ (Focus::Bar
+            | Focus::Timbre
+            | Focus::Sound
+            | Focus::Equalizer
+            | Focus::EqBand(_)
+            | Focus::Button(_)) => self.rows.len() + focus.place(show_bands) - 1,
         }
     }
 
@@ -222,6 +259,8 @@ impl PlayerWindow {
             Focus::Timbre => ("player_timbre", None),
             Focus::Sound => ("player_sound", None),
             Focus::Bar => ("player_bar", None),
+            Focus::Equalizer => ("player_equalizer", None),
+            Focus::EqBand(index) => ("player_eq_band", Some(index)),
             Focus::Button(index) => ("player_button", Some(index)),
         }
     }
@@ -311,13 +350,13 @@ impl PlayerWindow {
                 None
             }
             Focus::Button(index) => self.press(index),
-            Focus::Bar | Focus::Timbre | Focus::Sound => None,
+            Focus::Bar | Focus::Timbre | Focus::Sound | Focus::Equalizer | Focus::EqBand(_) => None,
         }
     }
 
     fn metrics(&self, area: Rect) -> Metrics {
         let total = self.rows.len();
-        let view = view::shown_rows(total, area);
+        let view = view::shown_rows(total, area, self.shows_eq_bands());
         Metrics {
             total,
             view,

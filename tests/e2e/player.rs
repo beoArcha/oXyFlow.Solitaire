@@ -456,6 +456,7 @@ fn j_ply_04_only_tab_moves_the_focus() {
         "Left/Right/Enter: Change   Tab: Next field",
         "Left/Right: Change   Tab: Next field   Enter: On/Off",
         "Tab: Next field",
+        "Left/Right/Enter: Change   Tab: Next field",
         "Tab: Next field   Enter: Previous",
         "Tab: Next field   Enter: Play",
         "Tab: Next field   Enter: Next",

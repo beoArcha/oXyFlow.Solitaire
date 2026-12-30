@@ -461,6 +461,12 @@ off_group = "Not picked by game: {name} is off."
 next_field = "Next field"
 seek = "Seek"
 position = "Position"
+equalizer = "Equalizer"
+eq_flat = "Flat"
+eq_bass = "Bass"
+eq_treble = "Treble"
+eq_soft = "Soft"
+eq_custom = "Custom"
 
 [season]
 winter_holidays = "Winter Holidays"

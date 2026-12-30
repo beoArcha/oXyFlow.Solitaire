@@ -154,6 +154,7 @@ fn left_and_right_keep_their_present_meaning_on_timbre_sound_and_buttons() {
     assert_eq!(player.sound.borrow().position, Duration::from_secs(20));
     player.press(KeyCode::Tab);
     player.press(KeyCode::Tab);
+    player.press(KeyCode::Tab);
     player.press(KeyCode::Right);
     assert_eq!(player.sound.borrow().position, Duration::from_secs(20));
 }

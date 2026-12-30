@@ -7,6 +7,7 @@ use ratatui::layout::Rect;
 use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
+use super::eq;
 use super::{Focus, PlayerRequest, PlayerWindow};
 use crate::action::{Nav, SettingsCommand};
 use crate::audio::ChannelSettings;
@@ -44,6 +45,7 @@ fn widest_label() -> usize {
     text_width(&timbre_label())
         .max(text_width(&t(SOUND_LABEL_KEY)))
         .max(text_width(&t(POSITION_LABEL_KEY)))
+        .max(text_width(&eq::eq_label()))
 }
 
 fn leaders(label: &str) -> String {
@@ -51,8 +53,12 @@ fn leaders(label: &str) -> String {
     ".".repeat(dots)
 }
 
-fn line(mark: &str, label: &str, value: &str) -> String {
+pub(super) fn row_line(mark: &str, label: &str, value: &str) -> String {
     format!("{mark} {label} {} {value}", leaders(label))
+}
+
+fn line(mark: &str, label: &str, value: &str) -> String {
+    row_line(mark, label, value)
 }
 
 /// Places the parts of the Sound row on `area`, as [`draw`] shows them there.
@@ -96,7 +102,7 @@ pub(super) fn position_text(state: &PlayerWindow, width: u16, mark: &str, unicod
     line(mark, &label, &format!("{pad}{track}"))
 }
 
-/// The widest text of the rows Timbre, Sound and Position at the full track width.
+/// The widest text of the rows Timbre, Sound, Position and Equalizer at full track width.
 pub(super) fn row_width(state: &PlayerWindow) -> usize {
     let timbre = line(" ", &timbre_label(), &state.timbre);
     let sound = sound_text(state.sound, u16::MAX, " ", true);
@@ -104,6 +110,7 @@ pub(super) fn row_width(state: &PlayerWindow) -> usize {
     text_width(&timbre)
         .max(text_width(&sound))
         .max(text_width(&position))
+        .max(eq::row_width(state))
 }
 
 impl PlayerWindow {
@@ -130,6 +137,8 @@ impl PlayerWindow {
         match self.focus {
             Focus::Timbre => self.timbre_key(nav),
             Focus::Sound => self.sound_key(key, nav),
+            Focus::Equalizer => self.eq_key(nav),
+            Focus::EqBand(band) => self.band_key(band, nav),
             Focus::List | Focus::Bar | Focus::Button(_) => false,
         }
     }
@@ -189,14 +198,15 @@ impl PlayerWindow {
     }
 }
 
-pub(super) fn draw(
-    frame: &mut Frame,
-    timbre: Rect,
-    sound: Rect,
-    position: Rect,
-    state: &PlayerWindow,
-    ctx: &ViewCtx<'_>,
-) {
+pub(super) struct RowAreas {
+    pub timbre: Rect,
+    pub sound: Rect,
+    pub position: Rect,
+    pub equalizer: Rect,
+    pub bands: Vec<Rect>,
+}
+
+pub(super) fn draw(frame: &mut Frame, areas: &RowAreas, state: &PlayerWindow, ctx: &ViewCtx<'_>) {
     let style = |focused: bool, live: bool| {
         if focused && !ctx.keys_covered {
             ctx.theme.focus()
@@ -215,18 +225,18 @@ pub(super) fn draw(
     let text = line(marker(ctx, focused), &label, &state.timbre);
     frame.render_widget(
         Paragraph::new(Line::styled(text, style(focused, state.available))),
-        timbre,
+        areas.timbre,
     );
     let focused = state.focus == Focus::Sound;
     let text = sound_text(
         state.sound,
-        sound.width,
+        areas.sound.width,
         marker(ctx, focused),
         ctx.glyphs.unicode,
     );
     sound_row::draw(
         frame,
-        sound,
+        areas.sound,
         &text,
         style(focused, state.available),
         state.available,
@@ -236,9 +246,25 @@ pub(super) fn draw(
     let live = state.playing.is_some();
     let text = position_text(
         state,
-        position.width,
+        areas.position.width,
         marker(ctx, focused),
         ctx.glyphs.unicode,
     );
-    sound_row::draw(frame, position, &text, style(focused, live), live, ctx);
+    sound_row::draw(
+        frame,
+        areas.position,
+        &text,
+        style(focused, live),
+        live,
+        ctx,
+    );
+    let eq_focused = state.focus == Focus::Equalizer;
+    eq::draw_eq_row(
+        frame,
+        areas.equalizer,
+        state,
+        style(eq_focused, state.available),
+        ctx,
+    );
+    eq::draw_bands(frame, &areas.bands, state, ctx);
 }

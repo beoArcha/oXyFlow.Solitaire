@@ -2,6 +2,7 @@
 
 use serde::Deserialize;
 
+use super::equalizer::EqualizerOptions;
 use super::genres::MusicGenres;
 use super::options::{AudioOptions, ChannelSettings, FULL_LEVEL, SILENT};
 
@@ -17,7 +18,7 @@ enum MusicPlace {
 /// What played before a save named it. These are not the defaults of a new player: a player who
 /// upgrades keeps the sound they had.
 mod before {
-    use super::{ChannelSettings, FULL_LEVEL, MusicPlace};
+    use super::{ChannelSettings, EqualizerOptions, FULL_LEVEL, MusicPlace};
 
     pub(super) const MASTER: u8 = 70;
     pub(super) const MUSIC: ChannelSettings = ChannelSettings {
@@ -27,6 +28,7 @@ mod before {
     pub(super) const EFFECTS: ChannelSettings = ChannelSettings::FULL;
     pub(super) const MUSIC_PLACE: MusicPlace = MusicPlace::InGameOnly;
     pub(super) const FADES_ON_WIN: bool = true;
+    pub(super) const EQUALIZER: EqualizerOptions = EqualizerOptions::FLAT;
 }
 
 /// Every field is optional, so a save from before a field still loads. Older channel names remain
@@ -47,6 +49,7 @@ pub(super) struct AudioOptionsFile {
     genres: Option<MusicGenres>,
     music_place: Option<MusicPlace>,
     fades_on_win: Option<bool>,
+    equalizer: Option<EqualizerOptions>,
 }
 
 /// Ratio by which menu cues are trimmed relative to board cues inside the shared effects channel,
@@ -108,6 +111,9 @@ impl From<AudioOptionsFile> for AudioOptions {
             effects: file.effects.or(effects_before),
             genres: file.genres.unwrap_or(MusicGenres::CLASSIC),
             fades_on_win: file.fades_on_win.unwrap_or(before::FADES_ON_WIN),
+            equalizer: file
+                .equalizer
+                .map_or(before::EQUALIZER, EqualizerOptions::clamped),
         }
     }
 }

@@ -461,6 +461,12 @@ off_group = "Гра не обирає: {name} (вимк.)."
 next_field = "Наступне поле"
 seek = "Перемотати"
 position = "Позиція"
+equalizer = "Еквалайзер"
+eq_flat = "Рівний"
+eq_bass = "Баси"
+eq_treble = "Високі"
+eq_soft = "М'який"
+eq_custom = "Власний"
 
 [season]
 winter_holidays = "Зимові свята"

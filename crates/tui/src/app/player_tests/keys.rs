@@ -10,7 +10,7 @@ use crate::test_support::{PLAIN, close_label};
 use crate::text::columns_of;
 use crate::widgets::controls::keys::keyed;
 
-const FOCUS_PLACES: usize = 8;
+const FOCUS_PLACES: usize = 9;
 const THIRD: &str = "calm_3";
 const FOURTH: &str = "electro_1";
 const FOURTH_TITLE: &str = "Stock Pulse";

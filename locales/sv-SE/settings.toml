@@ -461,6 +461,12 @@ off_group = "Spelet väljer inte: {name} är av."
 next_field = "Nästa fält"
 seek = "Spola"
 position = "Position"
+equalizer = "Equalizer"
+eq_flat = "Platt"
+eq_bass = "Bas"
+eq_treble = "Diskant"
+eq_soft = "Mjuk"
+eq_custom = "Anpassad"
 
 [season]
 winter_holidays = "Vinterhelger"

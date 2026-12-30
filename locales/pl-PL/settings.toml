@@ -461,6 +461,12 @@ off_group = "Gra nie wybiera: {name} (wył.)."
 next_field = "Następne pole"
 seek = "Przewiń"
 position = "Pozycja"
+equalizer = "Korektor"
+eq_flat = "Płaski"
+eq_bass = "Bas"
+eq_treble = "Tony wysokie"
+eq_soft = "Miękki"
+eq_custom = "Własny"
 
 [season]
 winter_holidays = "Święta zimowe"

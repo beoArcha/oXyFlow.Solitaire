@@ -461,6 +461,12 @@ off_group = "Hra nevybírá: {name} (vyp.)."
 next_field = "Další pole"
 seek = "Posunout"
 position = "Pozice"
+equalizer = "Ekvalizér"
+eq_flat = "Rovný"
+eq_bass = "Basy"
+eq_treble = "Výšky"
+eq_soft = "Měkký"
+eq_custom = "Vlastní"
 
 [season]
 winter_holidays = "Zimní svátky"

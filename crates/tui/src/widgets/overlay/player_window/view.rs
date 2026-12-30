@@ -13,9 +13,11 @@ use ratatui::widgets::Paragraph;
 use super::super::dialog::{self, BORDER_COLUMNS, Button, Geometry};
 use super::super::help::close_button;
 use super::key_line::{NEXT_KEY, PLAY_KEY, PREVIOUS_KEY, STOP_KEY, key_line, longest_key_line};
+use super::rows::{self, RowAreas};
 use super::table::{SIGN_COLUMNS, cells, clock, column_widths, headings, table_line, table_width};
-use super::{Focus, PieceRow, PlayerButton, PlayerWindow, rows};
+use super::{Focus, PieceRow, PlayerButton, PlayerWindow};
 use crate::action::{Nav, SettingsCommand};
+use crate::audio::EQ_BANDS;
 use crate::i18n::{t, tf};
 use crate::layout::{InterfaceSize, Scale};
 use crate::text::{pad_right, width as text_width};
@@ -32,9 +34,10 @@ const NOTE_ROWS: u16 = 1;
 const STATUS_ROWS: u16 = 1;
 const KEY_LINE_ROWS: u16 = 1;
 const SETTING_ROWS: u16 = 1;
-/// Rows of the body that are not pieces.
-const FIXED_ROWS: u16 =
-    HEADING_ROWS + GAP_ROWS + 3 * SETTING_ROWS + NOTE_ROWS + STATUS_ROWS + KEY_LINE_ROWS;
+/// Rows of the body that are not pieces when the custom equalizer sliders are collapsed.
+const FIXED_BASE_ROWS: u16 =
+    HEADING_ROWS + GAP_ROWS + 4 * SETTING_ROWS + NOTE_ROWS + STATUS_ROWS + KEY_LINE_ROWS;
+const EQ_BAND_ROWS: u16 = EQ_BANDS as u16;
 /// Rows of the box around the body: the border, the button row and the gap above it.
 const FRAME_ROWS: u16 = 4;
 /// Rows of the screen that stay free above and below the box.
@@ -45,44 +48,94 @@ const MIN_LIST_ROWS: usize = 1;
 const MARGIN_COLUMNS: u16 = 1;
 /// Column between the lengths and the scroll bar, which stands in the right margin.
 const BAR_GAP_COLUMNS: u16 = 1;
+fn fixed_rows(show_bands: bool) -> u16 {
+    if show_bands {
+        FIXED_BASE_ROWS + EQ_BAND_ROWS
+    } else {
+        FIXED_BASE_ROWS
+    }
+}
+
 /// How many of `total` pieces show at once in a window of `area`.
-pub(super) fn shown_rows(total: usize, area: Rect) -> usize {
+pub(super) fn shown_rows(total: usize, area: Rect, show_bands: bool) -> usize {
     let room = area
         .height
-        .saturating_sub(FREE_ROWS + FRAME_ROWS + FIXED_ROWS);
+        .saturating_sub(FREE_ROWS + FRAME_ROWS + fixed_rows(show_bands));
     total.min(usize::from(room)).max(MIN_LIST_ROWS)
 }
 
 /// The rows of the pieces inside the body of the box.
-pub(super) fn list_area(body: Rect) -> Rect {
-    let [_, list, ..] = parts(body);
-    list
+pub(super) fn list_area(body: Rect, show_bands: bool) -> Rect {
+    parts(body, show_bands).list
 }
 
-/// The rows Timbre, Sound and Position inside the body of the box.
-pub(super) fn row_areas(body: Rect) -> (Rect, Rect, Rect) {
-    let [_, _, _, timbre, sound, position, ..] = parts(body);
+/// The setting rows inside the body of the box.
+pub(super) fn row_areas(body: Rect, show_bands: bool) -> RowAreas {
+    let parts = parts(body, show_bands);
     let margin = Margin::new(MARGIN_COLUMNS, 0);
-    (
-        timbre.inner(margin),
-        sound.inner(margin),
-        position.inner(margin),
-    )
+    let bands = parts.bands.rows().map(|row| row.inner(margin)).collect();
+    RowAreas {
+        timbre: parts.timbre.inner(margin),
+        sound: parts.sound.inner(margin),
+        position: parts.position.inner(margin),
+        equalizer: parts.equalizer.inner(margin),
+        bands,
+    }
 }
 
-fn parts(body: Rect) -> [Rect; 9] {
-    Layout::vertical([
+struct BodyParts {
+    heading: Rect,
+    list: Rect,
+    timbre: Rect,
+    sound: Rect,
+    position: Rect,
+    equalizer: Rect,
+    bands: Rect,
+    note: Rect,
+    status: Rect,
+    keys: Rect,
+}
+
+fn parts(body: Rect, show_bands: bool) -> BodyParts {
+    let band_height = if show_bands { EQ_BAND_ROWS } else { 0 };
+    let [
+        heading,
+        list,
+        _,
+        timbre,
+        sound,
+        position,
+        equalizer,
+        bands,
+        note,
+        status,
+        keys,
+    ] = Layout::vertical([
         Constraint::Length(HEADING_ROWS),
         Constraint::Fill(1),
         Constraint::Length(GAP_ROWS),
         Constraint::Length(SETTING_ROWS),
         Constraint::Length(SETTING_ROWS),
         Constraint::Length(SETTING_ROWS),
+        Constraint::Length(SETTING_ROWS),
+        Constraint::Length(band_height),
         Constraint::Length(NOTE_ROWS),
         Constraint::Length(STATUS_ROWS),
         Constraint::Length(KEY_LINE_ROWS),
     ])
-    .areas(body)
+    .areas(body);
+    BodyParts {
+        heading,
+        list,
+        timbre,
+        sound,
+        position,
+        equalizer,
+        bands,
+        note,
+        status,
+        keys,
+    }
 }
 
 fn not_picked_text(row: &PieceRow) -> Option<String> {
@@ -206,11 +259,12 @@ pub(in crate::widgets::overlay) fn geometry_for(
         |scale: &Scale| dialog::buttons_width(&buttons, scale.dialog) + 2 * MARGIN_COLUMNS;
     let resolved = size.fit(|scale| row_width(scale) + BORDER_COLUMNS <= area.width);
     let inner = content.max(row_width(resolved.scale()));
-    let rows = u16::try_from(shown_rows(state.rows.len(), area)).unwrap_or(u16::MAX);
+    let show_bands = state.shows_eq_bands();
+    let rows = u16::try_from(shown_rows(state.rows.len(), area, show_bands)).unwrap_or(u16::MAX);
     dialog::boxed_for(
         area,
         inner.saturating_add(BORDER_COLUMNS).min(area.width),
-        rows.saturating_add(FIXED_ROWS),
+        rows.saturating_add(fixed_rows(show_bands)),
         &buttons,
         resolved,
     )
@@ -259,29 +313,30 @@ pub(in crate::widgets::overlay) fn draw(
 ) -> FooterMap {
     let geometry = geometry_for(area, state, ctx.settings.interface_size);
     dialog::draw_box(frame, &geometry, &t("settings.row.player"), ctx);
-    let [heading, list, .., note, status, keys] = parts(geometry.body);
+    let show_bands = state.shows_eq_bands();
+    let body = parts(geometry.body, show_bands);
     let margin = Margin::new(MARGIN_COLUMNS, 0);
     let muted = ctx.theme.style(Token::TextMuted, Token::Surface);
     let blank = " ".repeat(SIGN_COLUMNS);
     let titles = table_line(&blank, &headings(), &column_widths(&state.rows));
     frame.render_widget(
         Paragraph::new(Line::styled(titles, muted)),
-        heading.inner(margin),
+        body.heading.inner(margin),
     );
-    draw_list(frame, list, state, ctx);
-    let (timbre, sound, position) = row_areas(geometry.body);
-    rows::draw(frame, timbre, sound, position, state, ctx);
+    draw_list(frame, body.list, state, ctx);
+    let areas = row_areas(geometry.body, show_bands);
+    rows::draw(frame, &areas, state, ctx);
     frame.render_widget(
         Paragraph::new(Line::styled(note_text(state), muted)),
-        note.inner(margin),
+        body.note.inner(margin),
     );
     frame.render_widget(
         Paragraph::new(Line::styled(
             status_text(state),
             ctx.theme.style(Token::Text, Token::Surface),
         )),
-        status.inner(margin),
+        body.status.inner(margin),
     );
     dialog::draw_buttons(frame, &geometry, &buttons(state), ctx);
-    key_line(state, state.focus).draw(frame, keys.inner(margin), Ground::Window, ctx)
+    key_line(state, state.focus).draw(frame, body.keys.inner(margin), Ground::Window, ctx)
 }
