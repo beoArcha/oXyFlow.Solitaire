@@ -51,6 +51,7 @@ pub(super) struct LogicalSound {
 #[derive(Debug)]
 pub(super) struct SoundEntry {
     pub id: String,
+    pub kind: SoundKind,
     pub tag_names: Vec<String>,
     pub tag_mask: u64,
     pub sequence: Arc<Sequence>,
@@ -133,6 +134,7 @@ fn add_sound(
     }
     lib.entries.push(SoundEntry {
         id,
+        kind,
         tag_names,
         tag_mask,
         sequence,

@@ -218,6 +218,11 @@ sequenceDiagram
     W-->>UI: new stream, library reloaded if the sample rate changed
 ```
 
+- **Five-band equalizer.** A cascade of a 100 Hz low-shelf, three peaking filters (315 Hz, 1 kHz, 3.15 kHz,
+  Q = √2) and a 10 kHz high-shelf (`-12..=+12` dB each, `EQ_BANDS = 5`, `EQ_FLAT = [0; 5]`) processes music, win
+  pieces and music/win auditions while leaving short effects untouched. When all bands are settled at 0 dB it is
+  bypassed so output is identical sample for sample; band changes ramp smoothly over 25 ms with linear coefficient
+  interpolation and final `tanh` soft limiting keeps boosted output within `[-1, 1]`.
 - **Eleven synthesizers at most sound at once:** one for music, one for the win piece, one for auditions on the
   Sound tab, and eight for short effects, which a ninth effect takes over in turn.
 - **Every level moves smoothly.** A switch or level change ramps over 10 ms. On a win the music fades out in 50 ms,
@@ -286,7 +291,13 @@ pub fn compile(sheet: &Sheet) -> Vec<u8>;
 pub struct Problem { pub line: usize, pub column: usize, pub kind: ProblemKind }
 
 // oxysol-audio
-pub struct Settings { pub style: String, pub master: u8, pub fades_on_win: bool, pub rules: BTreeMap<String, Rule> }
+pub const EQ_BANDS: usize = 5;
+pub const EQ_MIN_DB: i8 = -12;
+pub const EQ_MAX_DB: i8 = 12;
+pub const EQ_FREQUENCIES_HZ: [u32; EQ_BANDS] = [100, 315, 1_000, 3_150, 10_000];
+pub const EQ_FLAT: [i8; EQ_BANDS] = [0; EQ_BANDS];
+pub fn clamp_equalizer(gains: [i8; EQ_BANDS]) -> [i8; EQ_BANDS];
+pub struct Settings { pub style: String, pub master: u8, pub fades_on_win: bool, pub equalizer: [i8; EQ_BANDS], pub rules: BTreeMap<String, Rule> }
 pub struct Rule { pub on: bool, pub level: u8 }           // a tag without a rule is on at 100
 pub struct Assets<'a> { pub manifest: &'a str, pub styles: &'a [StyleAsset<'a>], pub files: &'a [FileAsset<'a>] }
 pub struct StyleAsset<'a> { pub id: &'a str, pub toml: &'a str }

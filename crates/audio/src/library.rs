@@ -19,7 +19,7 @@ use oxysol_music::{Kit, Sequence};
 
 use crate::clip::Clip;
 pub use crate::clip::SoundKey;
-use crate::settings::{Settings, level_gain};
+use crate::settings::{EQ_BANDS, EQ_FLAT, Settings, clamp_equalizer, level_gain};
 pub use error::LibraryError;
 use manifest::{LoadedStyle, LogicalSound, SoundEntry, build_library};
 
@@ -107,6 +107,7 @@ pub struct Mix {
     style: Option<u16>,
     master: f32,
     fades_on_win: bool,
+    equalizer: [i8; EQ_BANDS],
     gains: [f32; MAX_SOUNDS],
     enabled: [bool; MAX_SOUNDS],
 }
@@ -117,6 +118,7 @@ impl Default for Mix {
             style: None,
             master: 0.0,
             fades_on_win: true,
+            equalizer: EQ_FLAT,
             gains: [0.0; MAX_SOUNDS],
             enabled: [false; MAX_SOUNDS],
         }
@@ -134,6 +136,10 @@ impl Mix {
 
     pub(crate) fn fades_on_win(&self) -> bool {
         self.fades_on_win
+    }
+
+    pub(crate) fn equalizer(&self) -> [i8; EQ_BANDS] {
+        self.equalizer
     }
 
     pub(crate) fn is_on(&self, entry: usize) -> bool {
@@ -176,6 +182,7 @@ impl Library {
             style,
             master: level_gain(settings.master),
             fades_on_win: settings.fades_on_win,
+            equalizer: clamp_equalizer(settings.equalizer),
             gains: [0.0; MAX_SOUNDS],
             enabled: [false; MAX_SOUNDS],
         };
@@ -272,6 +279,12 @@ impl Library {
             return false;
         };
         usize::from(tag.0) < MAX_TAGS && (item.tag_mask & (1u64 << tag.0)) != 0
+    }
+
+    pub(crate) fn entry_is_effect(&self, entry: usize) -> bool {
+        self.entries
+            .get(entry)
+            .is_some_and(|e| e.kind == SoundKind::Effect)
     }
 
     pub(crate) fn entry_sequence(&self, entry: usize) -> Option<Arc<Sequence>> {

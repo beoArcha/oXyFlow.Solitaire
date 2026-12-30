@@ -279,6 +279,7 @@ pub fn settings_with(
         style: style.to_owned(),
         master,
         fades_on_win,
+        equalizer: crate::EQ_FLAT,
         rules: map,
     }
 }
