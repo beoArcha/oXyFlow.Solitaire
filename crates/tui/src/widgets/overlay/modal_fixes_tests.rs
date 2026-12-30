@@ -253,7 +253,7 @@ fn the_common_help_width_is_the_widest_width_the_catalogs_need_at_every_step() {
 
 #[test]
 fn a_language_keeps_its_larger_step_even_when_the_common_box_is_wider() {
-    for (locale, width) in [(Locale::EnUs, 106_u16), (Locale::PlPl, 104)] {
+    for (locale, width) in [(Locale::EnUs, 100_u16), (Locale::PlPl, 100)] {
         i18n::set_locale(locale);
         let area = Rect::new(0, 0, width, 50);
         assert_eq!(

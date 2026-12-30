@@ -9,6 +9,7 @@ game_menu = "Meniu joc"
 settings = "Setări"
 stats = "Statistici"
 win = "Ecran de victorie"
+in_game = "În joc"
 
 [action]
 stop_solver = "Oprește lucrul solverului"

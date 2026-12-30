@@ -167,6 +167,55 @@ fn the_legend_explains_the_focus_symbol_and_the_available_mark() {
 }
 
 #[test]
+fn the_legend_draws_focus_and_picked_with_card_mark_styles() {
+    with_ctx(GlyphMode::Unicode, |ctx| {
+        let lines = legend::lines(LEGEND_WIDTH, ctx);
+        let spans: Vec<_> = lines.iter().flat_map(|line| &line.spans).collect();
+        let focus = spans
+            .iter()
+            .find(|span| span.content.as_ref() == ctx.glyphs.focus_left)
+            .expect("focus symbol span");
+        assert_eq!(
+            focus.style,
+            ctx.theme
+                .card_frame_style(ctx.settings.card_face, crate::theme::Token::BorderFocus)
+        );
+        let picked = spans
+            .iter()
+            .find(|span| span.content.as_ref() == ctx.glyphs.selected)
+            .expect("picked symbol span");
+        assert_eq!(
+            picked.style,
+            ctx.theme
+                .card_frame_style(ctx.settings.card_face, crate::theme::Token::Selection)
+        );
+    });
+}
+
+#[test]
+fn the_legend_doubles_and_bolds_focus_in_low_vision() {
+    let settings = Settings {
+        low_vision: true,
+        ..Settings::for_caps(&TRUE_COLOR)
+    };
+    context_with(GlyphMode::Unicode, settings, |ctx| {
+        let lines = legend::lines(LEGEND_WIDTH, ctx);
+        let doubled = format!("{}{}", ctx.glyphs.focus_left, ctx.glyphs.focus_left);
+        let focus = lines
+            .iter()
+            .flat_map(|line| &line.spans)
+            .find(|span| span.content.as_ref() == doubled)
+            .expect("doubled focus symbol span");
+        assert!(
+            focus
+                .style
+                .add_modifier
+                .contains(ratatui::style::Modifier::BOLD)
+        );
+    });
+}
+
+#[test]
 fn every_guide_label_fits_the_window_in_every_offered_locale() {
     let static_keys = [
         "board.guide.game_title",

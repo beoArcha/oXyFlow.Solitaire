@@ -9,6 +9,7 @@ game_menu = "Spielmenü"
 settings = "Einstellungen"
 stats = "Statistik"
 win = "Siegesbildschirm"
+in_game = "Im Spiel"
 
 [action]
 stop_solver = "Solver-Arbeit stoppen"

@@ -52,7 +52,10 @@ fn assert_keys_of(h: &mut Harness, screen: Screen) {
     assert_eq!((help.tab, help.keys.scope), (HelpTab::Keys, screen));
     let text = h.text();
     assert!(text.contains("[Keys]"), "{text}");
-    assert_eq!(text.contains("Turn stock"), screen == Screen::Board);
+    assert_eq!(
+        text.contains("Turn stock"),
+        matches!(screen, Screen::Board | Screen::MainMenu)
+    );
 }
 
 fn assert_rules_of(h: &mut Harness, family: GameFamily, name: &str) {

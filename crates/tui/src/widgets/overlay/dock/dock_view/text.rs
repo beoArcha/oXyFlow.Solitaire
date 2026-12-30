@@ -106,7 +106,10 @@ fn push_key_row(rows: &mut Vec<Row>, keys: &str, text: &str, width: usize, key_c
 }
 
 fn keys_body(scope: Screen, waste_key: WasteKey, best_move: bool, width: usize) -> Vec<Row> {
-    let sections = help::sections_for_opts(scope, waste_key, best_move);
+    let mut sections = help::sections_for_opts(scope, waste_key, best_move);
+    if scope == Screen::MainMenu {
+        sections.push(help::menu_game_section(waste_key));
+    }
     let longest = sections
         .iter()
         .flat_map(|section| &section.rows)

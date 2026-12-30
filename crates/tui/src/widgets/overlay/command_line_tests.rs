@@ -78,7 +78,7 @@ fn the_third_tab_shows_the_help_text_with_the_new_window_option() {
     assert!(text.contains("[Command line]"));
     assert!(text.contains("Usage: oxysol [options]"));
     assert!(text.contains("--version"));
-    assert!(text.contains("1-21 / "));
+    assert!(text.contains("1-20 / "));
 }
 
 #[test]
@@ -185,4 +185,41 @@ fn escape_and_the_close_button_close_the_window() {
     let mut h = on_command_line();
     click_text(&mut h, "Close");
     assert!(h.app.modal().is_none());
+}
+
+#[test]
+fn no_command_line_page_ends_with_a_lone_heading_in_every_locale() {
+    for locale in Locale::offered() {
+        i18n::set_locale(locale);
+        let lines = command_line::lines();
+        let max = CommandLine::new().max_scroll();
+        let mut h = harness_in(locale, TRUE_COLOR);
+        h.type_char('?');
+        h.press(KeyCode::Left);
+        for scroll in 0..=max {
+            let rendered = h.lines();
+            let frame = help::geometry(Rect::new(0, 0, WIDTH, HEIGHT)).frame;
+            let last_text_row = (usize::from(frame.y) + 2..usize::from(frame.bottom()) - 5)
+                .rev()
+                .map(|y| {
+                    rendered[y]
+                        .chars()
+                        .skip(usize::from(frame.x) + 2)
+                        .take(usize::from(frame.width) - 5)
+                        .collect::<String>()
+                        .trim_end()
+                        .to_owned()
+                })
+                .find(|line| !line.is_empty());
+            if let Some(last) = last_text_row {
+                assert!(
+                    !command_line::is_heading(&last),
+                    "{locale:?} scroll {scroll}/{max}: lone heading {last:?} at bottom of page (total {})",
+                    lines.len()
+                );
+            }
+            h.press(KeyCode::Down);
+        }
+    }
+    i18n::set_locale(Locale::EnUs);
 }

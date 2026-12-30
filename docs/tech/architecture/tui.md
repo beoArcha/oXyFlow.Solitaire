@@ -519,7 +519,13 @@ window (`widgets/overlay/`): its centred box is as wide as the widest text any o
 the active scale step, the same outer width in every language (P8-66). Three top tabs ("Keys", "Rules" and "Command line") switch between them by
 Tab / Shift+Tab (all tabs, wrapping), Left-Right (Keys and Command line), `?` and `i` and mouse clicks.
 The Command line tab (`overlay/command_line.rs`) shows the `cli.help` text, the same key `--help` prints, so
-the two cannot differ; it scrolls by Up/Down/PgUp/PgDn/Home/End and the wheel inside the box of the Keys tab. The rules tab (`widgets/overlay/how_to_play/`)
+the two cannot differ; it scrolls by Up/Down/PgUp/PgDn/Home/End and the wheel inside the box of the Keys tab,
+and never ends a page with a heading alone.
+On the Keys tab (`overlay/help.rs`, `overlay/help/columns.rs`), each section aligns its own key column, a blank row
+stands before each heading after the first where it fits without adding scrolling (or when the tab already scrolls),
+and Help opened from the main menu also shows the main keys of a game under `help.group.in_game` without scrolling
+at 100 × 30. All scrollable windows (`help`, `how_to_play`, `command_line`, `guide_window`, and docked Help) leave
+one free column on the left and one free column between the text and the scroll bar (`help::text_area`). The rules tab (`widgets/overlay/how_to_play/`)
 provides tabs for Klondike, Spider, FreeCell, Pyramid, Yukon, Scorpion, Golf, TriPeaks, Canfield and La Belle Lucie, sections Goal, Layout, Moves, Controls and Tips from
 `locales/*/rules.toml`, scrolling its text inside the dialog box. The Controls keys are read from `KEY_TABLE`;
 texts name keys through placeholders such as `{hint}`. The Keys tab and the generated site controls page
@@ -614,7 +620,8 @@ rule `├──┤`; a fact that does not fit the box width wraps; the heading r
 right aligned, drawn and hit-tested from one rectangle, `guide::new_game::button`, and hidden when it does not
 fit beside the heading, O-113), then `Goal`, `Keys` (usable ones carry the available mark `•`, `o` in ASCII, and bold type; the
 focus symbol `►` never marks a key), `Mouse` and `Legend` (`►` focus, `•` available, `●` picked, `+` target,
-`?→` hint, in the symbols of the glyph set). Long key labels, mouse texts and goals wrap with their continuation rows indented under the text; blank rows between the sections
+`?→` hint, in the symbols of the glyph set; the four card marks use `Theme::card_frame_style` as on the board,
+doubling and bolding focus and bolding target in low vision, while the available mark is bold on `Surface`). Long key labels, mouse texts and goals wrap with their continuation rows indented under the text; blank rows between the sections
 appear only when every section still fits. It never repeats a fact of the controls strip. `Settings::guide_panel`
 switches it; `BoardCommand::Guide`, key `g`,
 and the title click toggle it through `Effect::Apply`.

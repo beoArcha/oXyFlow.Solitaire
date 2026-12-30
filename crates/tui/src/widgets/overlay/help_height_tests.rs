@@ -168,14 +168,139 @@ fn the_first_help_page_never_ends_with_the_mouse_heading_alone() {
     h.type_char('?');
     let text = h.text();
     assert!(!text.contains("Mouse"), "{text}");
-    h.press(KeyCode::Down);
-    let text = h.text();
-    assert!(text.contains("Mouse"), "{text}");
-    assert!(text.contains("Click a card"), "{text}");
+    for _ in 0..4 {
+        h.press(KeyCode::Down);
+        let text = h.text();
+        if text.contains("Mouse") {
+            assert!(text.contains("Click a card"), "{text}");
+            return;
+        }
+    }
+    panic!(
+        "Mouse heading did not appear while scrolling:\n{}",
+        h.text()
+    );
 }
 
 #[test]
 fn the_rules_text_shows_the_rows_of_the_taller_window_at_200_by_60() {
     let mut h = open(Tab::Rules, (200, 60));
     assert!(h.text().contains("1-28 / "), "{}", h.text());
+}
+
+#[test]
+fn menu_help_shows_main_game_keys_and_never_scrolls_at_100_by_30_in_every_locale() {
+    for locale in Locale::offered() {
+        let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, 100, 30);
+        i18n::set_locale(locale);
+        h.type_char('?');
+        let text = h.text();
+        let heading = crate::i18n::t("help.group.in_game").into_owned();
+        assert!(text.contains(&heading), "{locale:?}: missing {heading:?}");
+        assert!(
+            text.contains(crate::i18n::t("help.action.stock").as_ref()),
+            "{locale:?}: missing stock key"
+        );
+        assert!(
+            text.contains(crate::i18n::t("help.action.undo").as_ref()),
+            "{locale:?}: missing undo key"
+        );
+        assert!(
+            text.contains(crate::i18n::t("help.action.pause").as_ref()),
+            "{locale:?}: missing pause key"
+        );
+        let footer = h
+            .lines()
+            .into_iter()
+            .find(|line| line.contains("Tab: Next tab") || line.contains("Enter:"))
+            .unwrap_or_default();
+        assert!(
+            !footer.contains(" / "),
+            "{locale:?}: menu help should not scroll at 100x30:\n{footer}"
+        );
+        assert!(
+            matches!(
+                h.app.modal(),
+                Some(Modal::Help(state)) if state.keys.max_scroll() == 0
+            ),
+            "{locale:?}: menu help max_scroll != 0"
+        );
+    }
+    i18n::set_locale(Locale::EnUs);
+}
+
+#[test]
+fn non_scrolling_screens_stay_unscrolled_at_100_by_30_in_every_locale() {
+    use crate::action::Screen;
+    use crate::widgets::overlay::HelpKeys;
+
+    for locale in Locale::offered() {
+        i18n::set_locale(locale);
+        for screen in [
+            Screen::MainMenu,
+            Screen::Settings,
+            Screen::Stats,
+            Screen::Achievements,
+        ] {
+            let keys = HelpKeys::new().with_scope(screen);
+            assert_eq!(
+                keys.max_scroll(),
+                0,
+                "{locale:?} {screen:?} unexpectedly scrolls at 100x30"
+            );
+        }
+    }
+    i18n::set_locale(Locale::EnUs);
+}
+
+#[test]
+fn keys_page_leaves_one_free_column_on_left_and_before_scrollbar() {
+    let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, 100, 30);
+    i18n::set_locale(Locale::EnUs);
+    h.start_first_game();
+    h.type_char('?');
+    let lines = h.lines();
+    let frame = frame_of(&lines);
+    let body_start = usize::from(frame.y) + 2;
+    let body_end = usize::from(frame.bottom()) - 5;
+    for line in &lines[body_start..body_end] {
+        let row: Vec<char> = line
+            .chars()
+            .skip(usize::from(frame.x))
+            .take(usize::from(frame.width))
+            .collect();
+        assert_eq!(row[1], ' ', "left margin missing in {line:?}");
+        assert_eq!(
+            row[row.len() - 3],
+            ' ',
+            "gap before scrollbar missing in {line:?}"
+        );
+    }
+}
+
+#[test]
+fn keys_page_has_a_blank_row_before_later_headings_on_board() {
+    let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, 100, 30);
+    i18n::set_locale(Locale::EnUs);
+    h.start_first_game();
+    h.type_char('?');
+    let lines = h.lines();
+    let frame = frame_of(&lines);
+    let body = &lines[usize::from(frame.y) + 2..usize::from(frame.bottom()) - 5];
+    for heading in ["Moves", "Game", "App"] {
+        let (row, col) = body
+            .iter()
+            .enumerate()
+            .find_map(|(row, line)| {
+                let col = line.find(heading)?;
+                Some((row, line[..col].chars().count()))
+            })
+            .unwrap_or_else(|| panic!("missing heading {heading}"));
+        assert!(row > 0, "{heading} is on the first row");
+        let prev: String = body[row - 1].chars().skip(col).take(20).collect();
+        assert!(
+            prev.trim().is_empty(),
+            "no blank row before {heading}: {prev:?}"
+        );
+    }
 }

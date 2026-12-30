@@ -9,6 +9,7 @@ game_menu = "Oyun menüsü"
 settings = "Ayarlar"
 stats = "İstatistikler"
 win = "Kazanma ekranı"
+in_game = "Oyunda"
 
 [action]
 stop_solver = "Çözücünün işini durdur"

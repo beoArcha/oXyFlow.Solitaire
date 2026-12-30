@@ -9,6 +9,7 @@ game_menu = "Nabídka hry"
 settings = "Nastavení"
 stats = "Statistiky"
 win = "Obrazovka výhry"
+in_game = "Ve hře"
 
 [action]
 stop_solver = "Zastavit práci řešitele"

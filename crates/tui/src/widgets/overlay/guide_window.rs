@@ -6,7 +6,7 @@
 use oxysol_core::{GameOptions, Variant};
 use ratatui::Frame;
 use ratatui::crossterm::event::{KeyCode, KeyEvent, MouseEvent};
-use ratatui::layout::{Constraint, Layout, Margin, Rect};
+use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
@@ -115,7 +115,10 @@ fn scale_in(area: Rect, size: InterfaceSize) -> (InterfaceSize, &'static GuideWi
 
 /// Every line of `content`, wrapped to the window over `area`; none without a game.
 fn lines_in(content: Option<&GuideContent>, area: Rect, ctx: &ViewCtx<'_>) -> Vec<Line<'static>> {
-    let width = scale_in(area, ctx.settings.interface_size).1.text_width;
+    let width = scale_in(area, ctx.settings.interface_size)
+        .1
+        .text_width
+        .saturating_sub(1);
     content.map_or_else(Vec::new, |content| {
         guide::window_lines(&content.guide(), width, ctx)
     })
@@ -182,7 +185,7 @@ pub fn draw(
     let shown = lines.len();
     frame.render_widget(
         Paragraph::new(lines).style(ctx.theme.surface()),
-        text.inner(Margin::new(1, 0)),
+        help::text_area(text),
     );
     scrollbar::draw(
         frame,

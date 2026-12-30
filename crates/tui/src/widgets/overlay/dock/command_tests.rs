@@ -99,10 +99,16 @@ fn docked_command_line_keeps_option_columns_and_wraps_paragraphs_once_at_160x50(
     assert_eq!(version_col, priority_col);
     assert_eq!(priority_col, levels_col);
 
-    let second_para_line = lines
+    let (scrolled, _) = render_command_line(SCREEN_160, DockSide::Right, 2);
+    let second_para_line = scrolled
         .iter()
         .find(|line| line.contains("window, which closes"))
-        .expect("double-click continuation");
+        .unwrap_or_else(|| {
+            panic!(
+                "double-click continuation missing in:\n{}",
+                scrolled.join("\n")
+            )
+        });
     assert!(
         second_para_line.contains("when the game exits."),
         "already-wrapped line wrapped again prematurely: {second_para_line:?}"

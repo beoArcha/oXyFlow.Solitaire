@@ -4,7 +4,9 @@
 //! same content as the centred window.
 
 use ratatui::Frame;
-use ratatui::layout::{Margin, Rect};
+#[cfg(feature = "dev")]
+use ratatui::layout::Margin;
+use ratatui::layout::Rect;
 use ratatui::style::Modifier;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Clear, Paragraph};
@@ -179,12 +181,10 @@ pub fn draw_help(
     }
     let shown = visible.len();
     let lines: Vec<Line> = visible.into_iter().map(|row| line_of(row, ctx)).collect();
+    let text_rect = help::text_area(places.text);
     #[cfg(feature = "dev")]
-    trace::record_lines(TAG, places.text.inner(Margin::new(1, 0)), &lines);
-    frame.render_widget(
-        Paragraph::new(lines).style(ctx.theme.surface()),
-        places.text.inner(Margin::new(1, 0)),
-    );
+    trace::record_lines(TAG, text_rect, &lines);
+    frame.render_widget(Paragraph::new(lines).style(ctx.theme.surface()), text_rect);
     scrollbar::draw(
         frame,
         scrollbar::track_of(places.text),

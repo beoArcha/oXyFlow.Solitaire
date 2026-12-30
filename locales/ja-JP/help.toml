@@ -9,6 +9,7 @@ game_menu = "ゲームメニュー"
 settings = "設定"
 stats = "統計"
 win = "勝利画面"
+in_game = "ゲーム中"
 
 [action]
 stop_solver = "ソルバーの作業を停止"
