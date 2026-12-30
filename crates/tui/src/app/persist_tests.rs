@@ -1,6 +1,6 @@
 use super::*;
 use crate::storage::memory::{HistoryRow, MemoryStorage};
-use crate::storage::{GameId, Outcome, SavedGame};
+use crate::storage::{GameId, Outcome, SavedGame, Storage};
 use crate::test_support::{Harness, TRUE_COLOR};
 use crate::widgets::overlay::TextDialog;
 use oxysol_core::{DrawCount, Move, Session, Variant};
@@ -318,5 +318,116 @@ fn a_failed_write_of_the_settings_logs_the_error_itself() {
     assert_eq!(
         warning.error_chain,
         ["storage backend failed: injected failure"]
+    );
+}
+
+#[test]
+fn a_waiting_deal_survives_abandoning_and_restarting_another_game_and_keeps_counters() {
+    use oxysol_core::achievements::keys;
+
+    let spider = Variant::Spider(oxysol_core::SuitCount::One);
+    let mut spider_session = Session::new(spider, 55);
+    assert_eq!(spider_session.apply(Move::Stock), Ok(()));
+    let mut storage = MemoryStorage::new();
+    let spider_id = storage
+        .start_game(spider, 55, oxysol_core::GameOptions::DEFAULT, false)
+        .expect("spider starts");
+    storage
+        .record_restart(spider_id)
+        .expect("spider restart recorded");
+    let spider_saved = SavedGame {
+        id: spider_id,
+        record: spider_session.record(),
+        elapsed_ms: 33_000,
+        undo_allowed: false,
+    };
+    storage.save_game(&spider_saved).expect("spider saves");
+    storage.counters.set(keys::WIN_STREAK, 2);
+
+    let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);
+    h.app.apply(Effect::Start {
+        variant: KLONDIKE,
+        seed: Some(77),
+        undo_allowed: true,
+    });
+    assert!(matches!(
+        h.app.modal(),
+        Some(Modal::Text(TextDialog::Confirm { .. }))
+    ));
+    h.app.apply(Effect::GiveUp(Box::new(Effect::Start {
+        variant: KLONDIKE,
+        seed: Some(77),
+        undo_allowed: true,
+    })));
+    h.app.dispatch_events();
+    assert_eq!(
+        h.storage.borrow().counters.get(keys::WIN_STREAK),
+        0,
+        "abandoning the moved waiting deal resets streak as before"
+    );
+    assert_eq!(
+        h.storage
+            .borrow()
+            .game_counters(spider_id)
+            .expect("spider counters")
+            .map(|c| c.restarts),
+        Some(1)
+    );
+}
+
+#[test]
+fn finishing_one_game_leaves_another_waiting_deal_and_keeps_streak_and_counters() {
+    use oxysol_core::achievements::keys;
+
+    let spider = Variant::Spider(oxysol_core::SuitCount::One);
+    let mut h = Harness::new();
+    let spider_id = h
+        .storage
+        .borrow_mut()
+        .start_game(spider, 55, oxysol_core::GameOptions::DEFAULT, true)
+        .expect("spider starts");
+    let spider_saved = SavedGame {
+        id: spider_id,
+        record: Session::new(spider, 55).record(),
+        elapsed_ms: 11_000,
+        undo_allowed: true,
+    };
+
+    h.app.apply(Effect::Start {
+        variant: KLONDIKE,
+        seed: Some(77),
+        undo_allowed: true,
+    });
+    h.app.dispatch_events();
+    assert_eq!(h.storage.borrow().counters.get(keys::GAMES_STARTED), 1);
+
+    h.storage
+        .borrow_mut()
+        .save_game(&spider_saved)
+        .expect("another window saves spider");
+    let klondike_id = h.app.board().game_id().expect("klondike id");
+    h.app.save_board();
+    h.storage
+        .borrow_mut()
+        .finish_game(klondike_id, Outcome::Won, 5_000, 52)
+        .expect("win klondike");
+    h.app.emit(crate::events::AppEvent::GameWon {
+        variant: KLONDIKE,
+        restarted: false,
+        without_help: true,
+    });
+    h.app.dispatch_events();
+    h.storage
+        .borrow_mut()
+        .clear_saved_game(KLONDIKE)
+        .expect("clear only klondike");
+
+    let storage = h.storage.borrow();
+    assert_eq!(storage.counters.get(keys::WINS), 1);
+    assert_eq!(storage.counters.get(keys::WIN_STREAK), 1);
+    assert_eq!(storage.counters.get(keys::BEST_WIN_STREAK), 1);
+    assert_eq!(
+        storage.load_game().expect("spider surfaces as latest"),
+        Some(spider_saved)
     );
 }

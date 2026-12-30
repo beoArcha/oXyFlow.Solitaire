@@ -4,6 +4,8 @@
 
 use std::time::Duration;
 
+use oxysol_core::Variant;
+
 use super::{App, Modal};
 use crate::action::Screen;
 use crate::events::AppEvent;
@@ -19,8 +21,8 @@ pub(super) fn move_count(moves: usize) -> u32 {
     u32::try_from(moves).unwrap_or(u32::MAX)
 }
 
-/// The game that could not be restored: its id, playing time and move count.
-pub(super) type Unusable = (GameId, u64, u32);
+/// The game that could not be restored: its id, variant, playing time and move count.
+pub(super) type Unusable = (GameId, Variant, u64, u32);
 
 impl App {
     /// Saves or finishes the game after the board reported a change of the session.
@@ -92,7 +94,10 @@ impl App {
                 .borrow_mut()
                 .finish_game(id, Outcome::Won, elapsed_ms, moves);
         self.note_write(finished, "the won game could not be recorded");
-        let cleared = self.services.storage.borrow_mut().clear_game();
+        let cleared = match variant {
+            Some(variant) => self.services.storage.borrow_mut().clear_saved_game(variant),
+            None => self.services.storage.borrow_mut().clear_game(),
+        };
         self.note_write(cleared, "the saved game could not be removed");
         tracing::info!(
             id = id.0,
@@ -151,7 +156,11 @@ impl App {
             moves,
         );
         self.note_write(finished, "the abandoned game could not be recorded");
-        let cleared = self.services.storage.borrow_mut().clear_game();
+        let cleared = self
+            .services
+            .storage
+            .borrow_mut()
+            .clear_saved_game(saved.record.variant);
         self.note_write(cleared, "the saved game could not be removed");
         tracing::info!(
             id = saved.id.0,
@@ -167,16 +176,16 @@ impl App {
     /// logged, once, because there is nothing left to protect.
     pub(super) fn discard_unusable_save(&mut self, game: Option<Unusable>) {
         self.saves.set_saved(None);
-        let finished = match game {
-            Some((id, elapsed_ms, moves)) => self.services.storage.borrow_mut().finish_game(
-                id,
-                Outcome::Abandoned,
-                elapsed_ms,
-                moves,
-            ),
-            None => Ok(()),
+        let (finished, cleared) = match game {
+            Some((id, variant, elapsed_ms, moves)) => {
+                let mut storage = self.services.storage.borrow_mut();
+                (
+                    storage.finish_game(id, Outcome::Abandoned, elapsed_ms, moves),
+                    storage.clear_saved_game(variant),
+                )
+            }
+            None => (Ok(()), self.services.storage.borrow_mut().clear_game()),
         };
-        let cleared = self.services.storage.borrow_mut().clear_game();
         let result = finished.and(cleared);
         if let Err(error) = result {
             tracing::warn!(

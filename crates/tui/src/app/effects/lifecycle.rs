@@ -218,7 +218,7 @@ impl App {
                     error = &error as &dyn std::error::Error,
                     "the saved game could not be restored; removing it"
                 );
-                self.discard_unusable_save(Some((id, elapsed_ms, moves)));
+                self.discard_unusable_save(Some((id, saved_variant, elapsed_ms, moves)));
                 self.push_alert(Modal::alert("common.error.resume"));
             }
         }

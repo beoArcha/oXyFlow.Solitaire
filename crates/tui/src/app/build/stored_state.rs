@@ -28,28 +28,52 @@ impl App {
                 self.push_alert(Modal::alert("common.error.settings_load"));
             }
         }
-        let game_result = self.services.storage.borrow().load_game();
-        match game_result {
-            Ok(saved) => self.saves.set_saved(saved),
-            Err(error) => {
-                tracing::warn!(
-                    error = &error as &dyn std::error::Error,
-                    "saved game could not be loaded"
-                );
-                self.push_alert(Modal::alert("common.error.resume"));
-                if matches!(
-                    error,
-                    StorageError::Corrupt { .. } | StorageError::Incompatible { .. }
-                ) {
-                    self.discard_unusable_save(None);
-                }
-            }
-        }
+        self.load_saved_game();
         if without_settings {
             if self.has_played_before() {
                 self.settings = Settings::for_upgrade(&self.view.caps);
             }
             self.persist_settings();
+        }
+    }
+
+    fn load_saved_game(&mut self) {
+        let game_result = self.services.storage.borrow().load_game();
+        match game_result {
+            Ok(saved) => self.saves.set_saved(saved),
+            Err(error) => self.handle_saved_game_error(error),
+        }
+    }
+
+    fn handle_saved_game_error(&mut self, error: StorageError) {
+        tracing::warn!(
+            error = &error as &dyn std::error::Error,
+            "saved game could not be loaded"
+        );
+        self.push_alert(Modal::alert("common.error.resume"));
+        let unusable = matches!(
+            error,
+            StorageError::Corrupt { .. } | StorageError::Incompatible { .. }
+        );
+        if !unusable {
+            return;
+        }
+        let retry = matches!(error, StorageError::Corrupt { .. });
+        self.discard_unusable_save(None);
+        if retry {
+            self.load_next_saved_after_corrupt();
+        }
+    }
+
+    fn load_next_saved_after_corrupt(&mut self) {
+        match self.services.storage.borrow().load_game() {
+            Ok(saved) => self.saves.set_saved(saved),
+            Err(error) => {
+                tracing::warn!(
+                    error = &error as &dyn std::error::Error,
+                    "another saved game could not be loaded after discarding the damaged one"
+                );
+            }
         }
     }
 

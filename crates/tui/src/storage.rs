@@ -88,6 +88,15 @@ pub struct SavedGame {
     pub undo_allowed: bool,
 }
 
+/// One row of the per-game saved deals, newest save first.
+#[derive(Debug)]
+pub struct StoredGame {
+    /// The variant stored in the row's key, when this build recognizes it.
+    pub variant: Option<Variant>,
+    /// The saved game, or why this single row could not be read.
+    pub game: Result<SavedGame, StorageError>,
+}
+
 /// Why a storage operation failed. A missing value is `Ok(None)`, never an error.
 ///
 /// The backend's own error type cannot appear here (the TUI must not depend on `rusqlite`), so an
@@ -119,12 +128,18 @@ pub trait Storage {
     fn stored_seasons(&self) -> Result<Option<Seasons>, StorageError>;
     /// Replaces the stored settings.
     fn save_settings(&mut self, settings: &Settings) -> Result<(), StorageError>;
-    /// The stored game to resume, if any.
+    /// The most recently saved unfinished deal to resume, if any.
     fn load_game(&self) -> Result<Option<SavedGame>, StorageError>;
-    /// Replaces the stored game.
+    /// The unfinished deal stored for `variant`, if any.
+    fn load_saved_game(&self, variant: Variant) -> Result<Option<SavedGame>, StorageError>;
+    /// Every stored unfinished deal, newest save first. A damaged row fails only its own entry.
+    fn saved_games(&self) -> Result<Vec<StoredGame>, StorageError>;
+    /// Saves the unfinished deal under its own variant, marking it as the most recently played.
     fn save_game(&mut self, game: &SavedGame) -> Result<(), StorageError>;
-    /// Removes the stored game.
+    /// Removes the most recently saved unfinished deal, leaving all other variants untouched.
     fn clear_game(&mut self) -> Result<(), StorageError>;
+    /// Removes the unfinished deal stored for `variant`, leaving all other variants untouched.
+    fn clear_saved_game(&mut self, variant: Variant) -> Result<(), StorageError>;
     /// Records a new deal in the history and returns its id. `options` are the rule options of the
     /// game (normalized to `variant`) and `undo_allowed` is the undo mode of
     /// the game.
@@ -163,7 +178,7 @@ pub trait Storage {
         undo_allowed: bool,
         exclude_id: GameId,
     ) -> Result<(Option<u64>, Option<u32>), StorageError>;
-    /// Marks every recorded game in the history as deleted (soft delete); the saved game is kept.
+    /// Marks every recorded game in the history as deleted (soft delete); saved deals are kept.
     fn clear_history(&mut self) -> Result<(), StorageError>;
     /// Applies counter changes atomically in one transaction and returns the new values of the
     /// changed counters.

@@ -133,8 +133,11 @@ pub trait Storage {
     fn stored_seasons(&self) -> Result<Option<Seasons>, StorageError>;
     fn save_settings(&mut self, settings: &Settings) -> Result<(), StorageError>;
     fn load_game(&self) -> Result<Option<SavedGame>, StorageError>;
+    fn load_saved_game(&self, variant: Variant) -> Result<Option<SavedGame>, StorageError>;
+    fn saved_games(&self) -> Result<Vec<StoredGame>, StorageError>;
     fn save_game(&mut self, game: &SavedGame) -> Result<(), StorageError>;
     fn clear_game(&mut self) -> Result<(), StorageError>;
+    fn clear_saved_game(&mut self, variant: Variant) -> Result<(), StorageError>;
     fn start_game(&mut self, variant: Variant, seed: u64, options: GameOptions, undo_allowed: bool) -> Result<GameId, StorageError>;  // history row; `GameRecord::options`, SQLite `games.options` JSON (default '{}')
     fn finish_game(&mut self, id: GameId, outcome: Outcome, elapsed_ms: u64, moves: u32) -> Result<(), StorageError>;
     fn record_restart(&mut self, id: GameId) -> Result<(), StorageError>;   // +1 restart of a game without undo (P4-05)
@@ -143,7 +146,7 @@ pub trait Storage {
     fn history(&self) -> Result<Vec<GameRecord>, StorageError>;   // non-deleted rows, oldest first
     fn game_counters(&self, id: GameId) -> Result<Option<GameCounters>, StorageError>;   // one non-deleted row; None when missing or deleted
     fn best_win(&self, variant: Variant, undo_allowed: bool, exclude_id: GameId) -> Result<(Option<u64>, Option<u32>), StorageError>;   // shortest time and fewest moves over the non-deleted won rows of variant and undo mode, without exclude_id; each None when no such win has that value
-    fn clear_history(&mut self) -> Result<(), StorageError>;      // soft-deletes history rows (O-120); saved_game, counters and achievements stay
+    fn clear_history(&mut self) -> Result<(), StorageError>;      // soft-deletes history rows (O-120); saved_games, counters and achievements stay
     fn apply_counters(&mut self, changes: &[CounterChange]) -> Result<Counters, StorageError>;   // atomic batch in one transaction; returns new values of changed keys
     fn counters(&self) -> Result<Counters, StorageError>;         // all stored counters; unknown keys stay
     fn earned_achievements(&self) -> Result<Vec<EarnedAchievement>, StorageError>;   // oldest first; unknown ids stay
@@ -163,6 +166,7 @@ pub struct GameRecord {                   // one history row
 }
 pub struct GameCounters { pub restarts: u32, pub assist: AssistCounters }   // restarts of a game without undo; 0 for older rows and for games with undo
 pub struct SavedGame { pub id: GameId, pub record: SessionRecord, pub elapsed_ms: u64, pub undo_allowed: bool }  // serde default true
+pub struct StoredGame { pub variant: Option<Variant>, pub game: Result<SavedGame, StorageError> }  // one row of saved_games, newest save first
 pub enum StorageError {
     Io(std::io::Error),                              // file-level failure
     Corrupt { reason: String },                      // unreadable data (the app renames the file)

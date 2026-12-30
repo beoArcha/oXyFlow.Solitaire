@@ -7,7 +7,7 @@ use oxysol_tui::EarnedAchievement;
 use oxysol_tui::settings::seasons::Seasons;
 use oxysol_tui::{
     AssistCounters, GameCounters, GameId, GameRecord, Outcome, Proof, SavedGame, Settings, Storage,
-    StorageError,
+    StorageError, StoredGame,
 };
 
 use super::{SqliteStorage, counters, history, saved_game, settings};
@@ -30,7 +30,15 @@ impl Storage for SqliteStorage {
     }
 
     fn load_game(&self) -> Result<Option<SavedGame>, StorageError> {
-        Ok(saved_game::read(self)?)
+        Ok(saved_game::read_latest(self)?)
+    }
+
+    fn load_saved_game(&self, variant: Variant) -> Result<Option<SavedGame>, StorageError> {
+        Ok(saved_game::read_variant(self, variant)?)
+    }
+
+    fn saved_games(&self) -> Result<Vec<StoredGame>, StorageError> {
+        Ok(saved_game::read_all(self)?)
     }
 
     fn save_game(&mut self, game: &SavedGame) -> Result<(), StorageError> {
@@ -38,7 +46,11 @@ impl Storage for SqliteStorage {
     }
 
     fn clear_game(&mut self) -> Result<(), StorageError> {
-        Ok(saved_game::remove(self)?)
+        Ok(saved_game::remove_latest(self)?)
+    }
+
+    fn clear_saved_game(&mut self, variant: Variant) -> Result<(), StorageError> {
+        Ok(saved_game::remove_variant(self, variant)?)
     }
 
     fn start_game(

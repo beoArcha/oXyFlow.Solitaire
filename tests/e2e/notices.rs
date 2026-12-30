@@ -135,7 +135,7 @@ fn j_ovl_10_a_failed_save_is_told_once_and_the_game_goes_on() {
         start_klondike(&mut h);
         Connection::open(h.db_file())
             .expect("the database opens a second time")
-            .execute("DROP TABLE saved_game", [])
+            .execute("DROP TABLE saved_games", [])
             .expect("the place of the saved game is taken away");
         play_seed_five_move(&mut h);
         assert_eq!(h.modal(), Some(&Modal::alert("common.error.storage")));

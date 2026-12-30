@@ -43,7 +43,7 @@ const VERSION_ONE: &str = "
 ";
 
 /// The migrations after version 1, in order: the statements of one version and its stamp.
-const STEPS: [&str; 9] = [
+const STEPS: [&str; 10] = [
     "
     ALTER TABLE games ADD COLUMN moves INTEGER;
     ALTER TABLE games ADD COLUMN undo_allowed INTEGER NOT NULL DEFAULT 1;
@@ -95,6 +95,10 @@ const STEPS: [&str; 9] = [
     "
     -- Schema bump for the Monte Carlo family stored variant.
     PRAGMA user_version = 10;
+",
+    "
+    -- Schema bump for the Nestor stored variant.
+    PRAGMA user_version = 11;
 ",
 ];
 

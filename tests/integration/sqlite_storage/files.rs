@@ -89,7 +89,7 @@ fn directory_listing(dir: &std::path::Path) -> Vec<String> {
 #[test]
 fn the_stored_variants_belong_to_the_pinned_schema_version() {
     const PINNED_SCHEMA: (u32, [&str; 26]) = (
-        11,
+        12,
         [
             r#"{"klondike":"one"}"#,
             r#"{"klondike":"three"}"#,
@@ -237,8 +237,8 @@ fn a_damaged_saved_game_is_corrupt_without_losing_the_rest() {
     {
         let conn = home.connect();
         let inserted = conn.execute(
-            "INSERT INTO saved_game (id, game_id, record, elapsed_ms, app_version)
-             VALUES (1, ?1, 'not json', 0, '0')",
+            "INSERT INTO saved_games (variant, game_id, record, elapsed_ms, app_version, saved_seq)
+             VALUES ('{\"klondike\":\"one\"}', ?1, 'not json', 0, '0', 1)",
             [id.0],
         );
         assert!(inserted.is_ok());

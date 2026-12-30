@@ -250,3 +250,92 @@ fn clear_history_hides_existing_rows_keeps_saved_game_and_records_new_games() {
     assert_eq!(records.len(), 1);
     assert_eq!(records[0].seed, 2);
 }
+
+#[test]
+fn memory_storage_keeps_one_deal_per_variant_and_resumes_the_last_played() {
+    let mut storage = MemoryStorage::new();
+    let klondike = Variant::Klondike(DrawCount::One);
+    let spider = Variant::Spider(oxysol_core::SuitCount::One);
+    let k_saved = SavedGame {
+        id: GameId(1),
+        record: Session::new(klondike, 7).record(),
+        elapsed_ms: 1_500,
+        undo_allowed: true,
+    };
+    let s_saved = SavedGame {
+        id: GameId(2),
+        record: Session::new(spider, 9).record(),
+        elapsed_ms: 3_000,
+        undo_allowed: false,
+    };
+    assert!(storage.save_game(&k_saved).is_ok());
+    assert!(storage.save_game(&s_saved).is_ok());
+    assert!(matches!(storage.load_game(), Ok(Some(ref g)) if *g == s_saved));
+    assert!(matches!(storage.load_saved_game(klondike), Ok(Some(ref g)) if *g == k_saved));
+    assert!(matches!(storage.load_saved_game(spider), Ok(Some(ref g)) if *g == s_saved));
+    assert_eq!(storage.game.as_ref(), Some(&s_saved));
+
+    assert!(storage.clear_saved_game(spider).is_ok());
+    assert!(matches!(storage.load_saved_game(spider), Ok(None)));
+    assert!(matches!(storage.load_game(), Ok(Some(ref g)) if *g == k_saved));
+    assert_eq!(storage.game.as_ref(), Some(&k_saved));
+}
+
+#[test]
+fn memory_storage_isolates_a_damaged_save_from_the_others() {
+    let mut storage = MemoryStorage::new();
+    let klondike = Variant::Klondike(DrawCount::One);
+    let spider = Variant::Spider(oxysol_core::SuitCount::One);
+    let k_saved = SavedGame {
+        id: GameId(1),
+        record: Session::new(klondike, 7).record(),
+        elapsed_ms: 1_500,
+        undo_allowed: true,
+    };
+    assert!(storage.save_game(&k_saved).is_ok());
+    storage.saved.insert_damaged(spider.spec().name, "bad json");
+
+    assert!(matches!(
+        storage.load_game(),
+        Err(StorageError::Corrupt { .. })
+    ));
+    assert!(matches!(storage.load_saved_game(klondike), Ok(Some(ref g)) if *g == k_saved));
+    assert!(matches!(
+        storage.load_saved_game(spider),
+        Err(StorageError::Corrupt { .. })
+    ));
+    let listed = storage.saved_games().expect("saved games list");
+    assert_eq!(listed.len(), 2);
+    assert_eq!(listed[0].variant, Some(spider));
+    assert!(matches!(listed[0].game, Err(StorageError::Corrupt { .. })));
+    assert_eq!(listed[1].variant, Some(klondike));
+    assert_eq!(listed[1].game.as_ref().ok(), Some(&k_saved));
+
+    assert!(storage.clear_game().is_ok());
+    assert!(matches!(storage.load_game(), Ok(Some(ref g)) if *g == k_saved));
+}
+
+#[test]
+fn memory_storage_clear_game_removes_only_the_latest_row() {
+    let klondike = Variant::Klondike(DrawCount::One);
+    let spider = Variant::Spider(oxysol_core::SuitCount::One);
+    let k_saved = SavedGame {
+        id: GameId(1),
+        record: Session::new(klondike, 7).record(),
+        elapsed_ms: 1_500,
+        undo_allowed: true,
+    };
+    let s_saved = SavedGame {
+        id: GameId(2),
+        record: Session::new(spider, 9).record(),
+        elapsed_ms: 3_000,
+        undo_allowed: true,
+    };
+    let mut storage = MemoryStorage {
+        game: Some(k_saved.clone()),
+        ..MemoryStorage::new()
+    };
+    assert!(storage.save_game(&s_saved).is_ok());
+    assert!(storage.clear_game().is_ok());
+    assert!(matches!(storage.load_game(), Ok(Some(ref g)) if *g == k_saved));
+}
