@@ -239,7 +239,8 @@ file-list, license, SBOM and checksum logic to `cargo xtask release`. Its jobs:
      archive), the `-portable.zip` archive and the target SBOM;
    - `build/macos-package.sh --with-portable --with-sbom` for `aarch64-apple-darwin`
      (`macos-latest`), producing the unsigned `oxysol-<tag>-macos-arm64.pkg` (no normal macOS
-     archive; installs binary to `/usr/local/bin/`, docs and font licenses to
+     archive; installs `/Applications/oXySol.app` with an `.icns` icon built from
+     `assets/icon/generated/oxysol-256.png`, binary to `/usr/local/bin/`, docs and font licenses to
      `/usr/local/share/doc/oxysol/`, font to `/Library/Fonts/`), `-portable.tar.gz` and the target
      SBOM;
    - `build/portable.sh` with `--no-default-features --with-sbom` (portable only, no normal
@@ -271,10 +272,13 @@ file-list, license, SBOM and checksum logic to `cargo xtask release`. Its jobs:
    without touching an unrelated shortcut, confirms the seeded data survived, and checks
    `-portable.zip`.
 7. `test-macos-package` runs `build/test-macos-package.sh` on `macos-latest`: installs with
-   `sudo installer -pkg ... -target /`, verifies files and absence of `oxysol.portable`, runs
+   `sudo installer -pkg ... -target /`, verifies files, `/Applications/oXySol.app` (`plutil -lint`,
+   metadata, icon format, arm64 Mach-O launcher and its ad-hoc signature, `launch-oxysol.command`
+   pointing at `/usr/local/bin/oxysol`), and absence of `oxysol.portable`, runs
    `/usr/local/bin/oxysol --version`, checks the ad-hoc signature with `codesign -dv`, checks
-   `-portable.tar.gz`, uninstalls (`pkgutil --forget com.oxyflow.oxysol` and removes files), and
-   verifies nothing is left.
+   `-portable.tar.gz`, uninstalls (`pkgutil --forget com.oxyflow.oxysol` and removes
+   `/Applications/oXySol.app` and installed files), and verifies nothing is left. The test does not
+   open a Terminal window.
 8. `package` downloads every `archive-*` artifact, packs all 7 per-target SBOM JSON files into
    `oxysol-<tag>-sboms.tar.gz` (`cargo xtask release sbom-bundle --remove-sources`, unpacking into
    `oxysol-<tag>-sboms/`), writes `SHA256SUMS` (`cargo xtask release sums`), attests the build
@@ -450,7 +454,7 @@ their own computer. They are never built or tested in CI, and `build/README.md` 
 |---|---|---|---|
 | Windows | Inno Setup 7.1.1 (`packaging/windows/oxysol.iss`) | free for any use, without the maintenance-fee licence of the WiX binaries; per-user install without admin (`PrivilegesRequired=lowest`), per-user font, `PATH` and ARM64 built in; one small script | Start menu entry, optional desktop shortcut (unchecked by default; upgrades remember the choice and unticking removes it), which open their own console window, and `oxysol` on the `PATH`; `PATH` and the card font are on by default (owner, 2026-12-19). Removal keeps `%APPDATA%\oXyFlow\oXySol\data`. |
 | Linux | nFPM 2.49.2 (`packaging/linux/nfpm.yaml`), MIT | one file makes both `.deb` and `.rpm` on any runner, without `rpmbuild` and without keys in `Cargo.toml`; the dependencies are written out, not scanned | the desktop menu (`Terminal=true` opens the player's terminal) and `oxysol` on the `PATH` (`/usr/bin`) |
-| macOS | `pkgbuild` and `productbuild` (`packaging/macos/distribution.xml`) | built into macOS, nothing to install; works without Homebrew | `oxysol` in Terminal (`/usr/local/bin`); there is no application icon without a separate `.app` wrapper |
+| macOS | `pkgbuild` and `productbuild` (`packaging/macos/{distribution.xml,component.plist,Info.plist,launcher.rs}`) | built into macOS, nothing to install; works without Homebrew; `BundleIsRelocatable=false` keeps updates in `/Applications` | `/Applications/oXySol.app` (arm64 Mach-O launcher opening `launch-oxysol.command` in Terminal with `open -b com.apple.Terminal`, no Rosetta prompt and no AppleScript Automation prompt; `.icns` generated at package time with `sips` and `iconutil`) and `oxysol` in Terminal (`/usr/local/bin`) |
 
 The Linux packages name the maintainer `oXyFlow` with the project's GitHub noreply address.
 

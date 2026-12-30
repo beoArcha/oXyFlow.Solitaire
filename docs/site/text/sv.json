@@ -126,7 +126,7 @@
     "mac": {
       "name": "Mac",
       "for": "Apple-chip: M1 eller senare",
-      "install_text": "Lägger till spelet på din Mac. Du startar det genom att skriva ett ord i appen Terminal; det finns ingen ikon bland dina appar.",
+      "install_text": "Lägger till oXySol i mappen Appar, där spelet öppnas i Terminal. Du kan också skriva <code>oxysol</code> i Terminal.",
       "portable_text": "Packa upp mappen och dubbelklicka på spelet. Allt stannar i den mappen.",
       "files_install": [
         "Ladda ner installationsprogrammet"
@@ -149,7 +149,7 @@
         "Dubbelklicka på <b>oxysol</b> igen. Det öppnas i ett Terminal-fönster; gör det fönstret så stort du kan."
       ],
       "update": "Ladda ner det nya installationsprogrammet och kör det. Dina spel, din statistik och dina inställningar finns kvar. Utan installation: packa upp den nya mappen och kopiera sedan mappen <b>data</b> från den gamla till den nya.",
-      "remove": "Öppna Terminal, skriv <code>sudo rm -r /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf /Library/Fonts/oXySolSymbols-Regular.ttf</code>, tryck på <kbd>Enter</kbd> och ange ditt lösenord. Dina sparade spel finns kvar i <code>~/Library/Application Support/oXyFlow.oXySol</code>. Utan installation: ta bort spelets mapp."
+      "remove": "Öppna Terminal, skriv <code>sudo rm -r /Applications/oXySol.app /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf /Library/Fonts/oXySolSymbols-Regular.ttf</code>, tryck på <kbd>Enter</kbd> och ange ditt lösenord. Dina sparade spel finns kvar i <code>~/Library/Application Support/oXyFlow.oXySol</code>. Utan installation: ta bort spelets mapp."
     },
     "linux": {
       "name": "Linux",

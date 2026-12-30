@@ -126,7 +126,7 @@
     "mac": {
       "name": "Mac",
       "for": "Apple chip: M1 or newer",
-      "install_text": "Adds the game to your Mac. You start it by typing one word in the Terminal app; there is no icon among your apps.",
+      "install_text": "Adds oXySol to your Applications folder, where it opens the game in Terminal. You can also type <code>oxysol</code> in Terminal.",
       "portable_text": "Unpack a folder and double-click the game. Everything stays in that folder.",
       "files_install": [
         "Download the installer"
@@ -149,7 +149,7 @@
         "Double-click <b>oxysol</b> again. It opens in a Terminal window; make that window as large as you can."
       ],
       "update": "Download the new installer and run it. Your games, statistics and settings stay. Without installing: unpack the new folder, then copy the folder <b>data</b> from the old one into it.",
-      "remove": "Open Terminal, type <code>sudo rm -r /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf /Library/Fonts/oXySolSymbols-Regular.ttf</code>, press <kbd>Enter</kbd> and enter your password. Your saved games stay in <code>~/Library/Application Support/oXyFlow.oXySol</code>. Without installing: delete the folder of the game."
+      "remove": "Open Terminal, type <code>sudo rm -r /Applications/oXySol.app /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf /Library/Fonts/oXySolSymbols-Regular.ttf</code>, press <kbd>Enter</kbd> and enter your password. Your saved games stay in <code>~/Library/Application Support/oXyFlow.oXySol</code>. Without installing: delete the folder of the game."
     },
     "linux": {
       "name": "Linux",

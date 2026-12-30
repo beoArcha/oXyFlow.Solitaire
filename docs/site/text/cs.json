@@ -126,7 +126,7 @@
     "mac": {
       "name": "Mac",
       "for": "Čip Apple: M1 nebo novější",
-      "install_text": "Přidá hru do Macu. Spustíte ji napsáním jednoho slova v aplikaci Terminál; mezi aplikacemi není žádná ikona.",
+      "install_text": "Přidá oXySol do složky Aplikace, odkud hru otevře v Terminálu. Můžete také napsat <code>oxysol</code> v Terminálu.",
       "portable_text": "Rozbalte složku a dvojklikem hru spusťte. Všechno zůstane v té složce.",
       "files_install": [
         "Stáhnout instalátor"
@@ -149,7 +149,7 @@
         "Dvojklikem spusťte <b>oxysol</b> znovu. Otevře se v okně Terminálu; to okno zvětšete, jak nejvíc to jde."
       ],
       "update": "Stáhněte nový instalátor a spusťte ho. Vaše hry, statistiky a nastavení zůstanou zachovány. Bez instalace: rozbalte novou složku a zkopírujte do ní složku <b>data</b> ze staré.",
-      "remove": "Otevřete Terminál, napište <code>sudo rm -r /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf /Library/Fonts/oXySolSymbols-Regular.ttf</code>, stiskněte <kbd>Enter</kbd> a zadejte své heslo. Vaše uložené hry zůstanou v <code>~/Library/Application Support/oXyFlow.oXySol</code>. Bez instalace: odstraňte složku hry."
+      "remove": "Otevřete Terminál, napište <code>sudo rm -r /Applications/oXySol.app /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf /Library/Fonts/oXySolSymbols-Regular.ttf</code>, stiskněte <kbd>Enter</kbd> a zadejte své heslo. Vaše uložené hry zůstanou v <code>~/Library/Application Support/oXyFlow.oXySol</code>. Bez instalace: odstraňte složku hry."
     },
     "linux": {
       "name": "Linux",

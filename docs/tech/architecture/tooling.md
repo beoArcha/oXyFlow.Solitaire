@@ -132,8 +132,12 @@ The installers and packages also read `packaging/fonts/fonts.tsv`:
   package entry per row of `packaging/fonts/fonts.tsv`. `dpkg`/`apt` and `rpm`/`dnf` own, upgrade, and remove
   only those files and leave unrelated files in place; `postinstall.sh` and `postremove.sh` refresh `fc-cache`
   without deleting files, so upgrades keep the fonts.
-- **macOS (`build/macos-package.sh`):** copies every listed font into `/Library/Fonts/<file>` (system-wide;
-  macOS `.pkg` has no built-in uninstaller).
+- **macOS (`build/macos-package.sh`):** copies every listed font into `/Library/Fonts/<file>` (system-wide)
+  and installs `/Applications/oXySol.app` (`BundleIsRelocatable=false`, arm64 Mach-O launcher compiled
+  from `packaging/macos/launcher.rs` that opens `launch-oxysol.command` in Terminal with
+  `/usr/local/bin/oxysol`, icon built at package time from `assets/icon/generated/oxysol-256.png` via
+  `sips` and `iconutil`). macOS `.pkg` has no built-in uninstaller, so manual removal deletes
+  `/Applications/oXySol.app`, `/usr/local/bin/oxysol`, `/usr/local/share/doc/oxysol`, and the fonts.
 
 ## Quality gates
 

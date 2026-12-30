@@ -2,6 +2,11 @@
 set -eu
 
 PKG_IDENTIFIER="com.oxyflow.oxysol"
+APP_DIR="/Applications/oXySol.app"
+APP_PLIST="$APP_DIR/Contents/Info.plist"
+APP_EXEC="$APP_DIR/Contents/MacOS/oXySol"
+APP_LAUNCHER="$APP_DIR/Contents/Resources/launch-oxysol.command"
+APP_ICON="$APP_DIR/Contents/Resources/oXySol.icns"
 
 usage() {
     printf '%s\n' 'Usage: build/test-macos-package.sh --package <path> --expected-version <ver> [--portable <path>] [--fonts-manifest <path>]' >&2
@@ -112,6 +117,79 @@ if [ -e /usr/local/bin/oxysol.portable ]; then
     exit 1
 fi
 
+printf '==> Checking %s bundle, Info.plist, icon, and start command\n' "$APP_DIR"
+[ -d "$APP_DIR" ] || { printf 'Missing app bundle: %s\n' "$APP_DIR" >&2; exit 1; }
+[ -f "$APP_PLIST" ] || { printf 'Missing Info.plist: %s\n' "$APP_PLIST" >&2; exit 1; }
+[ -x "$APP_EXEC" ] || { printf 'Missing executable app launcher: %s\n' "$APP_EXEC" >&2; exit 1; }
+[ -x "$APP_LAUNCHER" ] || { printf 'Missing executable Terminal command: %s\n' "$APP_LAUNCHER" >&2; exit 1; }
+[ -s "$APP_ICON" ] || { printf 'Missing or empty app icon: %s\n' "$APP_ICON" >&2; exit 1; }
+
+plutil -lint "$APP_PLIST"
+check_plist_key() {
+    key="$1"
+    expected="$2"
+    actual=$(plutil -extract "$key" raw -o - "$APP_PLIST")
+    if [ "$actual" != "$expected" ]; then
+        printf 'Info.plist %s mismatch: expected %s, got %s\n' "$key" "$expected" "$actual" >&2
+        exit 1
+    fi
+}
+macho_min_macos() {
+    otool -l "$1" | awk '
+        $1 == "cmd" { in_build = ($2 == "LC_BUILD_VERSION"); in_min = ($2 == "LC_VERSION_MIN_MACOSX"); is_macos = 0 }
+        in_build && $1 == "platform" { is_macos = ($2 == "MACOS" || $2 == "1") }
+        in_build && is_macos && $1 == "minos" { print $2; found = 1; exit }
+        in_min && $1 == "version" { print $2; found = 1; exit }
+        END { if (!found) exit 1 }
+    '
+}
+
+version_max() {
+    awk -v a="$1" -v b="$2" '
+        BEGIN {
+            na = split(a, pa, ".")
+            nb = split(b, pb, ".")
+            n = (na > nb) ? na : nb
+            for (i = 1; i <= n; i++) {
+                va = (i <= na) ? pa[i] + 0 : 0
+                vb = (i <= nb) ? pb[i] + 0 : 0
+                if (va > vb) { print a; exit }
+                if (vb > va) { print b; exit }
+            }
+            print a
+        }
+    '
+}
+
+game_min_macos=$(macho_min_macos /usr/local/bin/oxysol)
+launcher_min_macos=$(macho_min_macos "$APP_EXEC")
+expected_min_macos=$(version_max "$game_min_macos" "$launcher_min_macos")
+check_plist_key CFBundleIdentifier "$PKG_IDENTIFIER"
+check_plist_key CFBundleExecutable "oXySol"
+check_plist_key CFBundleIconFile "oXySol"
+check_plist_key CFBundleShortVersionString "$bare_version"
+check_plist_key CFBundleVersion "$bare_version"
+check_plist_key LSMinimumSystemVersion "$expected_min_macos"
+
+icon_format=$(sips -g format "$APP_ICON" | awk '/format:/ { print $2 }')
+if [ "$icon_format" != "icns" ]; then
+    printf 'Unexpected icon format for %s: %s\n' "$APP_ICON" "$icon_format" >&2
+    exit 1
+fi
+
+launcher_archs=$(lipo -archs "$APP_EXEC")
+if [ "$launcher_archs" != "arm64" ]; then
+    printf 'Expected arm64 launcher binary, got: %s\n' "$launcher_archs" >&2
+    exit 1
+fi
+launcher_sig=$(codesign -dv --verbose=2 "$APP_EXEC" 2>&1)
+printf '%s\n' "$launcher_sig"
+printf '%s\n' "$launcher_sig" | grep -F 'Signature=adhoc'
+
+sh -n "$APP_LAUNCHER"
+grep -F '/usr/local/bin/oxysol' "$APP_LAUNCHER" >/dev/null || { printf 'Terminal launcher does not point to /usr/local/bin/oxysol: %s\n' "$APP_LAUNCHER" >&2; exit 1; }
+printf '%s\n' 'Note: automated test does not open a Terminal window or inspect the icon visually.'
+
 printf '==> Checking reinstall replaces older font files\n'
 : > "$font_hashes"
 for path in $font_files; do
@@ -168,13 +246,14 @@ fi
 printf '==> Uninstalling %s (manual removal; macOS pkg has no built-in uninstaller)\n' "$PKG_IDENTIFIER"
 printf 'keep-unrelated-font' | sudo tee "$unrelated_font" >/dev/null
 sudo pkgutil --forget "$PKG_IDENTIFIER"
+sudo rm -rf "$APP_DIR"
 for path in $installed_files; do
     sudo rm -f "$path"
 done
 sudo rmdir /usr/local/share/doc/oxysol/fonts /usr/local/share/doc/oxysol 2>/dev/null || true
 
 printf '==> Verifying nothing owned is left and unrelated font remains\n'
-for path in $installed_files /usr/local/share/doc/oxysol/fonts /usr/local/share/doc/oxysol; do
+for path in "$APP_DIR" $installed_files /usr/local/share/doc/oxysol/fonts /usr/local/share/doc/oxysol; do
     if [ -e "$path" ]; then
         printf 'Leftover path after uninstall: %s\n' "$path" >&2
         exit 1
