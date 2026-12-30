@@ -12,6 +12,7 @@ use crate::rng::SplitMix64;
 use crate::solver_models::search::{Model, Outcome, StepBuf, Strategy, run, run_best_first_table};
 use crate::solver_models::tests::{NO_HOOKS, Tally};
 use std::collections::{HashMap, HashSet, VecDeque};
+use std::hash::Hash;
 
 const CONSTRUCTED_BOARDS: u64 = 500;
 const FULL_GRID_STOCK_BOARDS: u64 = 200;
@@ -346,27 +347,36 @@ pub(super) fn reachable_positions(
     (seen, edges)
 }
 
-pub(super) fn full_graph_winnable_keys(root: &Position) -> (HashSet<u128>, HashSet<u128>, usize) {
-    let mut seen = HashSet::from([root.key()]);
-    let mut parents: HashMap<u128, Vec<u128>> = HashMap::new();
+pub(super) fn full_graph_keys<S, K>(
+    root: &S,
+    key_of: impl Fn(&S) -> K,
+    is_won: impl Fn(&S) -> bool,
+    mut next_states: impl FnMut(&S, &mut Vec<S>),
+) -> (HashSet<K>, HashSet<K>, usize)
+where
+    S: Clone,
+    K: Copy + Eq + Hash,
+{
+    let root_key = key_of(root);
+    let mut seen = HashSet::from([root_key]);
+    let mut parents: HashMap<K, Vec<K>> = HashMap::new();
     let mut won_keys = Vec::new();
     let mut edges = 0usize;
-    let mut steps = StepBuf::new();
+    let mut children = Vec::new();
     let mut queue = VecDeque::from([root.clone()]);
-    if root.is_won() {
-        won_keys.push(root.key());
+    if is_won(root) {
+        won_keys.push(root_key);
     }
     while let Some(pos) = queue.pop_front() {
-        let parent_key = pos.key();
-        pos.direct(&mut steps);
-        for step in steps.iter() {
+        let parent_key = key_of(&pos);
+        children.clear();
+        next_states(&pos, &mut children);
+        for child in children.drain(..) {
             edges += 1;
-            let mut child = pos.clone();
-            child.apply(step);
-            let child_key = child.key();
+            let child_key = key_of(&child);
             parents.entry(child_key).or_default().push(parent_key);
             if seen.insert(child_key) {
-                if child.is_won() {
+                if is_won(&child) {
                     won_keys.push(child_key);
                 }
                 queue.push_back(child);
@@ -390,6 +400,18 @@ pub(super) fn full_graph_winnable_keys(root: &Position) -> (HashSet<u128>, HashS
         }
     }
     (seen, winnable, edges)
+}
+
+pub(super) fn full_graph_winnable_keys(root: &Position) -> (HashSet<u128>, HashSet<u128>, usize) {
+    let mut steps = StepBuf::new();
+    full_graph_keys(root, Position::key, Position::is_won, |pos, out| {
+        pos.direct(&mut steps);
+        for step in steps.iter() {
+            let mut child = pos.clone();
+            child.apply(step);
+            out.push(child);
+        }
+    })
 }
 
 pub(super) fn check_reachable_and_winnable(

@@ -23,6 +23,7 @@ mod layout;
     reason = "model is exercised by unit tests before being wired into GameRules::solver"
 )]
 mod model;
+pub(crate) mod nestor;
 #[allow(
     dead_code,
     reason = "model is exercised by unit tests before being wired into GameRules::solver"
