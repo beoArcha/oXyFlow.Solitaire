@@ -22,6 +22,7 @@ fn starting_at(folder: &Path, game: Variant, seed: u64, locale: Option<Locale>) 
         start_game: Some(game),
         start_seed: Some(seed),
         start_locale: locale,
+        durable_storage: true,
         ..Setup::default()
     }
     .open(folder)
@@ -224,6 +225,7 @@ fn j_per_03_ascii_and_16_colors_draw_the_board_with_nothing_else() {
         },
         start_game: Some(KLONDIKE),
         start_seed: Some(5),
+        durable_storage: true,
         ..Setup::default()
     }
     .open(folder.path());

@@ -91,6 +91,8 @@ pub(crate) struct Setup {
     pub(crate) pieces: Vec<PieceInfo>,
     /// The solver a test answers for; without it every deal and position stays unknown at once.
     pub(crate) solver: Option<SolverDesk>,
+    /// Keep SQLite's real journal and sync settings; set on durability, reopen and corruption tests.
+    pub(crate) durable_storage: bool,
 }
 
 impl Default for Setup {
@@ -116,6 +118,7 @@ impl Default for Setup {
             audio_status: AudioStatus::Ready,
             pieces: Vec::new(),
             solver: None,
+            durable_storage: false,
         }
     }
 }
@@ -175,8 +178,12 @@ impl Harness {
     }
 
     fn build(db_file: PathBuf, dir: Option<TempDir>, setup: Setup) -> Self {
-        let mut storage = SqliteStorage::open_file(&db_file)
-            .expect("the harness database opens in its temporary folder");
+        let mut storage = if setup.durable_storage {
+            SqliteStorage::open_file(&db_file)
+        } else {
+            SqliteStorage::open_file_unsynced_for_tests(&db_file)
+        }
+        .expect("the harness database opens in its temporary folder");
         if let Some(settings) = &setup.stored_settings {
             storage
                 .save_settings(settings)
