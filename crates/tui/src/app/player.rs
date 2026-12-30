@@ -6,7 +6,7 @@ use ratatui::layout::Rect;
 
 use super::{App, Modal};
 use crate::app::listen::PieceGroup;
-use crate::audio::{AudioStatus, MusicGenre, PieceInfo};
+use crate::audio::{AudioStatus, DEFAULT_PIECE_SPEED, MusicGenre, PieceInfo};
 use crate::screens::settings::{LEVEL_ZERO_KEY, output_silence};
 use crate::settings::{Settings, SoundField, Step};
 use crate::widgets::overlay::{NotPicked, NowPlaying, PieceRow, PlayerRequest, PlayerSound};
@@ -24,8 +24,11 @@ impl App {
             self.view.set_player_open(is_open);
             if is_open {
                 self.settle_sample();
-            } else if self.services.audio.sample_playing() {
-                self.services.audio.stop_sample();
+            } else {
+                self.services.audio.set_piece_speed(DEFAULT_PIECE_SPEED);
+                if self.services.audio.sample_playing() {
+                    self.services.audio.stop_sample();
+                }
             }
             self.services.audio.hold_music(is_open);
         }
@@ -39,6 +42,7 @@ impl App {
             Some(PlayerRequest::Play(id)) => self.services.audio.play_piece(&id),
             Some(PlayerRequest::Stop) => self.services.audio.stop_sample(),
             Some(PlayerRequest::Seek(position)) => self.services.audio.seek_piece(position),
+            Some(PlayerRequest::Speed(percent)) => self.services.audio.set_piece_speed(percent),
             Some(PlayerRequest::Timbre(step)) => self.step_timbre(step),
             Some(PlayerRequest::Sound(sound)) => {
                 let mut settings = self.settings.clone();

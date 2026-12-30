@@ -29,6 +29,7 @@ impl Synth {
             sequence,
             cursor,
             position,
+            position_frac: 0,
         });
     }
 

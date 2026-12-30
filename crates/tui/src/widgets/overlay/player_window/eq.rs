@@ -55,24 +55,30 @@ pub(super) fn format_db(db: i8) -> String {
 }
 
 /// Center-zero bipolar track so boosts and cuts are readable without color in Unicode and ASCII.
-pub(super) fn band_track_text(db: i8, active: bool, unicode: bool) -> String {
+pub(super) fn bipolar_track_text(
+    index: usize,
+    width: usize,
+    center_index: usize,
+    active: bool,
+    unicode: bool,
+) -> String {
     if !active {
         let off = if unicode { '░' } else { ':' };
-        let body: String = std::iter::repeat_n(off, EQ_TRACK_WIDTH).collect();
+        let body: String = std::iter::repeat_n(off, width).collect();
         return format!("[{body}]");
     }
-    let idx = (clamp_db(db) - EQ_MIN_DB) as usize;
+    let idx = index.min(width.saturating_sub(1));
     let (full, empty, center) = if unicode {
         ('▬', '─', '│')
     } else {
         ('#', '-', '|')
     };
-    let (lo, hi) = (idx.min(CENTER_INDEX), idx.max(CENTER_INDEX));
-    let mut body = String::with_capacity(EQ_TRACK_WIDTH * 3);
-    for col in 0..EQ_TRACK_WIDTH {
-        let ch = if idx == CENTER_INDEX && col == CENTER_INDEX {
+    let (lo, hi) = (idx.min(center_index), idx.max(center_index));
+    let mut body = String::with_capacity(width * 3);
+    for col in 0..width {
+        let ch = if idx == center_index && col == center_index {
             center
-        } else if col == CENTER_INDEX || (idx != CENTER_INDEX && col >= lo && col <= hi) {
+        } else if col == center_index || (idx != center_index && col >= lo && col <= hi) {
             full
         } else {
             empty
@@ -80,6 +86,12 @@ pub(super) fn band_track_text(db: i8, active: bool, unicode: bool) -> String {
         body.push(ch);
     }
     format!("[{body}]")
+}
+
+/// Center-zero bipolar track for an equalizer band in dB.
+pub(super) fn band_track_text(db: i8, active: bool, unicode: bool) -> String {
+    let idx = (clamp_db(db) - EQ_MIN_DB) as usize;
+    bipolar_track_text(idx, EQ_TRACK_WIDTH, CENTER_INDEX, active, unicode)
 }
 
 fn widest_band_label() -> usize {
@@ -120,7 +132,7 @@ pub(super) fn record_band(slider: &mut Slider, state: &PlayerWindow, band: usize
     slider.record_track(&text, area);
 }
 
-fn track_rect(text: &str, area: Rect) -> Rect {
+pub(super) fn track_rect(text: &str, area: Rect) -> Rect {
     let Some(start) = text.find('[') else {
         return Rect::default();
     };
@@ -345,7 +357,7 @@ pub(super) fn draw_bands(
     }
 }
 
-fn styled_band_line<'a>(
+pub(super) fn styled_band_line<'a>(
     text: &'a str,
     row_style: Style,
     focused: bool,

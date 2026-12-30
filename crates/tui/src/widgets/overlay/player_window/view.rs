@@ -36,7 +36,7 @@ const KEY_LINE_ROWS: u16 = 1;
 const SETTING_ROWS: u16 = 1;
 /// Rows of the body that are not pieces when the custom equalizer sliders are collapsed.
 const FIXED_BASE_ROWS: u16 =
-    HEADING_ROWS + GAP_ROWS + 4 * SETTING_ROWS + NOTE_ROWS + STATUS_ROWS + KEY_LINE_ROWS;
+    HEADING_ROWS + GAP_ROWS + 5 * SETTING_ROWS + NOTE_ROWS + STATUS_ROWS + KEY_LINE_ROWS;
 const EQ_BAND_ROWS: u16 = EQ_BANDS as u16;
 /// Rows of the box around the body: the border, the button row and the gap above it.
 const FRAME_ROWS: u16 = 4;
@@ -78,6 +78,7 @@ pub(super) fn row_areas(body: Rect, show_bands: bool) -> RowAreas {
         timbre: parts.timbre.inner(margin),
         sound: parts.sound.inner(margin),
         position: parts.position.inner(margin),
+        speed: parts.speed.inner(margin),
         equalizer: parts.equalizer.inner(margin),
         bands,
     }
@@ -89,6 +90,7 @@ struct BodyParts {
     timbre: Rect,
     sound: Rect,
     position: Rect,
+    speed: Rect,
     equalizer: Rect,
     bands: Rect,
     note: Rect,
@@ -105,6 +107,7 @@ fn parts(body: Rect, show_bands: bool) -> BodyParts {
         timbre,
         sound,
         position,
+        speed,
         equalizer,
         bands,
         note,
@@ -114,6 +117,7 @@ fn parts(body: Rect, show_bands: bool) -> BodyParts {
         Constraint::Length(HEADING_ROWS),
         Constraint::Fill(1),
         Constraint::Length(GAP_ROWS),
+        Constraint::Length(SETTING_ROWS),
         Constraint::Length(SETTING_ROWS),
         Constraint::Length(SETTING_ROWS),
         Constraint::Length(SETTING_ROWS),
@@ -130,6 +134,7 @@ fn parts(body: Rect, show_bands: bool) -> BodyParts {
         timbre,
         sound,
         position,
+        speed,
         equalizer,
         bands,
         note,

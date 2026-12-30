@@ -31,6 +31,7 @@ use std::time::{Duration, Instant};
 use active::ActiveStream;
 pub use device::{AudioOpener, AudioStream, CpalOpener, CpalStream, PlayerError, StreamOpError};
 use loss::{Loss, LossLog};
+use oxysol_music::{DEFAULT_SPEED_PERCENT, clamp_speed_percent};
 pub use worker::Loader;
 use worker::ReopenWorker;
 
@@ -53,6 +54,7 @@ pub struct Player<S: AudioStream = CpalStream> {
     last_settings: Option<Settings>,
     last_scene: Option<String>,
     music_held: bool,
+    audition_speed: u8,
     last_reopen_attempt: Option<Instant>,
     reopen_in_flight: bool,
     losses: LossLog,
@@ -86,6 +88,7 @@ impl<S: AudioStream + 'static> Player<S> {
             last_settings: None,
             last_scene: None,
             music_held: false,
+            audition_speed: DEFAULT_SPEED_PERCENT,
             last_reopen_attempt: None,
             reopen_in_flight: false,
             losses: LossLog::default(),
@@ -190,6 +193,14 @@ impl<S: AudioStream + 'static> Player<S> {
             };
             Some((Command::SeekAudition(seek), false))
         });
+    }
+
+    /// Sets playback speed in percent (`50..=150`) for auditions only; game music, wins and effects
+    /// always play at 100 %.
+    pub fn set_audition_speed(&mut self, percent: u8) {
+        let clamped = clamp_speed_percent(percent);
+        self.audition_speed = clamped;
+        self.deliver(|_| Some((Command::AuditionSpeed(clamped), false)));
     }
 
     /// Plays the listen of `plan` in place of a running audition or listen. An unknown sound leaves

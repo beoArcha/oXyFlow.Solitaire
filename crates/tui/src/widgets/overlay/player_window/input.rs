@@ -132,6 +132,10 @@ pub(in crate::widgets::overlay) fn handle_mouse_for(
     if state.bar_mouse(areas.position, event) {
         return None;
     }
+    let pad = " ".repeat(super::rows::switch_gap_columns(state.sound, true));
+    if state.speed_mouse(areas.speed, &pad, event) {
+        return None;
+    }
     if state.eq_mouse(areas.equalizer, &areas.bands, event) {
         return None;
     }

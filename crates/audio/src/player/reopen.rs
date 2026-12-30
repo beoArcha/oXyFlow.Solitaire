@@ -76,7 +76,9 @@ impl<S: AudioStream + 'static> Player<S> {
             .as_deref()
             .map(|name| Command::Scene(active.library.tag(name)));
         let hold = self.music_held.then_some(Command::HoldMusic(true));
-        let restored = [hold, configure, scene]
+        let speed = (self.audition_speed != oxysol_music::DEFAULT_SPEED_PERCENT)
+            .then_some(Command::AuditionSpeed(self.audition_speed));
+        let restored = [hold, speed, configure, scene]
             .into_iter()
             .flatten()
             .try_for_each(|command| active.sender.send(command));

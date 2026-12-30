@@ -10,6 +10,7 @@ mod eq;
 mod input;
 mod key_line;
 mod rows;
+mod speed;
 mod table;
 #[cfg(feature = "dev")]
 mod targets;
@@ -78,6 +79,7 @@ pub(crate) enum PlayerRequest {
     Play(String),
     Stop,
     Seek(Duration),
+    Speed(u8),
     Timbre(Step),
     Sound(ChannelSettings),
     Equalizer(EqualizerOptions),
@@ -104,13 +106,14 @@ enum Focus {
     Timbre,
     Sound,
     Bar,
+    Speed,
     Equalizer,
     EqBand(usize),
     Button(usize),
 }
 
 impl Focus {
-    const BEFORE_BANDS: usize = 5;
+    const BEFORE_BANDS: usize = 6;
 
     const fn before_buttons(show_bands: bool) -> usize {
         if show_bands {
@@ -130,7 +133,8 @@ impl Focus {
             Self::Timbre => 1,
             Self::Sound => 2,
             Self::Bar => 3,
-            Self::Equalizer => 4,
+            Self::Speed => 4,
+            Self::Equalizer => 5,
             Self::EqBand(index) => Self::BEFORE_BANDS + index,
             Self::Button(index) => Self::before_buttons(show_bands) + index,
         }
@@ -146,7 +150,8 @@ impl Focus {
             1 => Self::Timbre,
             2 => Self::Sound,
             3 => Self::Bar,
-            4 => Self::Equalizer,
+            4 => Self::Speed,
+            5 => Self::Equalizer,
             other => Self::EqBand(other - Self::BEFORE_BANDS),
         }
     }
@@ -168,6 +173,7 @@ pub struct PlayerWindow {
     available: bool,
     progress_bar: Slider,
     sound_row: SoundRow,
+    speed: speed::SpeedState,
     eq_sliders: [Slider; EQ_BANDS],
     request: Option<PlayerRequest>,
     pub(super) refused: bool,
@@ -246,6 +252,7 @@ impl PlayerWindow {
             focus @ (Focus::Bar
             | Focus::Timbre
             | Focus::Sound
+            | Focus::Speed
             | Focus::Equalizer
             | Focus::EqBand(_)
             | Focus::Button(_)) => self.rows.len() + focus.place(show_bands) - 1,
@@ -259,6 +266,7 @@ impl PlayerWindow {
             Focus::Timbre => ("player_timbre", None),
             Focus::Sound => ("player_sound", None),
             Focus::Bar => ("player_bar", None),
+            Focus::Speed => ("player_speed", None),
             Focus::Equalizer => ("player_equalizer", None),
             Focus::EqBand(index) => ("player_eq_band", Some(index)),
             Focus::Button(index) => ("player_button", Some(index)),
@@ -350,7 +358,12 @@ impl PlayerWindow {
                 None
             }
             Focus::Button(index) => self.press(index),
-            Focus::Bar | Focus::Timbre | Focus::Sound | Focus::Equalizer | Focus::EqBand(_) => None,
+            Focus::Bar
+            | Focus::Timbre
+            | Focus::Sound
+            | Focus::Speed
+            | Focus::Equalizer
+            | Focus::EqBand(_) => None,
         }
     }
 

@@ -4,8 +4,13 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
 
+use super::speed::{DEFAULT_PIECE_SPEED, clamp_piece_speed};
 use super::{Audio, AudioChannel, AudioSettings, AudioStatus, PieceInfo, SoundCue};
 use crate::clock::Instant;
+
+/// Denominator for fixed-point speed percentages (`speed_percent / SPEED_SCALE`).
+const SPEED_SCALE: u128 = 100;
+const NANOS_PER_SECOND: u128 = 1_000_000_000;
 
 /// What a [`SimulatedAudio`] sounds like at the moment.
 #[derive(Debug)]
@@ -13,13 +18,15 @@ pub struct SimulatedSound {
     pub status: AudioStatus,
     /// The id of the piece that plays.
     pub playing: Option<String>,
-    /// How much of it has played, as of the last tick.
+    /// How much of it has played, in 100 %-speed time, as of the last tick.
     pub position: Duration,
+    /// Current piece speed in percent (`50..=150`).
+    pub speed_percent: u8,
     /// Whether the background music is held silent.
     pub music_held: bool,
-    started: Option<Instant>,
     last_now: Option<Instant>,
-    base: Duration,
+    position_nanos: u128,
+    rem_nanos: u128,
 }
 
 /// Audio double without any output: it plays pieces on the clock of the ticks. A piece starts at
@@ -37,10 +44,11 @@ impl SimulatedAudio {
                 status,
                 playing: None,
                 position: Duration::ZERO,
+                speed_percent: DEFAULT_PIECE_SPEED,
                 music_held: false,
-                started: None,
                 last_now: None,
-                base: Duration::ZERO,
+                position_nanos: 0,
+                rem_nanos: 0,
             })),
             pieces,
             playing: None,
@@ -58,8 +66,9 @@ impl SimulatedAudio {
         let mut sound = self.sound.borrow_mut();
         sound.playing.clone_from(&self.playing);
         sound.position = Duration::ZERO;
-        sound.started = None;
-        sound.base = Duration::ZERO;
+        sound.last_now = None;
+        sound.position_nanos = 0;
+        sound.rem_nanos = 0;
     }
 }
 
@@ -97,9 +106,13 @@ impl Audio for SimulatedAudio {
             return;
         }
         let mut sound = self.sound.borrow_mut();
-        sound.base = position;
-        sound.started = sound.last_now;
+        sound.position_nanos = position.as_nanos();
+        sound.rem_nanos = 0;
         sound.position = position;
+    }
+
+    fn set_piece_speed(&mut self, percent: u8) {
+        self.sound.borrow_mut().speed_percent = clamp_piece_speed(percent);
     }
 
     fn piece_position(&self) -> Option<Duration> {
@@ -134,11 +147,17 @@ impl Audio for SimulatedAudio {
         let length = length.map_or(Duration::ZERO, |piece| piece.length);
         let position = {
             let mut sound = self.sound.borrow_mut();
-            sound.last_now = Some(now);
-            let started = *sound.started.get_or_insert(now);
-            sound.position = sound
-                .base
-                .saturating_add(now.saturating_duration_since(started));
+            if let Some(prev) = sound.last_now.replace(now) {
+                let delta = now.saturating_duration_since(prev).as_nanos();
+                let scaled = delta
+                    .saturating_mul(u128::from(sound.speed_percent))
+                    .saturating_add(sound.rem_nanos);
+                sound.position_nanos = sound.position_nanos.saturating_add(scaled / SPEED_SCALE);
+                sound.rem_nanos = scaled % SPEED_SCALE;
+                let secs = (sound.position_nanos / NANOS_PER_SECOND) as u64;
+                let subsec = (sound.position_nanos % NANOS_PER_SECOND) as u32;
+                sound.position = Duration::new(secs, subsec);
+            }
             sound.position
         };
         if position >= length || !self.available() {
