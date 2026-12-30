@@ -153,6 +153,9 @@ pub trait Audio {
     /// Plays the piece `id` of [`Audio::pieces`] from its start to its end, as a sample that is not
     /// cut: it replaces the one that plays, its switches are ignored and the levels and timbre apply.
     fn play_piece(&mut self, _id: &str) {}
+    /// Moves the piece started by [`Audio::play_piece`] to `position`; past its length it ends as
+    /// if it had played to its end. Does nothing when no whole piece plays.
+    fn seek_piece(&mut self, _position: Duration) {}
     /// How much of the piece started by [`Audio::play_piece`] has played, as of the last tick;
     /// `None` when none plays.
     fn piece_position(&self) -> Option<Duration> {

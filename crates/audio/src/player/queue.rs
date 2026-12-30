@@ -4,7 +4,7 @@ use std::sync::Arc;
 use std::sync::mpsc::{self, Receiver, SyncSender, TrySendError};
 
 use super::shared::CallbackShared;
-use crate::engine::{Command, Engine};
+use crate::engine::{Command, Engine, SeekAudition};
 use crate::library::Tag;
 
 /// Commands the callback may fall behind by before further ones wait on the interface thread.
@@ -18,7 +18,7 @@ pub(super) struct ChannelDisconnected;
 /// replaces the older one, as does a newer `HoldMusic`, and the newest start or end of an audition
 /// does. An audition starts with the mix before it, so a `Configure` ahead of a waiting one stays
 /// there. That keeps the backlog bounded: at most two `Configure`, one `Scene`, one `HoldMusic`,
-/// one `Stop` per tag and one audition command.
+/// one `Stop` per tag, one audition command and one `SeekAudition`.
 pub(super) struct CommandSender {
     tx: SyncSender<Command>,
     backlog: VecDeque<Command>,
@@ -89,8 +89,15 @@ impl CommandSender {
                 self.backlog.retain(|queued| !same_stop(queued, tag));
                 self.backlog.push_back(cmd);
             }
+            Command::SeekAudition(_) => {
+                self.backlog
+                    .retain(|queued| !matches!(queued, Command::SeekAudition(_)));
+                self.backlog.push_back(cmd);
+            }
             Command::Audition(_) | Command::Listen(_) | Command::EndAudition => {
-                self.backlog.retain(|queued| !is_audition(queued));
+                self.backlog.retain(|queued| {
+                    !is_audition(queued) && !matches!(queued, Command::SeekAudition(_))
+                });
                 let newest = self.backlog.iter().rposition(is_configure);
                 self.drop_configures(..newest.unwrap_or(0));
                 self.backlog.push_back(cmd);
@@ -164,8 +171,22 @@ impl CallbackProcessor {
     }
 
     pub(super) fn process_commands(&mut self) {
+        let mut pending_seek: Option<SeekAudition> = None;
         while let Ok(command) = self.rx.try_recv() {
-            self.engine.apply(command);
+            match command {
+                Command::SeekAudition(seek) => pending_seek = Some(seek),
+                other => {
+                    if is_audition(&other) {
+                        pending_seek = None;
+                    } else if let Some(seek) = pending_seek.take() {
+                        self.engine.apply(Command::SeekAudition(seek));
+                    }
+                    self.engine.apply(other);
+                }
+            }
+        }
+        if let Some(seek) = pending_seek {
+            self.engine.apply(Command::SeekAudition(seek));
         }
     }
 

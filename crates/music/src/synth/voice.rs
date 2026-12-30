@@ -151,6 +151,104 @@ impl Voice {
         self.stage == Stage::Release
     }
 
+    pub(super) fn is_silent_sustain(&self) -> bool {
+        self.stage == Stage::Sustain && self.level <= 0.0
+    }
+
+    pub fn advance_fast(&mut self, samples: u64) {
+        if samples == 0 || !self.is_active() {
+            return;
+        }
+        self.advance_envelope_fast(samples);
+        if !self.is_active() {
+            return;
+        }
+        let unswept = self.advance_sweep_fast(samples);
+        if unswept > 0 {
+            let next = (f64::from(self.phase) + f64::from(self.target_increment) * unswept as f64)
+                .rem_euclid(1.0);
+            self.phase = next as f32;
+        }
+    }
+
+    fn advance_envelope_fast(&mut self, mut remaining: u64) {
+        while remaining > 0 {
+            match self.stage {
+                Stage::Idle | Stage::Sustain => return,
+                Stage::Attack => remaining = self.skip_attack(remaining),
+                Stage::Decay => remaining = self.skip_decay(remaining),
+                Stage::Release => {
+                    self.skip_release(remaining);
+                    return;
+                }
+            }
+        }
+    }
+
+    fn skip_attack(&mut self, remaining: u64) -> u64 {
+        let needed = steps_needed(1.0 - f64::from(self.level), f64::from(self.attack_step));
+        if remaining >= needed {
+            self.level = 1.0;
+            self.stage = Stage::Decay;
+            remaining - needed
+        } else {
+            self.level = (f64::from(self.level) + remaining as f64 * f64::from(self.attack_step))
+                .min(1.0) as f32;
+            0
+        }
+    }
+
+    fn skip_decay(&mut self, remaining: u64) -> u64 {
+        if self.decay_step <= 0.0 {
+            self.level = self.sustain;
+            self.stage = Stage::Sustain;
+            return 0;
+        }
+        let needed = steps_needed(
+            f64::from(self.level) - f64::from(self.sustain),
+            f64::from(self.decay_step),
+        );
+        if remaining >= needed {
+            self.level = self.sustain;
+            self.stage = Stage::Sustain;
+            remaining - needed
+        } else {
+            self.level = (f64::from(self.level) - remaining as f64 * f64::from(self.decay_step))
+                .max(f64::from(self.sustain)) as f32;
+            0
+        }
+    }
+
+    fn skip_release(&mut self, remaining: u64) {
+        if self.release_step <= 0.0 {
+            self.silence();
+            return;
+        }
+        let needed = steps_needed(f64::from(self.level), f64::from(self.release_step));
+        if remaining >= needed {
+            self.silence();
+        } else {
+            self.level = (f64::from(self.level) - remaining as f64 * f64::from(self.release_step))
+                .max(0.0) as f32;
+        }
+    }
+
+    fn advance_sweep_fast(&mut self, samples: u64) -> u64 {
+        if self.sweep_remaining == 0 {
+            return samples;
+        }
+        let swept_steps = samples.min(u64::from(self.sweep_remaining));
+        self.sweep_remaining -= swept_steps as u32;
+        if self.sweep_remaining == 0 {
+            self.increment = self.target_increment;
+            self.sweep_semitones = 0.0;
+        } else {
+            self.sweep_semitones -= self.sweep_step * swept_steps as f32;
+            self.increment = swept(self.target_increment, self.sweep_semitones);
+        }
+        samples - swept_steps
+    }
+
     pub fn amplitude(&self) -> f32 {
         self.level * self.gain
     }
@@ -257,10 +355,10 @@ impl FadeTail {
         }
     }
 
-    pub fn start(voice: Voice, fade_samples: f32) -> Self {
+    pub fn start(voice: Voice, fade_samples: f32, scale: f32) -> Self {
         Self {
             voice,
-            fade: 1.0,
+            fade: scale.clamp(0.0, 1.0),
             fade_step: 1.0 / fade_samples.max(1.0),
         }
     }
@@ -289,6 +387,13 @@ impl FadeTail {
 
 pub(super) fn swept(target_increment: f32, semitones: f32) -> f32 {
     (target_increment * (semitones / SEMITONES_PER_OCTAVE).exp2()).min(NYQUIST_INCREMENT)
+}
+
+fn steps_needed(distance: f64, step: f64) -> u64 {
+    if distance <= 0.0 || step <= 0.0 {
+        return 0;
+    }
+    (distance / step).ceil().min(u64::MAX as f64) as u64
 }
 
 /// One step of a 32-bit linear congruential generator (the Numerical Recipes constants), mapped

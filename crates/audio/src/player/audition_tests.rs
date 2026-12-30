@@ -6,7 +6,9 @@ use super::fake_device_tests::FakeScript;
 use super::queue::{QUEUE_CAPACITY, command_channel};
 use super::shared::NoticeKind;
 use super::tests::{finish_reopen, running_player};
-use crate::engine::{Audition, Command, MAX_CLIPS};
+use crate::engine::{Audition, Command, Engine, MAX_CLIPS, PlaylistState, SeekAudition};
+use crate::player::queue::CallbackProcessor;
+use crate::player::shared::CallbackShared;
 use crate::test_support::{RATE, TestBundle, load_bundle, settings_with};
 
 const CLIP: [(&str, Duration); 1] = [("jazz_1", Duration::from_millis(200))];
@@ -141,4 +143,50 @@ fn a_full_queue_keeps_the_mix_an_audition_starts_with_ahead_of_it() {
     assert_eq!(waiting(&ended), [second, Command::EndAudition]);
     let repeated = around.repeat(100);
     assert_eq!(waiting(&repeated), [second, audition(1), scene, fourth]);
+}
+
+#[test]
+fn rapid_seeks_coalesce_in_backlog_and_in_callback_so_the_last_place_wins() {
+    let lib = Arc::new(load_bundle(&TestBundle::new()));
+    let mut clips = [None; MAX_CLIPS];
+    clips[0] = lib.clip("jazz_1", Duration::from_secs(10));
+    let audition = Command::Audition(Audition { id: 1, clips });
+    let seek = |pos: u64| {
+        Command::SeekAudition(SeekAudition {
+            id: 1,
+            position: pos,
+        })
+    };
+    let (mut sender, rx) = command_channel(1);
+    sender.send(audition).expect("open channel");
+    for step in 1..=200u64 {
+        sender.send(seek(step * 100)).expect("open channel");
+    }
+    assert_eq!(sender.backlog_len(), 1);
+    assert!(matches!(rx.try_recv(), Ok(Command::Audition(_))));
+    sender.flush().expect("open channel");
+    assert_eq!(sender.backlog_len(), 0);
+    assert_eq!(rx.try_recv(), Ok(seek(20_000)));
+    assert!(rx.try_recv().is_err());
+
+    sender.send(seek(5_000)).expect("open channel");
+    sender.send(Command::EndAudition).expect("open channel");
+    assert_eq!(sender.backlog_len(), 1);
+
+    let (mut sender, rx) = command_channel(QUEUE_CAPACITY);
+    let shared = Arc::new(CallbackShared::new(PlaylistState::new(1)));
+    let mut engine = Engine::new(Arc::clone(&lib), 1);
+    engine.apply(Command::Configure(lib.mix(&settings_with(
+        "default",
+        100,
+        true,
+        &[("music", false, 100)],
+    ))));
+    let mut processor = CallbackProcessor::new(engine, rx, shared);
+    sender.send(audition).expect("open channel");
+    for step in 1..=50u64 {
+        sender.send(seek(step * 1_000)).expect("open channel");
+    }
+    processor.process_commands();
+    assert_eq!(processor.engine().audition_position(), Some(50_000));
 }

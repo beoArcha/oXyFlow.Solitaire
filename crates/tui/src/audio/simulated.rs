@@ -18,6 +18,8 @@ pub struct SimulatedSound {
     /// Whether the background music is held silent.
     pub music_held: bool,
     started: Option<Instant>,
+    last_now: Option<Instant>,
+    base: Duration,
 }
 
 /// Audio double without any output: it plays pieces on the clock of the ticks. A piece starts at
@@ -37,6 +39,8 @@ impl SimulatedAudio {
                 position: Duration::ZERO,
                 music_held: false,
                 started: None,
+                last_now: None,
+                base: Duration::ZERO,
             })),
             pieces,
             playing: None,
@@ -55,6 +59,7 @@ impl SimulatedAudio {
         sound.playing.clone_from(&self.playing);
         sound.position = Duration::ZERO;
         sound.started = None;
+        sound.base = Duration::ZERO;
     }
 }
 
@@ -73,6 +78,28 @@ impl Audio for SimulatedAudio {
         if self.available() && self.pieces.iter().any(|piece| piece.id == id) {
             self.set_playing(Some(id));
         }
+    }
+
+    fn seek_piece(&mut self, position: Duration) {
+        let Some(id) = self.playing.clone() else {
+            return;
+        };
+        if !self.available() {
+            return;
+        }
+        let length = self
+            .pieces
+            .iter()
+            .find(|piece| piece.id == id)
+            .map_or(Duration::ZERO, |piece| piece.length);
+        if position >= length {
+            self.set_playing(None);
+            return;
+        }
+        let mut sound = self.sound.borrow_mut();
+        sound.base = position;
+        sound.started = sound.last_now;
+        sound.position = position;
     }
 
     fn piece_position(&self) -> Option<Duration> {
@@ -107,8 +134,11 @@ impl Audio for SimulatedAudio {
         let length = length.map_or(Duration::ZERO, |piece| piece.length);
         let position = {
             let mut sound = self.sound.borrow_mut();
+            sound.last_now = Some(now);
             let started = *sound.started.get_or_insert(now);
-            sound.position = now.saturating_duration_since(started);
+            sound.position = sound
+                .base
+                .saturating_add(now.saturating_duration_since(started));
             sound.position
         };
         if position >= length || !self.available() {

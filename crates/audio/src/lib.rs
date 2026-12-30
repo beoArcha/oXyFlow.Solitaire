@@ -14,6 +14,7 @@ mod test_support;
 pub use clip::Clip;
 pub use engine::{
     Audition, Command, EFFECT_VOICES, Engine, Listen, ListenPlan, MAX_CLIPS, PlaylistState,
+    SeekAudition,
 };
 pub use library::{
     Assets, FileAsset, Library, LibraryError, MAX_SOUNDS, MAX_TAGS, Mix, SoundKey, StyleAsset,

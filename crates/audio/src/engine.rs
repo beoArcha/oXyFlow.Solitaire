@@ -21,6 +21,8 @@ mod listen_tests;
 #[cfg(test)]
 mod menu_tests;
 #[cfg(test)]
+mod seek_tests;
+#[cfg(test)]
 mod silence_tests;
 #[cfg(test)]
 mod tests;
@@ -32,7 +34,7 @@ use oxysol_music::{Kit, Synth, Timbre};
 pub use crate::clip::Clip;
 use crate::library::{Library, Mix, Tag};
 use audition::AuditionVoice;
-pub use audition::{Audition, MAX_CLIPS};
+pub use audition::{Audition, MAX_CLIPS, SeekAudition};
 pub use command::Command;
 use listen::ListenVoice;
 pub use listen::{Listen, ListenPlan};
@@ -162,6 +164,7 @@ impl Engine {
             Command::Play(key) => self.play(key),
             Command::Stop(tag) => self.stop_tag(tag),
             Command::Audition(audition) => self.start_audition(audition),
+            Command::SeekAudition(seek) => self.seek_audition(seek),
             Command::Listen(listen) => self.start_listen(listen),
             Command::EndAudition => {
                 self.audition.end();

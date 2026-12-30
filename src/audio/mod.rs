@@ -370,6 +370,17 @@ impl<S: AudioStream + 'static> Audio for RunnerAudio<S> {
         self.piece_clock = Some(PieceClock::new(piece.length));
     }
 
+    fn seek_piece(&mut self, position: Duration) {
+        let Some(clock) = self.piece_clock.as_mut() else {
+            return;
+        };
+        if !self.player.is_auditioning() {
+            return;
+        }
+        clock.seek(position.min(clock.length()));
+        self.player.seek_audition(position);
+    }
+
     fn piece_position(&self) -> Option<Duration> {
         self.piece_clock
             .as_ref()

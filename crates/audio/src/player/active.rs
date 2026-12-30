@@ -61,9 +61,13 @@ impl<S: AudioStream> ActiveStream<S> {
         self.audition.take().is_some()
     }
 
-    pub(super) fn is_auditioning(&self) -> bool {
+    pub(super) fn current_audition(&self) -> Option<u32> {
         self.audition
-            .is_some_and(|id| id != self.shared.finished_audition())
+            .filter(|&id| id != self.shared.finished_audition())
+    }
+
+    pub(super) fn is_auditioning(&self) -> bool {
+        self.current_audition().is_some()
     }
 
     pub(super) fn log_transient_notices(&mut self) {

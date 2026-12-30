@@ -178,7 +178,9 @@ flowchart LR
 - **Stealing keeps what is still heard.** When all voices are busy, the quietest voice that is already releasing
   goes first, and only then the oldest one, so held pads and bass outlive notes that are fading anyway.
 - **Nothing clicks.** A voice that is stolen, stopped or replaced by a new sequence moves into a preallocated pool
-  of tails (`max(64, 2 * voices)` slots) that ramps it to silence in 2 ms.
+  of tails (`max(64, 2 * voices)` slots) that ramps it to silence in 2 ms. Seeking inside a playing sequence
+  (`Synth::seek_to`) moves active voices into that tail pool scaled by the current voice fade and crossfades the
+  reconstructed held voices in over the same 2 ms.
 - **The limit is soft.** The sum is halved and passed through `tanh`, so a loud passage rounds off instead of
   clipping.
 - **It is deterministic.** The noise of every note is seeded from its note number, so the same MIDI and the same
@@ -186,6 +188,15 @@ flowchart LR
   the peak before the limiter, the loudness in dBFS and the spread between styles ([mst.md](mst.md#author-guide)).
 - A style may be swapped while a piece plays (`Synth::set_kit`): the position stays, so two styles can be compared
   on the same bar.
+- **Seeking inside a piece (`Synth::seek_to`, `Command::SeekAudition`).** Seeking replays MIDI note-on and note-off
+  events before the target sample without allocating, using the pre-allocated voice pool and timestamp buffer, so notes
+  already sounding (including those in release) stay audible. Exact up to minor floating-point rounding: note matching,
+  ADSR envelope stage and level, pitch sweep progress, velocity, timbre, and post-jump note-off timing; approximated:
+  oscillator phase is exact in `f64` only for unswept notes (swept phase restarts at 0 during the sweep), the noise LCG
+  starts from its note seed instead of advancing sample-by-sample, and the one-pole low-pass filter state starts at 0.
+  In `Player`, rapid repeated seeks coalesce in the backlog and in the callback command drain so only the last wanted
+  position runs; a new audition, listen or end drops any waiting seek. Seeking to or past the end ends the audition with
+  the 2 ms fade-out as if it had played to its end, and background music is untouched.
 
 ## The engine and the device
 
@@ -259,6 +270,10 @@ impl Synth {
     pub fn new(sample_rate: u32, kit: Kit) -> Self;
     pub fn set_kit(&mut self, kit: Kit);                  // keeps the position
     pub fn start(&mut self, sequence: Arc<Sequence>) -> Result<(), SynthError>;
+    pub fn start_at(&mut self, sequence: Arc<Sequence>, position: u64) -> Result<(), SynthError>;
+    pub fn seek_to(&mut self, position: u64);
+    pub fn position(&self) -> Option<u64>;
+    pub fn sequence_length(&self) -> Option<u64>;
     pub fn stop(&mut self);
     pub fn fill(&mut self, out: &mut [f32]);
 }
@@ -280,7 +295,7 @@ impl Library {
     pub fn load(assets: &Assets<'_>, sample_rate: u32) -> Result<Self, LibraryError>;
     pub fn mix(&self, settings: &Settings) -> Mix;        // fixed-size Copy value
 }
-pub enum Command { Configure(Mix), Scene(Option<Tag>), HoldMusic(bool), Play(SoundKey), Stop(Tag), Audition(Audition), Listen(Listen), EndAudition }   // Copy
+pub enum Command { Configure(Mix), Scene(Option<Tag>), HoldMusic(bool), Play(SoundKey), Stop(Tag), Audition(Audition), SeekAudition(SeekAudition), Listen(Listen), EndAudition }   // Copy
 impl Engine {                                             // pure: no device, no clock
     pub fn new(library: Arc<Library>, music_seed: u64) -> Self;
     pub fn apply(&mut self, command: Command);
@@ -303,6 +318,7 @@ impl<S: AudioStream + 'static> Player<S> {
     pub fn play(&mut self, id: &str);
     pub fn stop(&mut self, tag: &str);
     pub fn audition(&mut self, clips: &[(&str, Duration)]);
+    pub fn seek_audition(&mut self, position: Duration);
     pub fn listen(&mut self, plan: &ListenPlan<'_>);
     pub fn end_audition(&mut self);
     pub fn is_auditioning(&self) -> bool;

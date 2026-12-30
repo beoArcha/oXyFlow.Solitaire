@@ -25,10 +25,18 @@ pub struct Audition {
     pub clips: [Option<Clip>; MAX_CLIPS],
 }
 
+/// Request to move the active audition `id` to `position` samples.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SeekAudition {
+    pub id: u32,
+    pub position: u64,
+}
+
 pub(super) struct AuditionVoice {
     synth: Synth,
     gain: GainRamp,
     entry: Option<usize>,
+    clip_limit: u32,
     frames_left: u32,
     cut_fade_frames: f32,
     cut_tail_frames: u32,
@@ -43,6 +51,7 @@ impl AuditionVoice {
             synth: Synth::new(sample_rate, kit),
             gain: GainRamp::new(0.0),
             entry: None,
+            clip_limit: 0,
             frames_left: 0,
             cut_fade_frames: (CUT_FADE_SECONDS * sample_rate as f32).max(1.0),
             cut_tail_frames: (CUT_TAIL_SECONDS * sample_rate as f32) as u32 + INTERNAL_BLOCK as u32,
@@ -80,7 +89,11 @@ impl AuditionVoice {
     fn mix_into(&mut self, block: &mut [f32], scratch: &mut [f32]) {
         self.synth.fill(scratch);
         for (dst, src) in block.iter_mut().zip(scratch.iter()) {
-            let cut = (self.frames_left as f32 / self.cut_fade_frames).min(1.0);
+            let cut = if self.entry.is_some() {
+                (self.frames_left as f32 / self.cut_fade_frames).min(1.0)
+            } else {
+                1.0
+            };
             *dst += *src * self.gain.next() * cut;
             if self.entry.is_some() {
                 self.frames_left = self.frames_left.saturating_sub(1);
@@ -102,6 +115,34 @@ impl Engine {
         self.audition.id = audition.id;
         self.audition.waiting = audition.clips;
         self.start_next_clip();
+    }
+
+    pub(super) fn seek_audition(&mut self, seek: SeekAudition) {
+        if !self.audition.is_active() || self.audition.id != seek.id {
+            return;
+        }
+        let Some(length) = self.audition.synth.sequence_length() else {
+            self.audition.end();
+            return;
+        };
+        if seek.position >= length {
+            self.audition.end();
+            return;
+        }
+        self.audition.synth.seek_to(seek.position);
+        let consumed = u32::try_from(seek.position).unwrap_or(u32::MAX);
+        self.audition.frames_left = self.audition.clip_limit.saturating_sub(consumed);
+        if self.audition.frames_left == 0 {
+            self.audition.end();
+        }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn audition_position(&self) -> Option<u64> {
+        self.audition
+            .is_active()
+            .then(|| self.audition.synth.position())
+            .flatten()
     }
 
     pub(super) fn follow_audition_level(&mut self) {
@@ -144,6 +185,7 @@ impl Engine {
         let gain = self.clip_gain(entry);
         self.audition.gain.snap(gain);
         self.audition.entry = Some(entry);
+        self.audition.clip_limit = clip.frames;
         self.audition.frames_left = clip.frames;
         true
     }

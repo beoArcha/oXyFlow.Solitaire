@@ -193,6 +193,7 @@ pub trait Audio {
     fn stop(&mut self, channel: AudioChannel);           // stop now, without changing the channel settings
     fn start_sample(&mut self, _sample: SoundSample) {}  // default empty; replaces the running sample, ignores the switches
     fn play_piece(&mut self, _id: &str) {}               // default empty; a whole piece as a sample that is not cut, for the player window
+    fn seek_piece(&mut self, _position: Duration) {}     // default empty; moves the playing whole piece to a position (past the end finishes it)
     fn piece_position(&self) -> Option<Duration> { None } // default None; how much of that piece has played, as of the last tick
     fn hold_music(&mut self, _held: bool) {}             // default empty; the background music stays silent while held
     fn stop_sample(&mut self) {}                         // default empty; ends the sample or the whole piece
