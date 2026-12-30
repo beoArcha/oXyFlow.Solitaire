@@ -27,6 +27,7 @@ Remova todas as 52 cartas em pares. Monte Carlo remove pares de mesmo valor; Mon
 - **a** — Envie as cartas sob o cursor para o melhor destino.
 - **u / Ctrl+Z** — Desfaça a última jogada.
 - **h** — Destaque uma jogada que você pode fazer.
+- **w** — Pergunta ao solucionador se a partida, e a posição daqui, pode ser vencida com todas as cartas conhecidas.
 
 Com o mouse: clique em uma carta e depois na que forma par com ela; clique duplo remove um par quando há só uma opção, e em Monte Carlo Treze um rei sai com um clique. Monte Carlo e Monte Carlo Treze: clique no monte ou no botão Compactar para compactar as cartas.
 

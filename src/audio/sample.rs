@@ -28,29 +28,30 @@ const LONGEST_EFFECT: Duration = Duration::from_secs(2);
 
 /// One Sound row that cycles through its own pieces.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Row {
+pub(super) enum Row {
     Music,
     Genre(MusicGenre),
     FadesOnWin,
     Win,
 }
 
+const MUSIC_SLOT: usize = 0;
+const GENRE_SLOT_START: usize = MUSIC_SLOT + 1;
+const GENRE_SLOTS: usize = MusicGenre::ALL.len();
+const FADES_ON_WIN_SLOT: usize = GENRE_SLOT_START + GENRE_SLOTS;
+const WIN_SLOT: usize = FADES_ON_WIN_SLOT + 1;
+pub(super) const ROW_COUNT: usize = WIN_SLOT + 1;
+
 impl Row {
-    const fn slot(self) -> usize {
+    pub(super) const fn slot(self) -> usize {
         match self {
-            Self::Music => 0,
-            Self::Genre(MusicGenre::Jazz) => 1,
-            Self::Genre(MusicGenre::Pop) => 2,
-            Self::Genre(MusicGenre::Electro) => 3,
-            Self::Genre(MusicGenre::Calm) => 4,
-            Self::Genre(MusicGenre::Holiday) => 5,
-            Self::FadesOnWin => 6,
-            Self::Win => 7,
+            Self::Music => MUSIC_SLOT,
+            Self::Genre(genre) => GENRE_SLOT_START + genre as usize,
+            Self::FadesOnWin => FADES_ON_WIN_SLOT,
+            Self::Win => WIN_SLOT,
         }
     }
 }
-
-const ROW_COUNT: usize = 8;
 
 /// Per-row sample turns: a new sample of a row takes its next turn, while `Overall` takes none.
 #[derive(Debug, Clone)]

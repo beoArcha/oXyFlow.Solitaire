@@ -7,6 +7,20 @@ fn check_text(text: &str) -> Vec<Problem> {
 }
 
 #[test]
+fn missing_genre_message_lists_every_music_genre() {
+    let genres: Vec<String> = crate::rules::tags::genre_tags()
+        .map(|genre| format!("`{genre}`"))
+        .collect();
+    assert_eq!(
+        ProblemKind::MissingGenreTag.to_string(),
+        format!(
+            "`in-game` music sheet requires one genre tag ({})",
+            genres.join(", ")
+        )
+    );
+}
+
+#[test]
 fn tags_rules_cover_all_kinds_and_exact_positions() {
     let valid_cases = [
         "mst 1\ntitle \"M1\"\ndescription \"A test sheet that checks the parser and its rules.\"\nkind music\ntags in-game pop\ntempo 120\ntime 4/4\nparts lead keys bass drums\norder intro chorus verse chorus verse chorus outro\nsection intro\nlead | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 |\nsection chorus\nlead | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 |\nkeys | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 |\nbass | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 |\ndrums | k:1 | k:1 | k:1 | k:1 | k:1 | k:1 | k:1 | k:1 |\nsection verse\nlead | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 |\nkeys | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 |\nbass | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 |\ndrums | k:1 | k:1 | k:1 | k:1 | k:1 | k:1 | k:1 | k:1 |\nsection outro\nlead | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 | C4:1 |\n",

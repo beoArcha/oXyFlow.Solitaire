@@ -69,7 +69,13 @@ fn the_limits_and_scales_of_every_set_of_rules_rise() {
     }
     assert_eq!(
         unrated,
-        vec![("bakers_game", vec![("freecell_cells", "one")])],
+        vec![
+            ("bakers_game", vec![("freecell_cells", "one")]),
+            (
+                "monte_carlo_thirteens",
+                vec![("monte_carlo_auto_close", "true")]
+            ),
+        ],
         "the sets of rules that say they are not rated"
     );
 }

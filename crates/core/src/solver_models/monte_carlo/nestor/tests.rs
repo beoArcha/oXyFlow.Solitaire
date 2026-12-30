@@ -5,18 +5,19 @@ use super::super::reference_tests::search_reference;
 use super::super::tests::{
     PinnedSpec, check_all_200_pinned_seeds_for, check_mid_game_positions_for, make_card,
 };
-use super::layout::{Layout, Step};
+use super::layout::Layout;
 use super::position::{COLUMN_HEIGHT, COLUMNS, FREE_CARDS, HEIGHT_BITS, PLACES, Position};
-use super::reference_tests::{NESTOR, NESTOR_VERDICTS, NestorTable};
+use super::reference_tests::{NESTOR, NESTOR_VERDICTS, NestorTable, deal_nestor, options};
+use super::steps::Step;
 use crate::card::Rank;
-use crate::game::{GameOptions, deal};
+use crate::game::{Game, GameOptions, deal};
 use crate::pile::{PileRef, PileSnapshot};
 use crate::rng::SplitMix64;
 use crate::solver_models::search::{
     Model, Outcome, StateCodec, StepBuf, Strategy, run, run_stored,
 };
 use crate::solver_models::tests::{
-    CodecContract, Faults, NO_HOOKS, Picks, Tally, advanced, same_moves, walk,
+    CodecContract, Faults, NO_HOOKS, Picks, Tally, advanced, same_moves, walk_with,
 };
 
 pub(super) const COMPARE_BUDGET: u64 = 50_000;
@@ -100,37 +101,20 @@ pub(super) fn constructed_nestor_board(
     build_nestor_piles(&col_slices, &free)
 }
 
-#[test]
-fn direct_steps_equal_engine_legal_moves_on_random_games() {
-    walk(NESTOR, |game, seed, history| {
-        let position = Position::from_piles(&game.piles()).unwrap();
+/// Along random games: the steps of the model are the moves of the engine, both ways of playing a
+/// step lead where the engine does, and a key read back is the position it came from.
+fn check_steps_replay_and_keys(reserve_row: bool) {
+    let read = |game: &dyn Game| Position::from_piles_with(reserve_row, &game.piles()).unwrap();
+    walk_with(NESTOR, options(reserve_row), |game, seed, history| {
+        let context = format!("row {reserve_row} seed {seed} after {}", history.len());
+        let layout = Layout::of(&read(deal_nestor(reserve_row, seed).as_ref())).unwrap();
+        let position = read(game);
+        let decoded = layout.decode(&position.key()).unwrap();
+        assert!(decoded.same_state(&position), "{context}");
         let mut steps = StepBuf::new();
         position.direct(&mut steps);
-        let model = steps
-            .iter()
-            .map(|step| position.engine_move(step))
-            .collect();
-        same_moves(
-            model,
-            game.legal_moves(),
-            &format!("Nestor seed {seed} after {} moves", history.len()),
-        );
-    });
-}
-
-#[test]
-fn apply_replay_and_key_decode_match_engine_on_random_games() {
-    walk(NESTOR, |game, seed, history| {
-        let root = Position::from_piles(&deal(NESTOR, seed).piles()).unwrap();
-        let layout = Layout::of(&root).unwrap();
-        let position = Position::from_piles(&game.piles()).unwrap();
-        let decoded = layout.decode(&position.key()).unwrap();
-        assert!(
-            decoded.same_state(&position),
-            "Nestor seed {seed} after {} moves: Layout::decode disagreed with engine",
-            history.len()
-        );
-        let mut steps = StepBuf::new();
+        let moves = steps.iter().map(|step| position.engine_move(step));
+        same_moves(moves.collect(), game.legal_moves(), &context);
         position.steps(&mut steps);
         for step in steps.iter() {
             let code = Position::pack_step(step).unwrap();
@@ -140,15 +124,21 @@ fn apply_replay_and_key_decode_match_engine_on_random_games() {
             let mut cold = position.clone();
             let mut moves = Vec::new();
             cold.replay(step, &mut moves);
-            assert_eq!(hot.key(), cold.key(), "seed {seed} after {}", history.len());
+            assert_eq!(hot.key(), cold.key(), "{context}");
             assert!(hot.same_exact(&cold));
             let next = advanced(game, &moves);
             assert_eq!(cold.is_won(), next.is_won());
-            let from_engine = Position::from_piles(&next.piles()).unwrap();
+            let from_engine = read(next.as_ref());
             assert!(cold.same_state(&from_engine));
             assert!(layout.decode(&cold.key()).unwrap().same_state(&from_engine));
         }
     });
+}
+
+#[test]
+fn steps_replay_and_keys_match_engine_on_random_games() {
+    check_steps_replay_and_keys(false);
+    check_steps_replay_and_keys(true);
 }
 
 #[test]
@@ -243,19 +233,21 @@ fn layout_decode_rejects_reserve_bit_absent_from_root() {
 
 #[test]
 fn mid_game_positions_agree_with_reference() {
-    check_mid_game_positions_for(
-        NESTOR,
-        GameOptions::DEFAULT,
-        4,
-        |piles| Position::from_piles(piles).unwrap(),
-        NestorTable::from_piles,
-        Tally {
-            won: 10,
-            lost: 10,
-            dead: 5,
-        },
-        "Nestor mid-game positions",
-    );
+    for reserve_row in [false, true] {
+        check_mid_game_positions_for(
+            NESTOR,
+            options(reserve_row),
+            4,
+            |piles| Position::from_piles_with(reserve_row, piles).unwrap(),
+            |piles| NestorTable::from_piles_with(reserve_row, piles),
+            Tally {
+                won: 10,
+                lost: 10,
+                dead: 5,
+            },
+            &format!("Nestor mid-game positions, row {reserve_row}"),
+        );
+    }
 }
 
 #[test]

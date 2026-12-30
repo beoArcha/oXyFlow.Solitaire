@@ -11,7 +11,7 @@ Your language, low vision, favorites, statistics, achievements and saved game st
 
 - **Nine face styles:** International, French, German, Italian, Spanish, Portuguese, Swiss, Hungarian and Russian, each
   with its own suit signs or letters on the jacks, queens and kings.
-- **Three back styles:** Lattice, Ornament and Snowmen. The **back color** is a separate choice.
+- **Four back styles:** Lattice, Carnival, Ornament and Snowmen. The **back color** is a separate choice.
 - **Face color:** the color of the theme, white, ivory, light gray or dark.
 - **Four-color deck:** black spades, red hearts, blue diamonds and green clubs.
 - **Card size:** `]` makes the cards larger, `[` makes them smaller and `0` lets the game choose the size that fits the
@@ -21,8 +21,9 @@ Your language, low vision, favorites, statistics, achievements and saved game st
 
 ## Themes
 
-A theme is a set of colors for the whole game. There are eleven: Dark, Light, High contrast, Monokai, Dracula, Nord,
-Gruvbox, Snowy Holidays, Fireworks Eve, Tokyo Night and Miami Day. You can see all of them in the [pictures](gallery.md#themes).
+A theme is a set of colors for the whole game. There are thirteen: Dark, Light, High contrast, Monokai, Dracula, Nord,
+Gruvbox, Snowy Holidays, Fireworks Eve, Tokyo Night, Miami Day, Rio by Day and Venice by Night. You can see most of them in the
+[pictures](gallery.md#themes).
 
 You can also make your own: put a file named `theme.toml` into the
 [folder of the game](questions.md#files). It then appears in the list as **Custom**, if its

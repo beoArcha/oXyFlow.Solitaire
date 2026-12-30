@@ -40,7 +40,7 @@ Les autres aides peuvent être changées ou désactivées dans les Paramètres, 
 
 ## Apparence et son
 
-Neuf styles de cartes, onze thèmes, de la musique de cinq genres et une police de cartes : voir [Cartes, thèmes et son](looks.md).
+Neuf styles de cartes, treize thèmes, de la musique de cinq genres et une police de cartes : voir [Cartes, thèmes et son](looks.md).
 
 ## Accessibilité
 

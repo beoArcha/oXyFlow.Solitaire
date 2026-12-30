@@ -94,7 +94,7 @@ Si tu sistema pide movimiento reducido, las animaciones muestran su último foto
 
 ## Temas {#themes}
 
-Los once temas, cada uno con las mismas cartas:
+Once de los trece temas, cada uno con las mismas cartas:
 
 ![El tema Oscuro](../img/es/theme-dark.svg)
 
@@ -117,3 +117,5 @@ Los once temas, cada uno con las mismas cartas:
 ![El tema Tokyo Night](../img/es/theme-tokyo-night.svg)
 
 ![El tema Día de Miami](../img/es/theme-miami-day.svg)
+
+Río de día y Venecia de noche también están en Ajustes.

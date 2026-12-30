@@ -311,6 +311,7 @@ pub(crate) const MONTE_CARLO: Page = Page {
         QUICK_MOVE,
         UNDO,
         HINT,
+        WINNABLE,
     ],
     controls_note: MOUSE_NOTE_MONTE_CARLO,
     tips: &[

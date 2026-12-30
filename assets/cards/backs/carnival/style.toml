@@ -1,0 +1,15 @@
+# Carnival back: harlequin diamonds and a mask mosaic. See lattice/style.toml.
+
+name = "settings.style.carnival"
+fg = "card_back_mark"
+bg = "card_back"
+
+[tile]
+font = "backs/carnival/tile"
+unicode = "◊"
+ascii = "x"
+
+[mosaic]
+font = ["backs/carnival/mosaic-tl", "backs/carnival/mosaic-tr", "backs/carnival/mosaic-bl", "backs/carnival/mosaic-br"]
+unicode = ["○○", "\\/"]
+ascii = ["oo", "\\/"]

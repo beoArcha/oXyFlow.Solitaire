@@ -49,13 +49,11 @@ struct Expected {
 const fn expected(variant: Variant) -> Expected {
     let (settles, finishes) = match variant {
         Variant::Klondike(_) | Variant::FreeCell(_) | Variant::Yukon(_) => (true, true),
-        Variant::Pyramid(_) | Variant::Canfield => (true, false),
+        Variant::Pyramid(_) | Variant::Canfield | Variant::Nestor => (true, false),
         Variant::Spider(_) | Variant::Scorpion(_) => (false, true),
-        Variant::Golf
-        | Variant::TriPeaks
-        | Variant::BelleLucie
-        | Variant::MonteCarlo(_)
-        | Variant::Nestor => (false, false),
+        Variant::Golf | Variant::TriPeaks | Variant::BelleLucie | Variant::MonteCarlo(_) => {
+            (false, false)
+        }
     };
     Expected { settles, finishes }
 }

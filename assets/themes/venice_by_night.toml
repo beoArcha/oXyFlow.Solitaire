@@ -1,0 +1,30 @@
+# The Venice by Night theme: a dark theme with a plum night, a wine-red velvet table, candle gold
+# accents and lagoon-green card backs with a dark mask.
+# Every text pair reaches a contrast ratio of at least 4.5.
+
+field_edge = true
+
+background = { rgb = [18, 8, 20], ansi16 = "black" }
+surface = { rgb = [40, 18, 40], ansi16 = "black" }
+text = { rgb = [252, 242, 228], ansi16 = "white" }
+text_muted = { rgb = [208, 184, 198], ansi16 = "gray" }
+accent = { rgb = [238, 198, 112], ansi16 = "light_yellow" }
+border = { rgb = [152, 112, 140], ansi16 = "gray" }
+border_focus = { rgb = [246, 208, 120], ansi16 = "light_yellow" }
+focus_fg = { rgb = [32, 12, 26], ansi16 = "black" }
+focus_bg = { rgb = [246, 208, 120], ansi16 = "light_yellow" }
+error = { rgb = [255, 142, 132], ansi16 = "light_red" }
+success = { rgb = [134, 224, 176], ansi16 = "light_green" }
+table = { rgb = [92, 20, 48], ansi16 = "black" }
+table_text = { rgb = [255, 242, 234], ansi16 = "white" }
+slot = { rgb = [222, 168, 158], ansi16 = "light_cyan" }
+card_face = { rgb = [253, 247, 235], ansi16 = "white" }
+card_back = { rgb = [104, 190, 184], ansi16 = "dark_gray" }
+card_back_mark = { rgb = [46, 10, 38], ansi16 = "white" }
+card_red = { rgb = [180, 20, 44], ansi16 = "red" }
+card_black = { rgb = [34, 18, 36], ansi16 = "black" }
+target = { rgb = [250, 212, 110], ansi16 = "light_yellow" }
+selection = { rgb = [142, 228, 250], ansi16 = "light_cyan" }
+hint = { rgb = [255, 170, 214], ansi16 = "light_magenta" }
+aura_focus = { rgb = [255, 238, 184], ansi16 = "light_yellow" }
+aura_carry = { rgb = [192, 242, 255], ansi16 = "light_cyan" }

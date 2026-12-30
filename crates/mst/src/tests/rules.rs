@@ -174,25 +174,41 @@ lead | C4:1 | C4:1 | C4:1 | C4:1 |
 }
 
 #[test]
-fn a_holiday_piece_plays_the_tune_a_variation_and_the_tune() {
-    let carol = valid_music_sheet("intro chorus verse chorus outro", 6, "", 96)
-        .replace("tags in-game jazz", "tags in-game holiday");
-    assert_eq!(check_text(&carol), Vec::new());
+fn a_season_piece_allows_the_song_form_and_the_ordinary_form() {
+    let holiday = |order: &str| {
+        valid_music_sheet(order, 6, "", 96).replace("tags in-game jazz", "tags in-game holiday")
+    };
+    let song = "intro chorus verse chorus outro";
+    let ordinary = "intro chorus verse chorus verse chorus outro";
+    assert_eq!(check_text(&holiday(song)), Vec::new());
+    assert_eq!(check_text(&holiday(ordinary)), Vec::new());
 
-    let seven_sections =
-        valid_music_sheet("intro chorus verse chorus verse chorus outro", 6, "", 96)
-            .replace("tags in-game jazz", "tags in-game holiday");
+    let jazz_song = valid_music_sheet(song, 6, "", 96);
     assert_eq!(
-        check_text(&seven_sections),
+        check_text(&jazz_song),
         vec![Problem::new(
             9,
             33,
             ProblemKind::InvalidOrderForKind {
                 kind: "music",
-                expected: "intro chorus verse chorus outro".to_owned(),
+                expected: ordinary.to_owned(),
             }
         )]
     );
+
+    let wrong_five = holiday("intro chorus chorus verse outro");
+    assert!(matches!(
+        check_text(&wrong_five).as_slice(),
+        [Problem { kind: ProblemKind::InvalidOrderForKind { expected, .. }, .. }]
+            if expected.as_str() == song
+    ));
+
+    let wrong_seven = holiday("intro chorus verse chorus verse verse outro");
+    assert!(matches!(
+        check_text(&wrong_seven).as_slice(),
+        [Problem { kind: ProblemKind::InvalidOrderForKind { expected, .. }, .. }]
+            if expected.as_str() == ordinary
+    ));
 }
 
 #[test]

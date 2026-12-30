@@ -119,7 +119,7 @@ fn too_few_deals_leave_changed_rules_unrated_and_refuse_the_default_rules() {
 }
 
 #[test]
-fn limits_that_do_not_rise_are_refused() {
+fn limits_that_do_not_rise_leave_changed_rules_unrated_and_refuse_the_default_rules() {
     let same = vec![
         Measures {
             effort: 5,
@@ -128,11 +128,14 @@ fn limits_that_do_not_rise_are_refused() {
         };
         20
     ];
-    let refused = LimitsFile::new(&[measured(GameOptions::DEFAULT, same)]);
+    let refused = LimitsFile::new(&[measured(GameOptions::DEFAULT, same.clone())]);
     assert!(matches!(
         refused,
         Err(WinLevelsError::LevelsDoNotRise { .. })
     ));
+    let changed = LimitsFile::new(&[measured(any_empty(), same)]).unwrap();
+    assert!(changed.rated.is_empty());
+    assert_eq!(changed.unrated[0].deals, 20);
 }
 
 #[test]

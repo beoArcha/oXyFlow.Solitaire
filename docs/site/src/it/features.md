@@ -41,7 +41,7 @@ Gli altri aiuti si possono cambiare o disattivare in Impostazioni, Gioco. Tutti 
 
 ## Aspetto e suono
 
-Nove stili di carte, undici temi, musica in cinque generi e un carattere per le carte: vedi [Carte, temi e suono](looks.md).
+Nove stili di carte, tredici temi, musica in cinque generi e un carattere per le carte: vedi [Carte, temi e suono](looks.md).
 
 ## Accessibilità
 

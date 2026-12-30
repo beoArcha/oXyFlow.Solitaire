@@ -21,6 +21,8 @@ const SNOWY_HOLIDAYS_TOML: &str = include_str!("../../../../assets/themes/snowy_
 const FIREWORKS_EVE_TOML: &str = include_str!("../../../../assets/themes/fireworks_eve.toml");
 const TOKYO_NIGHT_TOML: &str = include_str!("../../../../assets/themes/tokyo_night.toml");
 const MIAMI_DAY_TOML: &str = include_str!("../../../../assets/themes/miami_day.toml");
+const RIO_BY_DAY_TOML: &str = include_str!("../../../../assets/themes/rio_by_day.toml");
+const VENICE_BY_NIGHT_TOML: &str = include_str!("../../../../assets/themes/venice_by_night.toml");
 
 const FALLBACK_PALETTE: Palette = Palette {
     background: swatch(0, 0, 0, Color::Black),
@@ -297,6 +299,8 @@ pub(super) fn builtin_toml(id: ThemeId) -> &'static str {
         ThemeId::FireworksEve => FIREWORKS_EVE_TOML,
         ThemeId::TokyoNight => TOKYO_NIGHT_TOML,
         ThemeId::MiamiDay => MIAMI_DAY_TOML,
+        ThemeId::RioByDay => RIO_BY_DAY_TOML,
+        ThemeId::VeniceByNight => VENICE_BY_NIGHT_TOML,
     }
 }
 
@@ -326,6 +330,8 @@ pub(super) fn builtin_palette(id: ThemeId) -> Palette {
     static FIREWORKS_EVE: OnceLock<Palette> = OnceLock::new();
     static TOKYO_NIGHT: OnceLock<Palette> = OnceLock::new();
     static MIAMI_DAY: OnceLock<Palette> = OnceLock::new();
+    static RIO_BY_DAY: OnceLock<Palette> = OnceLock::new();
+    static VENICE_BY_NIGHT: OnceLock<Palette> = OnceLock::new();
 
     match id {
         ThemeId::Dark | ThemeId::Custom => *DARK.get_or_init(|| load_builtin(ThemeId::Dark)),
@@ -341,5 +347,9 @@ pub(super) fn builtin_palette(id: ThemeId) -> Palette {
         ThemeId::FireworksEve => *FIREWORKS_EVE.get_or_init(|| load_builtin(ThemeId::FireworksEve)),
         ThemeId::TokyoNight => *TOKYO_NIGHT.get_or_init(|| load_builtin(ThemeId::TokyoNight)),
         ThemeId::MiamiDay => *MIAMI_DAY.get_or_init(|| load_builtin(ThemeId::MiamiDay)),
+        ThemeId::RioByDay => *RIO_BY_DAY.get_or_init(|| load_builtin(ThemeId::RioByDay)),
+        ThemeId::VeniceByNight => {
+            *VENICE_BY_NIGHT.get_or_init(|| load_builtin(ThemeId::VeniceByNight))
+        }
     }
 }

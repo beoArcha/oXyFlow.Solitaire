@@ -27,6 +27,7 @@ Odeberte všech 52 karet po dvojicích. Monte Carlo odebere dvojice stejné hodn
 - **a** — Pošlete karty pod kurzorem na nejlepší cíl.
 - **u / Ctrl+Z** — Vraťte poslední tah.
 - **h** — Zvýrazněte možný tah.
+- **w** — Zeptejte se řešitele, zda lze rozdání i hru odsud vyhrát při znalosti všech karet.
 
 Myší: klikněte na kartu a pak na kartu, která s ní tvoří dvojici; dvojklik odebere dvojici, pokud je jen jedna možnost, a v Monte Carlo 13 král zmizí jediným kliknutím. Monte Carlo a Monte Carlo 13: kliknutím na balíček nebo tlačítko Sesunout sesunete karty.
 

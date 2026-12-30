@@ -2,64 +2,89 @@
 //!
 //! # Soundness proof
 //!
-//! Maintain simulated column heights `h_sim` (initially `pos.heights`) and a count `exposed[r]`
-//! of cards of rank `r` that have become reachable so far (initially every open reserve card and
-//! every current column top). Repeatedly pop any column top whose rank `r` satisfies
-//! `exposed[r] >= 2` and add the newly uncovered card beneath it to `exposed`.
+//! Relax the rules: a card whose rank `r` has at least two cards that have been reachable so far
+//! (`exposed[r] >= 2`) may leave alone, and it still counts afterwards. Starting from the cards
+//! that are open now, the closure takes away every such card and adds the cards this opens: the one
+//! beneath a column top, and in a reserve row the one before the open card.
 //!
 //! By induction on the removal order of any winning move sequence `m_1, ..., m_L`, when pair
-//! `(a_t, b_t)` of rank `r` is removed at step `t`, every card strictly above `a_t` and `b_t` was
-//! already popped in steps `1..t-1`, so both distinct cards `a_t` and `b_t` are counted in
-//! `exposed[r]` (`>= 2`). Because `exposed[r]` never decreases, the loop must pop every column
-//! card of `(a_t, b_t)` before terminating. Hence every winnable position clears all columns
-//! (`h_sim == [0; 8]`) and leaves every remaining reserve card with `exposed[r] >= 2`. If not, no
-//! winning line exists.
+//! `(a_t, b_t)` of rank `r` is removed at step `t`, every card that covered `a_t` or `b_t` left in
+//! steps `1..t-1` and so also leaves in the closure. Hence both distinct cards are counted in
+//! `exposed[r]` (`>= 2`), which never decreases, and the closure takes them away too. A winnable
+//! position is therefore always emptied, and one that is not emptied has no winning line. The
+//! argument needs only that a removal never covers a card, which holds with all four reserve cards
+//! open and in a reserve row alike.
 
 use super::position::{COLUMNS, FREE_CARDS, Position, RANKS};
 
-fn initial_exposed(pos: &Position) -> [u8; RANKS] {
-    let mut exposed = [0u8; RANKS];
-    for slot in 0..FREE_CARDS {
-        if pos.free_mask & (1u8 << slot) != 0 {
-            exposed[usize::from(pos.free[slot])] += 1;
-        }
-    }
-    for col in 0..COLUMNS {
-        let h = usize::from(pos.heights[col]);
-        if h > 0 {
-            exposed[usize::from(pos.columns[col][h - 1])] += 1;
-        }
-    }
-    exposed
+/// What the closure has not taken away yet, and how many cards of each rank it has reached.
+struct Closure<'a> {
+    pos: &'a Position,
+    heights: [u8; COLUMNS],
+    reserve: u8,
+    exposed: [u8; RANKS],
 }
 
-fn closure_pass(pos: &Position, h_sim: &mut [u8; COLUMNS], exposed: &mut [u8; RANKS]) -> bool {
-    let mut progressed = false;
-    for col in 0..COLUMNS {
-        let h = usize::from(h_sim[col]);
-        if h > 0 && exposed[usize::from(pos.columns[col][h - 1])] >= 2 {
-            h_sim[col] -= 1;
-            progressed = true;
-            if h > 1 {
-                exposed[usize::from(pos.columns[col][h - 2])] += 1;
-            }
+impl<'a> Closure<'a> {
+    fn of(pos: &'a Position) -> Self {
+        let mut closure = Self {
+            pos,
+            heights: pos.heights,
+            reserve: pos.free_mask,
+            exposed: [0; RANKS],
+        };
+        for col in 0..COLUMNS {
+            closure.expose_top(col);
+        }
+        closure.expose_reserve(pos.open_reserve(pos.free_mask));
+        closure
+    }
+
+    fn top(&self, col: usize) -> Option<usize> {
+        let below_top = usize::from(self.heights[col]).checked_sub(1)?;
+        Some(usize::from(self.pos.columns[col][below_top]))
+    }
+
+    fn expose_top(&mut self, col: usize) {
+        if let Some(rank) = self.top(col) {
+            self.exposed[rank] += 1;
         }
     }
-    progressed
+
+    fn expose_reserve(&mut self, slots: u8) {
+        for slot in (0..FREE_CARDS).filter(|&slot| slots & (1u8 << slot) != 0) {
+            self.exposed[usize::from(self.pos.free[slot])] += 1;
+        }
+    }
+
+    fn take_tops(&mut self) -> bool {
+        let mut taken = false;
+        for col in 0..COLUMNS {
+            if self.top(col).is_some_and(|rank| self.exposed[rank] >= 2) {
+                self.heights[col] -= 1;
+                self.expose_top(col);
+                taken = true;
+            }
+        }
+        taken
+    }
+
+    fn take_reserve(&mut self) -> bool {
+        let open = self.pos.open_reserve(self.reserve);
+        let taken = (0..FREE_CARDS)
+            .filter(|&slot| open & (1u8 << slot) != 0)
+            .filter(|&slot| self.exposed[usize::from(self.pos.free[slot])] >= 2)
+            .fold(0, |slots, slot| slots | (1u8 << slot));
+        self.reserve &= !taken;
+        self.expose_reserve(self.pos.open_reserve(self.reserve) & !open);
+        taken != 0
+    }
 }
 
 /// Returns `true` when at least one remaining card can never reach a matching partner in any legal
 /// continuation.
 pub(super) fn is_dead(pos: &Position) -> bool {
-    if pos.is_won() {
-        return false;
-    }
-    let mut h_sim = pos.heights;
-    let mut exposed = initial_exposed(pos);
-    while closure_pass(pos, &mut h_sim, &mut exposed) {}
-    if h_sim != [0; COLUMNS] {
-        return true;
-    }
-    (0..FREE_CARDS)
-        .any(|slot| pos.free_mask & (1u8 << slot) != 0 && exposed[usize::from(pos.free[slot])] < 2)
+    let mut closure = Closure::of(pos);
+    while closure.take_tops() | closure.take_reserve() {}
+    closure.reserve != 0 || closure.heights != [0; COLUMNS]
 }

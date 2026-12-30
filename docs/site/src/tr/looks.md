@@ -11,7 +11,7 @@ hepsi için yapar. Dil, az görme, favoriler, istatistikler, başarımlar ve kay
 
 - **Dokuz yüz stili:** Uluslararası, Fransız, Alman, İtalyan, İspanyol, Portekiz, İsviçre, Macar ve Rus; her biri kendi
   takım işaretleriyle ya da valeler, kızlar ve papazlar üzerinde harflerle.
-- **Üç arka stili:** Kafes, Süsleme ve Kardan adamlar. **Arka rengi** ayrı bir seçimdir.
+- **Dört arka stili:** Kafes, Karnaval, Süsleme ve Kardan adamlar. **Arka rengi** ayrı bir seçimdir.
 - **Yüz rengi:** temanın rengi, beyaz, fildişi, açık gri veya koyu.
 - **Dört renkli deste:** siyah maça, kırmızı kupa, mavi karo ve yeşil sinek.
 - **Kart boyutu:** `]` kartları büyütür, `[` küçültür ve `0` oyunun pencereye sığan boyutu seçmesini sağlar.
@@ -20,8 +20,8 @@ hepsi için yapar. Dil, az görme, favoriler, istatistikler, başarımlar ve kay
 
 ## Temalar
 
-Bir tema, tüm oyun için bir renkler bütünüdür. On bir tane vardır: Koyu, Açık, Yüksek karşıtlık, Monokai, Dracula, Nord,
-Gruvbox, Karlı Tatiller, Havai Fişek Gecesi, Tokyo Night ve Miami Günü. Hepsi [resimlerde](gallery.md#themes) yer alır.
+Bir tema, tüm oyun için bir renkler bütünüdür. On üç tane vardır: Koyu, Açık, Yüksek karşıtlık, Monokai, Dracula, Nord,
+Gruvbox, Karlı Tatiller, Havai Fişek Gecesi, Tokyo Night, Miami Günü, Gündüz Rio ve Gece Venedik. Çoğu [resimlerde](gallery.md#themes) yer alır.
 
 Kendi temanızı da yapabilirsiniz: `theme.toml` adlı bir dosyayı [oyunun klasörüne](questions.md#files) koyun. Renkleri
 yeterince okunaklıysa listede **Özel** olarak görünür.

@@ -4,7 +4,7 @@ use std::collections::{BTreeSet, HashMap};
 
 use oxysol_music::Role;
 
-use super::tags::{TAG_DRUMS, TAG_HOLIDAY, TAG_TRUMPETS};
+use super::tags::{TAG_DRUMS, TAG_TRUMPETS, is_season_genre};
 use crate::Sheet;
 use crate::bars::Section;
 use crate::headers::{SheetKind, TimeSignature, is_plain_digits};
@@ -24,8 +24,8 @@ const SEC_MAIN_2: &str = "main_2";
 const MUSIC_ORDER: [&str; 7] = [
     SEC_INTRO, SEC_CHORUS, SEC_VERSE, SEC_CHORUS, SEC_VERSE, SEC_CHORUS, SEC_OUTRO,
 ];
-/// A carol follows its own song: the tune (`chorus`), a variation (`verse`), the tune again.
-const HOLIDAY_ORDER: [&str; 5] = [SEC_INTRO, SEC_CHORUS, SEC_VERSE, SEC_CHORUS, SEC_OUTRO];
+/// The song form of a season piece: the tune (`chorus`), a variation (`verse`), the tune again.
+const SONG_ORDER: [&str; 5] = [SEC_INTRO, SEC_CHORUS, SEC_VERSE, SEC_CHORUS, SEC_OUTRO];
 const WIN_ORDER: [&str; 4] = [SEC_INTRO, SEC_MAIN_1, SEC_MAIN_2, SEC_OUTRO];
 
 pub(crate) fn check_kind_rules(sheet: &Sheet, problems: &mut Vec<Problem>) {
@@ -56,8 +56,9 @@ fn check_music_rules(
     bar_ticks: u32,
     problems: &mut Vec<Problem>,
 ) {
-    let order: &[&str] = if sheet.tags.iter().any(|tag| tag == TAG_HOLIDAY) {
-        &HOLIDAY_ORDER
+    let is_season = sheet.tags.iter().any(|tag| is_season_genre(tag));
+    let order: &[&str] = if is_season && sheet.order.len() <= SONG_ORDER.len() {
+        &SONG_ORDER
     } else {
         &MUSIC_ORDER
     };

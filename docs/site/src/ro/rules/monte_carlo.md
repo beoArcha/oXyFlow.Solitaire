@@ -27,6 +27,7 @@ Elimină toate cele 52 de cărți în perechi. Monte Carlo elimină perechi de a
 - **a** — Trimite cărțile de sub cursor la cea mai bună destinație.
 - **u / Ctrl+Z** — Ia înapoi ultima mutare.
 - **h** — Evidențiază o mutare pe care o poți face.
+- **w** — Întreabă solverul dacă mâna, și jocul de aici, pot fi câștigate cu toate cărțile cunoscute.
 
 Cu mouse-ul: clic pe o carte, apoi pe una care face pereche cu ea; dublu clic elimină perechea când există o singură opțiune, iar în Monte Carlo 13 un rege pleacă dintr-un clic. Monte Carlo și Monte Carlo 13: dă clic pe pachet sau pe butonul Compactează ca să compactezi cărțile.
 

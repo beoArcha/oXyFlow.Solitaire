@@ -2,12 +2,16 @@
 //! Carlo Thirteens.
 
 use super::dead_tests::{
-    check_constructed_boards, check_reachable_and_winnable, piles_from_indices,
+    check_constructed_boards, check_full_grid_boards, check_reachable_and_winnable,
+    piles_from_indices,
 };
 use super::grid::{GRID_SIZE, THIRTEEN_RANK_SUM};
 use super::layout::Layout;
 use super::position::Position;
-use super::reference_tests::{ReferenceTable, THIRTEENS, THIRTEENS_VERDICTS, search_reference};
+use super::reference_tests::{
+    ReferenceTable, THIRTEENS, THIRTEENS_AUTO_CLOSE, THIRTEENS_RULES, THIRTEENS_VERDICTS,
+    search_reference,
+};
 use super::tests::{
     COMPARE_BUDGET, build_piles, check_all_200_pinned_seeds, check_direct_and_replay,
     check_mid_game_positions, place_full_grid_with_gaps, shuffle_and_deal_small,
@@ -18,9 +22,6 @@ use crate::pile::PileSnapshot;
 use crate::rng::SplitMix64;
 use crate::solver_models::search::{Model, Outcome, Strategy, run};
 use crate::solver_models::tests::{CodecContract, NO_HOOKS, Picks, Tally};
-
-const CONSTRUCTED_BOARDS: u64 = 500;
-const FULL_GRID_STOCK_BOARDS: u64 = 200;
 
 fn thirteens_pos(piles: &[PileSnapshot]) -> Position {
     Position::from_piles(MonteCarloRules::Thirteens, piles).unwrap()
@@ -113,7 +114,7 @@ fn assert_winnable_not_dead(grid: &[Option<usize>; GRID_SIZE], stock: &[usize], 
 
 #[test]
 fn thirteens_direct_steps_and_apply_replay_match_engine_on_random_games() {
-    check_direct_and_replay(THIRTEENS, MonteCarloRules::Thirteens);
+    check_direct_and_replay(THIRTEENS_RULES);
 }
 
 #[test]
@@ -218,54 +219,39 @@ fn thirteens_dead_test_allows_king_close_entry_at_last_grid_slot() {
 
 #[test]
 fn thirteens_pruned_search_reaches_exact_same_positions_and_all_winnable_states_with_dead_filter() {
-    check_reachable_and_winnable(
-        MonteCarloRules::Thirteens,
-        |seed| constructed_thirteens_board(seed, 3, 2),
-        50,
-    );
+    for set in [THIRTEENS_RULES, THIRTEENS_AUTO_CLOSE] {
+        check_reachable_and_winnable(set, |seed| constructed_thirteens_board(seed, 3, 2), 50);
+    }
 }
 
 #[test]
 fn thirteens_dead_test_and_solvers_match_reference_on_small_constructed_boards() {
-    check_constructed_boards(
-        MonteCarloRules::Thirteens,
-        CONSTRUCTED_BOARDS,
-        |seed| constructed_thirteens_board(seed + 500, 3, 2),
-        Tally {
-            won: 100,
-            lost: 40,
-            dead: 20,
-        },
-    );
+    for set in [THIRTEENS_RULES, THIRTEENS_AUTO_CLOSE] {
+        check_constructed_boards(
+            set,
+            |seed| constructed_thirteens_board(seed + 500, 3, 2),
+            Tally {
+                won: 100,
+                lost: 40,
+                dead: 20,
+            },
+        );
+    }
 }
 
 #[test]
 fn thirteens_dead_test_and_solver_match_reference_on_full_grid_with_stock_boards() {
-    let mut tally = Tally::default();
-    for seed in 0..FULL_GRID_STOCK_BOARDS {
-        let piles = full_grid_thirteens_stock_board(seed);
-        let Some(ref_result) = search_reference(
-            ReferenceTable::from_piles_for(MonteCarloRules::Thirteens, &piles),
-            50_000,
-        )
-        .0
-        else {
-            continue;
-        };
-        let truth = ref_result.is_ok();
-        let pos = thirteens_pos(&piles);
-        let dfs = run(Strategy::DepthFirst, &pos, COMPARE_BUDGET, NO_HOOKS);
-        let ctx = format!("Thirteens full-grid stock seed {seed}");
-        tally.judge_model(&ctx, truth, &pos, &dfs.outcome);
+    for set in [THIRTEENS_RULES, THIRTEENS_AUTO_CLOSE] {
+        check_full_grid_boards(
+            set,
+            full_grid_thirteens_stock_board,
+            Tally {
+                won: 50,
+                lost: 5,
+                dead: 3,
+            },
+        );
     }
-    tally.assert_at_least(
-        Tally {
-            won: 50,
-            lost: 5,
-            dead: 3,
-        },
-        "Thirteens full-grid with stock boards",
-    );
 }
 
 #[test]
@@ -291,8 +277,8 @@ fn thirteens_layout_codec_round_trips_and_matches_whole_best_first() {
 #[test]
 fn thirteens_mid_game_positions_with_gaps_agree_with_reference() {
     check_mid_game_positions(
-        THIRTEENS,
-        MonteCarloRules::Thirteens,
+        THIRTEENS_RULES,
+        5,
         Tally {
             won: 10,
             lost: 5,
@@ -338,12 +324,5 @@ fn thirteens_pinned_unwinnable_full_deals_match_reference_and_node_counts() {
 
 #[test]
 fn thirteens_all_200_pinned_seeds_match_reference_on_depth_first_and_best_first() {
-    check_all_200_pinned_seeds(
-        THIRTEENS,
-        MonteCarloRules::Thirteens,
-        &THIRTEENS_VERDICTS,
-        17_613,
-        8_529,
-        false,
-    );
+    check_all_200_pinned_seeds(THIRTEENS_RULES, &THIRTEENS_VERDICTS, 17_613, 8_529, false);
 }

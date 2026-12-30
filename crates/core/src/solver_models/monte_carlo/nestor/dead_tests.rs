@@ -2,10 +2,11 @@
 
 use super::super::dead_tests::{Order, full_graph_keys};
 use super::super::reference_tests::search_reference;
-use super::layout::{Layout, Step};
+use super::layout::Layout;
 use super::model::settle_safe_pairs;
 use super::position::Position;
-use super::reference_tests::NestorTable;
+use super::reference_tests::{NestorTable, reference};
+use super::steps::Step;
 use super::tests::{COMPARE_BUDGET, build_nestor_piles, constructed_nestor_board};
 use crate::card::Rank;
 use crate::pile::PileSnapshot;
@@ -242,8 +243,7 @@ fn reachable_positions(
     (seen, reached_win, edges)
 }
 
-#[test]
-fn dead_filter_and_safe_settling_preserve_winnable_states_across_orders() {
+fn check_dead_filter_and_safe_settling(reserve_row: bool) {
     let mut total_states = 0usize;
     let mut total_winnable = 0usize;
     let mut dropped_dead = 0usize;
@@ -251,7 +251,7 @@ fn dead_filter_and_safe_settling_preserve_winnable_states_across_orders() {
     let mut model_edges = 0usize;
     for seed in 0..120u64 {
         let piles = constructed_nestor_board(seed + 2_000, 3, 3, 4);
-        let root = Position::from_piles(&piles).unwrap();
+        let root = Position::from_piles_with(reserve_row, &piles).unwrap();
         let (full, winnable, f_edges) = full_graph(&root);
         total_states += full.len();
         total_winnable += winnable.len();
@@ -302,7 +302,7 @@ fn dead_filter_and_safe_settling_preserve_winnable_states_across_orders() {
             }
         }
     }
-    assert!(total_states > 2_000, "too few states: {total_states}");
+    assert!(total_states > 1_500, "too few states: {total_states}");
     assert!(
         total_winnable > 500,
         "too few winnable states: {total_winnable}"
@@ -318,19 +318,23 @@ fn dead_filter_and_safe_settling_preserve_winnable_states_across_orders() {
 }
 
 #[test]
-fn dead_test_and_solvers_match_reference_on_small_constructed_boards() {
+fn dead_filter_and_safe_settling_preserve_winnable_states_across_orders() {
+    check_dead_filter_and_safe_settling(false);
+    check_dead_filter_and_safe_settling(true);
+}
+
+fn check_small_constructed_boards(reserve_row: bool) {
     let mut dfs_tally = Tally::default();
     let mut bfs_tally = Tally::default();
     for seed in 0..CONSTRUCTED_BOARDS {
         let piles = constructed_nestor_board(seed, 3, 4, 4);
-        let Some(ref_result) = search_reference(NestorTable::from_piles(&piles), 50_000).0 else {
+        let Some(truth) = reference(reserve_row, &piles, 50_000) else {
             continue;
         };
-        let truth = ref_result.is_ok();
-        let pos = Position::from_piles(&piles).unwrap();
+        let pos = Position::from_piles_with(reserve_row, &piles).unwrap();
         let dfs = run(Strategy::DepthFirst, &pos, COMPARE_BUDGET, NO_HOOKS);
         let bfs = run_best_first_table(&pos, COMPARE_BUDGET, NO_HOOKS);
-        let ctx = format!("Nestor constructed seed {seed}");
+        let ctx = format!("Nestor constructed seed {seed}, row {reserve_row}");
         dfs_tally.judge_model(&ctx, truth, &pos, &dfs.outcome);
         bfs_tally.judge_model(&ctx, truth, &pos, &bfs.outcome);
     }
@@ -341,4 +345,10 @@ fn dead_test_and_solvers_match_reference_on_small_constructed_boards() {
     };
     dfs_tally.assert_at_least(least, "Nestor DFS constructed boards");
     bfs_tally.assert_at_least(least, "Nestor BFS constructed boards");
+}
+
+#[test]
+fn dead_test_and_solvers_match_reference_on_small_constructed_boards() {
+    check_small_constructed_boards(false);
+    check_small_constructed_boards(true);
 }

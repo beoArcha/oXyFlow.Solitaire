@@ -232,13 +232,17 @@ fn themes_and_languages_cycle_both_ways() {
     assert_eq!(tokyo.theme, ThemeId::TokyoNight);
     let miami = changed(Field::Theme, &tokyo, Step::Next);
     assert_eq!(miami.theme, ThemeId::MiamiDay);
+    let rio = changed(Field::Theme, &miami, Step::Next);
+    assert_eq!(rio.theme, ThemeId::RioByDay);
+    let venice = changed(Field::Theme, &rio, Step::Next);
+    assert_eq!(venice.theme, ThemeId::VeniceByNight);
     assert_eq!(
-        changed(Field::Theme, &miami, Step::Next).theme,
+        changed(Field::Theme, &venice, Step::Next).theme,
         ThemeId::Dark
     );
     assert_eq!(
         changed(Field::Theme, &base, Step::Previous).theme,
-        ThemeId::MiamiDay
+        ThemeId::VeniceByNight
     );
     let polish = changed(Field::Language, &base, Step::Next);
     assert_eq!(polish.locale, Locale::PlPl);
@@ -261,6 +265,8 @@ fn the_new_themes_are_remembered_and_an_old_settings_file_still_reads() {
         (ThemeId::FireworksEve, "fireworks_eve"),
         (ThemeId::TokyoNight, "tokyo_night"),
         (ThemeId::MiamiDay, "miami_day"),
+        (ThemeId::RioByDay, "rio_by_day"),
+        (ThemeId::VeniceByNight, "venice_by_night"),
     ] {
         let settings = Settings {
             theme,

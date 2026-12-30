@@ -10,7 +10,7 @@ build: `cargo run --release -p xtask --features art -- curated-seeds`.
 - D = 0.6 · pct(E) + 0.4 · pct(L) − 0.3 · H, where pct is the rank percentile within the pool.
 - Levels: the pool sorted by D, cut into five equal quintiles (very easy first); in each, the three seeds
   nearest the quintile's median D, without those that tie with the first seed of the next quintile.
-- Run time of this generation: 133 s.
+- Run time of this generation: 127 s.
 
 ## Klondike(One)
 
@@ -495,4 +495,70 @@ Pool: 60 winnable seeds; scanned seeds 0 to 84.
 | very hard | 7 | 190971 | 218 | 0 | 0.7186 |
 | very hard | 39 | 1213 | 248 | 0 | 0.7356 |
 | very hard | 53 | 1650 | 243 | 0 | 0.7085 |
+
+## MonteCarlo(Classic)
+
+Pool: 60 winnable seeds; scanned seeds 0 to 64.
+
+| Level | Seed | E | L | H | D |
+| --- | --- | --- | --- | --- | --- |
+| very easy | 17 | 35 | 34 | 1 | -0.0627 |
+| very easy | 44 | 35 | 34 | 1 | -0.0627 |
+| very easy | 49 | 35 | 34 | 1 | -0.0627 |
+| easy | 22 | 37 | 36 | 1 | 0.2271 |
+| easy | 50 | 37 | 36 | 1 | 0.2271 |
+| easy | 56 | 37 | 36 | 1 | 0.2271 |
+| medium | 6 | 36 | 35 | 0 | 0.3661 |
+| medium | 31 | 36 | 35 | 0 | 0.3661 |
+| medium | 60 | 36 | 35 | 0 | 0.3661 |
+| hard | 4 | 39 | 38 | 0 | 0.7203 |
+| hard | 12 | 40 | 37 | 0 | 0.7186 |
+| hard | 29 | 40 | 37 | 0 | 0.7186 |
+| very hard | 8 | 41 | 40 | 0 | 0.8136 |
+| very hard | 33 | 42 | 39 | 0 | 0.8237 |
+| very hard | 58 | 133 | 36 | 0 | 0.8271 |
+
+## MonteCarlo(Thirteens)
+
+Pool: 60 winnable seeds; scanned seeds 0 to 59.
+
+| Level | Seed | E | L | H | D |
+| --- | --- | --- | --- | --- | --- |
+| very easy | 1 | 37 | 36 | 1 | -0.1051 |
+| very easy | 8 | 37 | 36 | 1 | -0.1051 |
+| very easy | 19 | 37 | 36 | 1 | -0.1051 |
+| easy | 3 | 38 | 37 | 1 | 0.1271 |
+| easy | 7 | 38 | 37 | 1 | 0.1271 |
+| easy | 13 | 38 | 37 | 1 | 0.1271 |
+| medium | 4 | 38 | 37 | 0 | 0.4271 |
+| medium | 6 | 39 | 38 | 1 | 0.3407 |
+| medium | 41 | 42 | 37 | 1 | 0.4169 |
+| hard | 29 | 41 | 40 | 1 | 0.5525 |
+| hard | 32 | 47 | 38 | 1 | 0.5441 |
+| hard | 52 | 39 | 37 | 0 | 0.5390 |
+| very hard | 21 | 41 | 37 | 0 | 0.6661 |
+| very hard | 31 | 41 | 37 | 0 | 0.6661 |
+| very hard | 47 | 56 | 36 | 0 | 0.6627 |
+
+## Nestor
+
+Pool: 60 winnable seeds; scanned seeds 0 to 89.
+
+| Level | Seed | E | L | H | D |
+| --- | --- | --- | --- | --- | --- |
+| very easy | 7 | 12 | 26 | 1 | -0.0339 |
+| very easy | 50 | 12 | 26 | 1 | -0.0339 |
+| very easy | 64 | 12 | 26 | 1 | -0.0339 |
+| easy | 11 | 14 | 26 | 1 | 0.2153 |
+| easy | 31 | 14 | 26 | 1 | 0.2153 |
+| easy | 35 | 14 | 26 | 1 | 0.2153 |
+| medium | 15 | 13 | 26 | 0 | 0.3983 |
+| medium | 26 | 13 | 26 | 0 | 0.3983 |
+| medium | 34 | 13 | 26 | 0 | 0.3983 |
+| hard | 18 | 23 | 26 | 0 | 0.6271 |
+| hard | 45 | 21 | 26 | 0 | 0.6169 |
+| hard | 48 | 24 | 26 | 0 | 0.6373 |
+| very hard | 1 | 53 | 26 | 0 | 0.7492 |
+| very hard | 33 | 49 | 26 | 0 | 0.7390 |
+| very hard | 42 | 48 | 26 | 0 | 0.7288 |
 

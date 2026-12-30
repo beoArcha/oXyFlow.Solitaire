@@ -12,7 +12,7 @@ opgeslagen spel blijven staan.
 
 - **Negen voorkantstijlen:** Internationaal, Frans, Duits, Italiaans, Spaans, Portugees, Zwitsers, Hongaars en Russisch, elk
   met zijn eigen kleurtekens of letters op de boeren, vrouwen en koningen.
-- **Drie achterkantstijlen:** Rooster, Ornament en Sneeuwpoppen. De **Kleur van de achterkant** is een aparte keuze.
+- **Vier achterkantstijlen:** Rooster, Carnaval, Ornament en Sneeuwpoppen. De **Kleur van de achterkant** is een aparte keuze.
 - **Kleur van de voorkant:** de kleur van het thema, wit, ivoor, lichtgrijs of donker.
 - **Vierkleurendek:** schoppen zwart, harten rood, ruiten blauw en klaveren groen.
 - **Kaartgrootte:** `]` maakt de kaarten groter, `[` maakt ze kleiner en `0` laat het spel de grootte kiezen die in het
@@ -22,8 +22,8 @@ opgeslagen spel blijven staan.
 
 ## Thema's
 
-Een thema is een set kleuren voor het hele spel. Er zijn er elf: Donker, Licht, Hoog contrast, Monokai, Dracula, Nord,
-Gruvbox, Besneeuwde feestdagen, Vuurwerkavond, Tokyo Night en Miami-dag. Je ziet ze allemaal bij de
+Een thema is een set kleuren voor het hele spel. Er zijn er dertien: Donker, Licht, Hoog contrast, Monokai, Dracula, Nord,
+Gruvbox, Besneeuwde feestdagen, Vuurwerkavond, Tokyo Night, Miami-dag, Rio overdag en Venetië 's nachts. Je ziet de meeste bij de
 [afbeeldingen](gallery.md#themes).
 
 Je kunt ook zelf een thema maken: zet een bestand met de naam `theme.toml` in de

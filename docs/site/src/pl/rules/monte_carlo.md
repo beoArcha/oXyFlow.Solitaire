@@ -27,6 +27,7 @@ Usuń wszystkie 52 karty parami. Monte Carlo usuwa pary tej samej rangi, a Trzyn
 - **a** — Przenosi karty spod kursora w najlepsze miejsce.
 - **u / Ctrl+Z** — Cofa ostatni ruch.
 - **h** — Podświetla możliwy ruch.
+- **w** — Pyta solver, czy rozdanie i gra od tego miejsca są do wygrania przy znanych wszystkich kartach.
 
 Myszą: kliknij kartę, a potem kartę do pary; dwuklik usuwa parę, gdy pasuje tylko jedna karta, a w Trzynastkach Monte Carlo król znika po jednym kliknięciu. Monte Carlo i Trzynastki Monte Carlo: kliknij talię lub przycisk Zsuń karty, aby zsunąć karty.
 

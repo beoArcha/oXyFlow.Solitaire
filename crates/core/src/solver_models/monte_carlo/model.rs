@@ -1,14 +1,15 @@
-//! Shared-engine `Model` and `FromStart` implementation for Monte Carlo Classic.
+//! Shared-engine `Model` and `FromStart` implementation for Monte Carlo and Monte Carlo
+//! Thirteens.
 
 use super::layout::Layout;
 use super::position::Position;
 use super::steps::Step;
 use crate::moves::Move;
-use crate::solver_models::recipe::{FromStart, Start};
+use crate::solver_models::recipe::{FromStart, SolverRecipe, Start};
 use crate::solver_models::search::{
-    BestFirstVisited, Hooks, Model, NoMoves, Searched, StepBuf, run_depth_first_table,
+    BestFirstVisited, Hooks, Model, NoMoves, Searched, StepBuf, Strategy, run_depth_first_table,
 };
-use crate::variant::Variant;
+use crate::variant::{GameOptions, Variant};
 
 impl Model for Position {
     type Step = Step;
@@ -83,9 +84,19 @@ impl FromStart for Position {
         let Variant::MonteCarlo(rules) = start.variant else {
             return None;
         };
-        if !start.options.is_default() {
-            return None;
-        }
-        Self::from_piles(rules, start.piles)
+        Self::from_piles_with(rules, start.options.monte_carlo_auto_close, start.piles)
     }
+}
+
+fn covers(options: GameOptions) -> bool {
+    GameOptions {
+        monte_carlo_auto_close: false,
+        ..options
+    }
+    .is_default()
+}
+
+/// Depth-first recipe with default node budget `budget`.
+pub(crate) const fn recipe(budget: u64) -> SolverRecipe {
+    SolverRecipe::complete::<Position>(Strategy::DepthFirst, budget).with_covers(covers)
 }

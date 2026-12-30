@@ -27,6 +27,7 @@
 - **a** — İmlecin altındaki kartları en iyi hedefe gönderin.
 - **u / Ctrl+Z** — Son hamleyi geri alın.
 - **h** — Yapabileceğiniz bir hamleyi vurgulayın.
+- **w** — Çözücüye, tüm kartlar biliniyorken elin ve buradan oyunun kazanılabilir olup olmadığını sorun.
 
 Fareyle: bir karta, sonra onunla eşleşen bir karta tıklayın; tek eşleşme varsa çift tıklama çifti kaldırır ve Monte Carlo 13'te papaz tek tıklamayla gider. Monte Carlo ve Monte Carlo 13: kartları sıkıştırmak için desteye veya Sıkıştır düğmesine tıklayın.
 

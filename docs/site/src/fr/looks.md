@@ -12,7 +12,7 @@ partie enregistrée restent.
 
 - **Neuf styles de faces :** International, Français, Allemand, Italien, Espagnol, Portugais, Suisse, Hongrois et Russe, chacun
   avec ses propres signes de couleur ou lettres sur les valets, dames et rois.
-- **Trois styles de dos :** Treillis, Ornement et Bonshommes de neige. La **Couleur des dos** est un choix à part.
+- **Quatre styles de dos :** Treillis, Carnaval, Ornement et Bonshommes de neige. La **Couleur des dos** est un choix à part.
 - **Couleur des faces :** celle du thème, blanc, ivoire, gris clair ou sombre.
 - **Jeu à quatre couleurs :** pique noir, cœur rouge, carreau bleu et trèfle vert.
 - **Taille des cartes :** `]` agrandit les cartes, `[` les réduit et `0` laisse le jeu choisir la taille qui tient dans la
@@ -22,8 +22,8 @@ partie enregistrée restent.
 
 ## Thèmes
 
-Un thème est un ensemble de couleurs pour tout le jeu. Il y en a onze : Sombre, Clair, Contraste élevé, Monokai, Dracula, Nord,
-Gruvbox, Fêtes enneigées, Soir de feux d’artifice, Tokyo Night et Jour de Miami. Ils sont tous montrés dans les [images](gallery.md#themes).
+Un thème est un ensemble de couleurs pour tout le jeu. Il y en a treize : Sombre, Clair, Contraste élevé, Monokai, Dracula, Nord,
+Gruvbox, Fêtes enneigées, Soir de feux d’artifice, Tokyo Night, Jour de Miami, Rio le jour et Venise la nuit. La plupart sont montrés dans les [images](gallery.md#themes).
 
 Tu peux aussi en créer un : mets un fichier nommé `theme.toml` dans le
 [dossier du jeu](questions.md#files). Il apparaît alors dans la liste comme **Personnalisé**, si ses
