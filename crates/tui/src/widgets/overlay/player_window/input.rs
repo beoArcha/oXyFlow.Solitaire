@@ -71,6 +71,9 @@ fn handle_nav(state: &mut PlayerWindow, nav: Nav, page: usize) -> Option<Effect>
     match nav {
         Nav::Up => state.skip(false),
         Nav::Down => state.skip(true),
+        Nav::Left | Nav::Right if matches!(state.focus, Focus::List | Focus::Bar) => {
+            state.seek_by(nav == Nav::Right);
+        }
         Nav::PageUp => state.choose(state.chosen.saturating_sub(page)),
         Nav::PageDown => state.choose(state.chosen.saturating_add(page)),
         Nav::Home => state.choose(0),
@@ -118,7 +121,10 @@ pub(in crate::widgets::overlay) fn handle_mouse_for(
         };
         return None;
     }
-    let (timbre, sound) = row_areas(geometry.body);
+    let (timbre, sound, position) = row_areas(geometry.body);
+    if state.bar_mouse(position, event) {
+        return None;
+    }
     if state.row_mouse(timbre, sound, event) {
         return None;
     }

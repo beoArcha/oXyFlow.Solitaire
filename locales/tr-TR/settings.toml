@@ -459,6 +459,8 @@ stopped = "Hiçbir şey çalmıyor."
 off_sound = "Oyun seçmez: ses kapalı."
 off_group = "Oyun seçmez: {name} kapalı."
 next_field = "Sonraki alan"
+seek = "Atla"
+position = "Konum"
 
 [season]
 winter_holidays = "Kış tatili"

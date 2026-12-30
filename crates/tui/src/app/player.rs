@@ -38,6 +38,7 @@ impl App {
         match request {
             Some(PlayerRequest::Play(id)) => self.services.audio.play_piece(&id),
             Some(PlayerRequest::Stop) => self.services.audio.stop_sample(),
+            Some(PlayerRequest::Seek(position)) => self.services.audio.seek_piece(position),
             Some(PlayerRequest::Timbre(step)) => self.step_timbre(step),
             Some(PlayerRequest::Sound(sound)) => {
                 let mut settings = self.settings.clone();

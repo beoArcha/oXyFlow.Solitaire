@@ -4,6 +4,7 @@ mod drawing;
 mod following;
 mod keys;
 mod rows;
+mod seek;
 mod silence;
 
 use std::cell::RefCell;
@@ -227,7 +228,7 @@ fn p_plays_the_chosen_piece_and_stops_whichever_plays() {
 fn tab_walks_from_the_list_over_every_button_and_enter_presses_it() {
     let mut player = Player::open();
     player.press(KeyCode::Down);
-    for _ in 0..3 {
+    for _ in 0..4 {
         player.press(KeyCode::Tab);
     }
     player.press(KeyCode::Enter);
@@ -276,10 +277,12 @@ fn only_tab_and_shift_tab_move_the_focus() {
     }
     player.press(KeyCode::Tab);
     player.press(KeyCode::Tab);
+    player.press(KeyCode::Tab);
     for key in [KeyCode::Left, KeyCode::Right, KeyCode::Up, KeyCode::Down] {
         player.press(key);
         assert!(player.line_of("► Up: Previous").is_some(), "{key:?}");
     }
+    player.press(KeyCode::BackTab);
     player.press(KeyCode::BackTab);
     assert!(player.line_of("► Maximum volume").is_some());
 }

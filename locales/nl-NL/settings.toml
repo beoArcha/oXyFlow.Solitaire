@@ -459,6 +459,8 @@ stopped = "Er speelt niets."
 off_sound = "Spel kiest niet: geluid staat uit."
 off_group = "Spel kiest niet: {name} staat uit."
 next_field = "Volgend veld"
+seek = "Spoelen"
+position = "Positie"
 
 [season]
 winter_holidays = "Winterfeestdagen"

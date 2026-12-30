@@ -459,6 +459,8 @@ stopped = "Нічого не грає."
 off_sound = "Гра не обирає: звук вимкнено."
 off_group = "Гра не обирає: {name} (вимк.)."
 next_field = "Наступне поле"
+seek = "Перемотати"
+position = "Позиція"
 
 [season]
 winter_holidays = "Зимові свята"

@@ -459,6 +459,8 @@ stopped = "再生中の曲はありません。"
 off_sound = "自動選曲の対象外: サウンドがオフです。"
 off_group = "自動選曲の対象外: {name}がオフです。"
 next_field = "次の項目"
+seek = "移動"
+position = "位置"
 
 [season]
 winter_holidays = "冬のホリデー"

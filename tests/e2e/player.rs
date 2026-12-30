@@ -146,7 +146,10 @@ fn j_ply_02_the_arrows_choose_while_nothing_plays_and_play_the_neighbour_else() 
 
     h.press(KeyCode::Enter);
     assert_plays(&mut h, &second);
-    assert_eq!(key_line(&mut h), format!("{TAB}   Enter: Restart"));
+    assert_eq!(
+        key_line(&mut h),
+        format!("Left/Right: Seek   {TAB}   Enter: Restart")
+    );
     h.advance_secs(1);
     h.advance_secs(4);
     assert_shown(&mut h, &time(&second, 4));
@@ -200,7 +203,10 @@ fn j_ply_02_the_far_keys_choose_without_starting_a_piece() {
     assert_eq!(chosen(&mut h), title(0));
     assert_eq!(started(&h), ids([last]));
     assert!(h.sound().is_playing());
-    assert_eq!(key_line(&mut h), format!("{TAB}   Enter: Play"));
+    assert_eq!(
+        key_line(&mut h),
+        format!("Left/Right: Seek   {TAB}   Enter: Play")
+    );
 }
 
 #[test]
@@ -449,6 +455,7 @@ fn j_ply_04_only_tab_moves_the_focus() {
         "Tab: Next field   Enter: Play",
         "Left/Right/Enter: Change   Tab: Next field",
         "Left/Right: Change   Tab: Next field   Enter: On/Off",
+        "Tab: Next field",
         "Tab: Next field   Enter: Previous",
         "Tab: Next field   Enter: Play",
         "Tab: Next field   Enter: Next",

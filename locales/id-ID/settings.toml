@@ -459,6 +459,8 @@ stopped = "Tidak ada yang diputar."
 off_sound = "Tidak dipilih permainan: suara mati."
 off_group = "Tidak dipilih permainan: {name} mati."
 next_field = "Bidang berikutnya"
+seek = "Geser"
+position = "Posisi"
 
 [season]
 winter_holidays = "Liburan musim dingin"

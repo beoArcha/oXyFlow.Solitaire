@@ -34,7 +34,7 @@ const KEY_LINE_ROWS: u16 = 1;
 const SETTING_ROWS: u16 = 1;
 /// Rows of the body that are not pieces.
 const FIXED_ROWS: u16 =
-    HEADING_ROWS + GAP_ROWS + 2 * SETTING_ROWS + GAP_ROWS + NOTE_ROWS + STATUS_ROWS + KEY_LINE_ROWS;
+    HEADING_ROWS + GAP_ROWS + 3 * SETTING_ROWS + NOTE_ROWS + STATUS_ROWS + KEY_LINE_ROWS;
 /// Rows of the box around the body: the border, the button row and the gap above it.
 const FRAME_ROWS: u16 = 4;
 /// Rows of the screen that stay free above and below the box.
@@ -59,11 +59,15 @@ pub(super) fn list_area(body: Rect) -> Rect {
     list
 }
 
-/// The rows Timbre and Sound inside the body of the box.
-pub(super) fn row_areas(body: Rect) -> (Rect, Rect) {
-    let [_, _, _, timbre, sound, ..] = parts(body);
+/// The rows Timbre, Sound and Position inside the body of the box.
+pub(super) fn row_areas(body: Rect) -> (Rect, Rect, Rect) {
+    let [_, _, _, timbre, sound, position, ..] = parts(body);
     let margin = Margin::new(MARGIN_COLUMNS, 0);
-    (timbre.inner(margin), sound.inner(margin))
+    (
+        timbre.inner(margin),
+        sound.inner(margin),
+        position.inner(margin),
+    )
 }
 
 fn parts(body: Rect) -> [Rect; 9] {
@@ -73,7 +77,7 @@ fn parts(body: Rect) -> [Rect; 9] {
         Constraint::Length(GAP_ROWS),
         Constraint::Length(SETTING_ROWS),
         Constraint::Length(SETTING_ROWS),
-        Constraint::Length(GAP_ROWS),
+        Constraint::Length(SETTING_ROWS),
         Constraint::Length(NOTE_ROWS),
         Constraint::Length(STATUS_ROWS),
         Constraint::Length(KEY_LINE_ROWS),
@@ -265,8 +269,8 @@ pub(in crate::widgets::overlay) fn draw(
         heading.inner(margin),
     );
     draw_list(frame, list, state, ctx);
-    let (timbre, sound) = row_areas(geometry.body);
-    rows::draw(frame, timbre, sound, state, ctx);
+    let (timbre, sound, position) = row_areas(geometry.body);
+    rows::draw(frame, timbre, sound, position, state, ctx);
     frame.render_widget(
         Paragraph::new(Line::styled(note_text(state), muted)),
         note.inner(margin),

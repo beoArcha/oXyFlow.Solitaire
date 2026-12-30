@@ -459,6 +459,8 @@ stopped = "Inget spelas."
 off_sound = "Spelet väljer inte: ljudet är av."
 off_group = "Spelet väljer inte: {name} är av."
 next_field = "Nästa fält"
+seek = "Spola"
+position = "Position"
 
 [season]
 winter_holidays = "Vinterhelger"
