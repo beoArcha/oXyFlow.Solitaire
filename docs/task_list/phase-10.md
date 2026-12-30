@@ -15,52 +15,52 @@ Exit criteria:
 ## Map of the phase
 
 Every card with more than one pull request names them **a** to **n**; **n1…nn** stands for a number that is known only after an earlier part.
-The stable 0.8.164 with the new settings (P8-02, P8-03) is out, so the phase can start. Lines do not wait for each other.
+The phase started after the stable 0.8.164. Lines do not wait for each other. A ✓ in the picture is a finished card (state of 2026-12-30); the status that counts is in
+[README.md](README.md).
 
-The arrows below lead from a card to the cards that wait for it. A thick arrow is the longest way to the release. Cards without an open dependency can start at once;
-**O-228**, **P10-01** and **O-210** go first: a save must be safe before a new game comes, the movement is the most urgent wish, and the clock opens the seasons.
+The arrows below lead from a card to the cards that wait for it. A thick arrow is the longest way to the release. Cards without an open dependency can start at once.
 
 ```mermaid
 flowchart TD
     subgraph seasons["Seasons"]
-        O210["O-210<br/>time from one place"] ==> O230["O-230<br/>switch and tab"]
-        O230 ==> O232["O-232<br/>font oXySol Symbols"]
-        O233["O-233<br/>list of pictures, owner"] --> O232
-        O232 ==> S["9 international seasons<br/>O-225, O-235, O-236, O-239 to O-244"]
+        O210["✓ O-210<br/>time from one place"] ==> O230["✓ O-230<br/>switch and tab"]
+        O230 ==> O232["✓ O-232<br/>font oXySol Symbols"]
+        O233["✓ O-233<br/>list of pictures, owner"] --> O232
+        O232 ==> S["9 international seasons<br/>✓ O-235; open: O-225, O-236, O-239 to O-244"]
     end
     subgraph carlo["Monte Carlo"]
-        O228["O-228<br/>safe saves"] --> O195["O-195<br/>Monte Carlo"]
-        O195 --> O275["O-275<br/>Thirteens"]
-        O195 --> O276["O-276<br/>Nestor"]
-        O275 --> O277["O-277<br/>options"]
+        O228["✓ O-228<br/>safe saves"] --> O195["✓ O-195<br/>Monte Carlo"]
+        O195 --> O275["✓ O-275<br/>Thirteens"]
+        O195 --> O276["✓ O-276<br/>Nestor"]
+        O275 --> O277["✓ O-277<br/>options"]
         O276 --> O277
         O277 --> O278["O-278<br/>solver"]
         O278 --> O279["O-279<br/>documents"]
     end
     subgraph look["Windows"]
-        O217["O-217<br/>one style"] --> W["O-219 to O-223, O-261<br/>window by window"]
+        O217["✓ O-217<br/>one style"] --> W["window by window<br/>✓ O-219; open: O-220 to O-223, O-261"]
     end
     subgraph board["Board, saves, clock"]
-        P1001["P10-01<br/>row to row"] --> P1003["P10-03<br/>a wrong drop"]
-        O224["O-224<br/>files by kind"] --> O264["O-264<br/>a deal for each game"]
+        P1001["✓ P10-01<br/>row to row"] --> P1003["✓ P10-03<br/>a wrong drop"]
+        O224["✓ O-224<br/>files by kind"] --> O264["O-264<br/>a deal for each game"]
         O263["O-263<br/>fair clock"]
     end
     subgraph sound["Sound"]
-        O229["O-229<br/>five sliders"] --> O205["O-205<br/>equalizer"]
-        O206["O-206<br/>seeking"] --> O207["O-207<br/>speed"]
+        O229["✓ O-229<br/>five sliders"] --> O205["O-205<br/>equalizer"]
+        O206["✓ O-206<br/>seeking"] --> O207["O-207<br/>speed"]
     end
     subgraph code["Code, solver, terminal"]
-        P817["P8-17<br/>clean code"] --> O204["O-204<br/>what was left"]
-        O199["O-199<br/>small surface"] --> O200["O-200<br/>state in parts"] --> O203["O-203<br/>split, analysis"]
-        O193["O-193<br/>Klondike, Yukon"] --> O194["O-194<br/>library of parts"]
+        P817["✓ P8-17<br/>clean code"] --> O204["O-204<br/>what was left"]
+        O199["✓ O-199<br/>small surface"] --> O200["✓ O-200<br/>state in parts"] --> O203["O-203<br/>split, analysis"]
+        O193["✓ O-193<br/>Klondike, Yukon"] --> O194["O-194<br/>library of parts"]
         O193 --> O202["O-202<br/>same moves"]
         O211["O-211<br/>own key types"] --> O212["O-212<br/>terminal feature"]
     end
     subgraph alone["On their own"]
-        A["O-198, O-201, O-208, O-213 to O-216, O-226, O-231, O-234,<br/>O-259, O-260, O-262, O-281, O-282, O-285 to O-290, O-292, P10-02, P10-04"]
+        A["open: O-259, O-260, O-262 (part b)<br/>✓ O-198, O-201, O-208, O-213 to O-216, O-226, O-231, O-234,<br/>✓ O-281, O-282, O-285 to O-290, O-292, P10-02, P10-04"]
     end
     O210 --> O263
-    REV["Reviews side by side<br/>O-265 to O-269"]
+    REV["Reviews side by side<br/>✓ O-266; open: O-265, O-267 to O-269"]
     S ==> REV
     carlo --> REV
     look --> REV
@@ -819,9 +819,37 @@ From two reviews of the whole game without its settings, by Opus and Neon. The f
   without the game, the export does not say where its file is, and played deals of a level have no mark.
 - **Scope:** a favorite can be set from the search by key; the search is empty after a start. The seed field has a caret (Left, Right, Home, End, Delete) and takes
   digits only. The copy holds game and seed, and the seed field accepts it. The export shows the folder. Levels mark played and won deals.
-- **Pull requests:** **a** the search and the seed field (done, #1035); **b** the copy, the export and the marks (open).
+- **Pull requests:** **a** the search and the seed field (done, #1035); **b** the copy, the export and the marks (started, see below).
 - **Accepted by the owner (2026-12-30):** `Ctrl+F` sets a favorite from the search. The terminal inside VS Code keeps that key for its own search.
 - **Acceptance:** each part by key and by mouse; a copied deal pasted into the seed field starts the same deal; paths show no more than the player needs.
+
+**State of part b on 2026-12-30.** The work is on the branch `feat/O-262-b-copy-export-marks` (two commits marked `wip`, head `7d191fc8`), without a pull
+request. `cargo check -p oxysol-tui -p oxysol --all-targets` passes. No test, lint or picture was run on it, and its new tests have never run.
+
+| Part | In the branch | Left to do |
+|---|---|---|
+| Copy | `c` copies `<variant key> <seed>`, for example `klondike_one 42`, the same in every language (`crates/tui/src/clipboard.rs`) | Old tests still expect the number alone |
+| Paste | The seed field takes such a line as one bracketed paste or key by key, and starts the copied game. Letters that can begin a game name wait unseen for up to 500 ms; then the field says that only digits are allowed (`main_menu/seed.rs`) | Tests: slow paste, digits inside a game name, Enter, Tab, Backspace and arrows while letters wait, redraw after the wait, `Event::Paste`. An arrow key should end the wait; now it renews it |
+| Export | The message shows a short path: `~`, the folder of the portable version, or the last two folders (`src/snapshot/file.rs`) | Old tests still expect the file name alone. A folder outside the home folder must not show the name of another user |
+| Marks | The levels mark won and played deals by sign, also in ASCII, with a legend. The marks are read once, when the page opens | Tests of the page, and whether the legend fits in all languages |
+| Texts | New and changed keys in all sixteen languages | Read the translations; run the parity and fit tests |
+
+How to go on, in this order:
+
+1. Rebase on `main`. Never drop the two `wip` commits before their content is in the final ones.
+2. Bring the old tests in line: `crates/tui/src/screens/board/tests/{counters,export}.rs`, `crates/tui/src/screens/stats/tests/screen.rs`,
+   `tests/e2e/{board_panels,stats}.rs`. List each with its old and new behavior in the pull request, for the owner. If a test protects more than the text, ask first.
+3. Run the new tests, write the missing ones from the table, and fix what they find.
+4. Update `docs/tech/architecture/{tui,application}.md`: the paste input, bracketed paste switched on at the start and off on exit and on panic, the copied line,
+   the short path, the marks. Run `cargo xtask-art site-pages` and commit what it changes.
+5. Take pictures through `--dev-bridge` at 100×30 and 120×40, one in ASCII and one in Polish, with an invented player folder: after a copy, after a good and a refused
+   paste, after an export with a long path, and the levels with won and played deals. The bridge has no paste command; send the line key by key, or add
+   the command and describe it in `dev-bridge.md`.
+6. Split into two pull requests of one commit each, the second on top of the first: `feat/O-262-b-copy-paste` and `feat/O-262-c-export-marks`. Then
+   `cargo xtask preflight --card O-262` and `cargo xtask check --quick`. The owner sees the pictures and the changed tests before the merge.
+
+**Question for the owner:** the copied line does not hold the game options. The cards are the same, but the deal is played by the options of the player who pastes
+it, for example the number of passes in Klondike. The branch leaves it so, because the line stays short.
 
 ### O-263 — Player and possible moves within reach, and a fair clock
 
