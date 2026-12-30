@@ -524,7 +524,7 @@ fn searching() -> Harness {
     let mut h = Harness::with(storage, TRUE_COLOR, 100, 30);
     h.solver.borrow_mut().held = true;
     h.start_first_game();
-    assert!(h.app.search.is_some());
+    assert!(h.app.solver.search.is_some());
     h
 }
 
@@ -535,7 +535,7 @@ fn q_asks_while_a_search_has_not_opened_its_window_yet() {
     h.type_char('q');
     assert!(quit_question(&mut h));
     h.type_char('n');
-    assert!(h.app.search.is_some());
+    assert!(h.app.solver.search.is_some());
     assert!(!h.app.should_quit());
 }
 

@@ -14,7 +14,7 @@ impl App {
         if self.too_small() {
             return false;
         }
-        if self.search.is_some()
+        if self.solver.search.is_some()
             && (self.modal.is_none()
                 || matches!(self.modal, Some(Modal::Text(TextDialog::Search(_)))))
         {
@@ -92,12 +92,7 @@ impl App {
     pub(super) fn board_work_runs(&self) -> bool {
         self.screens.board.deal() == DealCheck::Checking
             || self.screens.board.here() == DealCheck::Checking
-            || self
-                .winnable
-                .as_ref()
-                .is_some_and(|asked| asked.is_checking())
-            || self.best_move_wanted
-            || self.check.is_some()
+            || self.solver.has_board_work()
     }
 
     fn stop_board_work(&mut self) -> bool {
@@ -111,6 +106,7 @@ impl App {
 
     fn stop_board_deal_check(&mut self) {
         if self
+            .solver
             .winnable
             .as_ref()
             .is_some_and(|asked| asked.is_at_deal())
@@ -122,6 +118,7 @@ impl App {
 
     fn stop_board_here_check(&mut self) {
         let stage = self
+            .solver
             .winnable
             .as_ref()
             .map(|asked| (asked.is_checking(), asked.is_at_deal()));

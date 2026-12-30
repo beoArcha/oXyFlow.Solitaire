@@ -58,14 +58,14 @@ pub(super) enum Stage {
 }
 
 impl Stage {
-    fn question(self) -> Question {
+    pub(super) fn question(self) -> Question {
         match self {
             Stage::AtDeal => Question::Deal,
             Stage::Checking(_) | Stage::Known(_) => Question::Here,
         }
     }
 
-    fn is_checking(self) -> bool {
+    pub(super) fn is_checking(self) -> bool {
         match self {
             Stage::Checking(_) => true,
             Stage::AtDeal | Stage::Known(_) => false,
@@ -138,6 +138,7 @@ impl App {
             return;
         };
         if self
+            .solver
             .winnable
             .as_ref()
             .is_some_and(|asked| asked.spot.is_where(session))
@@ -150,7 +151,7 @@ impl App {
             self.start_check(spot.variant, spot.seed, spot.options);
         }
         let stage = self.ask_position(&spot);
-        self.winnable = Some(Asked::new(spot, stage, Vec::new()));
+        self.solver.winnable = Some(Asked::new(spot, stage, Vec::new()));
         self.show_here();
         match self.settled_answer() {
             Some((question, proof)) => {
@@ -184,11 +185,7 @@ impl App {
     /// The answer the question asked about already has: that of the position, or that of the deal
     /// while nothing has been played.
     fn settled_answer(&self) -> Option<(Question, Proof)> {
-        let asked = self.winnable.as_ref()?;
-        match self.here_check() {
-            DealCheck::Known(proof) => Some((asked.stage.question(), proof)),
-            DealCheck::Unchecked | DealCheck::Checking => None,
-        }
+        self.solver.settled_answer(self.screens.board.deal())
     }
 
     fn repeat_winnable(&mut self) {
@@ -199,17 +196,12 @@ impl App {
 
     /// What the facts say about the position now.
     fn here_check(&self) -> DealCheck {
-        match self.winnable.as_ref().map(|asked| asked.stage) {
-            None => DealCheck::Unchecked,
-            Some(Stage::Checking(_)) => DealCheck::Checking,
-            Some(Stage::AtDeal) => self.screens.board.deal(),
-            Some(Stage::Known(proof)) => DealCheck::Known(proof),
-        }
+        self.solver.here_check(self.screens.board.deal())
     }
 
     pub(super) fn show_here(&mut self) {
         let here = self.here_check();
-        let win = match self.winnable.as_ref() {
+        let win = match self.solver.winnable.as_ref() {
             Some(asked) if asked.is_at_deal() => self.screens.board.win(Question::Deal),
             Some(asked) => asked.win,
             None => None,
@@ -227,7 +219,7 @@ impl App {
     }
 
     fn follow_winnable(&mut self) {
-        let Some(asked) = self.winnable.as_ref() else {
+        let Some(asked) = self.solver.winnable.as_ref() else {
             return;
         };
         let here = self
@@ -242,18 +234,13 @@ impl App {
 
     /// Forgets the question and cancels its query.
     pub(super) fn drop_winnable(&mut self) {
-        self.best_move_wanted = false;
-        if let Some(asked) = self.winnable.take()
-            && asked.stage.is_checking()
-        {
-            self.services.solver.cancel(Lane::Position);
-        }
+        self.solver.drop_winnable(&mut *self.services.solver);
         self.screens.board.set_here(DealCheck::Unchecked);
         self.screens.board.clear_best_move_wait();
     }
 
     fn set_stage(&mut self, stage: Stage) {
-        if let Some(asked) = self.winnable.as_mut() {
+        if let Some(asked) = self.solver.winnable.as_mut() {
             asked.stage = stage;
         }
     }
@@ -263,8 +250,12 @@ impl App {
         let (proof, win) = (answer.proof, answer.win());
         let moves = answer.moves;
         self.set_stage(Stage::Known(proof));
-        let spot = self.winnable.as_ref().map(|asked| asked.spot.clone());
-        if let Some(asked) = self.winnable.as_mut() {
+        let spot = self
+            .solver
+            .winnable
+            .as_ref()
+            .map(|asked| asked.spot.clone());
+        if let Some(asked) = self.solver.winnable.as_mut() {
             asked.moves = moves.clone();
             asked.win = win;
         }
@@ -278,7 +269,7 @@ impl App {
         self.screens
             .board
             .announce_answer(Question::Here, proof, self.now, &self.glyphs);
-        if self.best_move_wanted {
+        if self.solver.best_move_wanted {
             self.deliver_best_move(proof, &moves);
         }
     }
@@ -289,9 +280,7 @@ impl App {
         if self.screens.board.deal() == DealCheck::Known(Proof::Winnable) {
             return;
         }
-        if self.check.take().is_some() {
-            self.services.solver.cancel(Lane::Deals);
-        }
+        self.solver.cancel_check(&mut *self.services.solver);
         self.screens
             .board
             .set_deal(DealCheck::Known(Proof::Winnable));
@@ -302,7 +291,7 @@ impl App {
     /// settles a position that was being checked or was left unknown. The status line belongs to the
     /// question asked last: after a question about a position the facts alone tell about the deal.
     pub(super) fn on_deal_answer(&mut self, proof: Proof, moves: &[Move]) {
-        let Some(stage) = self.winnable.as_ref().map(|asked| asked.stage) else {
+        let Some(stage) = self.solver.winnable.as_ref().map(|asked| asked.stage) else {
             return;
         };
         let refutes = proof == Proof::Unwinnable && stage.is_open_to_refute();
@@ -323,7 +312,7 @@ impl App {
                 .board
                 .announce_answer(Question::Here, proof, self.now, &self.glyphs);
         }
-        if self.best_move_wanted && (stage == Stage::AtDeal || refutes) {
+        if self.solver.best_move_wanted && (stage == Stage::AtDeal || refutes) {
             self.deliver_best_move(proof, moves);
         }
     }
@@ -364,7 +353,7 @@ mod tests {
         for stage in stages {
             for deal in deals {
                 h.app.screens.board.set_deal(deal);
-                h.app.winnable = Some(Asked::new(spot.clone(), stage, Vec::new()));
+                h.app.solver.winnable = Some(Asked::new(spot.clone(), stage, Vec::new()));
                 let expected = match h.app.here_check() {
                     DealCheck::Known(proof) => Some((stage.question(), proof)),
                     DealCheck::Unchecked | DealCheck::Checking => None,
@@ -387,10 +376,10 @@ mod tests {
             (Stage::AtDeal, Stage::AtDeal),
             (Stage::Known(Proof::Winnable), Stage::Known(Proof::Winnable)),
         ] {
-            h.app.winnable = Some(Asked::new(spot.clone(), stage, Vec::new()));
+            h.app.solver.winnable = Some(Asked::new(spot.clone(), stage, Vec::new()));
             h.app.on_deal_answer(Proof::Unwinnable, &[]);
             assert_eq!(
-                h.app.winnable.as_ref().map(|asked| asked.stage),
+                h.app.solver.winnable.as_ref().map(|asked| asked.stage),
                 Some(expected),
                 "{stage:?}"
             );

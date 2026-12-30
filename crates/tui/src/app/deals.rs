@@ -28,6 +28,16 @@ pub(super) struct Check {
     seed: u64,
 }
 
+impl Check {
+    pub(super) fn new(id: u64, seed: u64) -> Self {
+        Self { id, seed }
+    }
+
+    pub(super) fn id(self) -> u64 {
+        self.id
+    }
+}
+
 /// Where the seed of a new game came from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Origin {
@@ -41,20 +51,19 @@ pub(super) enum Origin {
 
 impl App {
     pub(super) fn next_query_id(&mut self) -> u64 {
-        let id = self.next_query;
-        self.next_query += 1;
-        id
+        self.solver.next_query_id()
     }
 
     fn submit_batch(&mut self) {
         let Some((variant, options)) = self
+            .solver
             .search
             .as_ref()
             .map(|search| (search.variant, search.options))
         else {
             return;
         };
-        let first_id = self.next_query;
+        let first_id = self.solver.next_query();
         let seeds: Vec<u64> = (0..SEED_CAP).map(|_| self.services.next_seed()).collect();
         for seed in &seeds {
             let id = self.next_query_id();
@@ -62,7 +71,7 @@ impl App {
                 .solver
                 .submit(Query::deal_with(id, variant, *seed, options));
         }
-        if let Some(search) = self.search.as_mut() {
+        if let Some(search) = self.solver.search.as_mut() {
             search.begin_batch(first_id, seeds);
         }
     }
@@ -77,8 +86,8 @@ impl App {
     ) {
         let options = options.for_variant(variant);
         self.services.solver.cancel(Lane::Deals);
-        self.check = None;
-        self.search = Some(Search::new(variant, options, undo_allowed, self.now));
+        self.solver.clear_check();
+        self.solver.search = Some(Search::new(variant, options, undo_allowed, self.now));
         self.submit_batch();
         self.advance_search();
     }
@@ -88,7 +97,7 @@ impl App {
             return;
         }
         let now = self.now;
-        let Some(search) = self.search.as_mut() else {
+        let Some(search) = self.solver.search.as_mut() else {
             return;
         };
         search.shown.get_or_insert(now);
@@ -112,7 +121,7 @@ impl App {
     /// that dialog has been visible for its minimum time. Called after every input, so a tick
     /// advances both waits.
     fn advance_search(&mut self) {
-        let Some(search) = self.search.as_ref() else {
+        let Some(search) = self.solver.search.as_ref() else {
             return;
         };
         if self.search_covered() {
@@ -139,7 +148,7 @@ impl App {
     }
 
     fn log_search_summary(&self, outcome: &'static str) {
-        if let Some(search) = self.search.as_ref() {
+        if let Some(search) = self.solver.search.as_ref() {
             tracing::info!(
                 variant = ?search.variant,
                 tried = search.progress(0, self.now).tried,
@@ -162,7 +171,7 @@ impl App {
     }
 
     fn deal_found(&mut self, seed: u64) {
-        let Some(search) = self.search.as_ref() else {
+        let Some(search) = self.solver.search.as_ref() else {
             return;
         };
         let (variant, options, undo_allowed, win, moves) = (
@@ -208,6 +217,7 @@ impl App {
             }
             SearchCommand::PlayUnproven => {
                 let chosen = self
+                    .solver
                     .search
                     .as_ref()
                     .and_then(|search| search.candidate().map(|seed| (search, seed)))
@@ -230,8 +240,7 @@ impl App {
     }
 
     fn end_search(&mut self) {
-        self.services.solver.cancel(Lane::Deals);
-        self.search = None;
+        self.solver.end_search(&mut *self.services.solver);
     }
 
     /// Collects what the solver has answered; called on every input, so
@@ -248,14 +257,16 @@ impl App {
             return;
         }
         if self
+            .solver
             .search
             .as_ref()
             .is_some_and(|search| search.owns(answer.id))
         {
             self.on_search_answer(answer);
-        } else if self.check.is_some_and(|check| check.id == answer.id) {
+        } else if self.solver.owns_check(answer.id) {
             self.on_check_answer(answer);
         } else if self
+            .solver
             .winnable
             .as_ref()
             .is_some_and(|asked| asked.owns(answer.id))
@@ -293,7 +304,7 @@ impl App {
     }
 
     fn on_search_answer(&mut self, answer: Answer) {
-        let Some(search) = self.search.as_mut() else {
+        let Some(search) = self.solver.search.as_mut() else {
             return;
         };
         let (win, moves) = (answer.win(), answer.moves.clone());
@@ -301,7 +312,7 @@ impl App {
         match step {
             Step::Found(seed) => {
                 self.services.solver.cancel(Lane::Deals);
-                if let Some(search) = self.search.as_mut() {
+                if let Some(search) = self.solver.search.as_mut() {
                     search.found = Some(seed);
                     search.found_moves = moves;
                     search.found_win = win;
@@ -319,7 +330,7 @@ impl App {
     /// Asks the solver about a deal the player chose and shows "checking" in the header.
     pub(super) fn start_check(&mut self, variant: Variant, seed: u64, options: GameOptions) {
         let id = self.next_query_id();
-        self.check = Some(Check { id, seed });
+        self.solver.start_check(id, seed);
         self.screens.board.start_deal_work(self.now);
         self.screens.board.set_deal(DealCheck::Checking);
         self.services
@@ -329,16 +340,14 @@ impl App {
 
     /// Stops the chosen-deal check and clears "This deal"; a late answer is ignored.
     pub(super) fn stop_deal_check(&mut self) {
-        if self.check.take().is_some() {
-            self.services.solver.cancel(Lane::Deals);
-        }
+        self.solver.cancel_check(&mut *self.services.solver);
         if self.screens.board.deal() == DealCheck::Checking {
             self.screens.board.set_deal(DealCheck::Unchecked);
         }
     }
 
     fn on_check_answer(&mut self, answer: Answer) {
-        let Some(check) = self.check.take() else {
+        let Some(check) = self.solver.take_check() else {
             return;
         };
         let deal = self
