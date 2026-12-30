@@ -43,23 +43,38 @@ fn key_line(stop: Stop) -> KeyLine {
 impl AchievementsScreen {
     /// Draws the title, progress/error line, table, scrollbar, Back button and footer.
     pub fn draw(&mut self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
+        let fixed_rows =
+            TITLE_ROWS + SUBTITLE_ROWS + HEADER_ROWS + BUTTON_ROWS + FOOTER_ROWS + 2 * GAP_ROWS;
+        let available = area.height.saturating_sub(fixed_rows);
+        let wanted = if REGISTRY.is_empty() {
+            1
+        } else {
+            u16::try_from(REGISTRY.len())
+                .unwrap_or(u16::MAX)
+                .min(available)
+        };
+        let extra = available.saturating_sub(wanted);
         let [
             title_area,
             subtitle_area,
+            _,
             _,
             header_area,
             list_area,
             _,
             button_area,
+            _,
             footer_area,
         ] = Layout::vertical([
             Constraint::Length(TITLE_ROWS),
             Constraint::Length(SUBTITLE_ROWS),
+            Constraint::Length(extra / 2),
             Constraint::Length(GAP_ROWS),
             Constraint::Length(HEADER_ROWS),
-            Constraint::Fill(1),
+            Constraint::Length(wanted),
             Constraint::Length(GAP_ROWS),
             Constraint::Length(BUTTON_ROWS),
+            Constraint::Fill(1),
             Constraint::Length(FOOTER_ROWS),
         ])
         .areas(area);

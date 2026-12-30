@@ -58,7 +58,12 @@ fn proof_of(h: &Harness, id: i64) -> Option<Proof> {
 }
 
 fn status_of(h: &mut Harness) -> String {
-    h.lines()[usize::from(HEIGHT) - 2].clone()
+    let lines = h.lines();
+    let buttons_end = lines
+        .iter()
+        .rposition(|line| line.contains(']') || line.contains('◄'))
+        .unwrap_or_default();
+    lines.get(buttons_end + 1).cloned().unwrap_or_default()
 }
 
 #[test]
@@ -91,11 +96,16 @@ fn the_winnable_header_and_the_legend_fit_100_by_30_in_every_offered_locale() {
                 .all(|line| line.trim_end().chars().count() <= usize::from(WIDTH)),
             "{locale:?}\n{text}"
         );
-        let above_the_buttons = usize::from(HEIGHT) - 5..usize::from(HEIGHT) - 3;
+        let last_row = lines
+            .iter()
+            .rposition(|line| {
+                ["11", "22", "33"]
+                    .iter()
+                    .any(|seed| line.split_whitespace().any(|word| word == *seed))
+            })
+            .expect("a history row");
         assert!(
-            lines[above_the_buttons]
-                .iter()
-                .any(|line| line.contains(&legend)),
+            lines[last_row + 2].contains(&legend),
             "{locale:?}: the legend is not under the table\n{text}"
         );
     }
@@ -265,7 +275,15 @@ fn the_check_labels_and_keys_are_shown_in_every_offered_locale() {
         });
         let mut h = open_stats(storage, WIDTH, HEIGHT);
         let lines = h.lines();
-        let buttons = lines[usize::from(HEIGHT) - 4..usize::from(HEIGHT) - 2].join("\n");
+        let buttons_first = lines
+            .iter()
+            .position(|line| line.contains("[ "))
+            .unwrap_or_default();
+        let buttons_last = lines
+            .iter()
+            .rposition(|line| line.contains(']') || line.contains('◄'))
+            .unwrap_or(buttons_first);
+        let buttons = lines[buttons_first..=buttons_last].join("\n");
         assert!(
             buttons.contains(&format!("[ {check} ]")),
             "{locale:?}: {buttons}"

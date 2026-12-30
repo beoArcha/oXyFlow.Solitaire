@@ -284,7 +284,7 @@ current screen (or to the open modal) → the screen returns an `Effect` (`effec
 
 ### Achievements screen (`screens/achievements.rs`, O-159)
 
-Opened from the main menu (`menu.achievements`), receives `Storage::earned_achievements()` when navigated to, and lists every entry of `oxysol_core::achievements::REGISTRY` with its sign (its WGL4 Unicode / printable ASCII icon when earned via `Glyphs::achievement_sign`, `·` / `-` via `Glyphs::achievement_unearned` when not yet earned), localized name, condition, and earned date/time (`stats::format_date_time` in `Zone`) or `achievements.status.not_yet`; earned rows render in `Token::Success` + `Token::Text` and unearned rows in `Token::TextMuted`; the status column reserves the width of a date from the start, so the table never moves when a date replaces the not-yet words (QA-R1-04). Supports keyboard (`Up`/`Down`, `PageUp`/`PageDown`, `Home`/`End`, `Tab`/`Shift+Tab` between the list and the Back button, `Esc`) and mouse (wheel, row click, scrollbar click/drag, the Back button, the key line).
+Opened from the main menu (`menu.achievements`), receives `Storage::earned_achievements()` when navigated to, and lists every entry of `oxysol_core::achievements::REGISTRY` with its sign (its WGL4 Unicode / printable ASCII icon when earned via `Glyphs::achievement_sign`, `·` / `-` via `Glyphs::achievement_unearned` when not yet earned), localized name, condition, and earned date/time (`stats::format_date_time` in `Zone`) or `achievements.status.not_yet`; earned rows render in `Token::Success` + `Token::Text` and unearned rows in `Token::TextMuted`; the status column reserves the width of a date from the start, so the table never moves when a date replaces the not-yet words (QA-R1-04). Supports keyboard (`Up`/`Down`, `PageUp`/`PageDown`, `Home`/`End`, `Tab`/`Shift+Tab` between the list and the Back button, `Esc`) and mouse (wheel, row click, scrollbar click/drag, the Back button, the key line). On a window taller than the list the table takes only its own rows, the Back button follows it and the spare rows stand above the table and below the button, so the table stands in the middle; the title stays in the first row and the key line in the last.
 The key table `KEY_TABLE` in `input/table/bindings.rs` (re-exported from `input.rs`) is the single source for scoped key mapping (`Scope::Global` or `Scope::Screens`), the help overlay (`sections_for`) and the footer (`action_for_key_in`); `Action` wraps `Nav` (shared navigation/global commands), `DockCommand`, `BoardCommand`, `GameSelectCommand`, `SettingsCommand`, `StatsCommand` and `WorkCommand`, and `App` projects `Action` into each screen's own input enum (`MainMenuInput`, `GameSelectInput`, `BoardInput`, `SettingsInput`, `StatsInput`, `Nav`) so screen and window handlers match exhaustively with no dead arms from other screens; while a modal or confirm layer holds keys, `action_for_overlay_key` adds overlay navigation (`PageUp`, `PageDown`, `Home`, `End`, `Left`, `Right`) without listing them on screens where they do nothing;
 each screen with a key line builds a `KeyLine` for the element with the focus: it lists only the keys that work there, each labelled in
 that screen's words (main menu: `Enter: Open`, `Esc: Quit`; settings: `Left/Right/Enter: Change`, on a sound row `Left/Right: Change` and `Enter: On/Off`).
@@ -405,6 +405,13 @@ another file builds a key line or writes the frame of a button; it lists the two
 
 17. The names of the columns of a table are muted text, not a heading.
 18. A heading never covers a position in the same row: the position keeps its columns and the heading is cut.
+
+**Screen titles.** The title of a screen stands centred in the first row: Settings, the game list, the
+seed pages, Statistics and Achievements do it so, and the seed pages keep it on every page. What stands
+below the title may be centred in the remaining rows; the key line stays in the last row. Two screens do
+not follow the rule yet: the main menu has no title in the first row, its logo stands in the middle of
+the screen, and the board has no screen title, its game facts stand in the header row or in the `Game`
+compartment. They are not changed here.
 
 **Windows above and beside**
 
@@ -1083,7 +1090,16 @@ moves. The summary has an "Assisted" column (finished games above the threshold)
 selection; the selected row is marked with the focus glyphs. The buttons name their keys, and the key line names the others: Up/Down when there is more than one game, Tab, Enter and Help. `Left` and `Right` move between the buttons while a button has the focus (wrapping at both ends and leaving the list alone). While a button has the focus, the selected history row keeps a non-color mark (`●`, `*` in ASCII). The footer's `Enter` label matches what `Enter` does at the focused element (`Play again`, `Copy seed`, `Check`, `Check all`, or `Back`). `App::copy_seed` calls `Clipboard::copy` and tells
 the screen, which announces "Seed N copied" or "Could not copy the seed — it is shown here: N" on its status
 line; the seed is always visible as text. Move count rule: a game's `moves` is `Session::moves_made()` when it
-ends — each executed move counts once, an undo takes one back, a redo puts it again, a restart resets it.
+ends — each executed move counts once, an undo takes one back, a redo puts it again, a restart resets it. The list takes as
+many rows as it shows games and scrolls beyond them; the legend, the buttons and the status line follow it directly. The
+rows it does not need go first to the air around the table, in this order: one free row between the note (or the summary)
+and the history heading, one between the last row and the legend, one between the legend and the buttons; only what is
+left after that is split between above the summary and below the status line. So the title stays in the first row, the
+key line in the last, a short history stands in the middle of a larger window with air around its table, and with no
+rows to spare (a long history at 100 × 30) everything stands exactly as it did. The one gap row between the summary
+and the heading that is there when no note is shown stays one row. When the history holds a game in progress, the row
+between the summary and the history heading says that games in progress are not counted in `Played`
+(`stats.position_note`).
 
 ## Failures and small terminals
 

@@ -38,7 +38,11 @@ fn advance(h: &mut Harness, by: Duration) {
 
 fn status_line(h: &mut Harness) -> String {
     let lines = h.lines();
-    lines[lines.len() - 2].clone()
+    let buttons_end = lines
+        .iter()
+        .rposition(|line| line.contains(']') || line.contains('◄'))
+        .unwrap_or_default();
+    lines.get(buttons_end + 1).cloned().unwrap_or_default()
 }
 
 #[test]

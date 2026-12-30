@@ -1,7 +1,7 @@
 use oxysol_core::Variant;
 use ratatui::crossterm::event::{KeyCode, MouseEventKind};
 
-use super::support::{many_games, open_stats, row, three_games, wheel};
+use super::support::{KLONDIKE, many_games, open_stats, row, three_games, wheel};
 use crate::action::Screen;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::settings::Settings;
@@ -269,4 +269,92 @@ fn the_history_shows_winnable_text_column_at_130_by_40() {
                 .all(|line| line.trim_end().chars().count() <= 130)
         );
     }
+}
+
+fn line_with(lines: &[String], needle: &str) -> usize {
+    lines
+        .iter()
+        .position(|line| line.contains(needle))
+        .unwrap_or_else(|| panic!("{needle:?} missing:\n{}", lines.join("\n")))
+}
+
+#[test]
+fn a_short_history_is_followed_by_its_legend_and_buttons_and_says_what_played_counts() {
+    let mut storage = MemoryStorage {
+        history: vec![row(1, KLONDIKE, Won, 61_000)],
+        ..MemoryStorage::new()
+    };
+    storage.history.push(HistoryRow::open(2, KLONDIKE, 44));
+    let mut h = open_stats(storage, 100, 30);
+    let lines = h.lines();
+    let text = lines.join("\n");
+    assert!(lines[0].contains("Statistics"), "{text}");
+    assert!(text.contains("Game 1 of 2"), "{text}");
+    assert!(
+        text.contains(&t("stats.position_note").into_owned()),
+        "{text}"
+    );
+    let first_row = line_with(&lines, "44");
+    let second_row = line_with(&lines, "11");
+    assert_eq!(second_row, first_row + 1, "{text}");
+    let legend = line_with(&lines, "not checked");
+    assert_eq!(legend, second_row + 2, "{text}");
+    assert_eq!(lines[second_row + 1].trim(), "", "{text}");
+    let buttons = line_with(&lines, "[ Play again ]");
+    assert_eq!(buttons, legend + 2, "{text}");
+    assert_eq!(lines[legend + 1].trim(), "", "{text}");
+    let note = line_with(&lines, "Games in progress are not counted.");
+    let heading = line_with(&lines, "History,");
+    assert_eq!(heading, note + 2, "{text}");
+    assert_eq!(lines[note + 1].trim(), "", "{text}");
+    assert!(
+        lines[lines.len() - 1].contains("Enter:"),
+        "the key line stays last\n{text}"
+    );
+    let (column, _) = h.find("11").unwrap_or_default();
+    h.click(column + 2, u16::try_from(second_row).unwrap_or_default());
+    assert!(h.text().contains("Game 2 of 2"), "{}", h.text());
+    let (column, row) = h.find("[ Play again ]").unwrap_or_default();
+    h.click(column + 2, row);
+    assert_eq!(h.app.screen(), Screen::Board);
+}
+
+#[test]
+fn without_a_game_in_progress_there_is_no_note_about_it() {
+    let mut h = open_stats(three_games(), 100, 30);
+    assert!(
+        !h.text().contains(&t("stats.position_note").into_owned()),
+        "{}",
+        h.text()
+    );
+    let lines = h.lines();
+    let heading = line_with(&lines, "History,");
+    assert_eq!(lines[heading - 1].trim(), "", "{}", lines.join("\n"));
+    assert!(
+        lines[heading - 2].contains("FreeCell"),
+        "the gap above the heading grew to two rows:\n{}",
+        lines.join("\n")
+    );
+}
+
+#[test]
+fn a_short_history_stands_in_the_middle_of_a_large_window() {
+    let mut storage = MemoryStorage {
+        history: vec![row(1, KLONDIKE, Won, 61_000)],
+        ..MemoryStorage::new()
+    };
+    storage.history.push(HistoryRow::open(2, KLONDIKE, 44));
+    let mut h = open_stats(storage, 200, 60);
+    let lines = h.lines();
+    let text = lines.join("\n");
+    assert!(lines[0].contains("Statistics"), "{text}");
+    assert!(
+        text.contains(&t("stats.position_note").into_owned()),
+        "{text}"
+    );
+    let first_row = line_with(&lines, "44");
+    assert!(first_row > 10, "the table is not centred:\n{text}");
+    let legend = line_with(&lines, "winnable");
+    assert_eq!(legend, first_row + 3, "{text}");
+    assert_eq!(lines[first_row + 2].trim(), "", "{text}");
 }
