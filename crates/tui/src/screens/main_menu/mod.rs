@@ -352,6 +352,8 @@ mod seed_flow_tests;
 #[cfg(test)]
 mod seed_history_flow_tests;
 #[cfg(test)]
+mod seed_layout_tests;
+#[cfg(test)]
 mod seed_levels_tests;
 #[cfg(test)]
 mod seed_played_tests;
