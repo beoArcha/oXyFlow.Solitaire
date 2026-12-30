@@ -174,7 +174,8 @@ Levels of a win (decision T-107): `cargo xtask-art win-levels` (`xtask/src/win_l
 variant with a solver under every combination of its rule options and writes `crates/core/src/curated/limits.toml` and the
 same numbers as the table `limits.rs` beside it. It scans the seeds as `curated-seeds` does, with four worker threads, and
 took 292 s in a release build: `cargo run --release -p xtask --features art -- win-levels`. A set of rules with fewer than
-15 winnable deals in seeds 0 to 4999 is listed as unrated; a default set without limits is an error. The numbers do not depend
+15 winnable deals in seeds 0 to 4999, or with so many equal wins that the limits do not rise, is listed as unrated; for a default set
+both are an error. The numbers do not depend
 on the number of threads. See [engine.md](engine.md#how-hard-a-win-is-t-107).
 
 Definitions used by `xtask lint`:

@@ -422,7 +422,6 @@ fn nestor_is_offered_in_the_monte_carlo_family() {
     assert!(Variant::ALL.contains(&Variant::Nestor));
     assert!(Catalog::STANDARD.variants().any(|v| v == Variant::Nestor));
     assert_eq!(Variant::from_slug("nestor"), Some(Variant::Nestor));
-    assert!(Variant::Nestor.rules().solver().is_none());
     assert!(
         Nestor::deal(42, GameOptions::DEFAULT)
             .stock_status()

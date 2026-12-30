@@ -25,7 +25,8 @@ const TOML_HEAD: &str = "\
 #   from 0 to 1000, less 300 when the rule hints alone win the game.
 # - levels: the lowest score of an easy, a medium, a hard and a very hard win. They cut the measured
 #   deals into five equal parts; below the first one a win is very easy.
-# Rules under `unrated` have fewer than 15 winnable deals and therefore no levels.
+# Rules under `unrated` have no levels: fewer than 15 of their deals are winnable, or so many of
+# their wins measure the same that five levels cannot be told apart.
 
 ";
 
@@ -85,7 +86,7 @@ pub struct Rated {
     pub levels: [i64; LEVEL_LIMITS],
 }
 
-/// A set of rules with too few winnable deals for levels.
+/// A set of rules whose winnable deals are too few or too much alike for levels.
 #[derive(Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Unrated {
@@ -96,7 +97,7 @@ pub struct Unrated {
 }
 
 impl LimitsFile {
-    /// The file for `measured`, or an error when a variant has no limits for its default rules or
+    /// The file for `measured`, or an error when the default rules of a variant have no limits or
     /// limits that do not rise.
     pub fn new(measured: &[Measured]) -> Result<Self, WinLevelsError> {
         let mut file = Self {
@@ -117,12 +118,12 @@ impl LimitsFile {
             .map(|(name, value)| (name.to_owned(), value.to_owned()))
             .collect();
         let (deals, last_seed) = (entry.deals.len(), entry.scanned_to);
-        let Some(limits) = entry.limits else {
+        let rising = entry
+            .limits
+            .filter(|limits| limits.levels.is_sorted_by(|low, high| low < high));
+        let Some(limits) = rising else {
             if options.is_empty() {
-                return Err(WinLevelsError::DefaultRulesUnrated {
-                    variant,
-                    found: deals,
-                });
+                return Err(default_rules_error(entry, variant));
             }
             self.unrated.push(Unrated {
                 variant,
@@ -132,12 +133,6 @@ impl LimitsFile {
             });
             return Ok(());
         };
-        if !limits.levels.is_sorted_by(|low, high| low < high) {
-            return Err(WinLevelsError::LevelsDoNotRise {
-                rules: entry.rules.to_string(),
-                levels: limits.levels.to_vec(),
-            });
-        }
         self.rated.push(Rated {
             variant,
             options,
@@ -159,6 +154,19 @@ impl LimitsFile {
     pub fn table(&self) -> String {
         let rows: String = self.rated.iter().map(row).collect();
         format!("{TABLE_HEAD}{rows}{TABLE_TAIL}")
+    }
+}
+
+fn default_rules_error(entry: &Measured, variant: String) -> WinLevelsError {
+    match entry.limits {
+        Some(limits) => WinLevelsError::LevelsDoNotRise {
+            rules: entry.rules.to_string(),
+            levels: limits.levels.to_vec(),
+        },
+        None => WinLevelsError::DefaultRulesUnrated {
+            variant,
+            found: entry.deals.len(),
+        },
     }
 }
 

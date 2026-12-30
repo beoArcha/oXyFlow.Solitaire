@@ -27,6 +27,7 @@ Elimina las 52 cartas en parejas. Monte Carlo elimina parejas del mismo rango; M
 - **a** — Envía las cartas bajo el cursor a su mejor destino.
 - **u / Ctrl+Z** — Deshaz el último movimiento.
 - **h** — Resalta un movimiento que puedes hacer.
+- **w** — Pregunta al solucionador si la partida, y el juego desde aquí, se puede ganar conociendo todas las cartas.
 
 Con el ratón: clic en una carta y luego en su pareja; doble clic elimina una pareja si solo hay una opción, y en Monte Carlo Trece el rey se elimina con un clic. Monte Carlo y Monte Carlo Trece: haz clic en el mazo o en Compactar para compactar las cartas.
 

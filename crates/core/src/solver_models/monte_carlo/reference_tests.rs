@@ -392,6 +392,20 @@ impl Table for ExactEngineTable {
     }
 }
 
+/// Whether a game in play can be won, judged by the moves of the engine alone. Unlike columns, the
+/// places of the grid are not interchangeable, so the key keeps them in order.
+pub(in crate::solver_models) fn can_win_on_engine(
+    rules: MonteCarloRules,
+    game: &dyn Game,
+    limit: usize,
+) -> Option<bool> {
+    let set = RuleSet {
+        rules,
+        auto_close: false,
+    };
+    can_win(ExactEngineTable(set, game.fork()), limit)
+}
+
 #[test]
 fn reference_table_matches_engine_rules() {
     for set in [

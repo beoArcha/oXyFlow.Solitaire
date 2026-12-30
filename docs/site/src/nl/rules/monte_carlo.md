@@ -27,6 +27,7 @@ Verwijder alle 52 kaarten in paren. Monte Carlo verwijdert paren van dezelfde ra
 - **a** — Stuur de kaarten onder de cursor naar het beste doel.
 - **u / Ctrl+Z** — Maak de laatste zet ongedaan.
 - **h** — Licht een mogelijke zet op.
+- **w** — Vraagt de oplosser of het spel, en de stand vanaf hier, te winnen is met alle kaarten bekend.
 
 Met de muis: klik op een kaart en dan op een passende kaart; dubbelklik verwijdert een paar bij één keuze, en in Monte Carlo 13 verdwijnt een koning met één klik. Monte Carlo en Monte Carlo 13: klik op de stapel of op Aansluiten om de kaarten aan te sluiten.
 

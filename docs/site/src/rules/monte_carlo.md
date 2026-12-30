@@ -27,6 +27,7 @@ Remove all 52 cards in pairs. Monte Carlo removes pairs of the same rank; Monte 
 - **a** — Send the cards under the cursor to the best target.
 - **u / Ctrl+Z** — Take back the last move.
 - **h** — Highlight a move you can make.
+- **w** — Ask the solver whether the deal, and the game from here, can be won with every card known.
 
 With the mouse: click a card, then click its match; double-click removes a pair when it has one match, and in Monte Carlo Thirteens a king goes with one click. Monte Carlo and Monte Carlo Thirteens: click the stock or the Close gaps button to close the gaps.
 

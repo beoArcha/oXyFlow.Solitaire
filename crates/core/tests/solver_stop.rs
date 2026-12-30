@@ -4,8 +4,8 @@
 
 use oxysol_core::solver::{STOP_POLL_NODES, solve_report};
 use oxysol_core::{
-    DrawCount, FreeCellRules, PyramidRules, Report, ScorpionRules, SolveBudget, SuitCount, Variant,
-    Verdict, YukonRules, solve_stoppable,
+    DrawCount, FreeCellRules, MonteCarloRules, PyramidRules, Report, ScorpionRules, SolveBudget,
+    SuitCount, Variant, Verdict, YukonRules, solve_stoppable,
 };
 use std::cell::Cell;
 
@@ -51,6 +51,10 @@ fn assert_stops_within_one_interval(variant: Variant, seed: u64, past: u64) {
 #[test]
 fn the_depth_first_search_stops_within_one_interval() {
     assert_stops_within_one_interval(Variant::Pyramid(PyramidRules::Classic), 7, 3_000);
+    let monte_carlo = Variant::MonteCarlo(MonteCarloRules::Classic);
+    assert_stops_within_one_interval(monte_carlo, 192, 3_000);
+    let thirteens = Variant::MonteCarlo(MonteCarloRules::Thirteens);
+    assert_stops_within_one_interval(thirteens, 16, 3_000);
 }
 
 #[test]

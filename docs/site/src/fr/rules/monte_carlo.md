@@ -27,6 +27,7 @@ Retire les 52 cartes par paires. Monte Carlo retire les paires de même rang ; M
 - **a** — Envoie les cartes sous le curseur vers la meilleure cible.
 - **u / Ctrl+Z** — Annule le dernier coup.
 - **h** — Met en surbrillance un coup possible.
+- **w** — Demande au solveur si la donne, et la partie depuis ici, peut être gagnée en connaissant toutes les cartes.
 
 À la souris : clique sur une carte, puis sur une carte qui forme une paire ; un double-clic retire une paire s'il n'y a qu'un choix, et dans Monte Carlo Treize un roi part d'un seul clic. Monte Carlo et Monte Carlo Treize : clique sur la pioche ou sur Resserrer pour resserrer les cartes.
 

@@ -27,6 +27,7 @@ Hapus semua 52 kartu secara berpasangan. Monte Carlo menghapus pasangan setingka
 - **a** — Kirim kartu di bawah kursor ke target terbaik.
 - **u / Ctrl+Z** — Urungkan langkah terakhir.
 - **h** — Sorot langkah yang dapat Anda lakukan.
+- **w** — Tanya solver apakah pembagian, dan permainan dari sini, dapat dimenangkan bila semua kartu diketahui.
 
 Dengan tetikus: klik kartu, lalu pasangannya; klik dua kali menghapus pasangan jika hanya ada satu cocok, dan di Monte Carlo 13 raja hilang dengan satu klik. Monte Carlo dan Monte Carlo 13: klik stok atau tombol Rapatkan untuk merapatkan celah.
 

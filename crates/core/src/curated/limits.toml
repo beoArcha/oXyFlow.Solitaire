@@ -13,7 +13,8 @@
 #   from 0 to 1000, less 300 when the rule hints alone win the game.
 # - levels: the lowest score of an easy, a medium, a hard and a very hard win. They cut the measured
 #   deals into five equal parts; below the first one a win is very easy.
-# Rules under `unrated` have fewer than 15 winnable deals and therefore no levels.
+# Rules under `unrated` have no levels: fewer than 15 of their deals are winnable, or so many of
+# their wins measure the same that five levels cannot be told apart.
 
 [[rated]]
 variant = "klondike_one"
@@ -472,6 +473,52 @@ levels = [358, 434, 562, 685]
 canfield_draw_one = "true"
 canfield_partial_move = "true"
 
+[[rated]]
+variant = "monte_carlo"
+deals = 60
+last_seed = 64
+effort = [32, 33, 34, 34, 35, 35, 36, 36, 36, 37, 37, 38, 38, 40, 41, 42, 43, 50, 70, 101, 1232]
+length = [31, 32, 33, 33, 33, 34, 34, 35, 35, 35, 36, 36, 36, 36, 36, 36, 37, 37, 39, 40, 42]
+levels = [70, 320, 670, 772]
+
+[[rated]]
+variant = "monte_carlo"
+deals = 60
+last_seed = 64
+effort = [27, 27, 27, 27, 27, 27, 27, 27, 27, 28, 29, 30, 31, 33, 33, 35, 38, 43, 55, 67, 792]
+length = [26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26]
+levels = [320, 470, 575, 686]
+
+[rated.options]
+monte_carlo_auto_close = "true"
+
+[[rated]]
+variant = "monte_carlo_thirteens"
+deals = 60
+last_seed = 59
+effort = [35, 35, 36, 37, 37, 37, 38, 38, 38, 38, 38, 39, 39, 40, 40, 41, 41, 41, 43, 56, 8529]
+length = [34, 34, 35, 36, 36, 36, 36, 37, 37, 37, 37, 37, 37, 37, 38, 38, 38, 39, 39, 40, 42]
+levels = [100, 210, 455, 640]
+
+[[rated]]
+variant = "nestor"
+deals = 60
+last_seed = 89
+effort = [11, 12, 12, 12, 12, 13, 13, 13, 13, 13, 14, 14, 15, 17, 21, 27, 32, 43, 49, 60, 288]
+length = [26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26]
+levels = [110, 275, 590, 687]
+
+[[rated]]
+variant = "nestor"
+deals = 60
+last_seed = 155
+effort = [11, 12, 12, 13, 13, 13, 13, 14, 14, 14, 14, 14, 16, 18, 21, 23, 26, 29, 46, 57, 88]
+length = [26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26]
+levels = [170, 470, 575, 699]
+
+[rated.options]
+nestor_reserve_row = "true"
+
 [[unrated]]
 variant = "bakers_game"
 deals = 10
@@ -479,3 +526,11 @@ last_seed = 4999
 
 [unrated.options]
 freecell_cells = "one"
+
+[[unrated]]
+variant = "monte_carlo_thirteens"
+deals = 60
+last_seed = 59
+
+[unrated.options]
+monte_carlo_auto_close = "true"

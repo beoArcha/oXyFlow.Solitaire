@@ -3,7 +3,7 @@
 use crate::game::{Game, GameOptions, Variant};
 use crate::solver_models::search::Model;
 use crate::solver_models::{
-    canfield, freecell, golf, klondike, pyramid, scorpion, spider, tripeaks, yukon,
+    canfield, freecell, golf, klondike, monte_carlo, pyramid, scorpion, spider, tripeaks, yukon,
 };
 use std::fmt::Debug;
 
@@ -61,8 +61,14 @@ pub(in crate::solver_models) fn with_model_with<V: ModelVisitor>(
         Variant::Canfield => {
             visitor.visit(|game| canfield::Position::from_piles(&game.piles(), options))
         }
-        Variant::BelleLucie | Variant::MonteCarlo(_) | Variant::Nestor => {
-            panic!("{variant:?} has no model")
-        }
+        Variant::MonteCarlo(rules) => visitor.visit(|game| {
+            let auto_close = options.monte_carlo_auto_close;
+            monte_carlo::Position::from_piles_with(rules, auto_close, &game.piles())
+        }),
+        Variant::Nestor => visitor.visit(|game| {
+            let reserve_row = options.nestor_reserve_row;
+            monte_carlo::nestor::Position::from_piles_with(reserve_row, &game.piles())
+        }),
+        Variant::BelleLucie => panic!("{variant:?} has no model"),
     }
 }

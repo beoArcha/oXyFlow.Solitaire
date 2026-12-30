@@ -375,6 +375,20 @@ that rule. The default budget follows the options only for Klondike with limited
 (350,000 instead of 100,000, the most that keeps the two lanes under 32 MiB). Verdicts and times
 for seeds 0-49 of every option are in T-29.
 
+The Monte Carlo family has two depth-first models (`solver_models/monte_carlo/`), each for both values of its
+option. Monte Carlo and Monte Carlo Thirteens share one: closing the gaps never changes the order of
+the cards, so a position is the set of the cards that are left (52 bits), the places of the grid
+that are taken (25) and the option (1). Removals between two closings do not hinder each other and are
+searched in one order only; when gaps close by themselves (`monte_carlo_auto_close`) every order is
+searched, because a pair can bring an earlier one together. A free King of Thirteens is an ordinary step:
+it can hold later cards one place further on. A position is dead when some card can never touch a partner
+even if every card that can leave had left. Nestor (`monte_carlo/nestor/`) is the height of its eight
+columns, its four reserve cards and the option (29 bits). A rank none of whose cards is covered goes at
+once; under `nestor_reserve_row` a reserve card that waits for its turn counts as covered. A position is dead when
+taking away every card with an open partner, again and again, does not empty the table. The keys hold no
+card, so they mean something only together with the deal of their search. The budgets are 400,000 positions
+for Monte Carlo and Thirteens and 50,000 for Nestor; both are light.
+
 `solve_from` (O-115, T-47) judges the position reached by `played` on a fresh `deal` (default
 `GameOptions`); `solve_from_with` judges the position reached by `played` on `deal_with` under
 `options` (narrowed with `GameOptions::for_variant`), returning `Unknown` at 0 nodes when
@@ -426,9 +440,9 @@ transition and settle implementation parameterized by `search::MoveSink`, with z
 order), so "winnable" means thoroughly solvable. Each game has a compact model of its rules built
 from `piles()`; the search never calls the engine except for the replays and for `forced_finish`,
 which ends the search early when a model predicts a certain win. Spider with 1 suit, Pyramid
-Classic, Golf and TriPeaks use a depth-first search, while Klondike, FreeCell, Pyramid Relaxed,
+Classic, Golf, TriPeaks and the Monte Carlo family use a depth-first search, while Klondike, FreeCell, Pyramid Relaxed,
 the Yukon family, the Scorpion family and Canfield use a best-first search (with a 5,000-node depth-first probe for Klondike
-and for Yukon Classic, Alaska and Moosehide, via `SolverRecipe::probe_then_best_first`); Golf keeps exact 32-bit keys and TriPeaks and
+and for Yukon Classic, Alaska and Moosehide, via `SolverRecipe::probe_then_best_first`); Golf and Nestor keep exact 32-bit keys, Monte Carlo and Thirteens exact 128-bit keys, and TriPeaks and
 Pyramid keep exact 64-bit keys in the visited set (the whole position relative to the root of the
 search, in fixed bit fields), and the other games keep 128-bit canonical keys (column and cell
 order ignored). Best-first, weighted best-first and
@@ -500,7 +514,9 @@ play are not rated.
   without them, because they can only lower the score. `stop` is asked before every move of that
   game; a level worked out while it answered yes is thrown away.
 - **Rules:** `Limits::of(variant, options)` finds the limits by the variant and the options that differ
-  from its defaults. A set of rules without limits of its own is never read on the limits of another.
+  from its defaults. A set of rules without limits of its own is never read on the limits of another:
+  Baker's Game with one cell has too few winnable deals, and the wins of Thirteens with gaps that close by
+  themselves are too much alike (all have the same length).
 - **Position in play:** its win is read on the scale of whole deals under the same rules, so the levels of
   the rest of a game become easier as the game goes on.
 

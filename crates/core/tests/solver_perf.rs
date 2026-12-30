@@ -147,3 +147,9 @@ fn scorpion() {
 fn canfield() {
     bench_family(GameFamily::Canfield);
 }
+
+#[test]
+#[ignore = "benchmark: run with --release -- --ignored --nocapture"]
+fn monte_carlo() {
+    bench_family(GameFamily::MonteCarlo);
+}
