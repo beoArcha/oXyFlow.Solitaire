@@ -117,7 +117,7 @@ fn j_brd_16_the_moves_are_a_window_on_a_narrow_screen() {
         open(&mut h);
         assert!(matches!(h.modal(), Some(Modal::Moves(_))));
         h.press(KeyCode::Down);
-        assert!(h.text().contains("► • Hint"), "{}", h.text());
+        assert!(h.text().contains("► Hint"), "{}", h.text());
         h.type_char('v');
         assert!(h.modal().is_none());
     }
@@ -151,14 +151,14 @@ fn j_brd_16_tab_reaches_the_moves_panel_after_the_piles() {
         h.draw();
         h.press_until(KeyCode::Tab, |h| focus_pile(h) == Some(PileRef::Tableau(6)));
         h.press(KeyCode::Tab);
-        assert!(h.text().contains("►• Turn stock"), "{}", h.text());
+        assert!(h.text().contains("► Turn stock"), "{}", h.text());
         h.press(KeyCode::Down);
         h.press(KeyCode::Up);
         h.press(run);
         assert_eq!(moves(&h), 1);
         h.press(KeyCode::Esc);
         assert_eq!(h.screen(), Screen::Board);
-        assert!(!h.text().contains("►• "), "{}", h.text());
+        assert!(!h.text().contains("► Turn stock"), "{}", h.text());
         h.press(KeyCode::Esc);
         assert_eq!(h.screen(), Screen::MainMenu);
     }

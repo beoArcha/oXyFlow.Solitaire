@@ -99,7 +99,7 @@ fn docked_help_focus_keeps_the_picked_run_and_its_targets_marked() {
 
 /// Whether the entry with the focus marker also has the style of the focus.
 fn marked_entry_has_the_focus_style(h: &mut Harness) -> bool {
-    let (column, row) = h.find("►• Turn stock").expect("the entry has the marker");
+    let (column, row) = h.find("► Turn stock").expect("the entry has the marker");
     let theme = Theme::new(h.app.settings().theme, ColorDepth::TrueColor);
     let style = h.terminal.backend().buffer()[(column + 3, row)].style();
     style.bg == theme.focus().bg
@@ -242,7 +242,7 @@ fn a_moves_window_stays_on_resize_when_the_panel_setting_is_off_and_keeps_its_fo
     }
     let text = h.text();
     assert!(
-        text.contains(&format!("► • {focused_label}")),
+        text.contains(&format!("► {focused_label}")),
         "the same entry keeps the focus:\n{text}"
     );
     assert_eq!(text.matches("Possible moves (v:").count(), 0);
@@ -295,7 +295,7 @@ fn pause_hides_both_panels_keeps_the_clock_and_restores_the_same_focus() {
         assert!(text.contains("Guide (g:"), "{size:?}:\n{text}");
         assert!(text.contains("Possible moves (v:"), "{size:?}:\n{text}");
         assert_eq!(board(&h).panel_focus, Some(0), "{size:?}");
-        assert!(text.contains("►• Turn stock"), "{size:?}:\n{text}");
+        assert!(text.contains("► Turn stock"), "{size:?}:\n{text}");
     }
 }
 

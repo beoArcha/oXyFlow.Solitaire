@@ -677,7 +677,8 @@ or a waste the game does not have is left out. Any other inactive entry stays
 listed, dimmed and marked `×` (ASCII `x`; active `•`, ASCII `o`: `Glyphs::entry_on/entry_off`), and carries a
 short reason (`board.moves.reason.*`) that is drawn under it, wrapped with continuation rows indented under the
 reason, when every wrapped reason fits in the panel (`reasons_fit` counts the wrapped rows); otherwise no reason is
-drawn. An entry label that does not fit wraps like a reason, with its continuation rows indented under the label,
+drawn. A focused row replaces its state sign with the focus marker `►` (ASCII `>`), so each row shows one sign only,
+and the moves window leaves a blank row between its list and its key line. An entry label that does not fit wraps like a reason, with its continuation rows indented under the label,
 only when the panel has the rows for all the wrapped labels; otherwise it is shortened with an ellipsis as before
 and its key always stays. A click on an active entry runs the action of the rows drawn there, after the wrapped
 labels and reasons above it.

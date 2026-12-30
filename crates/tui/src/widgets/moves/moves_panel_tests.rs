@@ -212,22 +212,22 @@ fn click(x: u16, y: u16) -> Input {
 fn a_click_below_a_wrapped_reason_runs_the_entry_there() {
     let mut h = session_with_seed(
         KLONDIKE,
-        (200, 60),
-        Locale::FrFr,
+        (126, 60),
+        Locale::PlPl,
         InterfaceSize::S,
         TRUE_COLOR,
         12345,
     )
     .unwrap();
     h.step(turn_stock()).unwrap();
-    let Some((_, reason_row)) = find_cell(&h, "Victoire pas encore") else {
+    let Some((_, reason_row)) = find_cell(&h, "Wygrana jeszcze nie") else {
         panic!("no wrapped reason in:\n{}", h.text_frame());
     };
-    let Some((_, continuation_row)) = find_cell(&h, "certaine") else {
+    let Some((_, continuation_row)) = find_cell(&h, "pewna") else {
         panic!("the reason has no second row in:\n{}", h.text_frame());
     };
     assert_eq!(continuation_row, reason_row + 1);
-    let Some((column, restart_row)) = find_cell(&h, "Recommencer") else {
+    let Some((column, restart_row)) = find_cell(&h, "Od nowa") else {
         panic!(
             "the entry below the reason is not drawn:\n{}",
             h.text_frame()
@@ -240,11 +240,14 @@ fn a_click_below_a_wrapped_reason_runs_the_entry_there() {
         "the click did not run the entry:\n{}",
         h.text_frame()
     );
+    crate::i18n::set_locale(Locale::PlPl);
     assert!(
-        h.text_frame().contains("Redistribuer cette partie"),
+        h.text_frame()
+            .contains(crate::i18n::t("board.confirm.restart").as_ref()),
         "another action ran:\n{}",
         h.text_frame()
     );
+    crate::i18n::set_locale(Locale::EnUs);
 }
 
 #[test]
@@ -252,7 +255,7 @@ fn a_wrapped_label_keeps_its_key_and_its_click_place() {
     let mut h = session_with_seed(
         KLONDIKE,
         (126, 60),
-        Locale::PlPl,
+        Locale::FrFr,
         InterfaceSize::S,
         TRUE_COLOR,
         12345,
@@ -263,17 +266,17 @@ fn a_wrapped_label_keeps_its_key_and_its_click_place() {
     let Some((label_row, line)) = lines
         .iter()
         .enumerate()
-        .find(|(_, line)| line.contains("Ruch z"))
+        .find(|(_, line)| line.contains("Défausse coup"))
     else {
         panic!("no wrapped label in:\n{}", h.text_frame());
     };
     assert!(line.trim_end().ends_with("e │"), "{line:?}");
     assert!(
-        lines[label_row + 1].contains("odrzuconych"),
+        lines[label_row + 1].contains("rapide"),
         "the label has no continuation row:\n{}",
         h.text_frame()
     );
-    let Some((column, restart_row)) = find_cell(&h, "Od nowa") else {
+    let Some((column, restart_row)) = find_cell(&h, "Recommencer") else {
         panic!(
             "the entry below the label is not drawn:\n{}",
             h.text_frame()
@@ -285,7 +288,7 @@ fn a_wrapped_label_keeps_its_key_and_its_click_place() {
         "the click did not run the entry:\n{}",
         h.text_frame()
     );
-    crate::i18n::set_locale(Locale::PlPl);
+    crate::i18n::set_locale(Locale::FrFr);
     assert!(
         h.text_frame()
             .contains(crate::i18n::t("board.confirm.restart").as_ref()),

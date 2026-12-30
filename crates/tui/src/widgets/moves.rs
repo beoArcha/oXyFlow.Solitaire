@@ -61,12 +61,14 @@ pub fn title_row(area: Rect) -> Rect {
 }
 
 fn entry_head(entry: &MoveEntry, focused: bool, marker_gap: &str, ctx: &ViewCtx<'_>) -> String {
-    let sign = if entry.active {
+    let sign = if focused {
+        marker(ctx, true)
+    } else if entry.active {
         ctx.glyphs.entry_on
     } else {
         ctx.glyphs.entry_off
     };
-    format!("{}{marker_gap}{sign} ", marker(ctx, focused))
+    format!("{sign}{marker_gap} ")
 }
 
 /// The text of the entry row: marker, `marker_gap`, sign, label, and the key at the right end.

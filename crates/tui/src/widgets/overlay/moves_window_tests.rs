@@ -156,7 +156,7 @@ fn the_window_shows_each_reason_in_the_locale_text() {
 }
 
 #[test]
-fn focused_row_separates_arrow_from_bullet_and_close_is_not_focused_at_the_same_time() {
+fn focused_row_shows_one_sign_and_close_is_not_focused_at_the_same_time() {
     let mut state = MovesWindow::new(vec![
         entry(BoardInput::Command(BoardCommand::Stock), true, None),
         entry(BoardInput::Command(BoardCommand::Hint), true, None),
@@ -164,13 +164,14 @@ fn focused_row_separates_arrow_from_bullet_and_close_is_not_focused_at_the_same_
     let terminal = render_with(&state, TRUE_COLOR);
     let lines = lines_of(&terminal);
     let joined = lines.join("\n");
-    assert!(joined.contains("► • Turn stock"), "{joined}");
-    assert!(joined.contains("  • Turn stock"), "{joined}");
+    assert!(joined.contains("► Turn stock"), "{joined}");
+    assert!(joined.contains("• Turn stock"), "{joined}");
+    assert!(!joined.contains("► •"), "{joined}");
     assert!(!joined.contains("►•"), "{joined}");
     assert!(!joined.contains("► v/Esc: Close ◄"), "{joined}");
     assert!(joined.contains("[ v/Esc: Close ]"), "{joined}");
 
-    let (row_col, row_y) = find(&terminal, "► • Turn stock").expect("focused row");
+    let (row_col, row_y) = find(&terminal, "► Turn stock").expect("focused row");
     let row = &terminal.backend().buffer()[(row_col, row_y)];
     let theme = Theme::new(ThemeId::Dark, ColorDepth::TrueColor);
     assert_eq!(
@@ -189,10 +190,33 @@ fn focused_row_separates_arrow_from_bullet_and_close_is_not_focused_at_the_same_
     let terminal = render_with(&state, TRUE_COLOR);
     let joined = lines_of(&terminal).join("\n");
     assert!(joined.contains("► v/Esc: Close ◄"), "{joined}");
-    assert!(!joined.contains("► •"), "{joined}");
+    assert!(!joined.contains("► Turn stock"), "{joined}");
     assert_eq!(
         handle(&mut state, &key, Some(Nav::Select)),
         Some(Effect::None)
+    );
+}
+
+#[test]
+fn ascii_focused_row_shows_one_sign_and_window_leaves_a_gap_above_key_line() {
+    let state = MovesWindow::new(vec![
+        entry(BoardInput::Command(BoardCommand::Stock), true, None),
+        entry(BoardInput::Command(BoardCommand::Hint), true, None),
+    ]);
+    let terminal = render_with(&state, PLAIN);
+    let lines = lines_of(&terminal);
+    let joined = lines.join("\n");
+    assert!(joined.contains("> Turn stock"), "{joined}");
+    assert!(joined.contains("o Turn stock"), "{joined}");
+    assert!(!joined.contains("> o"), "{joined}");
+    let (_, key_y) = find(&terminal, "Up/Down: Choose").expect("key line");
+    let above: String = lines[usize::from(key_y) - 1]
+        .chars()
+        .filter(|ch| *ch != '|')
+        .collect();
+    assert!(
+        above.trim().is_empty(),
+        "no blank row above key line: {above:?}\n{joined}"
     );
 }
 
