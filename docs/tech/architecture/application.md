@@ -21,7 +21,7 @@ priority and the clipboard. Part of the [architecture contract](README.md).
   window knows (written by a newer version) stays. A settings read is per key (O-187): a value this
   build cannot read, such as a theme or a language of a newer version or a wrong type inside the
   sound settings, counts as missing for its own key only (a list as a whole), every other setting
-  keeps its stored value, and `read_settings` logs one line per unreadable key, naming its path.
+  keeps its stored value, and the storage logs one line per unreadable key, naming its path.
   The kept copy carries the loaded value at that path, so the row keeps the unreadable value until
   the player changes that setting and going forward to the newer version restores it. Stored text
   that is not a readable JSON object behaves as before: the load fails, and a save replaces it.

@@ -54,7 +54,7 @@ crates/core/src/
     <family>/mod.rs            Model impl, FromStart impl, pub(crate) const fn recipe(...) -> SolverRecipe
 
 crates/tui/src/
-  layout/mod.rs                BoardLayout trait + ColumnsLayout, PyramidLayout, PeaksLayout (P8-83)
+  layout/mod.rs                BoardLayout trait + ColumnsLayout, PyramidLayout, PeaksLayout, FansLayout, GridLayout (P8-83)
   game_ui.rs                   names by key, FamilyUi, family_ui(GameFamily) (P8-83)
   game_ui/option_ui.rs         OptionUi, option_ui(OptionId) (P8-84)
   game_ui/pages/data.rs        the rules page of every family (P8-83)
@@ -84,7 +84,7 @@ crates/tui/src/
 |---|---|
 | `family(&self) -> GameFamily` | Top-level family owning this variant. |
 | `key(&self) -> &'static str` | Stable snake_case identifier (`"yukon_russian"`, `"golf"`). Used for saves, counters, exports and localization suffixes (`common.variant.<key>`). |
-| `facts(&self) -> Facts` | Explicit domain facts: `aliases`, `deck_size`, `stock`, `draw_count` (`0` for `StockKind::None`, `1`/`3` for draw-to-waste, row size for deal-rows), `has_reserve`, `waste_moves`, `runs`, `pair_removal`, `foundation`, `pyramid` (`PyramidKind::{None, Pyramid, Peak}`). |
+| `facts(&self) -> Facts` | Explicit domain facts: `aliases`, `deck_size`, `stock`, `draw_count` (`0` for `StockKind::None`, `1`/`3` for draw-to-waste, row size for deal-rows), `has_reserve`, `has_redeal`, `waste_moves`, `runs`, `pair_removal`, `foundation`, `pyramid` (`PyramidKind::{None, Pyramid, Peak}`). |
 | `options(&self) -> &'static [OptionDef]` | Per-game options that apply to this concrete variant (empty slice if none). |
 | `deal(&self, seed: u64, options: GameOptions) -> Box<dyn Game>` | Deals a fresh game from `seed`, reading only this variant's own fields in `options`. |
 | `solver(&self) -> Option<SolverRecipe>` | Search recipe for this variant, or `None` when the solver has no model for it. |
@@ -184,7 +184,7 @@ pub trait BoardLayout: Sync {
         &self,
         variant: Variant,
         piles: &[PileSnapshot],
-        area: Rect,
+        room: Room,
         limit: Option<CardSize>,
         wider_fan: bool,
         interface_size: InterfaceSize,
@@ -192,7 +192,7 @@ pub trait BoardLayout: Sync {
 }
 ```
 
-- Three unit structs, `ColumnsLayout`, `PyramidLayout` and `PeaksLayout`, wrap today's `columns::compute`, `pyramid::compute` and `tripeaks::compute`.
+- Five unit structs, `ColumnsLayout`, `PyramidLayout`, `PeaksLayout`, `FansLayout` and `GridLayout`, wrap `columns::compute`, `pyramid::compute`, `tripeaks::compute`, `fans::compute` and `grid::compute`. `GridLayout` gives Nestor, which has columns, to `columns::compute`.
 - `layout` never imports `screens`. `compute_for_scale` takes a `&dyn BoardLayout` in place of its `match` on the family, calls it and clamps the result; its two callers, `board/state.rs` and `board/zoom.rs`, pass `family_ui(variant.family()).board`.
 - `compute`, `compute_within` and `compute_with` are called by tests only. They move to the test support.
 - The call through the trait happens once for each drawn frame, which costs nothing that can be measured.
@@ -217,8 +217,10 @@ pub fn family_ui(family: GameFamily) -> &'static FamilyUi { /* exhaustive match 
 |---|---|---|
 | Klondike, Spider, FreeCell | yes | columns |
 | Pyramid | yes | pyramid |
-| Yukon, Scorpion, Golf | no | columns |
+| Yukon, Scorpion, Golf, Canfield | no | columns |
 | TriPeaks | no | peaks |
+| La Belle Lucie | no | fans |
+| Monte Carlo | no | grid (Nestor: columns) |
 
 `page` is the rules page of the family in `crates/tui/src/game_ui/pages/data.rs`. The table replaces `is_popular` in `game_select/catalog.rs`, the `match` of `layout/mod.rs` and `page()` in `crates/tui/src/game_ui/pages.rs`.
 

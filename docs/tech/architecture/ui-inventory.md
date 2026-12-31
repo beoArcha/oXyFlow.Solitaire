@@ -236,7 +236,7 @@ No `ITALIC` and no `DIM` is used.
 | Modifier | For what | Where |
 |---|---|---|
 | **BOLD** | Rank and suit row in the centre of a 9×7 card | `widgets/card/face.rs` |
-| BOLD | Headings of side panels, help, rules, command line, docked help and game list | `widgets/guide/mod.rs`, `widgets/overlay/`, `screens/game_select/list.rs` |
+| BOLD | Headings of side panels, help, rules, command line, docked help and game list | `widgets/guide/mod.rs`, `widgets/overlay/`, `screens/game_select/list/draw.rs` |
 | BOLD | Titles of screens, windows and sections in the shared form | `widgets/controls/heading.rs` |
 | BOLD | Keys in the guide and moves in the list that work now | `widgets/guide/keys.rs`, `widgets/moves.rs` |
 | BOLD | Frame of the offer in the main menu when it has the focus | `screens/main_menu/banner.rs` |
@@ -273,12 +273,14 @@ and XL. Everything that it changes is in `SCALES` (`layout/scale_table.rs`); whe
   covered card shows only its header, unless the whole suit picture is visible (`draw_covered`).
 - `compute_for_scale` (`layout/mod.rs`) takes the largest size that fits the board and is not above the Card size setting and
   `card_cap` (9×7 for S, 13×11 otherwise). 7×5 is the last resort.
-- Columns are in `layout/columns.rs`, horizontal fans in `layout/fans.rs`, Pyramid in `layout/pyramid.rs`, TriPeaks in `layout/tripeaks.rs`. Klondike Draw
+- Columns are in `layout/columns.rs`, horizontal fans in `layout/fans.rs`, Pyramid in `layout/pyramid.rs`, TriPeaks in `layout/tripeaks.rs`, the grid of Monte Carlo in `layout/grid.rs`. Klondike Draw
   Three and Canfield fan the waste (`FAN_CARDS` 3). Canfield places stock, fanned waste, a single stacked reserve (showing
   its remaining card count as `xN` in the bottom corner) and four foundations (whose empty slots display the deal's base
   rank) over four tableau columns. La Belle Lucie places four foundations and a clickable redeal button slot (`Shift+D`,
   showing remaining redeals and a `Merci` badge when free) over a 6×3 grid of sideways-fanned piles so all 18 fans fit at
-  100×30. Pyramid uses the step of face-up cards for its rows.
+  100×30. Monte Carlo and Thirteens place a grid of 5×5 cards between the stock with its `Close gaps` button on the left and
+  the removed cards on the right; at 7×5 the rows may touch or overlap by one row. Nestor places its four reserve cards on the left
+  and its removed cards on the right, over eight columns. Pyramid uses the step of face-up cards for its rows.
 - A card needs at least 3×2 cells to be drawn.
 
 ### 3.2 Fan steps (`layout/fan.rs`, `layout/scale.rs`)
@@ -302,7 +304,7 @@ and XL. Everything that it changes is in `SCALES` (`layout/scale_table.rs`); whe
 | Card border | 1 cell on each side | `widgets/card/mod.rs` |
 | Controls strip | 2 rows (`Now:` and `Do:`) | `layout/chrome.rs` |
 | Side panel padding | `SIDE` 2 columns, `FRAME_ROWS` 2 | `widgets/guide/mod.rs` |
-| Dialog | `chrome_columns` 4, `marker_columns` 4, `button_gap` 2 / 2 / 3 / 4, `BORDER_ROWS` 2, `BUTTON_ROWS` 2 | `DialogScale`, `widgets/overlay/dialog.rs` |
+| Dialog | `chrome_columns` 4, `button_gap` 2 / 2 / 3 / 4, `BORDER_ROWS` 2, `BUTTON_ROWS` 2 | `DialogScale`, `widgets/overlay/dialog.rs` |
 | Help window | `gap` 2 / 4 / 6 / 8, `key_padding` 1 / 2 / 3 / 4 | `HelpScale` |
 | Tabs of the help and rules windows | `TAB_GAP` 2, `ARROW_COLUMNS` 3; game tabs `tab_padding` 2, `tab_gap` 1 | `widgets/overlay/tabs.rs`, `HowToPlayScale` |
 | Keys in the guide | `KEY_GAP` 2, `MARKER_WIDTH` 2 | `widgets/guide/keys.rs` |
@@ -339,7 +341,7 @@ the window in `BoardScreen::screen`; every draw sets it first, so its start valu
 | Win screen | section 8 | `widgets/overlay/win_layout.rs` |
 | Box of an offer (low vision, a season) | 3 rows and those of its wrapped words, at most 78 columns | `screens/main_menu/banner.rs` |
 | Last event in the controls strip | 42 columns with its sign (`EVENT_WIDTH`), at most half the row | `screens/board/controls.rs` |
-| Seed field | 22 columns (`FIELD_WIDTH`), 32 characters (`MAX_LENGTH`) | `screens/main_menu/seed.rs` |
+| Seed field | 22 columns (`FIELD_WIDTH`), up to the length of a deal text (`MAX_FIELD_LENGTH`) | `screens/main_menu/seed.rs` |
 | Statistics list | at least 4 rows (`MIN_LIST_ROWS`) beside 9 fixed rows (`FIXED_ROWS`) | `screens/stats/view.rs` |
 | Volume slider | 21 columns (`TRACK_WIDTH`), step 5 (`STEP`) | `widgets/slider.rs` |
 | Logo | 48 columns × 5 rows | `widgets/logo.rs` |

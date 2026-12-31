@@ -576,7 +576,7 @@ stands before each heading after the first where it fits without adding scrollin
 and Help opened from the main menu also shows the main keys of a game under `help.group.in_game` without scrolling
 at 100 × 30. All scrollable windows (`help`, `how_to_play`, `command_line`, `guide_window`, and docked Help) leave
 one free column on the left and one free column between the text and the scroll bar (`help::text_area`). The rules tab (`widgets/overlay/how_to_play/`)
-provides tabs for Klondike, Spider, FreeCell, Pyramid, Yukon, Scorpion, Golf, TriPeaks, Canfield and La Belle Lucie, sections Goal, Layout, Moves, Controls and Tips from
+provides tabs for Klondike, Spider, FreeCell, Pyramid, Yukon, Scorpion, Golf, TriPeaks, Canfield, La Belle Lucie and Monte Carlo, sections Goal, Layout, Moves, Controls and Tips from
 `locales/*/rules.toml`, scrolling its text inside the dialog box. The Controls keys are read from `KEY_TABLE`;
 texts name keys through placeholders such as `{hint}`. The Keys tab and the generated site controls page
 read one shared topic list from `help.rs`; the site generator reads it through a `dev`-only `SiteKeyRow`
@@ -1244,7 +1244,7 @@ placeholder, fit and layout tests for it as well. No code changes.
 
 After a source is picked, the TUI filters
 `legal_moves()` by `Move::source()`, highlights targets and applies the matching move. A move with
-no target (a king in Pyramid) applies immediately. A Pyramid pair is picked from either card.
+no target (a king in Pyramid or Thirteens) applies immediately. A pair in Pyramid and in the Monte Carlo family is picked from either card.
 
 ### Board controller (`screens/board/`)
 
@@ -1315,8 +1315,8 @@ panel at their right, while their background still fills the row.
 `BoardScreen` places the screen in `draw`: it keeps the aids, the screen split and the piles it drew as one value
 (`Drawn`), and the keys, the mouse and `commands.rs` read that value, so a click meets the screen the player saw
 even when a setting changed after the last draw.
-`Chrome { class, header: Option<Rect>, field, body, guide: Option<Rect>, moves: Option<Rect>, now, possible }`. The same result drives rendering and hit-testing. Three layouts behind `BoardLayout`: columns
-(Klondike, Spider, FreeCell, Yukon, Scorpion, Golf, Canfield), horizontal fans (La Belle Lucie), the pyramid and the peaks (TriPeaks). Card size is the largest of 13×11, 11×9, 9×7, 7×5
+`Chrome { class, header: Option<Rect>, field, body, guide: Option<Rect>, moves: Option<Rect>, now, possible }`. The same result drives rendering and hit-testing. Five layouts behind `BoardLayout`: columns
+(Klondike, Spider, FreeCell, Yukon, Scorpion, Golf, Canfield, Nestor), horizontal fans (La Belle Lucie), the pyramid, the peaks (TriPeaks) and the grid of 5 × 5 (Monte Carlo, Thirteens). Card size is the largest of 13×11, 11×9, 9×7, 7×5
 that fits the window and is not above `min(Settings::card_size, scale.card_cap)`; a step in `layout::SCALES`
 (`Settings::interface_size`: `S`, `M`, `L`, `XL`) jointly sets `card_cap`, gaps, fan steps,
 screen class thresholds/panel widths and overlay modal widths, falling back to the largest step that fits the
