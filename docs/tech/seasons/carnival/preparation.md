@@ -3,7 +3,7 @@
 ## Abstract
 
 The season is about two carnivals, Rio de Janeiro and Venice. This document has its dates, its fourteen pieces, its two themes, its card back
-and its four wins, with the origin of every old melody. The owner accepted it on 2026-12-30; what is still open is under [Decisions](#decisions).
+and its four wins, with the origin of every old melody. The owner accepted it on 2026-12-30 and changed the dates on 2026-12-31; every decision is under [Decisions](#decisions).
 
 ## Contents
 
@@ -31,16 +31,14 @@ are historic types. *Colombina* as a half-mask and the plague doctor at carnival
 [official site](https://carnevale.venezia.it/) and the [City of Venice](https://live.comune.venezia.it/it/2026/12/carnevale-di-venezia-2027-dal-23-gennaio-al-9-febbraio-i-carnevali-del-mondo-si-incontrano) (23 January to 9 February 2027);
 [Wikipedia](https://en.wikipedia.org/wiki/Carnival_of_Venice) for the history.
 
-**15 to 28 February does not fit well.** Both carnivals end on Shrove Tuesday, 47 days before Easter. It moves between 3 February and 9 March. In 2027 it is
-9 February, so the season would begin five days after the end of both carnivals.
+**The season lasts from 28 January to 10 February** (owner, 2026-12-31). An international season lasts two weeks and ends the day after its feast. Both carnivals end on
+Shrove Tuesday, 47 days before Easter, which is 9 February in 2027.
 
-| Fixed period | Shrove Tuesday falls in it, 2027 to 2046 | Overlap |
-|---|---|---|
-| 15 – 28 February (card) | 7 of 20 years | none |
-| 6 – 28 February | 14 of 20 years | Valentine's Day (7 – 14 February), one day of Lunar New Year |
-| **6 February – 5 March** (accepted) | **19 of 20 years**, all but 2038 | the same, and five days of Mărțișor in Romanian |
+Shrove Tuesday moves between 3 February and 9 March, so these fixed days are right for 2027 and not for every later year. Phase 11 computes the days of the movable feasts.
+They replace the earlier choice, 6 February to 5 March, which was four weeks long so that Shrove Tuesday fell into it in 19 of the 20 years from 2027 to 2046.
 
-The list of seasons allows overlaps, so these dates need no change of the code. The years were calculated from the date of Easter.
+The list of seasons allows overlaps, so these dates need no change of the code. Two planned seasons share days with them:
+Lunar New Year (25 January to 6 February) and Valentine's Day (7 to 14 February).
 
 ## Copyright terms used here
 
@@ -214,7 +212,8 @@ State on 2026-12-31.
 
 The owner decided on 2026-12-30:
 
-1. **Dates:** 6 February to 5 March.
+1. **Dates:** 28 January to 10 February, both included (changed on 2026-12-31; the first decision was 6 February to 5 March). See
+   [The custom and the dates](#the-custom-and-the-dates).
 2. **Menu pieces:** the bossa nova and the Venetian waltz.
 3. **Old melodies:** the eight of the table, with *Gaúcho* and not "Jura" for the samba.
 4. **Samples:** all fourteen are accepted; the full pieces keep the tune, tempo, groove and instruments of the sample. G8 stays on *Non t'amo più*. G3 is the version with 3+3+2, tempo 148,

@@ -474,6 +474,7 @@ eq_custom = "Aangepast"
 
 [season]
 winter_holidays = "Winterfeestdagen"
+carnival = "Carnaval"
 
 [seasons]
 asked_about = "Vragen over seizoenen"

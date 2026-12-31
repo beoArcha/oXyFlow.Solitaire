@@ -121,24 +121,52 @@ pub(crate) const WINTER_HOLIDAYS_PICTURES: &[&str] = &[
     "seasons/winter-holidays/present",
 ];
 
-/// Every season of the game.
-pub const SEASONS: &[Season] = &[Season {
-    id: "winter_holidays",
-    name_key: "settings.season.winter_holidays",
-    first: Day { month: 12, day: 7 },
-    last: Day { month: 1, day: 6 },
-    scope: SeasonScope::International,
-    pictures: WINTER_HOLIDAYS_PICTURES,
-    changes: &[
-        SeasonChange::Theme {
-            light: ThemeId::SnowyHolidays,
-            dark: ThemeId::FireworksEve,
-        },
-        SeasonChange::CardBack("snowman"),
-        SeasonChange::Music(MusicGenre::Holiday),
-        SeasonChange::Win(CelebrationFamily::WinterHolidays),
-    ],
-}];
+/// The four pictures of Carnival, lead picture first.
+pub(crate) const CARNIVAL_PICTURES: &[&str] = &[
+    "seasons/carnival/mask",
+    "seasons/carnival/feather",
+    "seasons/carnival/drum",
+    "seasons/carnival/confetti",
+];
+
+/// Every season of the game. The days of Carnival are the two weeks up to the day after Shrove Tuesday
+/// of 2027, a feast that moves with Easter.
+pub const SEASONS: &[Season] = &[
+    Season {
+        id: "winter_holidays",
+        name_key: "settings.season.winter_holidays",
+        first: Day { month: 12, day: 7 },
+        last: Day { month: 1, day: 6 },
+        scope: SeasonScope::International,
+        pictures: WINTER_HOLIDAYS_PICTURES,
+        changes: &[
+            SeasonChange::Theme {
+                light: ThemeId::SnowyHolidays,
+                dark: ThemeId::FireworksEve,
+            },
+            SeasonChange::CardBack("snowman"),
+            SeasonChange::Music(MusicGenre::Holiday),
+            SeasonChange::Win(CelebrationFamily::WinterHolidays),
+        ],
+    },
+    Season {
+        id: "carnival",
+        name_key: "settings.season.carnival",
+        first: Day { month: 1, day: 28 },
+        last: Day { month: 2, day: 10 },
+        scope: SeasonScope::International,
+        pictures: CARNIVAL_PICTURES,
+        changes: &[
+            SeasonChange::Theme {
+                light: ThemeId::RioByDay,
+                dark: ThemeId::VeniceByNight,
+            },
+            SeasonChange::CardBack("carnival"),
+            SeasonChange::Music(MusicGenre::Carnival),
+            SeasonChange::Win(CelebrationFamily::Carnival),
+        ],
+    },
+];
 
 impl Season {
     /// The first picture of this season, shown beside its name in Settings.
