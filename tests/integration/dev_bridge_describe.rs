@@ -1,4 +1,4 @@
-//! The `describe` command of the dev bridge: what a `start` offers, before any game (P8-86).
+//! The `describe` command of the dev bridge: what a `start` offers, before any game.
 
 use oxysol_core::{OptionValues, Variant};
 use oxysol_tui::i18n::Locale;

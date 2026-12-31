@@ -1,5 +1,5 @@
 //! A footer button does not stay drawn as hovered after it was clicked or after the player went
-//! back to the keyboard (O-93).
+//! back to the keyboard.
 
 use oxysol_core::{DrawCount, Variant};
 use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseEvent, MouseEventKind};

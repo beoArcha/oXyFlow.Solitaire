@@ -1,4 +1,4 @@
-//! Playing a move by its snapshot code in a headless session (P8-78), beside the tests of the ids.
+//! Playing a move by its snapshot code in a headless session, beside the tests of the ids.
 
 use oxysol_core::{DrawCount, Variant};
 

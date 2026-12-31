@@ -1,4 +1,4 @@
-//! Tests of opening a screen entry by its id (O-165).
+//! Tests of opening a screen entry by its id.
 
 use oxysol_core::{FreeCellRules, Session, Variant};
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};

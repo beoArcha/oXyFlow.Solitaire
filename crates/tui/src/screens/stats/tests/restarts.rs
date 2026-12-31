@@ -1,4 +1,4 @@
-//! Restarts in the statistics (P4-05): wins without a restart beside all wins for games without
+//! Restarts in the statistics: wins without a restart beside all wins for games without
 //! undo, and the restart count in the history. Everything fits 100 columns in both locales.
 
 use oxysol_core::{Catalog, PyramidRules, Variant};

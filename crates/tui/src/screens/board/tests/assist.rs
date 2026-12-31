@@ -1,4 +1,4 @@
-//! The assist counters (P4-06): manual moves, quick moves, failed quick moves, the longest quick
+//! The assist counters: manual moves, quick moves, failed quick moves, the longest quick
 //! streak and the auto-finish, counted on scripted games, stored with the history row and kept
 //! through a resume. They are information only.
 

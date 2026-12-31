@@ -1,4 +1,4 @@
-//! The cooperative stop of the solver (P8-59): every driver asks the stop signal every
+//! The cooperative stop of the solver: every driver asks the stop signal every
 //! `STOP_POLL_NODES` candidate positions, ends with `Unknown` and `stopped: true` at the first `true`, and
 //! keeps asking on time across the jumps of the node count between the phases of a search.
 

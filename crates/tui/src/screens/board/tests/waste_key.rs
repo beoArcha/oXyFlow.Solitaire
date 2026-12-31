@@ -1,6 +1,6 @@
 //! The Waste key (`e`) setting: Off, Semi-automatic (to the focused pile), and Automatic across
 //! Klondike draw 1 and draw 3, Pyramid and Australian Patience, Quick move off overrides, and
-//! unified labels across all five hint and help places (O-117).
+//! unified labels across all five hint and help places.
 
 use oxysol_core::{DrawCount, Move, PileRef, PyramidRules, Variant, YukonRules};
 use ratatui::crossterm::event::KeyCode;

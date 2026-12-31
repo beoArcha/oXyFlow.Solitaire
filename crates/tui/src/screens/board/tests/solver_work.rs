@@ -1,4 +1,4 @@
-//! The solver work animation on the board: the chosen deal check, the O-115 check and its status
+//! The solver work animation on the board: the chosen deal check, its status
 //! note, movement over the 200 ms tick, reduced motion, ASCII and layout at 100 x 30.
 
 use std::time::Duration;

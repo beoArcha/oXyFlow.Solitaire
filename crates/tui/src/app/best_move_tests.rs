@@ -1,4 +1,4 @@
-//! Tests for P8-32 — Super hint ("Best move"), found by the solver.
+//! Tests for the super hint ("Best move"), found by the solver.
 
 use std::time::Duration;
 

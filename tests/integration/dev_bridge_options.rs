@@ -1,4 +1,4 @@
-//! The rule options and the undo mode of `start` (P8-77): the names, the values and the texts of
+//! The rule options and the undo mode of `start`: the names, the values and the texts of
 //! the errors come from the definitions the core carries.
 
 use oxysol_core::{OptionDef, OptionValues, Variant};

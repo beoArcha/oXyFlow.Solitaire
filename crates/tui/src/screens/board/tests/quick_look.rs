@@ -1,4 +1,4 @@
-//! The quick options dialog as drawn (O-90): the focused row uses the selection style of the other
+//! The quick options dialog as drawn: the focused row uses the selection style of the other
 //! lists, the focused button the focused-button style, the Aura row carries the Settings name in
 //! every complete locale, and the dialog keeps its text at 100 by 30 and 100 by 60.
 
