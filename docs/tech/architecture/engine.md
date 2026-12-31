@@ -16,6 +16,7 @@ solvers: everything that decides what a move does. Part of the [architecture con
   - [TriPeaks (P6-05)](#tripeaks-p6-05)
   - [Canfield (P8-05, T-98)](#canfield-p8-05-t-98)
   - [La Belle Lucie (P9-06, T-98)](#la-belle-lucie-p9-06-t-98)
+  - [The Monte Carlo family (T-114)](#the-monte-carlo-family-t-114)
 - [Solver](#solver)
   - [How hard a win is (T-107)](#how-hard-a-win-is-t-107)
 - [Serialized names](#serialized-names)
@@ -56,12 +57,15 @@ pub struct PileSnapshot { pub pile: PileRef, pub cards: Vec<TableCard> }   // bo
 pub enum Move {
     Stock,                                                    // draw / deal a row / recycle
     Transfer { from: PileRef, to: PileRef, count: u8 },       // top `count` cards of `from`
-    Remove { first: PileRef, second: Option<PileRef> },       // Pyramid: a pair, or a lone king
+    Remove { first: PileRef, second: Option<PileRef> },       // Pyramid and the Monte Carlo family: a pair, or a lone king
+    Redeal,                                                   // La Belle Lucie: gather the fans, shuffle and deal them again
+    Extract { from: PileRef, index: u8, to: PileRef },        // La Belle Lucie: one buried card, `index` from the bottom (merci)
 }
 impl Move { pub fn source(&self) -> Option<PileRef>; pub fn target(&self) -> Option<PileRef>; }
 
 pub enum MoveError { /* rejection reasons: Unsupported, NoSuchPile, EmptySource, FaceDown,
-                        InvalidSequence, TargetRejects, StockEmpty, EmptyColumnBlocksDeal, … */ }
+                        InvalidSequence, TargetRejects, StockEmpty, EmptyColumnBlocksDeal, NotAPair, Blocked,
+                        NoRedealsLeft, MerciUnavailable, … */ }
 
 pub enum GameFamily { Klondike, Spider, FreeCell, Pyramid, Yukon, Scorpion, Golf, TriPeaks, Canfield, BelleLucie, MonteCarlo } // generated with Variant by game_list! in variant/names.rs (T-88)
 pub enum StockKind { None, DrawToWaste, DealRows, RefillGrid } // StockKind::is_present()
@@ -69,12 +73,12 @@ pub enum FoundationOrder { None, AceUp, BaseUp, KingDown, PairsToThirteen, SameR
 pub enum PyramidKind { None, Pyramid, Peak }                // P8-79, T-88/T-89: whether and how PileRef::Pyramid is named
 pub struct Facts {                                          // explicit domain facts per concrete variant (no ..BASE, P8-79, T-88/T-89)
     pub aliases: &'static [&'static str], pub deck_size: u16, pub stock: StockKind, pub draw_count: u8,
-    pub has_reserve: bool, pub waste_moves: bool, pub runs: bool, pub pair_removal: bool,
+    pub has_reserve: bool, pub has_redeal: bool, pub waste_moves: bool, pub runs: bool, pub pair_removal: bool,
     pub foundation: FoundationOrder, pub pyramid: PyramidKind,
 }
 pub struct VariantSpec {                                    // built from GameRules (P7-59, T-72; dispatch since P8-81); deck sizes: SINGLE_DECK_SIZE, DOUBLE_DECK_SIZE
     pub family: GameFamily, pub name: &'static str, pub aliases: &'static [&'static str],
-    pub deck_size: u16, pub stock: StockKind, pub has_reserve: bool,
+    pub deck_size: u16, pub stock: StockKind, pub has_reserve: bool, pub has_redeal: bool,
     pub waste_moves: bool, pub runs: bool, pub pair_removal: bool, pub foundation: FoundationOrder,
 }
 pub enum Variant { Klondike(DrawCount), Spider(SuitCount), FreeCell(FreeCellRules), Pyramid(PyramidRules), Yukon(YukonRules), Scorpion(ScorpionRules), Golf, TriPeaks, Canfield, BelleLucie, MonteCarlo(MonteCarloRules), Nestor }
@@ -124,8 +128,9 @@ pub trait Game {
     fn is_won(&self) -> bool;
     fn piles(&self) -> Vec<PileSnapshot>;
     fn stock_status(&self) -> Option<StockStatus>;       // None for a game without a stock (Variant::has_stock)
+    fn redeal_status(&self) -> Option<RedealStatus>;     // default None; La Belle Lucie: redeals done and left, state of the merci
     fn forced_finish(&self) -> Option<Vec<Move>>;        // moves that finish a certain win, else None
-    fn is_covered(&self, pile: PileRef) -> bool;         // default false; Pyramid: a card under a card still on the table
+    fn is_covered(&self, pile: PileRef) -> bool;         // default false; Pyramid and TriPeaks: a card under a card still on the table; Nestor with Reserve cards as a row: a reserve card that is not the open one
 }
 pub fn deal(variant: Variant, seed: u64) -> Box<dyn Game>;    // the only place that knows all games; default options
 pub fn deal_with(variant: Variant, seed: u64, options: GameOptions) -> Box<dyn Game>;  // asks variant.rules().deal(seed, options); each game reads its own fields
@@ -181,8 +186,9 @@ Rules of the `Game` contract:
   the column tops empties the table; Scorpion — stock and reserve empty and every column one same-suit run, then
   whole runs are joined onto the run they continue; Golf — the same kind of search over column plays only (no stock
   turn), budget 5000 positions; TriPeaks — the same kind of search over peak plays only (no stock
-  turn), budget 5000 positions; Canfield — stock and waste empty, then the closure of foundation moves from the reserve and column tops empties the table; Nestor — every column holds at most one card (all remaining cards available), then greedy pair removals empty the table. `Session::forced_finish` delegates; nothing is applied until the
+  turn), budget 5000 positions; Canfield — stock and waste empty, then the closure of foundation moves from the reserve and column tops empties the table; La Belle Lucie — the closure of foundation moves from the fan tops empties the fans; Monte Carlo and Thirteens — stock empty, then a depth-first search over pairs, lone kings and closing the gaps, budget 5000 positions; Nestor — every column holds at most one card (all remaining cards available), then greedy pair removals empty the table. `Session::forced_finish` delegates; nothing is applied until the
   caller plays the moves through `Session::apply`.
+
 ## Game families
 
 ### Rules shared with the solver (P8-60)
@@ -299,6 +305,30 @@ redeal_number)` (undo-safe), and redeals in threes up to twice per game (`Game::
 `RedealStatus { redeals_done, redeals_left, merci }`). With `GameOptions::belle_lucie_merci` on, once
 after the last redeal `Move::Extract { from, index, to }` pulls one buried card onto an accepting
 foundation or fan. Won when all 52 cards reach the foundations. No solver (`has_model` is `false`).
+
+### The Monte Carlo family (T-114)
+
+Three games that only remove cards: Monte Carlo and Monte Carlo Thirteens (`games/monte_carlo/`) and Nestor
+(`games/nestor/`, a variant of its own in the same family). Removed cards go to one pile
+(`PileRef::Foundation(0)`), nothing is built, and a game is won when all 52 cards are there. The rule of a pair
+(`PairRule`) and the table (`Grid`) are shared parts of `games/parts/`.
+
+**Monte Carlo and Thirteens.** 25 face-up cards lie in a grid of 5 × 5 (`PileRef::Tableau(0..25)`, row by row) and 27
+form the face-down stock. `Move::Remove` takes two cards that touch: side by side, one above the other or at a corner.
+In Monte Carlo they have the same rank. In Thirteens their values add up to 13, and a king leaves alone
+(`second: None`). `Move::Stock` closes the gaps: the cards move up in reading order and the stock fills the places left at the
+end. It is legal only when it would change the grid, and the stock is used once (`recycles_left: Some(0)`). With
+`GameOptions::monte_carlo_auto_close` on, the same happens after every removal and `Move::Stock` is not legal.
+Two cards that do not touch are refused with `TargetRejects`, a wrong pair with `NotAPair`.
+
+**Nestor.** Eight face-up columns of six cards (`PileRef::Tableau(0..8)`) and a reserve of four single face-up
+cards (`PileRef::Cell(0..4)`), without a stock. The deal never puts a rank twice into one column: a card whose rank is
+already there waits for the next column (`setup.rs`). Any two free cards of the same rank leave together, wherever they lie; free are the
+last card of a column and the reserve. With `GameOptions::nestor_reserve_row` on, only the last card left in the
+reserve is free, and the others are refused with `Blocked`. Empty places stay empty.
+
+The hints offer pairs before closing the gaps; in Nestor pairs from the tallest columns come first. The solver covers
+all three games and both options ([Solver](#solver)).
 
 ## Solver
 
@@ -534,7 +564,7 @@ which is run by hand in a release build. A faster unit test holds the limits aga
 ## Serialized names
 
 Serialized names are snake_case: `{"klondike":"three"}`, `{"free_cell":"classic"}`, `{"free_cell":"bakers_game"}`, `{"free_cell":"eight_off"}`, `{"free_cell":"seahaven_towers"}` (legacy `"free_cell"` also deserializes as Classic), `{"pyramid":"classic"}`,
-`{"yukon":"classic"}`, `{"yukon":"russian"}`, `{"yukon":"alaska"}`, `{"yukon":"moosehide"}`, `{"yukon":"australian"}`, `{"scorpion":"classic"}`, `{"scorpion":"wasp"}`, `{"scorpion":"three_blind_mice"}`, `"golf"`, `"tri_peaks"`, `"canfield"`, `"belle_lucie"`, `"nestor"`.
+`{"yukon":"classic"}`, `{"yukon":"russian"}`, `{"yukon":"alaska"}`, `{"yukon":"moosehide"}`, `{"yukon":"australian"}`, `{"scorpion":"classic"}`, `{"scorpion":"wasp"}`, `{"scorpion":"three_blind_mice"}`, `"golf"`, `"tri_peaks"`, `"canfield"`, `"belle_lucie"`, `{"monte_carlo":"classic"}`, `{"monte_carlo":"thirteens"}`, `"nestor"`.
 
 ## Session and history
 
@@ -687,7 +717,7 @@ exists in a game; no text makes a reader panic.
 Piles per game: Klondike `S W F1-F4 T1-T7`; Spider `S F1-F8 T1-T10`; FreeCell `F1-F4 C1-C4 T1-T8`
 (EightOff and Seahaven Towers `T1-T10`); Pyramid `S W F1` and the positions `P1.1`..`P7.7`; Yukon
 `F1-F4 T1-T7` (Australian Patience adds `S W`); Scorpion `F1-F4 T1-T7 S` (Three Blind Mice
-`F1-F4 T1-T10 R1-R2`); Golf `S W T1-T7`; TriPeaks `S W` and the peaks `P1.1`..`P4.10`; Canfield `S W R1 F1-F4 T1-T4`; La Belle Lucie `F1-F4 T1-T18` (`D` redeals, `T3.1-F1` extracts a buried card with merci); Nestor `F1 T1-T8 R1-R4`.
+`F1-F4 T1-T10 R1-R2`); Golf `S W T1-T7`; TriPeaks `S W` and the peaks `P1.1`..`P4.10`; Canfield `S W R1 F1-F4 T1-T4`; La Belle Lucie `F1-F4 T1-T18` (`D` redeals, `T3.1-F1` extracts a buried card with merci); Monte Carlo and Thirteens `S F1 T1-T25` (`S` closes the gaps); Nestor `F1 T1-T8 R1-R4`.
 
 ## Export
 
@@ -712,7 +742,7 @@ pub struct Threshold { pub id: &'static str, pub counter: &'static str, pub at_l
 pub struct EveryVariant { pub id: &'static str, pub family: Option<GameFamily>, pub key: fn(Variant) -> String } // every variant of `family` (all of `Variant::ALL` when `None`) has a positive counter built by `key` (O-160)
 pub struct AchievementIcon { pub unicode: &'static str, pub ascii: &'static str }
 pub struct AchievementEntry { pub rule: &'static dyn Achievement, pub icon: AchievementIcon }
-pub mod ids { /* FIRST_GAME, FIRST_WIN, FIRST_RESTART, WIN_AFTER_RESTART, TEN_WINS, KLONDIKE_FAMILY_WON, SPIDER_FAMILY_WON, FREE_CELL_FAMILY_WON, PYRAMID_FAMILY_WON, YUKON_FAMILY_WON, SCORPION_FAMILY_WON, GOLF_FAMILY_WON, TRI_PEAKS_FAMILY_WON, CANFIELD_FAMILY_WON, BELLE_LUCIE_FAMILY_WON, EVERY_VARIANT_STARTED, WIN_STREAK_3, WIN_STREAK_5, WIN_STREAK_10, FIFTY_WINS, HUNDRED_WINS, FIVE_HUNDRED_WINS, WIN_WITHOUT_HELP */ }
+pub mod ids { /* FIRST_GAME, FIRST_WIN, FIRST_RESTART, WIN_AFTER_RESTART, TEN_WINS, KLONDIKE_FAMILY_WON, SPIDER_FAMILY_WON, FREE_CELL_FAMILY_WON, PYRAMID_FAMILY_WON, YUKON_FAMILY_WON, SCORPION_FAMILY_WON, GOLF_FAMILY_WON, TRI_PEAKS_FAMILY_WON, CANFIELD_FAMILY_WON, BELLE_LUCIE_FAMILY_WON, MONTE_CARLO_FAMILY_WON, EVERY_VARIANT_STARTED, WIN_STREAK_3, WIN_STREAK_5, WIN_STREAK_10, FIFTY_WINS, HUNDRED_WINS, FIVE_HUNDRED_WINS, WIN_WITHOUT_HELP */ }
 pub const REGISTRY: &[AchievementEntry];                            // achievements with WGL4 Unicode and printable ASCII icons (O-160); the family entries are built from `GameFamily::ALL` via `family_achievement` in `achievements/registry.rs`
 pub fn find(id: &str) -> Option<&'static AchievementEntry>;
 pub fn check<S: Borrow<str> + Ord>(counters: &Counters, already_earned: &BTreeSet<S>) -> Vec<&'static str>;

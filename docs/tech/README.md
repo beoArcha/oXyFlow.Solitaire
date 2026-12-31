@@ -1,6 +1,6 @@
 # Technical documents
 
-Everything here is for the people and agents who build oXySol; the player documents are in
+Everything here is for the people and agents who build oXySol; the player documents are
 on the player site. Every file describes the state of today; a document that stops being true is updated or deleted,
 and git history keeps the old text. The task cards are in [docs/task_list](../task_list/README.md).
 
@@ -11,6 +11,7 @@ and git history keeps the old text. The task cards are in [docs/task_list](../ta
 | [game-parts.md](game-parts.md) | the rules of every variant side by side, and the design of the parts the game engines are built from |
 | [workflow.md](workflow.md) | branches and pull requests, local checks, the CI workflows, the release and its files, the player site, versions, translations, worktrees |
 | [glossaries/](glossaries/one-word-per-concept.md) | one file per language with the words the game uses for each concept, and the table of concepts every translation follows |
+| [seasons/](seasons/) | one folder per season with the notes that prepare it: the feast, the pictures, the music and their sources |
 | [reviews/](reviews/) | reviews and acceptance reports that open cards still work from; a report goes when no open card needs it |
 | [ui-test-plan.md](ui-test-plan.md) | the UI/UX test plan (P9-01): journeys per screen, overlay and game variant, sizes, locales, accessibility audit items and P9-02 order of work |
 | [accessibility-audit.md](accessibility-audit.md) | the accessibility rules with their status and evidence, the open findings and the known limitations |

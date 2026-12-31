@@ -29,7 +29,7 @@ Screen readers are outside this audit: the game was not tested with any, and the
 The game was built with the feature `dev-bridge` and driven by keys and clicks as described in
 [dev-bridge.md](architecture/dev-bridge.md), at 100×30 in English unless a row says otherwise.
 
-- **Contrast of the drawn cells.** All 11 built-in themes × 3 color depths × 5 color-vision modes × low vision off and on: 330
+- **Contrast of the drawn cells.** All 11 built-in themes of that day (there are 13 now) × 3 color depths × 5 color-vision modes × low vision off and on: 330
   combinations, up to 25 screens each (menus, every settings tab, windows, statistics, four boards, a hint and a carried card). The
   WCAG ratio was computed from the colors of the drawn cells, 493,033 runs of text or signs in all, with the table color `Theme`.
 - **Table colors, card faces and card backs.** Every theme with all seven table colors at true color and 16 colors; every theme with three
@@ -147,7 +147,7 @@ The page [Accessibility](../site/src/accessibility.md) of the player site names 
 
 - **Exact sound level:** with the mouse the level moves in steps of 5 %; other values are typed.
 - **Window too small:** under the notice about the size only the keyboard asks to quit. The terminal's own close button works.
-- **Auto-finish:** with Reduced motion it still plays a move every 400 ms (`crates/tui/src/screens/board/finish.rs:19`). Any key stops it, and it
+- **Auto-finish:** with Reduced motion it still plays a move every 400 ms (`crates/tui/src/screens/board/finish.rs:20`). Any key stops it, and it
   can be turned off in Settings.
 - **Own theme at 16 colors:** the contrast check of a `theme.toml` tests its RGB colors, not the 16 named ones
   (`crates/tui/src/theme/manifest.rs:280`), so the author has to look at them.
