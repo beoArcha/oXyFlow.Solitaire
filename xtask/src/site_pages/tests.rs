@@ -2,7 +2,8 @@
 
 use std::collections::BTreeSet;
 
-use oxysol_core::GameFamily;
+use oxysol_core::achievements::registry::REGISTRY;
+use oxysol_core::{GameFamily, Variant};
 use oxysol_tui::crossterm::event::KeyCode;
 use oxysol_tui::i18n::{self, Locale};
 use oxysol_tui::site::HelpGroup;
@@ -10,6 +11,11 @@ use oxysol_tui::site::KeySpec;
 use oxysol_tui::site::SiteKeyRow;
 
 use super::{SITE_SRC, controls, markdown, render, summary};
+
+/// The counts that the hand-written texts name, each with the word that they use for it.
+const GAMES: (usize, &str) = (26, "twenty-six");
+const FAMILIES: (usize, &str) = (11, "eleven");
+const RULE_OPTIONS: (usize, &str) = (12, "twelve");
 
 const STALE_HINT: &str = "run `cargo xtask-art site-pages` and commit the result";
 
@@ -258,4 +264,53 @@ fn write_file_preserves_crlf_and_skips_line_ending_only_differences() {
         std::fs::read_to_string(&path).expect("read"),
         "# Title\r\n\r\nUpdated\r\n"
     );
+}
+
+#[test]
+fn every_count_in_the_written_texts_is_the_count_of_the_game() {
+    let rule_options: usize = oxysol_tui::site::site_rule_pages()
+        .iter()
+        .map(|page| page.options.len())
+        .sum();
+    assert_eq!(Variant::ALL.len(), GAMES.0);
+    assert_eq!(GameFamily::ALL.len(), FAMILIES.0);
+    assert_eq!(rule_options, RULE_OPTIONS.0);
+
+    let (games, options, achievements) = (GAMES.1, RULE_OPTIONS.1, REGISTRY.len());
+    let games_in_families = format!("{games} games in {} families", FAMILIES.1);
+    let places = [
+        ("AGENTS.md", games_in_families.clone()),
+        ("README.md", format!("<strong>{games} solitaire games in")),
+        ("README.md", format!("**{games_in_families}.**")),
+        ("README.md", format!("holds {options} rule options")),
+        ("README.md", format!("**achievements.** {achievements} to")),
+        ("docs/site/src/features.md", games_in_families),
+        (
+            "docs/site/src/features.md",
+            format!("{options} **rule options**"),
+        ),
+        (
+            "docs/site/src/features.md",
+            format!("**{achievements} achievements**"),
+        ),
+        (
+            "docs/site/text/en.json",
+            format!("oxysol: {games} free solitaire games"),
+        ),
+        (
+            "docs/site/text/en.json",
+            format!("\"tagline\": \"{games} solitaire games"),
+        ),
+    ];
+
+    let root = crate::check::workspace_root().expect("workspace root");
+    for (file, sentence) in places {
+        let text = std::fs::read_to_string(root.join(file))
+            .unwrap_or_else(|error| panic!("`{file}` cannot be read: {error}"))
+            .to_lowercase();
+        assert!(
+            text.contains(&sentence),
+            "`{file}` does not say `{sentence}`"
+        );
+    }
 }

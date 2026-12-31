@@ -2,7 +2,7 @@
 
 use oxysol_tui::i18n::Locale;
 
-const LABELS: [(&str, &str, &str); 34] = [
+const LABELS: [(&str, &str, &str); 37] = [
     ("menu", "The oXySol main menu", "Menu główne oXySol"),
     (
         "klondike",
@@ -24,6 +24,13 @@ const LABELS: [(&str, &str, &str); 34] = [
     ("tripeaks", "TriPeaks", "TriPeaks"),
     ("canfield", "Canfield", "Canfield"),
     ("la-belle-lucie", "La Belle Lucie", "La Belle Lucie"),
+    ("monte-carlo", "Monte Carlo", "Monte Carlo"),
+    (
+        "monte-carlo-thirteens",
+        "Monte Carlo Thirteens",
+        "Trzynastki Monte Carlo",
+    ),
+    ("nestor", "Nestor", "Nestor"),
     ("settings", "The settings screen", "Ekran ustawień"),
     (
         "settings-cards",

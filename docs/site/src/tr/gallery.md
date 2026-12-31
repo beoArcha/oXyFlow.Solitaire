@@ -52,6 +52,18 @@ Bu sayfadaki her resmi oyunun kendisi çizer, yani göreceğiniz şey tam da bud
 
 ![La Belle Lucie](../img/tr/la-belle-lucie.svg)
 
+### Monte Carlo
+
+![Monte Carlo](../img/tr/monte-carlo.svg)
+
+### Monte Carlo 13
+
+![Monte Carlo 13](../img/tr/monte-carlo-thirteens.svg)
+
+### Nestor
+
+![Nestor](../img/tr/nestor.svg)
+
 ## Ekranlar
 
 ### Ana menü

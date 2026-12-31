@@ -52,6 +52,18 @@
 
 ![ラ・ベル・ルーシー](../img/ja/la-belle-lucie.svg)
 
+### モンテカルロ
+
+![モンテカルロ](../img/ja/monte-carlo.svg)
+
+### モンテカルロ13
+
+![モンテカルロ13](../img/ja/monte-carlo-thirteens.svg)
+
+### ネスター
+
+![ネスター](../img/ja/nestor.svg)
+
 ## 画面
 
 ### メインメニュー

@@ -52,6 +52,18 @@
 
 ![美丽露西](../img/zh/la-belle-lucie.svg)
 
+### 蒙特卡洛
+
+![蒙特卡洛](../img/zh/monte-carlo.svg)
+
+### 蒙特卡洛13
+
+![蒙特卡洛13](../img/zh/monte-carlo-thirteens.svg)
+
+### 内斯特
+
+![内斯特](../img/zh/nestor.svg)
+
 ## 界面
 
 ### 主菜单

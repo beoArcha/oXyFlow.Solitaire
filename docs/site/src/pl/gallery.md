@@ -52,6 +52,18 @@ Gra sama rysuje każdy obrazek na tej stronie, więc to właśnie zobaczysz.
 
 ![La Belle Lucie](../img/pl/la-belle-lucie.svg)
 
+### Monte Carlo
+
+![Monte Carlo](../img/pl/monte-carlo.svg)
+
+### Trzynastki Monte Carlo
+
+![Trzynastki Monte Carlo](../img/pl/monte-carlo-thirteens.svg)
+
+### Nestor
+
+![Nestor](../img/pl/nestor.svg)
+
 ## Ekrany
 
 ### Menu główne

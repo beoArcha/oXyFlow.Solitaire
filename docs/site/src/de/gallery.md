@@ -52,6 +52,18 @@ Das Spiel zeichnet jedes Bild auf dieser Seite selbst, du siehst hier also, was 
 
 ![La Belle Lucie](../img/de/la-belle-lucie.svg)
 
+### Monte Carlo
+
+![Monte Carlo](../img/de/monte-carlo.svg)
+
+### Monte Carlo 13
+
+![Monte Carlo 13](../img/de/monte-carlo-thirteens.svg)
+
+### Nestor
+
+![Nestor](../img/de/nestor.svg)
+
 ## Bildschirme
 
 ### Hauptmenü

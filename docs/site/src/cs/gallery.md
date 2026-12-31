@@ -52,6 +52,18 @@ Každý obrázek na této stránce kreslí sama hra, takže tohle uvidíte.
 
 ![La Belle Lucie](../img/cs/la-belle-lucie.svg)
 
+### Monte Carlo
+
+![Monte Carlo](../img/cs/monte-carlo.svg)
+
+### Monte Carlo 13
+
+![Monte Carlo 13](../img/cs/monte-carlo-thirteens.svg)
+
+### Nestor
+
+![Nestor](../img/cs/nestor.svg)
+
 ## Obrazovky
 
 ### Hlavní nabídka

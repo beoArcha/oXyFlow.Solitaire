@@ -2,7 +2,7 @@
 
 ## Games
 
-Twenty-three games in ten families, with the same keys in all of them. The page [Rules](rules.md) explains each one.
+Twenty-six games in eleven families, with the same keys in all of them. The page [Rules](rules.md) explains each one.
 
 - **Klondike**: draw 1 or draw 3.
 - **Spider**: 1, 2 or 4 suits.
@@ -11,8 +11,10 @@ Twenty-three games in ten families, with the same keys in all of them. The page 
 - **Yukon family**: Yukon, Russian Solitaire, Alaska, Moosehide and Australian Patience.
 - **Scorpion family**: Scorpion, Wasp and Three Blind Mice.
 - **Golf**, **TriPeaks**, **Canfield** and **La Belle Lucie**.
+- **Monte Carlo family**: Monte Carlo, Monte Carlo Thirteens and Nestor.
 
-The list of games keeps your favorites together and finds a game as you type its name. Ten **rule options** on the
+The list of games keeps your favorites together and finds a game as you type its name. Every game keeps
+its own unfinished deal, so you can start another one and come back. Twelve **rule options** on the
 Rules tab of Settings change the next game, for example how many times you may go through the stock in Klondike.
 
 ## Deals
@@ -42,6 +44,10 @@ The other helpers can be changed or turned off in Settings, Gameplay. All keys a
 
 Nine card styles, thirteen themes, music in five genres and a card font: see [Cards, themes and sound](looks.md).
 
+**Seasons:** when a season begins, the game asks whether you want its look and its music. One switch on the tab Seasons in
+Settings turns them on or off on any day, and your own settings come back. The first season is Winter Holidays, 7 December to
+6 January.
+
 ## Accessibility
 
 A mode for low vision, modes for color blindness, and signs and words beside every color: see
@@ -51,7 +57,7 @@ A mode for low vision, modes for color blindness, and signs and words beside eve
 
 - **Statistics** show your wins, streaks, best times and fewest moves for each game, and the history of all your deals. You can
   play each of them again.
-- **23 achievements** are waiting: for the first win, for wins in a row, for winning every game of a family, and more.
+- **24 achievements** are waiting: for the first win, for wins in a row, for winning every game of a family, and more.
 - **Export** (`x`) saves the game you are playing as a file for a person or a program to read.
 
 ## Languages

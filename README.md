@@ -1,8 +1,8 @@
 <h1 align="center">oXySol</h1>
 
-<p align="center"><strong>Twenty-three solitaire games in your terminal, playable by keyboard or mouse.</strong><br>
+<p align="center"><strong>Twenty-six solitaire games in your terminal, playable by keyboard or mouse.</strong><br>
 Klondike, Spider, the FreeCell family, Pyramid, the Yukon family, the Scorpion family, Golf, TriPeaks,
-Canfield and La Belle Lucie, in one small program.</p>
+Canfield, La Belle Lucie and the Monte Carlo family, in one small program.</p>
 
 <p align="center">
   <a href="https://github.com/beoArcha/oXyFlow.Solitaire/actions/workflows/main.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/beoArcha/oXyFlow.Solitaire/main.yml?branch=main&label=CI"></a>
@@ -18,18 +18,20 @@ Canfield and La Belle Lucie, in one small program.</p>
 </p>
 
 oXySol is a solitaire collection for the terminal, shipped as a single program, `oxysol`, for Windows, Linux and
-macOS. The current version is 0.8: every game plays from start to finish.
+macOS. Every game plays from start to finish.
 
 ## Highlights
 
-- **Twenty-three games in ten families.** Klondike (draw 1 and draw 3), Spider (1, 2 and 4 suits), the FreeCell family
+- **Twenty-six games in eleven families.** Klondike (draw 1 and draw 3), Spider (1, 2 and 4 suits), the FreeCell family
   (FreeCell, Baker's Game, Eight Off and Seahaven Towers), Pyramid (Relaxed and Classic), the Yukon family (Yukon,
   Russian Solitaire, Alaska, Moosehide and Australian Patience), the Scorpion family (Scorpion, Wasp and Three Blind
-  Mice), Golf, TriPeaks, Canfield and La Belle Lucie. The game menu groups them by family, stars the popular ones, keeps
-  your favorites and finds a game as you type its name.
-- **Rules you can adjust.** Settings, Rules holds ten rule options: Klondike stock passes and empty column, the
+  Mice), Golf, TriPeaks, Canfield, La Belle Lucie and the Monte Carlo family (Monte Carlo, Monte Carlo Thirteens and
+  Nestor). The game menu groups them by family, stars the popular ones, keeps your favorites and finds a game as you type
+  its name.
+- **Rules you can adjust.** Settings, Rules holds twelve rule options: Klondike stock passes and empty column, the
   Spider deal rule, 1 to 4 free cells for FreeCell and Baker's Game, Golf King and Ace, Golf on a King, TriPeaks
-  King and Ace, Canfield stock draw and column moves, and La Belle Lucie merci.
+  King and Ace, Canfield stock draw and column moves, La Belle Lucie merci, gaps that close by themselves in
+  Monte Carlo and Thirteens, and the reserve cards of Nestor.
 - **Deals you can trust.** Every deal has a seed you can copy and replay. A new game can wait for a deal that a solver
   has proven winnable, and "New game from seed" offers three curated deals for each of five difficulty levels. During a
   game, `w` asks whether this deal and the position you are in can still be won. The solver works in every game
@@ -39,7 +41,7 @@ macOS. The current version is 0.8: every game plays from start to finish.
   undo and redo, quick moves (`a` for the card under the cursor, `e` for the waste card, which can also play onto the
   pile under the cursor or be switched off), auto-finish once the win is certain, and a message when no move is left that you
   can switch off.
-- **Achievements.** 23 to earn, from your first game to every variant of a family and 500 wins. A short notice tells you
+- **Achievements.** 24 to earn, from your first game to every variant of a family and 500 wins. A short notice tells you
   when you earn one, the latest one stays in the corner when there is room, and the Achievements screen in the main menu
   lists them all with the date each was earned.
 - **Built for every pair of eyes.** A low-vision mode with 7:1 contrast and larger, bolder cards; thirteen themes,
@@ -48,6 +50,9 @@ macOS. The current version is 0.8: every game plays from start to finish.
 - **Cards your way.** Nine face styles (International, French, German, Hungarian, Italian, Portuguese, Russian, Spanish
   and Swiss), four back styles, table colors and textures, card face colors, four card sizes that follow the window, and an interface size (S, M, L,
   XL) that scales cards, spacing, panels and windows together.
+- **Seasons.** When a season begins, the game asks whether you want its theme, card back, music and wins. One switch turns
+  them on or off on any day, and your own settings come back untouched. The first one is Winter Holidays, 7 December to
+  6 January.
 - **Statistics and history.** Wins, streaks, personal bests and every game you played, in your local time, with a mark
   for each deal that was checked as winnable.
 - **In your language.** English, Polski, Deutsch, Español, Français, Italiano, Nederlands, Português (Brasil),
@@ -79,6 +84,10 @@ macOS. The current version is 0.8: every game plays from start to finish.
   <tr>
     <td><img alt="Canfield" src="docs/site/src/img/en/canfield.svg"></td>
     <td><img alt="La Belle Lucie" src="docs/site/src/img/en/la-belle-lucie.svg"></td>
+  </tr>
+  <tr>
+    <td><img alt="Monte Carlo" src="docs/site/src/img/en/monte-carlo.svg"></td>
+    <td><img alt="Nestor" src="docs/site/src/img/en/nestor.svg"></td>
   </tr>
   <tr>
     <td><img alt="The Achievements screen" src="docs/site/src/img/en/achievements.svg"></td>
@@ -153,7 +162,7 @@ the guide sits beside the board, and `v` puts the possible moves under it. Press
 | Arrows (or `j` / `k` for down / up) | Move the cursor |
 | `Enter` or `Space` | Pick up cards, then drop them |
 | `Esc` | Put the cards back |
-| `s` | Turn stock; in Spider, deal a row; in Scorpion and Wasp, deal the last three cards |
+| `s` | Turn stock; in Spider, deal a row; in Scorpion and Wasp, deal the last three cards; in Monte Carlo and Thirteens, close the gaps |
 | `Shift+D` | Redeal the fans in La Belle Lucie |
 | `a` / `e` | Quick move the card under the cursor / the waste card |
 | `+` / `-` | Change run size |
@@ -202,7 +211,7 @@ and in a window you can choose its size in Settings (130 × 40, 195 × 60 or 260
 
 ### Your files
 
-Settings, the saved game and the history live in one file, `oxysol.db`, next to the log, `oxysol.log`, and an optional
+Settings, your unfinished games (one for each game) and the history live in one file, `oxysol.db`, next to the log, `oxysol.log`, and an optional
 user color theme, `theme.toml`, in `%APPDATA%\oXyFlow\oXySol\data` on Windows and in your system's application data
 folder on Linux and macOS. Games exported with `x` go to the `snapshots` folder beside them.
 `OXYSOL_HOME` points the game at another folder, and `OXYSOL_LOG` sets the log level (`error`, `warn`, `info`, `debug`

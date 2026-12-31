@@ -52,6 +52,18 @@ Spelet självt ritar varje bild på den här sidan, så det här är vad du komm
 
 ![La Belle Lucie](../img/sv/la-belle-lucie.svg)
 
+### Monte Carlo
+
+![Monte Carlo](../img/sv/monte-carlo.svg)
+
+### Monte Carlo Tretton
+
+![Monte Carlo Tretton](../img/sv/monte-carlo-thirteens.svg)
+
+### Nestor
+
+![Nestor](../img/sv/nestor.svg)
+
 ## Skärmar
 
 ### Huvudmenyn
