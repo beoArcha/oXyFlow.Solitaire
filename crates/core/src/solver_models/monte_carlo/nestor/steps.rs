@@ -11,8 +11,8 @@ const PLACE_MASK: u16 = (1 << PLACE_SHIFT) - 1;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(in crate::solver_models) struct Step {
-    pub(super) first: u8,
-    pub(super) second: u8,
+    pub(in crate::solver_models) first: u8,
+    pub(in crate::solver_models) second: u8,
 }
 
 impl Step {

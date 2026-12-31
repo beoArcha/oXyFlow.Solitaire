@@ -341,6 +341,11 @@ fn canfield_steps_and_settling_agree_with_the_engine() {
     check_family(GameFamily::Canfield);
 }
 
+#[test]
+fn nestor_steps_and_settling_agree_with_the_engine() {
+    with_model(Variant::Nestor, CheckSoundness(Variant::Nestor));
+}
+
 struct CanRead(Variant);
 
 impl ModelVisitor for CanRead {
@@ -358,5 +363,21 @@ impl ModelVisitor for CanRead {
 fn every_model_reads_every_dealt_game() {
     for variant in Variant::ALL.into_iter().filter(|&v| has_model(v)) {
         with_model(variant, CanRead(variant));
+    }
+}
+
+#[test]
+fn monte_carlo_options_steps_and_settling_agree_with_the_engine() {
+    let options = GameOptions {
+        monte_carlo_auto_close: true,
+        nestor_reserve_row: true,
+        ..GameOptions::DEFAULT
+    };
+    for variant in Variant::ALL
+        .into_iter()
+        .filter(|variant| variant.family() == GameFamily::MonteCarlo)
+    {
+        let options = options.for_variant(variant);
+        with_model_with(variant, options, CheckOptionWalk(variant, options));
     }
 }
