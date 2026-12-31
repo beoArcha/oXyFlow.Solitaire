@@ -1,4 +1,4 @@
-//! The assist counters in the statistics (P4-06): the assisted count in the summary, and the assist
+//! The assist counters in the statistics: the assisted count in the summary, and the assist
 //! line of the selected game. Both fit their terminal width in every offered locale.
 
 use oxysol_core::{Catalog, Variant};

@@ -1,4 +1,4 @@
-//! The JSON of a `SessionRecord` is the save format (R-18, T-03). These tests pin its exact text:
+//! The JSON of a `SessionRecord` is the save format. These tests pin its exact text:
 //! a change breaks every saved game and must be a deliberate, versioned decision.
 
 use oxysol_core::{

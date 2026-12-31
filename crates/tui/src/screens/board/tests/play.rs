@@ -1,4 +1,4 @@
-//! A move played by its snapshot code (P8-78): it counts and ends like the move of the hand, and a
+//! A move played by its snapshot code: it counts and ends like the move of the hand, and a
 //! refused code changes nothing, not even the hover, the notice or a running auto-finish.
 
 use std::cell::Cell;

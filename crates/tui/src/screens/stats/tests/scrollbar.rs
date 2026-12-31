@@ -1,4 +1,4 @@
-//! Tests for the history list scroll bar, winnable marks, and legend (O-33).
+//! Tests for the history list scroll bar, winnable marks, and legend.
 
 use ratatui::crossterm::event::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 

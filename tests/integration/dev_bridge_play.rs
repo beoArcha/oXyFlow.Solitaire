@@ -1,4 +1,4 @@
-//! The `play` command of the dev bridge: one move by the code the export writes (P8-78).
+//! The `play` command of the dev bridge: one move by the code the export writes.
 
 use serde_json::Value;
 

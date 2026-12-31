@@ -1,4 +1,4 @@
-//! Build script. Embeds the card styles (D-06, P5-02): the `style.toml` of every folder under
+//! Build script. Embeds the card styles: the `style.toml` of every folder under
 //! `assets/cards/fronts/` and `assets/cards/backs/`, and `assets/cards/codepoints.toml`, as a table in
 //! `OUT_DIR`. A new style folder needs no code change. It reruns only when something under
 //! `assets/cards` changes.

@@ -1,4 +1,4 @@
-//! The whole path menu -> game -> settings -> quit, for every game, by keyboard and by mouse (P3-09).
+//! The whole path menu -> game -> settings -> quit, for every game, by keyboard and by mouse.
 
 use super::*;
 use crate::game_ui::variant_label_key;

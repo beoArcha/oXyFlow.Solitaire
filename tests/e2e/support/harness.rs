@@ -1,4 +1,4 @@
-//! The in-process harness of decision T-12: the real `App` on a `TestBackend`, with
+//! The in-process harness: the real `App` on a `TestBackend`, with
 //! `SqliteStorage` in a temporary folder, a recording `Audio` double and a fixed seed. The clock
 //! is the instant the `App` was built at, and only the tests advance it, so no test depends on real
 //! time or on the home directory.

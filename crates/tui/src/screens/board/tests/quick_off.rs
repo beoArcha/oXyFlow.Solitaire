@@ -1,4 +1,4 @@
-//! Quick move turned off (O-114): `a` leaves the table alone and says why, the `Do:` row, the guide
+//! Quick move turned off: `a` leaves the table alone and says why, the `Do:` row, the guide
 //! and the moves window drop or explain the entry, and turning it on again restores all of it.
 
 use oxysol_core::{DrawCount, Move, PileRef, Variant};

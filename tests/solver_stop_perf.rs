@@ -1,4 +1,4 @@
-//! Release benchmark for the cooperative solver stop (P8-31):
+//! Release benchmark for the cooperative solver stop:
 //! `cargo test --release --test solver_stop_perf -- --ignored --nocapture --test-threads=1`
 //!
 //! Measures how quickly an in-flight search stops and lets the next question answer, both after

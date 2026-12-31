@@ -1,7 +1,7 @@
 //! Golden deals: the initial layout of every variant for seed 42, bottom to top, with a face-down
 //! card in brackets, as in `T2: [3H] KC`. A change to the shuffle, the deck order or the dealing
-//! breaks this test and with it every saved game (T-03, R-18). Piles and cards use the snapshot
-//! codes (P8-34); variants whose deal is identical share one text.
+//! breaks this test and with it every saved game. Piles and cards use the snapshot
+//! codes; variants whose deal is identical share one text.
 
 use crate::common::{SEED, layout};
 use oxysol_core::{

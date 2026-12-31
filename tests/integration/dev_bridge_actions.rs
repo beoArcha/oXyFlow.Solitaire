@@ -1,4 +1,4 @@
-//! The `action` command of the dev bridge: a menu entry or a settings tab opened by its id (O-165).
+//! The `action` command of the dev bridge: a menu entry or a settings tab opened by its id.
 
 use super::support::program::{
     bridge_responses, frame_files, read_json, run_script, stderr_of, write_scenario,

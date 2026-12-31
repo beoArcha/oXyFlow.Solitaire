@@ -1,4 +1,4 @@
-//! The rule options of P6-06 seen from the application: a new game takes them from the settings,
+//! The rule options seen from the application: a new game takes them from the settings,
 //! records them, shows them in the header, and the solver-based aids need a variant with a model.
 
 use oxysol_core::{DrawCount, GameOptions, Session, StockPasses, Variant};

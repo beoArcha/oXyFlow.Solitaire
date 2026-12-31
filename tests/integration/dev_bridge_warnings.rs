@@ -1,4 +1,4 @@
-//! The layout warnings of a command (O-165): a script reads the same findings as the stdin bridge.
+//! The layout warnings of a command: a script reads the same findings as the stdin bridge.
 //! The permanent trigger is the test-only synthetic hover frame (`warning_trigger`), because no
 //! real frame of the game has a finding that is not a bug.
 

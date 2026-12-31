@@ -1,4 +1,4 @@
-//! Hints, guide, help and quick-move setting coverage for `e` (`Action::WasteQuickMove`, O-110).
+//! Hints, guide, help and quick-move setting coverage for `e` (`Action::WasteQuickMove`).
 
 use oxysol_core::{DrawCount, PileRef, PyramidRules, SuitCount, Variant, YukonRules};
 

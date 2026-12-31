@@ -1,5 +1,5 @@
 //! Restarts in a game without undo are counted, written to the history at once, shown in the
-//! header and kept through a resume (P4-05). A game with undo is unchanged.
+//! header and kept through a resume. A game with undo is unchanged.
 
 use oxysol_core::{DrawCount, PyramidRules, Variant};
 

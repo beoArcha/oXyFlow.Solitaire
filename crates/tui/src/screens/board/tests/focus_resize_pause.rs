@@ -1,4 +1,4 @@
-//! P8-66 PR 1: the docked Help takes the visible focus from the board, a resize closes a
+//! The docked Help takes the visible focus from the board, a resize closes a
 //! Guide or moves window whose panel now fits, and Pause hides both panels.
 
 use oxysol_core::{DrawCount, PileRef, Variant};

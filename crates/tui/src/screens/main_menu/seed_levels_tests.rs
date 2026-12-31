@@ -1,5 +1,5 @@
 //! The curated levels of the seed screen, read through a fake table so that the tests do not depend
-//! on the shipped one (decision T-49).
+//! on the shipped one.
 
 use std::collections::HashMap;
 

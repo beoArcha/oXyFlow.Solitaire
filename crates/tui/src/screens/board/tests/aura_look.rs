@@ -1,4 +1,4 @@
-//! The look of the aura: style, size and colour (P3-29), seen in the buffer of a started game.
+//! The look of the aura: style, size and colour, seen in the buffer of a started game.
 
 use oxysol_core::{DrawCount, PyramidRules, Variant};
 

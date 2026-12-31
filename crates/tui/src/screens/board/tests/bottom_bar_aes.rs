@@ -1,5 +1,5 @@
 //! Bottom bar (`Do:` row) preference `a -> e -> s`, availability filtering, drop order,
-//! moves panel and window entry for `e`, and 100x30 locale fit (O-116).
+//! moves panel and window entry for `e`, and 100x30 locale fit.
 
 use oxysol_core::{DrawCount, Move, PileRef, PyramidRules, Variant, YukonRules};
 use ratatui::crossterm::event::KeyCode;

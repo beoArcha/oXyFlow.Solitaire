@@ -1,4 +1,4 @@
-//! Quick move from the exposed waste pile (`e`, O-110): moves the exposed waste card from
+//! Quick move from the exposed waste pile (`e`): moves the exposed waste card from
 //! anywhere on the board without moving the cursor, uses the same destination order as `a` on the
 //! waste, and refuses cleanly when no waste card can move.
 
