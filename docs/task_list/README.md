@@ -23,8 +23,8 @@ DRAFT and IN PROGRESS; a REJECTED card counts in neither). Micro cards in `micro
 | 7 | 0.6.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | done | 108 | 0 |
 | 8 | 0.7.x | Faster checks, better hints, Russian cards | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian and Portuguese suits, two themes, the first part of five languages, code review | done | 109 | 0 |
 | 9 | 0.8.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.8 release with the new player site | done | 90 | 0 |
-| 10 | 0.9.x | Seasons, comfort and clean-up | Clean-up, small fixes and better tests after the stable release (T-84), the cards of the architecture review of 2026-12-18, four features: equalizer, seeking, speed, menu music (T-109), three cards that make the code ready for another terminal, the look of the board, the settings and the windows (O-213 to O-223, O-226), the Monte Carlo family with its solver (O-195, O-275 to O-279), comfort of playing (O-259 to O-264, P10-01 to P10-03), the seasons as a whole and three of them (O-230, O-232 to O-235, O-241, O-242), a block mouse pointer (O-231), the MCP server (O-294), five sound sliders (O-229), the storage (O-224, O-228), and at the end six reviews, a new site in sixteen languages, the plan of phase 11 and the stable 0.9 release, about the beginning of January 2027 (O-265 to O-274, T-113, T-129) | in progress (now) | 55 | 21 |
-| 11 | 0.10.x | Repairs and most of the seasons | What the reviews of phase 10 and the players find, with cards written by O-273, bug fixes, optimisation and clean-up; days of a season that the player sets (P11-01), then six international seasons and the sixteen of one language (T-119, T-128); the MCP server for agents (P11-02 to P11-05); O-291, a small repair of the menu. Release about the beginning of February 2027 (T-129) | planned in part | 0 | 28 |
+| 10 | 0.9.x | Seasons, comfort and clean-up | Clean-up, small fixes and better tests after the stable release (T-84), the cards of the architecture review of 2026-12-18, four features: equalizer, seeking, speed, menu music (T-109), three cards that make the code ready for another terminal, the look of the board, the settings and the windows (O-213 to O-223, O-226), the Monte Carlo family with its solver (O-195, O-275 to O-279), comfort of playing (O-259 to O-264, P10-01 to P10-03), the seasons as a whole and three of them (O-230, O-232 to O-235, O-241, O-242), a block mouse pointer (O-231), the MCP server (O-294), the origin of the music (O-295), five sound sliders (O-229), the storage (O-224, O-228), and at the end six reviews, a new site in sixteen languages, the plan of phase 11 and the stable 0.9 release, about the beginning of January 2027 (O-265 to O-274, T-113, T-129) | in progress (now) | 57 | 20 |
+| 11 | 0.10.x | Repairs and most of the seasons | What the reviews of phase 10 and the players find, with cards written by O-273, bug fixes, optimisation and clean-up; days of a season that the player sets (P11-01), then six international seasons and the sixteen of one language (T-119, T-128); the MCP server for agents (P11-02 to P11-05); the credits window (P11-06); O-291, a small repair of the menu. Release about the beginning of February 2027 (T-129) | planned in part | 0 | 29 |
 | 12 | 0.11.x | The game in a browser | A WebAssembly version as a separate build, about March 2027: a library that simulates a terminal in the browser for Ratatui, two entry points, `app-web` and `app-tui`, and new crates with separate concerns (T-129) | no cards yet | 0 | 0 |
 | 13 | 1.0.x | From 1.0.0 on | Starts with the release of version 1.0.0 (T-129) | no cards yet | 0 | 0 |
 
@@ -125,14 +125,14 @@ parallel. Each phase ends with its gate; the next phase starts when the gate is 
    P9-06 (Small, T-98), with the music sets P9-08 to P9-15, the solvers P9-27 and P9-28 (T-82) and then P9-26 (before the translations, T-70) alongside, and the release files P8-18 → P8-19 (parts a to f, thin workflows, T-105) → P8-25, done before U-03, and the player pages P9-32 → P7-02 and the themes P9-33 (after O-189) at any time (T-93), and the fixes of the three reviews P9-34 to P9-48 at any time, the cycle check P9-39 early (T-97), and the fixes of the acceptance test of 0.7 P9-50 to P9-63 at any time, P9-50 before P9-51 (T-103), then P9-77 (parts a to c), and P9-78 after P9-47, and P9-79 after P9-01, before the last translations are checked, then P9-80, and P9-81 after P9-56 and before the fit audit P9-03 (T-109), and the five languages P9-64 and the winter holidays P9-65 → P9-66 with P9-67 and P9-68, then P9-82 and P9-83, at any time (T-104, T-109), and the technical documents P9-69, parts a to d in order, at any time (T-106) →
    seven languages (T-62): P9-16 at any point before, then P9-29, and the words P9-49 → the translations P9-23 and P9-24 → P9-25 → P9-03 (Small) → U-03 (User) → P8-01 (Medium) → P9-75 (Medium) → P8-02 (Medium) → F-03 (orchestrator) →
    P8-03 (Small + User). **Milestone: the stable 0.8 release, with the new player site (T-111).**
-10. Phase 10 (0.9.x), in progress. **Done:** the clean-up P8-17 and the cards of the architecture review O-193, O-198 to O-201; the seasons as a whole O-210, O-230, O-232 to O-234
-   and two of them, Winter Holidays O-235 and Carnival O-242; the games of Monte Carlo O-195, O-275 to O-277 with their solver O-278 and their documents O-279; the look O-213 to O-217, O-219, O-220, O-222, O-223, O-226, O-231; sound O-205 to O-208, O-229; storage O-224, O-228, O-264; the parts of the games O-194;
+10. Phase 10 (0.9.x), in progress. **Done:** the clean-up P8-17 and O-204, and the cards of the architecture review O-193, O-198 to O-201; the seasons as a whole O-210, O-230, O-232 to O-234
+   and two of them, Winter Holidays O-235 and Carnival O-242; the games of Monte Carlo O-195, O-275 to O-277 with their solver O-278 and their documents O-279; the look O-213 to O-217, O-219, O-220, O-222, O-223, O-226, O-231; sound O-205 to O-208, O-229; the origin of the music O-295; storage O-224, O-228, O-264; the parts of the games O-194;
    moving P10-01 to P10-03; the icons that start the game O-292; CI and CD O-266; and the small cards O-262, O-293, O-281, O-282, O-285 to O-290, P10-04. O-280 is rejected.
-   **Open, side by side:** seasons O-241 after O-294 (the MCP server); windows O-221 and O-261; code O-204 (its rest is in work) and O-203; engine O-202;
+   **Open, side by side:** seasons O-241 after O-294 (the MCP server); windows O-221 and O-261; code O-203; engine O-202;
    terminal O-211 → O-212; comfort O-259, O-260, O-263.
    **End:** O-265, O-267 to O-269 → O-271 → O-270 → O-272 → O-273 → O-274. The map with every arrow is in `phase-10.md`, "Map of the phase". **Milestone: the stable 0.9 release (T-113).**
 11. Phase 11 (0.10.x): P11-01 first, then the seasons by their first day (T-128): O-251 → O-244 → O-256 → O-246 → O-252 → O-243 → O-254 → O-239 → O-238 → O-258 → O-245 → O-247 → O-255 → O-248 → O-253 → O-257 → O-250 → O-249 → O-225 → O-236 → O-237 → O-240.
-   Beside them the MCP server after O-294, P11-02 → P11-04 → P11-03 → P11-05, the repairs after the release, planned by O-273, and O-291. **Milestone: 0.10, about the beginning of February 2027 (T-129).**
+   Beside them the MCP server after O-294, P11-02 → P11-04 → P11-03 → P11-05, the credits window P11-06 after O-295, the repairs after the release, planned by O-273, and O-291. **Milestone: 0.10, about the beginning of February 2027 (T-129).**
 
 Micro tasks run alongside; `micro.md` lists what each one waits for. Fifteen of them need only P0-01.
 
@@ -726,7 +726,7 @@ Status: DONE, TODO, IN PROGRESS (some parts of the card are merged; the card say
 | O-201 | A failed replay in undo and redo is not "nothing to undo" | Small | P9-34 | DONE |
 | O-202 | Solver: every model gives the moves of the engine, in every variant and option | Medium | O-193, P8-14 | TODO |
 | O-203 | Analysis: split the application out of `oxysol-tui` | Large | O-199, O-200, P9-39 | DRAFT |
-| O-204 | What the clean-code review of 0.8 left | Small | P8-17 | IN PROGRESS |
+| O-204 | What the clean-code review of 0.8 left | Small | P8-17 | DONE |
 | O-205 | Equalizer | Medium + Small | P9-81, O-229 | DONE |
 | O-206 | Move inside a piece with Left and Right | Medium + Small | P9-81 | DONE |
 | O-207 | Speed of a piece on a slider | Medium | O-206 | DONE |
@@ -793,6 +793,7 @@ Status: DONE, TODO, IN PROGRESS (some parts of the card are merged; the card say
 | O-292 | An icon that starts the game, on Windows and macOS | Medium | O-234 | DONE |
 | O-293 | A new window taken over by Windows Terminal | Medium | — | DONE |
 | O-294 | The MCP server: date, sound and colors of a new game, and shorter answers | Small | — | TODO |
+| O-295 | Where the melody of every piece comes from | Medium | — | DONE |
 
 ### Phase 11 (0.10.x) — Repairs and most of the seasons
 
@@ -803,6 +804,7 @@ Status: DONE, TODO, IN PROGRESS (some parts of the card are merged; the card say
 | P11-03 | The dev bridge and the MCP server: what the game plays | Medium | O-294 | TODO |
 | P11-04 | The MCP server: the music sheets and their explanation | Small | O-294 | TODO |
 | P11-05 | The MCP server: what was missing in use | Medium | O-294 | TODO |
+| P11-06 | The credits window | Medium | O-295 | TODO |
 | O-291 | The description of every game fits the menu | Small | O-276 | TODO |
 | O-251 | Season: Mărțișor | Medium | O-230, O-232, P11-01 | TODO |
 | O-244 | Season: Easter | Medium | O-230, O-232, P11-01 | TODO |

@@ -2,12 +2,13 @@
 
 Goal: finish the seasons, repair what the reviews of phase 10 and the players find after the stable 0.9 release, make the game faster and clean up the code
 (decisions T-113, T-119, T-128 and T-129). The release is planned for about the beginning of February 2027. The cards of the repairs are written by O-273 at the end of
-phase 10; the cards of the seasons, of the MCP server and one small repair are below.
+phase 10; the cards of the seasons, of the MCP server, of the credits window and one small repair are below.
 
 ## Contents
 
 - [The days of a season](#the-days-of-a-season)
 - [The MCP server](#the-mcp-server)
+- [Credits](#credits)
 - [Small repairs known before the release](#small-repairs-known-before-the-release)
 - [The seasons, by their first day](#the-seasons-by-their-first-day)
 
@@ -108,6 +109,46 @@ project and knows no game types; that stays so.
   - **The mouse actions that the trial did not use:** drag, scroll, double click, right click, down and up, modifiers. The tool describes all of them; a check shows whether they work.
 - **Pull requests:** one for each point that is left, when they do not belong together.
 - **Acceptance:** every point is either done with a test or struck out with its reason.
+
+## Credits
+
+### P11-06 — The credits window
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-31.
+- **Depends on:** O-295
+- **Files:** `crates/tui/{Cargo.toml,build.rs}`, `crates/tui/src/{action.rs,dialog.rs,app/**,screens/main_menu/**,widgets/overlay/**}`, a new TOML file under `assets/` for fonts, themes and libraries,
+  `locales/*/{menu,common}.toml` (`crates/tui/src/i18n/locale.rs` only if the texts really need an area file of their own), tests, `docs/tech/architecture/{tui,ui-inventory,packages,dev-bridge}.md`, `docs/tech/ui-test-plan.md`; for the optional part `docs/site/**` and `xtask/src/site_pages/**`
+- **Problem:** the game uses old melodies, a font, color schemes and libraries of other people, and nowhere in it are they named or thanked.
+- **Scope:**
+  - **The way in:** a new entry **Credits** in the main menu, between Help and Quit, by keyboard and mouse like every entry, with an id for the dev bridge. It opens a modal and not a screen;
+    `Esc` and a Close button lead back to the same entry.
+  - **It fits:** measured on 2026-12-31 through the dev bridge at 100 × 30, in all sixteen languages, with and without a saved game, with the low-vision offer and with both questions of both
+    seasons, in English also in ASCII. The tightest case is a saved game with the question that Winter Holidays begin: four rows are still free in German, Spanish, French, Indonesian, Italian, Dutch,
+    Portuguese and Romanian, five in the others. One more entry takes one row, so nothing else has to move. The label is not longer than the longest entry of its language, so the list does not get wider.
+    A test keeps this true for later seasons.
+  - **Sections:** music, fonts, color themes, libraries.
+    - *Music:* each old melody with the title of our piece, the work, the composer, with years of life when they are known, or the country or region, and the earliest date when one is known. Our own pieces are one line with their number.
+    - *Fonts:* Cascadia Mono, the base of `oXySol Mono`, with its license, as in `assets/fonts/NOTICE.md`.
+    - *Color themes:* only those after a public scheme, Monokai, Dracula, Nord, Gruvbox and Tokyo Night, with their authors (T-32, T-92, T-94).
+    - *Libraries:* only the main ones, such as Ratatui, and one line that points to `THIRD-PARTY-LICENSES.md`, which stands beside the game and lists every crate.
+  - **Scrolling:** at 100 × 30 the text is much longer than the window. The heading and the key line stay, the four sections scroll as one text, by the keys, the wheel and the scroll bar of the
+    other long windows.
+  - **Where the data comes from:** the music from `assets/audio/credits.toml`, the titles from `assets/audio/manifest.toml`; fonts, themes and libraries from one small new file, with no second list
+    of all crates. A test compares its themes with the themes of the game, and its libraries with `Cargo.toml`.
+  - **Who embeds it:** `oxysol-tui`, in its build script, as it embeds the cards. The script reads the TOML files with `toml::from_str`, as the root `build.rs` does with the
+    manifest of the sounds, and writes them as Rust constants, so the program parses nothing. For that `toml`, which the package has today only as a normal dependency, also becomes a
+    build dependency; `packages.md` names it. The package still does not depend on `oxysol-audio`. Titles must not come from `Audio::pieces`, because a build without sound has none. Links, sources and notes stay out of the program.
+  - **An uncertain origin** gets one fixed sentence for its kind, for example "Traditional, author unknown" or "Attributed to {name}". A date is written as exact, "about" or "by", and is left out when the file has none. The window never claims more
+    than the file; the note with the details stays in the file.
+  - **Languages:** all fixed text, the kinds of origin and the names of the countries and regions (also `GB-SCT` and `GB-WLS`) come from `locales/` in sixteen languages. A test fails when a code in
+    `credits.toml` has no localization key. Names of works, people, fonts, themes and libraries stay as they are.
+  - **ASCII mode:** the frame and the marks are ASCII. The names have letters such as `Ś`, `é` and `ñ`; the card follows what the player window does with such titles today and says so.
+  - **Optional, if it is cheap:** the same list on the site, generated from the same files as the other generated pages.
+- **Pull requests (estimate):** **a** the data and the build script, with their tests; **b** the window, the entry of the menu, the texts in sixteen languages, documents and pictures; **c** the
+  page of the site, optional.
+- **Acceptance:** the window is opened, scrolled to its end and closed with the keyboard alone and with the mouse alone at 100 × 30, in Unicode and ASCII; no line is cut off in any language; every old
+  melody of `credits.toml` is in the window; the main menu fits in every language, season and state named above; the size change of the release program is in the pull request.
 
 ## Small repairs known before the release
 
