@@ -27,6 +27,9 @@ const DESCRIBE_TIMEOUT: Duration = Duration::from_secs(60);
 
 const POLL_INTERVAL: Duration = Duration::from_millis(10);
 
+/// The answer the main menu offers only while it asks about a season that begins.
+const SEASON_QUESTION: &str = "y: Turn on";
+
 fn game_program() -> PathBuf {
     let Ok(path) = std::env::var(GAME_VARIABLE) else {
         panic!(
@@ -179,6 +182,95 @@ fn one_session_starts_plays_reads_the_screen_and_quits() {
             quit["result"]["structuredContent"]["state"]["screen"], "board",
             "quit returns the final state: {quit}"
         );
+        server.await.unwrap().unwrap();
+    });
+}
+
+async fn new_game(client: &mut McpClient, arguments: Value) -> Value {
+    let answer = client.call_tool("new_game", arguments).await;
+    answer["result"]["structuredContent"].clone()
+}
+
+/// The text frame after `actions`, all of which must succeed.
+async fn text_after(client: &mut McpClient, actions: Value) -> String {
+    let arguments = json!({ "actions": actions, "include_text": true });
+    let answer = client.call_tool("step", arguments).await;
+    assert_eq!(answer["result"]["isError"], false, "{answer}");
+    answer["result"]["structuredContent"]["text_frame"]
+        .as_str()
+        .unwrap()
+        .to_owned()
+}
+
+/// The main menu on `date`, after the low-vision question that comes before one about a season.
+async fn menu_after_the_first_question(client: &mut McpClient, date: &str) -> String {
+    let started = new_game(client, json!({ "date": date })).await;
+    assert_eq!(started["ok"], true, "{started}");
+    let not_now = json!([{ "kind": "mouse", "action": "click", "target": "banner.not_now" }]);
+    text_after(client, not_now).await
+}
+
+async fn screenshot(client: &mut McpClient) -> String {
+    let shot = client.call_tool("capture_screenshot", json!({})).await;
+    shot["result"]["content"]
+        .as_array()
+        .and_then(|content| content.iter().find(|block| block["type"] == "image"))
+        .and_then(|image| image["data"].as_str())
+        .unwrap()
+        .to_owned()
+}
+
+#[test]
+#[ignore = "needs the built game; cargo xtask check runs them"]
+fn new_game_passes_date_sound_and_colors_to_the_real_game() {
+    /// Each call builds the game once more, after the first build at the start of the server.
+    const NEW_GAME_CALLS: usize = 8;
+    let program = game_program();
+    run_local(async move {
+        let dir = tempfile::tempdir().unwrap();
+        let steps = (0..=NEW_GAME_CALLS)
+            .map(|_| BuildStep::Ready(built(&program)))
+            .collect();
+        let (mut client, server) = start(&dir, steps).await;
+
+        let day_before = menu_after_the_first_question(&mut client, "2027-01-27").await;
+        let first_day = menu_after_the_first_question(&mut client, "2027-01-28").await;
+        assert!(!day_before.contains(SEASON_QUESTION), "{day_before}");
+        assert!(first_day.contains(SEASON_QUESTION), "{first_day}");
+
+        let mut pictures = Vec::new();
+        for colors in ["truecolor", "16"] {
+            let started = new_game(&mut client, json!({ "colors": colors })).await;
+            assert_eq!(started["ok"], true, "{started}");
+            pictures.push(screenshot(&mut client).await);
+        }
+        assert_ne!(pictures[0], pictures[1], "16 colors must look different");
+
+        let mut sound_settings = Vec::new();
+        for sound in [false, true] {
+            let started = new_game(&mut client, json!({ "sound": sound })).await;
+            assert_eq!(started["ok"], true, "{started}");
+            let opened = [
+                json!({ "kind": "action", "id": "settings" }),
+                json!({ "kind": "action", "id": "sound" }),
+            ];
+            sound_settings.push(text_after(&mut client, json!(opened)).await);
+        }
+        assert_ne!(
+            sound_settings[0], sound_settings[1],
+            "the sound settings must tell a session with sound from one without"
+        );
+
+        let bad_date = new_game(&mut client, json!({ "date": "2027-02-30" })).await;
+        assert_eq!(
+            bad_date["error"],
+            "`2027-02-30` is no date; write it as YYYY-MM-DD"
+        );
+        let bad_colors = new_game(&mut client, json!({ "colors": "17" })).await;
+        assert_eq!(bad_colors["error"], "unknown color mode `17`");
+
+        let quit = client.call_tool("quit", json!({})).await;
+        assert_eq!(quit["result"]["isError"], false, "{quit}");
         server.await.unwrap().unwrap();
     });
 }

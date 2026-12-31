@@ -266,6 +266,8 @@ The MCP server is a program of its own, `oxysol-mcp` (`dev/mcp-server`, not part
 
 The server learns the values a `start` accepts from the bridge's `describe` (see [What a start offers](#what-a-start-offers)): the games, the themes, the languages and the rule options become suggestions in the descriptions of the `new_game` arguments, never `enum`s, and a name the code no longer accepts is still refused by the game with its valid ones. `oxysol --dev-bridge` keeps taking any spelling it accepts; MCP is one more client of that protocol, not another bridge.
 
+`new_game` also takes the `date`, `sound` and `colors` of a `start`. The server passes them on unread, so their values and defaults are those of the bridge, and a wrong one is answered with the message of the bridge.
+
 The `mouse` action of the tool `step` takes `target`, `from` and `to` as the bridge does, and the `state` of every tool lists the `targets`.
 
 ## Running a script

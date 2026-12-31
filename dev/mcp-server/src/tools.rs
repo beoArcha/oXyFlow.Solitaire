@@ -22,6 +22,8 @@ pub struct NewGameArgs {
     pub game: Option<String>,
     /// Optional RNG seed for deterministic deals.
     pub seed: Option<u64>,
+    /// The day the session starts on, `YYYY-MM-DD`; the virtual clock starts at its midnight (UTC) and the seasons follow it. Without a date the main menu offers no season.
+    pub date: Option<String>,
     /// Rule options of the game, by their saved name and value; known names and values from the last build appear in the descriptions when available, and any name is forwarded to the game. An unknown option or one the game does not take is an error that names the ones it does.
     pub options: Option<Map<String, Value>>,
     /// Whether undo and redo are allowed in the game (default true).
@@ -32,6 +34,10 @@ pub struct NewGameArgs {
     pub lang: Option<String>,
     /// Draw cards with ASCII characters only.
     pub ascii: Option<bool>,
+    /// Color depth of the terminal: `"truecolor"` (the default), `"256"`, `"16"` or `"auto"`.
+    pub colors: Option<String>,
+    /// Whether the session has a simulated sound output, so that the sound controls work; nothing is heard (default false: no sound device).
+    pub sound: Option<bool>,
 }
 
 impl NewGameArgs {
@@ -45,11 +51,14 @@ impl NewGameArgs {
         insert_opt(&mut map, "rows", self.rows);
         insert_opt(&mut map, "game", self.game);
         insert_opt(&mut map, "seed", self.seed);
+        insert_opt(&mut map, "date", self.date);
         insert_opt(&mut map, "options", self.options.map(Value::Object));
         insert_opt(&mut map, "undo", self.undo);
         insert_opt(&mut map, "theme", self.theme);
         insert_opt(&mut map, "lang", self.lang);
         insert_opt(&mut map, "ascii", self.ascii);
+        insert_opt(&mut map, "colors", self.colors);
+        insert_opt(&mut map, "sound", self.sound);
         Value::Object(map)
     }
 }

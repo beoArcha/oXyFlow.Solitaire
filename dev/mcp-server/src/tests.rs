@@ -14,7 +14,7 @@ use crate::test_support::{
     BuildStep, FakeBehavior, FakeBuilder, FakeLauncher, FakeLauncherState, FakeReply, McpClient,
     built_game, standard_reply,
 };
-use crate::tools::StepAction;
+use crate::tools::{NewGameArgs, StepAction};
 use crate::transport::serve_managed_transport;
 
 /// The first bytes of every PNG, written by the fake `snapshot`.
@@ -664,6 +664,28 @@ fn decode_base64(text: &str) -> Vec<u8> {
         }
     }
     out
+}
+
+#[test]
+fn new_game_forwards_date_sound_and_colors_only_when_set() {
+    let plain: NewGameArgs = serde_json::from_value(json!({})).unwrap();
+    let dated: NewGameArgs = serde_json::from_value(json!({
+        "date": "no-such-day", "sound": true, "colors": "no-such-colors",
+    }))
+    .unwrap();
+
+    let commands = [plain, dated].map(NewGameArgs::into_bridge_command);
+
+    assert_eq!(
+        commands,
+        [
+            json!({ "cmd": "start", "include_text": true, "include_state": true }),
+            json!({
+                "cmd": "start", "include_text": true, "include_state": true,
+                "date": "no-such-day", "sound": true, "colors": "no-such-colors",
+            }),
+        ]
+    );
 }
 
 #[test]
