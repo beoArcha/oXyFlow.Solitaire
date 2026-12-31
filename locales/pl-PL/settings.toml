@@ -474,6 +474,7 @@ eq_custom = "Własny"
 
 [season]
 winter_holidays = "Święta zimowe"
+carnival = "Karnawał"
 
 [seasons]
 asked_about = "Pytaj o sezony"

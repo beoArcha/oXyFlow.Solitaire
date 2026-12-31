@@ -474,6 +474,7 @@ eq_custom = "Vlastní"
 
 [season]
 winter_holidays = "Zimní svátky"
+carnival = "Karneval"
 
 [seasons]
 asked_about = "Ptát se na sezony"

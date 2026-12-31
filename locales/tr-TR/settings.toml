@@ -474,6 +474,7 @@ eq_custom = "Özel"
 
 [season]
 winter_holidays = "Kış tatili"
+carnival = "Karnaval"
 
 [seasons]
 asked_about = "Sorulacak sezonlar"

@@ -474,6 +474,7 @@ eq_custom = "カスタム"
 
 [season]
 winter_holidays = "冬のホリデー"
+carnival = "カーニバル"
 
 [seasons]
 asked_about = "たずねるシーズン"

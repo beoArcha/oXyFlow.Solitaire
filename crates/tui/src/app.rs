@@ -247,6 +247,8 @@ mod records_tests;
 #[cfg(test)]
 mod season_calendar_tests;
 #[cfg(test)]
+mod season_parts_tests;
+#[cfg(test)]
 mod seasons_tests;
 #[cfg(test)]
 mod start_tests;

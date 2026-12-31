@@ -474,6 +474,7 @@ eq_custom = "Personalizado"
 
 [season]
 winter_holidays = "Fiestas de invierno"
+carnival = "Carnaval"
 
 [seasons]
 asked_about = "Temporadas a proponer"

@@ -474,6 +474,7 @@ eq_custom = "自定义"
 
 [season]
 winter_holidays = "冬季节日"
+carnival = "狂欢节"
 
 [seasons]
 asked_about = "询问哪些节庆"

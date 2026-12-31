@@ -94,6 +94,22 @@ fn genres(settings: &Settings) -> Vec<MusicGenre> {
 }
 
 #[test]
+fn carnival_lasts_two_weeks_and_ends_the_day_after_shrove_tuesday_of_2027() {
+    let carnival = SEASONS.iter().find(|season| season.id == "carnival");
+    let carnival = carnival.expect("Carnival is in the list");
+    let on = |month, day| {
+        carnival.contains(Date {
+            year: 2027,
+            month,
+            day,
+        })
+    };
+    assert!(!on(1, 27));
+    assert!(on(1, 28) && on(2, 9) && on(2, 10));
+    assert!(!on(2, 11));
+}
+
+#[test]
 fn the_winter_holidays_go_over_the_new_year_in_a_leap_year_and_in_any_other() {
     for (year_start, days_to_jan_6) in [(DEC_6_2027, 31), (DEC_6_2027 + 366 * MILLIS_PER_DAY, 31)] {
         let day = |offset: i64| date(year_start + offset * MILLIS_PER_DAY);
