@@ -89,8 +89,10 @@ pub trait Game {
     fn forced_finish(&self) -> Option<Vec<Move>>;
 
     /// Whether the card at `pile` is covered by a card still on the table, so that it may not leave
-    /// yet. Read-only. Only Pyramid and TriPeaks have covered cards; every other game, and every
-    /// pile that is not a peak/pyramid position or is empty, answers `false`.
+    /// yet. Read-only. Only Pyramid, TriPeaks and Nestor (with its reserve-row option locking
+    /// earlier reserve cells behind the last remaining one) have covered cards; every other game,
+    /// and every pile that is not a peak, pyramid or reserve-row position or is empty, answers
+    /// `false`.
     fn is_covered(&self, _pile: PileRef) -> bool {
         false
     }
