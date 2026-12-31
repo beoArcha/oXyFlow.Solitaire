@@ -23,6 +23,29 @@ rewrites the sheets and `--check` only reports them. The grammar, the meaning of
 the formatter and checker rules, and the authoring guide (`mst render` and balance checks) are in
 [`docs/tech/architecture/mst.md`](../../docs/tech/architecture/mst.md).
 
+## Credits
+
+`assets/audio/credits.toml` says where the melody of every piece of music and win comes from. It is written by hand and has one
+`[[piece]]` for each `music` and `win` id of the manifest; effects are not in it. **A new piece gets its entry in the same pull
+request**; a test of `xtask` fails without it. The titles of the pieces stay in the manifest. The game does not read the file yet.
+
+| `origin` | Meaning | Needs, besides `id` |
+|---|---|---|
+| `own` | the melody was written for this project | nothing else is allowed |
+| `folk-tune` | sources call the melody a folk tune | `work`, `country`, `sources` |
+| `traditional` | handed down, author unknown; sources do not settle whether it is a folk tune | `work`, `country`, `sources` |
+| `composer` | the composer is known | `work`, `composer`, `sources` |
+| `attributed` | the melody is only attributed to the composer | `work`, `composer`, `note`, `sources` |
+
+- `work` is the name of the original work, in its own language; a better known name stands in brackets. A work whose own name is in
+  another script, such as Cyrillic, may have its English name.
+- `composer` has `name` and, when known, `born` and `died`. `country` is an ISO 3166 code, such as `PL` or `GB-SCT`.
+- `composed`, `first_print` and `first_recording` have a `year` and, when it is not exact, `precision = "about"` or `"by"` (that year
+  or earlier). `composed` belongs to a composer, `first_recording` to a tune without one. They name the earliest date that was found.
+- `sources` lists what the `melody` was read from and where the `facts` were checked (`use`), with a `title` and a `url`.
+  At least one source is for the `melody`, and at least one source has a link. Every link starts with `https://`.
+- `note` says in a sentence or two what is uncertain. An unknown value is left out, never guessed; a piece without any year needs a note.
+
 ## `style.toml` Schema
 
 `style.toml` is parsed by `crates/audio/src/style.rs`. Unknown top-level keys (for example `name`) are ignored;
