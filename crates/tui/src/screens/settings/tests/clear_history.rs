@@ -1,4 +1,4 @@
-//! Clear history and statistics in Settings (O-120): System row, confirmation modal by
+//! Clear history and statistics in Settings: System row, confirmation modal by
 //! keyboard and mouse, cancellation, soft delete across stats/played-seeds/proofs/saved-game,
 //! and 100 x 30 fit in every offered locale.
 

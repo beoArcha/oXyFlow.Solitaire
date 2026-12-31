@@ -1,11 +1,11 @@
 //! Rule `decision-ids`: decision IDs in `docs/tech/decisions.md` are unique, and every `R-`, `T-`
 //! or `D-` reference in the Markdown under `docs/` and in `AGENTS.md` names a decision that exists.
 //!
-//! A decision is defined by a table row whose first cell is the ID (`| R-01 | ... |`), or by a
-//! heading that starts with the ID (`### D-06 ...`), because some decisions are written as
+//! A decision is defined by a table row whose first cell is the ID (`| R-nn | ... |`), or by a
+//! heading that starts with the ID (`### D-nn ...`), because some decisions are written as
 //! sections. A repeated definition is an error. An unknown reference is a warning, so a typo does
 //! not fail the check, and it is reported at its file and line. A reference is an ID with a
-//! non-word character or the line edge on both sides, so `UTF-8` or `R-01x` is not one.
+//! non-word character or the line edge on both sides, so `UTF-8` or `R-nnx` is not one.
 
 use std::collections::BTreeMap;
 use std::path::Path;

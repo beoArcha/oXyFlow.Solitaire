@@ -72,7 +72,7 @@ impl<'de> Deserialize<'de> for GameGroup {
 mod tests {
     use super::*;
 
-    /// The saved text of every group, exactly as the settings of the versions before P8-82 stored
+    /// The saved text of every group, exactly as earlier settings versions stored
     /// it. An unknown text makes the whole settings unreadable, so none of these may ever move.
     const SAVED: [(&str, GameGroup); 9] = [
         ("favourites", GameGroup::Favourites),

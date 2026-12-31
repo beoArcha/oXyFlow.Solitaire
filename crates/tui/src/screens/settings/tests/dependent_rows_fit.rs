@@ -1,5 +1,5 @@
 //! Scrollbar drag/last-blocked scrolling, unavailable rows, and 80x24 / 100x30 locale fit for
-//! O-147.
+//! dependent rows.
 
 use std::time::Instant;
 

@@ -1,4 +1,4 @@
-//! Checks the static solver memory formula (T-70) against measured peak heap bytes for every
+//! Checks the static solver memory formula against measured peak heap bytes for every
 //! variant with a model, and verifies that the worst pair of lanes stays within 32 MiB.
 //!
 //! Runs with `harness = false` so tests execute sequentially and no other thread pollutes the

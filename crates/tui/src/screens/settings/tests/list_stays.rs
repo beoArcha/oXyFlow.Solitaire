@@ -1,4 +1,4 @@
-//! The settings list stays in place (O-148): the label column follows the active tab, the list
+//! The settings list stays in place: the label column follows the active tab, the list
 //! width is the widest value every row can take, the low-contrast note lives on the reason line
 //! within 100 columns, and the preview stands beside the Cards list at 100 by 30 where it fits.
 

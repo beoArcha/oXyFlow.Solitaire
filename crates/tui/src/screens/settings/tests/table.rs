@@ -1,4 +1,4 @@
-//! The Table color and Table texture rows (P3-32): the presets and feels in order, their localized names,
+//! The Table color and Table texture rows: the presets and feels in order, their localized names,
 //! and a plain value name even for a colour that fails the table tests in its theme.
 
 use super::super::options::{Field, Step};

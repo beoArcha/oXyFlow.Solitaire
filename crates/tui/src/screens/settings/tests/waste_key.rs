@@ -1,5 +1,5 @@
 //! The Waste key (`e`) row in Gameplay and Quick options: placement, keyboard and mouse
-//! stepping, blocking under Quick move, focus repair, and 100 x 30 fit across all 9 locales (O-117).
+//! stepping, blocking under Quick move, focus repair, and 100 x 30 fit across all 9 locales.
 
 use oxysol_core::{DrawCount, Variant};
 use ratatui::crossterm::event::KeyCode;

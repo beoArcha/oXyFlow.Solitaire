@@ -1,4 +1,4 @@
-//! Dependent rows (O-147): dependency rule, visual states without color, keyboard/wheel/mouse
+//! Dependent rows: dependency rule, visual states without color, keyboard/wheel/mouse
 //! skipping, clicks moving focus to the blocking switch, and focus repair from quick options.
 
 use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseEvent, MouseEventKind};

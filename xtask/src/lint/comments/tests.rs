@@ -114,3 +114,62 @@ fn file_that_does_not_parse_still_reports_separators() {
     assert_eq!(found.len(), 1);
     assert_eq!(found[0].line, 2);
 }
+
+#[test]
+fn card_and_decision_ids_are_errors_in_every_comment_kind() {
+    let code = concat!(
+        "//! Module note for O-204.\n",
+        "/// Doc note (T-70, P8-31).\n",
+        "// Line note for M-02 and D-06.\n",
+        "/* Block note for R-18 and P10-01 and U-03. */\n",
+        "fn f() {}\n",
+    );
+    let found = findings(code);
+    let summary: Vec<(usize, &str)> = found
+        .iter()
+        .map(|finding| (finding.line, finding.message.as_str()))
+        .collect();
+    assert_eq!(found.len(), 8, "{summary:?}");
+    for (needle, line) in [
+        ("O-204", 1),
+        ("T-70", 2),
+        ("P8-31", 2),
+        ("M-02", 3),
+        ("D-06", 3),
+        ("R-18", 4),
+        ("P10-01", 4),
+        ("U-03", 4),
+    ] {
+        assert!(
+            found.iter().any(|f| f.line == line
+                && f.severity == Severity::Error
+                && f.message.contains(needle)),
+            "missing {needle} on line {line}: {summary:?}"
+        );
+    }
+}
+
+#[test]
+fn move_codes_keys_midi_notes_fonts_and_standards_are_not_ids() {
+    assert_clean(concat!(
+        "//! Move codes: T2-T5, T2-T5x3, T3-F1, T3.1-F1, W-P4.2, P4.2-W, P1.1..P4.10.\n",
+        "//! Keys: F1, F11, F12, Alt+Enter, Ctrl+Cmd+F, Ctrl-Z.\n",
+        "//! Audio and math: C-1, C1, C4, C7, A4, channel-10, draw-1, draw-3, k-1, t-1, c-1.\n",
+        "//! Fonts and standards: oXySol Mono, UTF-8, UTF-16, ANSI-16, ANSI-256, SHA-256, SHA-512, FNV-1a, ISO-8859-1, WGL4, ASCII.\n",
+        "//! Suffixed tokens: R-01x, T-70a, O-204_extra.\n",
+        "//! Globs: crates/*/src, locales/*/rules.toml.\n",
+        "fn f() -> &'static str {\n",
+        "    \"decision T-49 in a string is ignored\"\n",
+        "}\n",
+    ));
+}
+
+#[test]
+fn ids_inside_safety_comments_are_still_errors() {
+    let found = findings(
+        "fn read(p: *const u8) -> u8 {\n    // SAFETY: T-70 caller guarantees validity.\n    unsafe { *p }\n}\n",
+    );
+    assert_eq!(found.len(), 1);
+    assert_eq!(found[0].line, 2);
+    assert!(found[0].message.contains("T-70"));
+}

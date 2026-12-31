@@ -1,5 +1,8 @@
-//! Rule `comments`: no ordinary comment inside a function or method body, and no decorative
-//! separator anywhere. Doc comments and `// SAFETY:` comments are allowed inside bodies.
+//! Rule `comments`: no ordinary comment inside a function or method body, no decorative
+//! separator anywhere, and no card or decision ID in any comment (including doc comments and
+//! tests). Doc comments and `// SAFETY:` comments are allowed inside bodies.
+
+mod task_ids;
 
 use std::ops::Range;
 
@@ -21,7 +24,7 @@ pub fn check_syntax(file: &SourceFile, syntax: Option<&syn::File>) -> Vec<Findin
     let bodies = syntax.map(function_bodies).unwrap_or_default();
     collect_comments(&file.text)
         .iter()
-        .filter_map(|comment| finding_for(file, comment, &bodies))
+        .flat_map(|comment| findings_for(file, comment, &bodies))
         .collect()
 }
 
@@ -31,25 +34,32 @@ struct Comment<'a> {
     doc: bool,
 }
 
-fn finding_for(
-    file: &SourceFile,
-    comment: &Comment<'_>,
-    bodies: &[Range<usize>],
-) -> Option<Finding> {
-    let message = if is_separator(comment.text) {
-        "decorative separator comment; remove it or name the section in code"
-    } else if is_inside_body(comment.start, bodies) && !is_allowed_in_body(comment) {
-        "comment inside a function body; use a well-named function or constant instead"
-    } else {
-        return None;
-    };
-    Some(Finding {
+fn findings_for(file: &SourceFile, comment: &Comment<'_>, bodies: &[Range<usize>]) -> Vec<Finding> {
+    let mut found = Vec::new();
+    let line = line_of(&file.text, comment.start);
+    let make = |message: String| Finding {
         rule: "comments",
         severity: Severity::Error,
         file: file.path.clone(),
-        line: line_of(&file.text, comment.start),
-        message: message.to_owned(),
-    })
+        line,
+        message,
+    };
+    if is_separator(comment.text) {
+        found.push(make(
+            "decorative separator comment; remove it or name the section in code".to_owned(),
+        ));
+    } else if is_inside_body(comment.start, bodies) && !is_allowed_in_body(comment) {
+        found.push(make(
+            "comment inside a function body; use a well-named function or constant instead"
+                .to_owned(),
+        ));
+    }
+    for id in task_ids::find_ids(comment.text) {
+        found.push(make(format!(
+            "card or decision ID `{id}` in comment; explain the reason in words instead"
+        )));
+    }
+    found
 }
 
 fn is_inside_body(start: usize, bodies: &[Range<usize>]) -> bool {
