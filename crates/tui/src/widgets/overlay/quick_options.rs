@@ -37,11 +37,13 @@ use crate::widgets::footer::FooterMap;
 use crate::widgets::sound_row::SoundRow;
 
 /// Localization key of the Maximum volume row label.
-pub(super) const SOUND_LABEL_KEY: &str = "settings.row.master";
+pub(super) const SOUND_LABEL_KEY: &str = crate::settings::SoundSlider::Master.label_key();
 /// Localization key of the Game music row label.
-pub(super) const GAME_MUSIC_LABEL_KEY: &str = "settings.row.game_music";
+pub(super) const GAME_MUSIC_LABEL_KEY: &str =
+    crate::settings::SoundSlider::Channel(crate::audio::AudioChannel::GameMusic).label_key();
 /// Localization key of the Effects row label.
-pub(super) const EFFECTS_LABEL_KEY: &str = "settings.row.effects";
+pub(super) const EFFECTS_LABEL_KEY: &str =
+    crate::settings::SoundSlider::Channel(crate::audio::AudioChannel::Effects).label_key();
 
 /// Rows the note line above the rows takes.
 const NOTE_ROWS: u16 = 1;
@@ -269,12 +271,12 @@ fn key_line(state: &QuickOptions) -> KeyLine {
     if let Some(button) = QuickButton::at(state.focus) {
         return line.one(Nav::Select, &button.word());
     }
-    let change = t("settings.footer.change");
+    let change = t(crate::widgets::controls::keys::CHANGE_KEY);
     if state.aid().is_some() {
         line.sideways_and_enter(&change)
     } else if state.audio_available {
         line.several(&[Nav::Left, Nav::Right], &change)
-            .one(Nav::Select, &t("settings.footer.toggle"))
+            .one(Nav::Select, &t(crate::widgets::controls::keys::TOGGLE_KEY))
     } else {
         line
     }

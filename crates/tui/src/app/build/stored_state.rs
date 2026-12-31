@@ -59,7 +59,7 @@ impl App {
                         "saved game could not be loaded"
                     );
                     if !alerted {
-                        self.push_alert(Modal::alert("common.error.resume"));
+                        self.push_alert(Modal::alert(crate::screens::board::RESUME_FAILED));
                         alerted = true;
                     }
                     if matches!(
@@ -100,7 +100,7 @@ impl App {
             error = &error as &dyn std::error::Error,
             "saved game could not be loaded"
         );
-        self.push_alert(Modal::alert("common.error.resume"));
+        self.push_alert(Modal::alert(crate::screens::board::RESUME_FAILED));
         if matches!(
             error,
             StorageError::Corrupt { .. } | StorageError::Incompatible { .. }

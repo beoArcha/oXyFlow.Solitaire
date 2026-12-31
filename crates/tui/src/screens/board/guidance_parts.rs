@@ -99,13 +99,15 @@ fn do_row_fits(parts: &[(usize, &Part)], width: usize) -> bool {
     text_width(&tf(DO_TEMPLATE_KEY, &[("text", &text)])) <= width
 }
 
+pub(super) const NOW_KEY: &str = "board.action.now";
+
 impl Guidance {
     /// The `Now:` row text for `width` columns: the first wording that fits, else the shortest one
     /// cut to `width`.
     pub(super) fn now_line(&self, width: usize) -> String {
         let lines: Vec<String> = std::iter::once(&self.now)
             .chain(&self.shorter)
-            .map(|text| tf("board.action.now", &[("text", text)]))
+            .map(|text| tf(NOW_KEY, &[("text", text)]))
             .collect();
         let fitting = lines.iter().find(|line| text_width(line) <= width);
         match (fitting, lines.last()) {
@@ -214,7 +216,10 @@ pub(super) fn won() -> Guidance {
 
 /// Guidance for a board whose position is known to have no winning move left.
 pub(super) fn no_win(session: &Session, undo_allowed: bool) -> Guidance {
-    Guidance::ended("board.no_win.title", undo_allowed && session.can_undo())
+    Guidance::ended(
+        crate::widgets::overlay::NO_WIN_TITLE_KEY,
+        undo_allowed && session.can_undo(),
+    )
 }
 
 /// Guidance for a stuck board without legal moves.

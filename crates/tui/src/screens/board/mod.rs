@@ -55,6 +55,8 @@ pub use self::play_code::PlayError;
 pub(in crate::screens::board) use self::state::Pick;
 use self::state::WorkHits;
 pub use self::state::{BoardScreen, Start};
+pub(crate) use self::status::RESUME_FAILED;
+pub(crate) use self::winnable::NO_CHECK;
 pub use self::winnable::{Question, WorkTarget};
 use crate::action::{Action, BoardCommand, BoardInput, Nav};
 use crate::clock::{GameClock, Instant};

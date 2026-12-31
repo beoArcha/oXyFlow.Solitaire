@@ -28,6 +28,8 @@ use crate::widgets::focus::marker;
 use crate::widgets::footer::FooterMap;
 use crate::widgets::scrollbar;
 
+const STOPPED_KEY: &str = "settings.player.stopped";
+
 const HEADING_ROWS: u16 = 1;
 const GAP_ROWS: u16 = 1;
 const NOTE_ROWS: u16 = 1;
@@ -193,7 +195,7 @@ fn status_text(state: &PlayerWindow) -> String {
     match (playing, state.reason()) {
         (Some((now, row)), _) => playing_text(row, now.position),
         (None, Some(reason)) => t(reason).into_owned(),
-        (None, None) => t("settings.player.stopped").into_owned(),
+        (None, None) => t(STOPPED_KEY).into_owned(),
     }
 }
 
@@ -212,7 +214,7 @@ fn status_width(state: &PlayerWindow) -> usize {
         .chain(reasons)
         .max()
         .unwrap_or_default()
-        .max(text_width(&t("settings.player.stopped")))
+        .max(text_width(&t(STOPPED_KEY)))
 }
 
 /// The word of the button that plays or stops, as wide as the longer of its two words, so that the

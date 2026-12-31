@@ -38,7 +38,7 @@ fn key_line(stop: Stop) -> KeyLine {
         Some(word) => line.one(Nav::Select, &t(word)),
         None => line,
     };
-    line.one(Nav::Help, &t("help.action.help"))
+    line.one(Nav::Help, &t(Nav::Help.label_key()))
 }
 
 impl AchievementsScreen {

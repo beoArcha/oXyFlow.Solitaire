@@ -73,7 +73,7 @@ fn key_line(records: usize, stop: Stop) -> KeyLine {
     if let Some(button) = pressed {
         line = line.one(Nav::Select, &word(button));
     }
-    line.one(Nav::Help, &t("help.action.help"))
+    line.one(Nav::Help, &t(Nav::Help.label_key()))
 }
 
 fn word(button: Button) -> String {

@@ -88,6 +88,11 @@ const fn board_row(
     }
 }
 
+pub(crate) const WINNABLE_LABEL_KEY: &str = "board.moves.label.winnable";
+pub(crate) const UNDO_LABEL_KEY: &str = "board.moves.label.undo";
+pub(crate) const RESTART_LABEL_KEY: &str = "board.moves.label.restart";
+pub(crate) const NEW_GAME_LABEL_KEY: &str = "board.moves.label.new_game";
+
 /// Single source of truth for every board action across Possible moves, `Do:` and the guide.
 pub(crate) const BOARD_ENTRIES: [BoardEntry; 25] = [
     panel_row(
@@ -150,7 +155,7 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 25] = [
         cmd(BoardCommand::Winnable),
         Requirement::Always,
         fixed(
-            Some("board.moves.label.winnable"),
+            Some(WINNABLE_LABEL_KEY),
             Some("board.action.winnable"),
             Some("board.guide.winnable"),
         ),
@@ -162,7 +167,7 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 25] = [
         cmd(BoardCommand::Undo),
         Requirement::Undo,
         fixed(
-            Some("board.moves.label.undo"),
+            Some(UNDO_LABEL_KEY),
             Some(UNDO_KEY),
             Some("board.guide.undo_redo"),
         ),
@@ -197,7 +202,7 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 25] = [
     panel_row(
         cmd(BoardCommand::Restart),
         Requirement::Always,
-        fixed(Some("board.moves.label.restart"), Some(RESTART_KEY), None),
+        fixed(Some(RESTART_LABEL_KEY), Some(RESTART_KEY), None),
         ReasonRule::AlwaysActive,
         Some(priority::RESTART),
         None,
@@ -206,7 +211,7 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 25] = [
         cmd(BoardCommand::NewGame),
         Requirement::Always,
         fixed(
-            Some("board.moves.label.new_game"),
+            Some(NEW_GAME_LABEL_KEY),
             Some(NEW_GAME_KEY),
             Some("board.guide.new_game"),
         ),
@@ -264,7 +269,7 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 25] = [
     window_row(
         nav(Nav::Rules),
         fixed(
-            Some("help.action.rules"),
+            Some(Nav::Rules.label_key()),
             Some("board.action.rules"),
             Some("board.guide.rules"),
         ),
@@ -274,7 +279,7 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 25] = [
     window_row(
         nav(Nav::Help),
         fixed(
-            Some("help.action.help"),
+            Some(Nav::Help.label_key()),
             Some(HELP_KEY),
             Some("board.guide.help"),
         ),
@@ -293,7 +298,11 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 25] = [
     ),
     window_row(
         cmd(BoardCommand::Options),
-        fixed(Some("help.action.options"), Some(OPTIONS_KEY), None),
+        fixed(
+            Some(BoardCommand::Options.label_key()),
+            Some(OPTIONS_KEY),
+            None,
+        ),
         priority::OPTIONS,
         None,
     ),

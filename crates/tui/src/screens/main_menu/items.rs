@@ -23,6 +23,8 @@ listed_enum! {
     }
 }
 
+pub(crate) const RESUME_KEY: &str = "menu.resume";
+
 impl MenuItem {
     /// The stable id of the entry, in the vocabulary of the board's action names.
     pub const fn id(self) -> &'static str {
@@ -41,7 +43,7 @@ impl MenuItem {
 
     pub const fn label_key(self) -> &'static str {
         match self {
-            MenuItem::Resume => "menu.resume",
+            MenuItem::Resume => RESUME_KEY,
             MenuItem::NewGame => "common.menu.new_game",
             MenuItem::NewGameFromSeed => "menu.new_game_from_seed",
             MenuItem::Stats => "stats.label",

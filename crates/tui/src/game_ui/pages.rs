@@ -9,6 +9,7 @@ mod controls;
 pub(crate) mod data;
 mod resolve;
 
+pub(crate) use self::controls::CLOSE_GAPS_KEY;
 pub use self::resolve::resolve_key;
 
 /// One line of the controls section: the actions whose keys are shown and what they do.

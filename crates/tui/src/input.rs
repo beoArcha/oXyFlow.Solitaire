@@ -7,6 +7,7 @@ mod table;
 
 pub(crate) use caps_lock::without_caps_lock;
 
+pub(crate) use table::ESC_KEY;
 #[cfg(test)]
 pub use table::action_for_key;
 pub use table::{

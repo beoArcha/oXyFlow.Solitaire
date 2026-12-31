@@ -11,7 +11,7 @@ use crate::action::Screen;
 use crate::events::AppEvent;
 use crate::storage::{GameCounters, GameId, Outcome, SavedGame, StorageError};
 
-const WRITE_FAILED_ALERT: &str = "common.error.storage";
+use super::effects::STORAGE_ERROR_ALERT as WRITE_FAILED_ALERT;
 
 pub(super) fn millis(elapsed: Duration) -> u64 {
     u64::try_from(elapsed.as_millis()).unwrap_or(u64::MAX)

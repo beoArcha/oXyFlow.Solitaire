@@ -35,6 +35,7 @@ mod moves_window;
 
 mod nav;
 mod no_moves;
+pub(crate) use self::no_moves::NO_WIN_TITLE_KEY;
 #[cfg(test)]
 mod no_moves_tests;
 mod pause;
@@ -59,6 +60,7 @@ mod tab_click_tests;
 #[cfg(test)]
 mod tab_focus_tests;
 mod tabs;
+pub(crate) use self::tabs::NEXT_TAB_KEY;
 #[cfg(all(test, feature = "dev"))]
 mod target_tests;
 #[cfg(feature = "dev")]
@@ -68,6 +70,7 @@ mod tests;
 mod text_dialog;
 mod win;
 mod win_controls;
+pub(crate) use self::win_controls::WON_NO_UNDO_KEY;
 mod win_layout;
 mod win_sound;
 #[cfg(test)]

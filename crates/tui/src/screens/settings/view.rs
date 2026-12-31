@@ -423,7 +423,7 @@ pub(super) fn draw_description(
     ctx: &ViewCtx<'_>,
 ) {
     let text = focus.map_or_else(
-        || t("settings.desc.language").into_owned(),
+        || t(Field::Language.description_key()).into_owned(),
         |field| field.describe(ctx.font),
     );
     let style = ctx.theme.style(Token::TextMuted, Token::Background);

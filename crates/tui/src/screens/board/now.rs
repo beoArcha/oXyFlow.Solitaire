@@ -67,6 +67,9 @@ pub(super) fn carrying(
     )
 }
 
+const PYRAMID_SHORT_KEY: &str = "board.name.pyramid_short";
+const HINT_MOVE_KEY: &str = "board.action.hint_move";
+
 /// The compact name of a pile, such as `T5`; the piles that are never crowded keep their name.
 fn short_pile_name(variant: Variant, pile: PileRef) -> String {
     let ordinal = |index: u8| (u16::from(index) + 1).to_string();
@@ -74,7 +77,7 @@ fn short_pile_name(variant: Variant, pile: PileRef) -> String {
         PileRef::Tableau(index) if variant.spec().stock == StockKind::RefillGrid => {
             let cols = u8::try_from(GRID_COLS).unwrap_or(5);
             tf(
-                "board.name.pyramid_short",
+                PYRAMID_SHORT_KEY,
                 &[
                     ("row", &ordinal(index / cols)),
                     ("position", &ordinal(index % cols)),
@@ -91,7 +94,7 @@ fn short_pile_name(variant: Variant, pile: PileRef) -> String {
         }
         PileRef::Cell(index) => tf("board.name.free_cell_short", &[("number", &ordinal(index))]),
         PileRef::Pyramid { row, index } => tf(
-            "board.name.pyramid_short",
+            PYRAMID_SHORT_KEY,
             &[("row", &ordinal(row)), ("position", &ordinal(index))],
         ),
         PileRef::Stock | PileRef::Waste => pile_name(variant, pile),
@@ -134,7 +137,7 @@ pub(super) fn hint(variant: Variant, piles: &[PileSnapshot], mv: Move) -> String
         Move::Stock => t("board.action.hint_stock").into_owned(),
         Move::Redeal => t("board.action.hint_redeal").into_owned(),
         Move::Transfer { from, to, count } => tf(
-            "board.action.hint_move",
+            HINT_MOVE_KEY,
             &[
                 ("what", &what_of(piles, from, usize::from(count))),
                 ("pile", &pile_name(variant, to)),
@@ -146,7 +149,7 @@ pub(super) fn hint(variant: Variant, piles: &[PileSnapshot], mv: Move) -> String
             let card =
                 look_text(snapshot_of(piles, from).map_or(Look::Empty, |s| look_at(s, depth)));
             tf(
-                "board.action.hint_move",
+                HINT_MOVE_KEY,
                 &[("what", &card), ("pile", &pile_name(variant, to))],
             )
         }

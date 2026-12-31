@@ -14,11 +14,13 @@ pub enum DeadEnd {
     NoWin,
 }
 
+pub(crate) const NO_WIN_TITLE_KEY: &str = "board.no_win.title";
+
 impl DeadEnd {
     const fn title_key(self) -> &'static str {
         match self {
             DeadEnd::NoMoves => "board.no_moves.title",
-            DeadEnd::NoWin => "board.no_win.title",
+            DeadEnd::NoWin => NO_WIN_TITLE_KEY,
         }
     }
 
@@ -47,7 +49,7 @@ fn choices(can_undo: bool) -> &'static [Choice] {
 
 const fn label_key(choice: Choice) -> &'static str {
     match choice {
-        Choice::Undo => "board.moves.label.undo",
+        Choice::Undo => crate::board_entries::UNDO_LABEL_KEY,
         Choice::Restart => RESTART_KEY,
         Choice::NewGame => NEW_GAME_KEY,
         Choice::Menu => MENU_KEY,

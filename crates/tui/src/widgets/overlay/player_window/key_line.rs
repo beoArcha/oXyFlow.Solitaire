@@ -5,14 +5,13 @@ use super::super::CLOSE_KEY;
 use super::{Focus, PlayerButton, PlayerWindow};
 use crate::action::Nav;
 use crate::i18n::t;
-use crate::widgets::controls::keys::{KeyLine, NEXT_FIELD_KEY};
+pub(super) use crate::widgets::controls::keys::STOP_KEY;
+use crate::widgets::controls::keys::{CHANGE_KEY, KeyLine, NEXT_FIELD_KEY, TOGGLE_KEY};
 
 pub(super) const PLAY_KEY: &str = "settings.player.play";
 pub(super) const RESTART_KEY: &str = "settings.player.restart";
-pub(super) const STOP_KEY: &str = "settings.footer.stop";
 pub(super) const PREVIOUS_KEY: &str = "settings.player.previous";
 pub(super) const NEXT_KEY: &str = "settings.player.next";
-const CHANGE_KEY: &str = "settings.footer.change";
 const SEEK_KEY: &str = "settings.player.seek";
 
 /// What Enter does at `focus`, or `None` where it is refused.
@@ -21,7 +20,7 @@ fn enter_key(state: &PlayerWindow, focus: Focus) -> Option<&'static str> {
     let play = playable.then_some(PLAY_KEY);
     let Focus::Button(index) = focus else {
         return match focus {
-            Focus::Sound => state.available.then_some("settings.footer.toggle"),
+            Focus::Sound => state.available.then_some(TOGGLE_KEY),
             Focus::List if state.chosen_is_playing() => playable.then_some(RESTART_KEY),
             Focus::List => play,
             Focus::Bar

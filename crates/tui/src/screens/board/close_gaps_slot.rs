@@ -13,8 +13,7 @@ use crate::theme::Token;
 use crate::view::ViewCtx;
 use crate::widgets::guide::ASCII_BORDER;
 
-/// Localization key of the close-gaps button label, shared with the possible moves panel.
-pub(crate) const LABEL_KEY: &str = "board.moves.label.close_gaps";
+pub(crate) use crate::board_entries::CLOSE_GAPS_LABEL_KEY as LABEL_KEY;
 
 /// Draws the close-gaps button inside `rect`. Active, hinted and inactive states differ by both
 /// border shape and key brackets (`[s]` vs `(s)`), so the state is legible without color.

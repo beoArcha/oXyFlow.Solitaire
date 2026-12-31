@@ -81,7 +81,7 @@ fn lines(progress: &SearchProgress, unicode: bool, reduced_motion: bool) -> Vec<
     ];
     if let Some(seconds) = progress.seconds {
         let seconds = seconds.to_string();
-        let esc = t("help.key.esc");
+        let esc = t(crate::input::ESC_KEY);
         lines.insert(
             1,
             tf(

@@ -208,7 +208,7 @@ impl SeedField {
     /// The keys of the page that the Back button does not name. In the field `?` is text, so help has
     /// another key there.
     fn key_line(&self) -> KeyLine {
-        let help = t("help.action.help");
+        let help = t(Nav::Help.label_key());
         let line = KeyLine::default();
         match self.stop() {
             Stop::Field => line

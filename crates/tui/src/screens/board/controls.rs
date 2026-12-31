@@ -123,7 +123,10 @@ fn draw_now(
         EVENT_WIDTH.min(width / 2)
     };
     let shortest_body = guidance.shorter.last().unwrap_or(&guidance.now);
-    let min_now = text_width(&tf("board.action.now", &[("text", shortest_body)]));
+    let min_now = text_width(&tf(
+        super::guidance_parts::NOW_KEY,
+        &[("text", shortest_body)],
+    ));
     let shown = event
         .map(|event| {
             let sign = event_sign(event.tone, ctx.glyphs.unicode);

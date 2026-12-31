@@ -36,7 +36,7 @@ pub(super) const NO_HINT: &str = "board.status.no_hint";
 pub(super) const BEST_MOVE_HIDDEN: &str = "board.status.best_move_hidden";
 pub(super) const BEST_MOVE_NOT_FOUND: &str = "board.status.best_move_not_found";
 pub(super) const UNDO_OFF: &str = "board.status.undo_off";
-pub(super) const WON_NO_UNDO: &str = "board.status.won_no_undo";
+pub(super) use crate::widgets::overlay::WON_NO_UNDO_KEY as WON_NO_UNDO;
 pub(super) const QUICK_OFF: &str = "board.status.quick_off";
 pub(super) const WASTE_QUICK_OFF: &str = "board.status.waste_quick_off";
 pub(super) const NO_WASTE_CARD: &str = "board.status.no_waste_card";
@@ -48,7 +48,7 @@ pub(super) const REDEALT: &str = "board.status.redealt";
 pub(super) const REMOVED: &str = "board.status.removed";
 pub(super) const UNDONE: &str = "board.status.undone";
 pub(super) const REDONE: &str = "board.status.redone";
-pub(super) const RESUME_FAILED: &str = "common.error.resume";
+pub(crate) const RESUME_FAILED: &str = "common.error.resume";
 pub(super) const RESTARTED: &str = "board.status.restarted";
 pub(super) const FINISHING: &str = "board.status.finishing";
 pub(super) const NO_FINISH: &str = "board.status.no_finish";
@@ -235,14 +235,14 @@ impl BoardScreen {
             {
                 let seconds = self.here_seconds(now).or_else(|| self.deal_seconds(now));
                 let label = if seconds.is_some() {
-                    "board.header.answer_checking"
+                    winnable::ANSWER_CHECKING_KEY
                 } else {
                     key
                 };
                 let text = SolverWorkWidget::new(self.work_frame, self.drawn.reduced_motion, label)
                     .text(self.drawn.unicode);
                 let key_name = primary_key(WorkCommand::Stop).unwrap_or_default();
-                let text = with_stop_hint(text, "board.header.work_stop", seconds, &key_name);
+                let text = with_stop_hint(text, winnable::WORK_STOP_KEY, seconds, &key_name);
                 Event::new(text, tone_of(key))
             }
             StatusNote::Message(key) => Event::new(t(key).into_owned(), tone_of(key)),

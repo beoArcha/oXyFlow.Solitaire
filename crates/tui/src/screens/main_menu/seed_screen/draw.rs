@@ -21,7 +21,7 @@ use crate::widgets::controls::keys::{CHOOSE_KEY, KeyLine};
 use crate::widgets::menu_list::{Highlight, MenuList, Row};
 
 /// Localization key of what Enter does where it starts a game.
-const PLAY_KEY: &str = "menu.footer.play";
+pub(crate) const PLAY_KEY: &str = "menu.footer.play";
 
 const TITLE_ROWS: u16 = 1;
 const PROMPT_ROWS: u16 = 1;
@@ -42,8 +42,8 @@ fn key_line(rows: usize, press: Option<&str>) -> KeyLine {
     if let Some(label) = press {
         line = line.one(Nav::Select, &t(label));
     }
-    line.one(Nav::Back, &t("help.action.back"))
-        .one(Nav::Help, &t("help.action.help"))
+    line.one(Nav::Back, &t(Nav::Back.label_key()))
+        .one(Nav::Help, &t(Nav::Help.label_key()))
 }
 
 /// The title, the prompt and the message above and below a list.

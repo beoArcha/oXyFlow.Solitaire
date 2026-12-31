@@ -19,7 +19,7 @@ use crate::theme::Token;
 use crate::view::ViewCtx;
 use crate::widgets::controls::Ground;
 use crate::widgets::controls::heading::draw_screen_title;
-use crate::widgets::controls::keys::{CHOOSE_KEY, KeyLine, NEXT_FIELD_KEY};
+use crate::widgets::controls::keys::{CHANGE_KEY, CHOOSE_KEY, KeyLine, NEXT_FIELD_KEY, TOGGLE_KEY};
 use oxysol_core::Variant;
 
 fn focused_heading_is_folded(rows: &[Row], focused: Option<FocusItem>) -> bool {
@@ -47,15 +47,15 @@ fn select_label_key(
     waiting: &[Variant],
 ) -> Option<&'static str> {
     if focus != Focus::List {
-        return Some("settings.footer.toggle");
+        return Some(TOGGLE_KEY);
     }
     if rows.is_empty() {
         return None;
     }
     match focused {
         Some(FocusItem::Variant(variant)) => Some(match purpose {
-            Purpose::Play if waiting.contains(&variant) => "menu.resume",
-            Purpose::Play => "menu.footer.play",
+            Purpose::Play if waiting.contains(&variant) => crate::screens::main_menu::RESUME_KEY,
+            Purpose::Play => crate::screens::main_menu::PLAY_KEY,
             Purpose::BeforeSeed => "menu.footer.seed_options",
         }),
         Some(FocusItem::Heading(_)) if filtering => None,
@@ -96,7 +96,7 @@ impl GameSelect {
         let on_list = self.focus == Focus::List;
         let mut line = KeyLine::default();
         if !on_list {
-            line = line.several(&[Nav::Left, Nav::Right], &t("settings.footer.change"));
+            line = line.several(&[Nav::Left, Nav::Right], &t(CHANGE_KEY));
         } else if rows.iter().filter(|row| row.is_focusable()).count() > 1 {
             line = line.several(&[Nav::Up, Nav::Down], &t(CHOOSE_KEY));
         }
@@ -124,10 +124,10 @@ impl GameSelect {
         let back = if self.searching() {
             "menu.footer.clear"
         } else {
-            "help.action.back"
+            Nav::Back.label_key()
         };
         let line = line.one(Nav::Back, &t(back));
-        let help = t("help.action.help");
+        let help = t(Nav::Help.label_key());
         if typing {
             line.one_beside_text(Nav::Help, &help)
         } else {

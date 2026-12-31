@@ -6,9 +6,9 @@ use ratatui::layout::Rect;
 
 use super::{App, Modal};
 use crate::app::listen::PieceGroup;
-use crate::audio::{AudioStatus, DEFAULT_PIECE_SPEED, MusicGenre, PieceInfo};
+use crate::audio::{AudioChannel, AudioStatus, DEFAULT_PIECE_SPEED, MusicGenre, PieceInfo};
 use crate::screens::settings::{LEVEL_ZERO_KEY, output_silence};
-use crate::settings::{Settings, SoundField, Step};
+use crate::settings::{Settings, SoundField, SoundSlider, Step};
 use crate::widgets::overlay::{NotPicked, NowPlaying, PieceRow, PlayerRequest, PlayerSound};
 
 const TAG_WIN: &str = "win";
@@ -172,7 +172,7 @@ fn place_of(piece: &PieceInfo, settings: &Settings) -> (&'static str, Option<Not
                 piece,
                 settings,
                 audio.menu_music.enabled,
-                "settings.row.menu_music",
+                SoundSlider::Channel(AudioChannel::MenuMusic).label_key(),
             ),
         )
     } else {
@@ -182,7 +182,7 @@ fn place_of(piece: &PieceInfo, settings: &Settings) -> (&'static str, Option<Not
                 piece,
                 settings,
                 audio.game_music.enabled,
-                "settings.row.game_music",
+                SoundSlider::Channel(AudioChannel::GameMusic).label_key(),
             ),
         )
     };
@@ -196,7 +196,9 @@ fn place_of(piece: &PieceInfo, settings: &Settings) -> (&'static str, Option<Not
 
 fn win_reason(piece: &PieceInfo, settings: &Settings) -> Option<NotPicked> {
     if !settings.audio.win_music.enabled {
-        return Some(off_group("settings.row.win_music"));
+        return Some(off_group(
+            SoundSlider::Channel(AudioChannel::WinMusic).label_key(),
+        ));
     }
     if !family_is_chosen(piece, settings) {
         return Some(NotPicked {

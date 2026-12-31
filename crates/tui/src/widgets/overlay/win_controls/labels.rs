@@ -15,17 +15,18 @@ use crate::i18n::t;
 use crate::input::KeySpec;
 use crate::text::width as text_width;
 use crate::widgets::controls::button::{Button, row_width};
-use crate::widgets::controls::keys::{CHOOSE_KEY, KeyLine, VOLUME_KEY};
+use crate::widgets::controls::keys::{CHOOSE_KEY, KeyLine, TOGGLE_KEY, VOLUME_KEY};
 use crate::widgets::slider::TRACK_WIDTH;
 use crate::widgets::sound_row;
 
-const WIN_ENABLED_KEY: &str = "settings.row.win_music";
+const WIN_ENABLED_KEY: &str =
+    crate::settings::SoundSlider::Channel(crate::audio::AudioChannel::WinMusic).label_key();
 const MUTE_NOW_KEY: &str = "common.dialog.win_mute_now";
 const MUTED_NOW_KEY: &str = "common.dialog.win_muted_now";
 const MUTE_ALWAYS_KEY: &str = "common.dialog.win_mute_always";
 const SOUND_ON_KEY: &str = "common.dialog.win_sound_on";
 const SKIP_KEY: &str = "common.dialog.win_skip";
-const WON_NO_UNDO_KEY: &str = "board.status.won_no_undo";
+pub(crate) const WON_NO_UNDO_KEY: &str = "board.status.won_no_undo";
 
 /// Columns besides the row name and the value text in a slider row, leaving a two-column margin.
 const SLIDER_ROW_CHROME_COLUMNS: usize = 6;
@@ -147,7 +148,7 @@ fn key_line_for(win: &WinState, focus: usize, animating: bool) -> KeyLine {
             .several(&[Nav::Up, Nav::Down], &t(CHOOSE_KEY))
             .may_drop()
             .several(&[Nav::Left, Nav::Right], &t(VOLUME_KEY))
-            .one(Nav::Select, &t("settings.footer.toggle")),
+            .one(Nav::Select, &t(TOGGLE_KEY)),
     };
     if animating {
         line

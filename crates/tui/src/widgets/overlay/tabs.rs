@@ -200,6 +200,8 @@ pub fn draw_top_tabs(
     }
 }
 
+pub(crate) const NEXT_TAB_KEY: &str = "help.tab.next";
+
 /// The key line of a scrolling window: `Game` on the Rules tab, the next tab, and Enter, which
 /// presses Close. The hint for scrolling goes when the whole text is in view.
 pub fn help_keys(game_switch: bool, shown: Shown) -> KeyLine {
@@ -208,7 +210,7 @@ pub fn help_keys(game_switch: bool, shown: Shown) -> KeyLine {
         keys = keys.several(&[Nav::Left, Nav::Right], &t("help.rules.game"));
     }
     keys.may_drop()
-        .one(Nav::FocusNext, &t("help.tab.next"))
+        .one(Nav::FocusNext, &t(NEXT_TAB_KEY))
         .one(Nav::Select, &t(super::CLOSE_KEY))
 }
 

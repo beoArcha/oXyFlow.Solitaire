@@ -14,7 +14,7 @@ fn window_size_key(facts: FontFacts) -> &'static str {
         TerminalKind::ClassicConsole if facts.full_screen_active => {
             "settings.desc.window_size_full_screen"
         }
-        TerminalKind::ClassicConsole => "settings.desc.window_size",
+        TerminalKind::ClassicConsole => Field::WindowSize.description_key(),
     }
 }
 
@@ -28,7 +28,7 @@ fn console_font_key(facts: FontFacts) -> &'static str {
                 CardFontState::Unavailable => "settings.desc.console_font_other",
                 CardFontState::NotRegistered => "settings.desc.console_font_missing",
                 CardFontState::Refused => "settings.desc.console_font_refused",
-                CardFontState::Off | CardFontState::Active => "settings.desc.console_font",
+                CardFontState::Off | CardFontState::Active => Field::ConsoleFont.description_key(),
             }
         }
     }
@@ -39,7 +39,7 @@ fn low_vision_key(facts: FontFacts) -> &'static str {
         TerminalKind::ClassicConsole if facts.owns_window => "settings.desc.low_vision_console",
         TerminalKind::WindowsTerminal => "settings.desc.low_vision_wt",
         TerminalKind::ClassicConsole | TerminalKind::Linux | TerminalKind::MacOs => {
-            "settings.desc.low_vision_other"
+            Field::LowVision.description_key()
         }
     }
 }

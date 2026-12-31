@@ -150,7 +150,9 @@ fn control_text(
 ) -> Option<&'static str> {
     if control.actions == [Action::Board(BoardCommand::WasteQuickMove)] {
         waste_key.plays().then(|| waste_key.display().rules_key)
-    } else if control.text == "rules.control.close_gaps" && options.monte_carlo_auto_close {
+    } else if control.text == crate::game_ui::pages::CLOSE_GAPS_KEY
+        && options.monte_carlo_auto_close
+    {
         None
     } else {
         Some(control.text)

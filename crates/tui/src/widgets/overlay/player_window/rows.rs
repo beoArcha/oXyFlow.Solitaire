@@ -24,7 +24,7 @@ use crate::widgets::slider;
 use crate::widgets::sound_row::{self, KeyOutcome, RowOutcome, SoundRow};
 
 const TIMBRE_LABEL_KEY: &str = "settings.row.sound_style";
-const SOUND_LABEL_KEY: &str = "settings.row.master";
+const SOUND_LABEL_KEY: &str = crate::settings::SoundSlider::Master.label_key();
 const POSITION_LABEL_KEY: &str = "settings.player.position";
 const MIN_LEADER_COLUMNS: usize = 2;
 /// Columns of a row besides its label, leaders and value: the focus mark and the spaces around

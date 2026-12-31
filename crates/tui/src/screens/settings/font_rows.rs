@@ -48,7 +48,7 @@ impl FontField {
         }
         match self {
             Self::Size if facts.size_fitted => "settings.desc.font_size_fitted",
-            Self::Size => "settings.desc.font_size",
+            Self::Size => self.description_key(),
             Self::Face => match facts.card_font {
                 CardFontState::Active => "settings.desc.font_face_card",
                 CardFontState::Off
@@ -58,7 +58,7 @@ impl FontField {
                     CardFontState::NotRegistered => "settings.desc.font_face_missing",
                     CardFontState::Refused => "settings.desc.font_face_refused",
                     CardFontState::Off | CardFontState::Active | CardFontState::Unavailable => {
-                        "settings.desc.font_face"
+                        self.description_key()
                     }
                 },
             },
@@ -134,10 +134,12 @@ impl FontField {
     }
 }
 
+const CONSOLE_DEFAULT_KEY: &str = "settings.value.console_default";
+
 /// Localization key of the name of a face choice.
 const fn face_key(face: ConsoleFace) -> &'static str {
     match face {
-        ConsoleFace::Default => "settings.value.console_default",
+        ConsoleFace::Default => CONSOLE_DEFAULT_KEY,
         ConsoleFace::Consolas => "settings.face.consolas",
         ConsoleFace::LucidaConsole => "settings.face.lucida_console",
         ConsoleFace::CascadiaMono => "settings.face.cascadia_mono",
@@ -146,7 +148,7 @@ const fn face_key(face: ConsoleFace) -> &'static str {
 
 fn size_text(size: u8) -> String {
     if size == 0 {
-        return t("settings.value.console_default").into_owned();
+        return t(CONSOLE_DEFAULT_KEY).into_owned();
     }
     tf("settings.value.pixels", &[("size", &size.to_string())])
 }

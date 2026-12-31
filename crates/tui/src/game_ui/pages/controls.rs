@@ -45,9 +45,11 @@ pub(super) const DEAL_SCORPION: Control = Control {
     actions: &[Action::Board(BoardCommand::Stock)],
     text: "rules.control.deal_scorpion",
 };
+pub(crate) const CLOSE_GAPS_KEY: &str = "rules.control.close_gaps";
+
 pub(super) const CLOSE_GAPS: Control = Control {
     actions: &[Action::Board(BoardCommand::Stock)],
-    text: "rules.control.close_gaps",
+    text: CLOSE_GAPS_KEY,
 };
 pub(super) const RUN: Control = Control {
     actions: &[

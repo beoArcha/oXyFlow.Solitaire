@@ -6,6 +6,7 @@
 //! clicks are handled in `seed_screen/input.rs`.
 
 mod draw;
+pub(crate) use self::draw::PLAY_KEY;
 mod input;
 #[cfg(feature = "dev")]
 mod targets;

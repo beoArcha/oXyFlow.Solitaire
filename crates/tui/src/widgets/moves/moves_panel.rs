@@ -180,6 +180,8 @@ impl PanelPainter<'_, '_> {
     }
 }
 
+pub(crate) const WINDOW_TITLE_KEY: &str = "board.moves.window_title";
+
 /// Draws the panel into `area`: the frame with its title, then the entries (wrapped when all of
 /// them fit, shortened otherwise) and their wrapped reasons when every reason fits. `focus` is
 /// the entry that has the focus. Returns the active rows.
@@ -196,7 +198,7 @@ pub fn draw(
     }
     let hide = primary_key(BoardCommand::Moves).unwrap_or_default();
     let full = tf("board.moves.title", &[("key", &hide)]);
-    let name = t("board.moves.window_title");
+    let name = t(WINDOW_TITLE_KEY);
     draw_titled_frame(buf, area, &full, &name, &hide, ctx);
     let inner = Rect::new(
         area.x + SIDE,
