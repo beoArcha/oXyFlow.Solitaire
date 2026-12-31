@@ -7,6 +7,7 @@ mod command_line;
 #[cfg(test)]
 mod command_line_tests;
 mod dialog;
+pub(crate) use self::dialog::{NO_KEY, YES_KEY};
 pub mod dock;
 #[cfg(test)]
 mod focus_tests;

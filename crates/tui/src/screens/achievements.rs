@@ -128,15 +128,11 @@ impl AchievementsScreen {
                 });
                 ("achievement_list", Some(self.selected), label)
             }
-            Stop::Back => (
-                "button_back",
-                None,
-                Some(t("achievements.button.back").into_owned()),
-            ),
+            Stop::Back => ("button_back", None, Some(t(render::BACK_KEY).into_owned())),
         };
         let last_error = self
             .load_failed
-            .then(|| t("achievements.load_failed").into_owned());
+            .then(|| t(render::LOAD_FAILED_KEY).into_owned());
         DevAchievements {
             focus_target,
             focus_index,

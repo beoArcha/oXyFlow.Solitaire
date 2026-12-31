@@ -21,7 +21,8 @@ const GAP_ROWS: u16 = 1;
 const HEADER_ROWS: u16 = 1;
 const BUTTON_ROWS: u16 = 1;
 const FOOTER_ROWS: u16 = 1;
-const BACK_KEY: &str = "achievements.button.back";
+pub(super) const BACK_KEY: &str = "achievements.button.back";
+pub(super) const LOAD_FAILED_KEY: &str = "achievements.load_failed";
 /// The keys of the screen that the Back button does not name. When they do not fit, the choosing hint
 /// goes first and the Tab hint second; both are listed in the help window.
 fn key_line(stop: Stop) -> KeyLine {
@@ -98,7 +99,7 @@ impl AchievementsScreen {
     fn draw_subtitle(&self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
         let (text, style) = if self.load_failed {
             (
-                t("achievements.load_failed").into_owned(),
+                t(LOAD_FAILED_KEY).into_owned(),
                 ctx.theme.style(Token::Error, Token::Background),
             )
         } else {

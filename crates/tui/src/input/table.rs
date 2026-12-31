@@ -53,6 +53,7 @@ impl KeySpec {
     /// `Ctrl+Z`. The names of the keys are localized through `help.key.*`.
     pub fn display(&self) -> String {
         const SHIFT_KEY: &str = "help.key.shift";
+        const TAB_KEY: &str = "help.key.tab";
         let name = match self.code {
             KeyCode::Up if self.modifiers == KeyModifiers::SHIFT => ARROW_UP.to_owned(),
             KeyCode::Down if self.modifiers == KeyModifiers::SHIFT => ARROW_DOWN.to_owned(),
@@ -65,8 +66,8 @@ impl KeySpec {
             KeyCode::Down => t("help.key.down").into_owned(),
             KeyCode::Left => t("help.key.left").into_owned(),
             KeyCode::Right => t("help.key.right").into_owned(),
-            KeyCode::Tab => t("help.key.tab").into_owned(),
-            KeyCode::BackTab => format!("{}+{}", t(SHIFT_KEY), t("help.key.tab")),
+            KeyCode::Tab => t(TAB_KEY).into_owned(),
+            KeyCode::BackTab => format!("{}+{}", t(SHIFT_KEY), t(TAB_KEY)),
             KeyCode::PageUp => t("help.key.page_up").into_owned(),
             KeyCode::PageDown => t("help.key.page_down").into_owned(),
             KeyCode::Home => t("help.key.home").into_owned(),

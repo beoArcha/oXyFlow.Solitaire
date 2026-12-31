@@ -15,6 +15,7 @@ use crate::theme::Token;
 use crate::view::ViewCtx;
 use crate::widgets::controls::Ground;
 use crate::widgets::controls::button::{Button, Focus, place};
+use crate::widgets::overlay::{NO_KEY, YES_KEY};
 
 /// Columns of the smallest terminal the game draws on: the board's minimum width.
 pub const MIN_WIDTH: u16 = BOARD_MIN_WIDTH;
@@ -22,7 +23,7 @@ pub const MIN_WIDTH: u16 = BOARD_MIN_WIDTH;
 pub const MIN_HEIGHT: u16 = 30;
 
 /// The labels of the question's buttons, "Yes" first, reusing the confirm dialog's keys.
-const QUIT_BUTTONS: [&str; 2] = ["common.dialog.yes", "common.dialog.no"];
+const QUIT_BUTTONS: [&str; 2] = [YES_KEY, NO_KEY];
 
 /// Columns between the two buttons.
 const BUTTON_GAP: u16 = 2;

@@ -17,6 +17,8 @@ use crate::theme::ThemeId;
 use crate::view::ViewCtx;
 use crate::widgets::controls::button::Button;
 
+const NOT_NOW_KEY: &str = "menu.low_vision.not_now";
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Offer {
     LowVision,
@@ -31,7 +33,7 @@ impl Offer {
                 prompt: t("menu.low_vision.prompt").into_owned(),
                 detail: None,
                 yes: Button::with_own_key(KeySpec::ch('y'), t("menu.low_vision.yes")),
-                not_now: Button::with_own_key(KeySpec::ch('n'), t("menu.low_vision.not_now")),
+                not_now: Button::with_own_key(KeySpec::ch('n'), t(NOT_NOW_KEY)),
             },
             Offer::Season(due) => season_text(due, mode),
         }
@@ -52,7 +54,7 @@ fn season_text(due: SeasonDue, mode: GlyphMode) -> BannerText {
             "menu.season.begins",
             changes_text(due.season),
             "menu.season.turn_on",
-            "menu.low_vision.not_now",
+            NOT_NOW_KEY,
         ),
         SeasonMoment::Ends => (
             "menu.season.ends",
