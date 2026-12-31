@@ -361,6 +361,22 @@ file = "win/fireworks_eve.mid"
 sha512 = "f17eafe83f7a0b40c0d3c6ff7fe3f51f9d315c75774c3f3c21d418c66ffa6809ffb6247dfc9f010b9e75ef563ee9ae8bb0e59ccc6e62cf2b2db2059f2402bab9"
 
 [[sound]]
+id = "make_room"
+kind = "win"
+title = "Make Room for the Brass"
+tags = ["drums", "confetti"]
+file = "win/make_room.mid"
+sha512 = "1d9be553df3d8c9fcd8fbcb3f52ce0c09e00da2e1ec91e97fdf461fb7126bb2686557e60ae47081a330fc5436a4fdccae3518d7faf1faf066b712280b6de6172"
+
+[[sound]]
+id = "marigold_avenue"
+kind = "win"
+title = "Down Marigold Avenue"
+tags = ["drums", "confetti"]
+file = "win/marigold_avenue.mid"
+sha512 = "1b6ce82be5fafb9bab231e53a0d8b0b07fa073ba00f2cb3416eef28c841cc0177cad57118e436ae1cccdacd8b8f43bb85ddf9717275e05bcce172c9f3bb1ecd9"
+
+[[sound]]
 id = "skaters_pond"
 kind = "win"
 title = "Skaters on the Ice"

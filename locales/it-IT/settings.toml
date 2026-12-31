@@ -188,7 +188,7 @@ win_music = "Il brano della celebrazione di vittoria, in percentuale del volume 
 effects = "Effetti di tavolo, menu e vittoria, in percentuale del volume massimo. I suoni del menu restano più bassi."
 genre = "Se la musica può suonare questo genere. Almeno uno resta attivo."
 fades_on_win = "La musica si abbassa per la celebrazione e poi torna."
-celebration = "Cosa suona dopo una vittoria. Casuale usa Feste d’inverno solo se quella musica è attiva."
+celebration = "Cosa suona dopo una vittoria. Casuale usa una stagione solo se la sua musica è attiva."
 
 hint_knowledge = "Cosa può guardare un suggerimento quando sceglie una mossa."
 stock_memory = "Quante carte del mazzo già viste può ricordare un suggerimento."

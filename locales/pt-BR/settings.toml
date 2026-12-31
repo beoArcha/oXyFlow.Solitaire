@@ -188,7 +188,7 @@ win_music = "A música da celebração de vitória, como porcentagem do volume m
 effects = "Efeitos do tabuleiro, menu e vitória, como porcentagem do volume máximo. Os sons do menu ficam mais baixos."
 genre = "Se a música pode tocar este gênero. Pelo menos um fica ligado."
 fades_on_win = "A música abaixa durante a celebração e depois volta."
-celebration = "O que toca após vencer. Aleatória usa Festas de fim de ano só com essa música ligada."
+celebration = "O que toca após vencer. Aleatória inclui uma temporada só com a música dela ligada."
 
 hint_knowledge = "O que uma dica pode olhar ao escolher uma jogada."
 stock_memory = "Quantas cartas do monte já vistas uma dica pode lembrar."

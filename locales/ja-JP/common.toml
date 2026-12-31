@@ -99,6 +99,8 @@ fireworks_eve = "雪の町の真夜中"
 eve_of_yule = "クリスマスイブの暖炉のそばで"
 snowman_bow = "雪だるまが帽子をとってお辞儀"
 skaters_pond = "スケート選手が凍った池を滑る"
+marigold_avenue = "太鼓隊が大通りを行進する"
+make_room = "先頭の山車が通ります"
 
 [keys]
 hint = "{keys}: {label}"

@@ -99,6 +99,8 @@ fireworks_eve = "Middernacht boven de besneeuwde stad"
 eve_of_yule = "Bij het vuur op kerstavond"
 snowman_bow = "De sneeuwpop groet met zijn hoed"
 skaters_pond = "Schaatsers glijden over de bevroren vijver"
+marigold_avenue = "Trommelaars trekken over de laan"
+make_room = "Ruim baan voor de eerste praalwagen"
 
 [keys]
 hint = "{keys}: {label}"

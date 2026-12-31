@@ -35,15 +35,16 @@ fn only(genre: MusicGenre) -> MusicGenres {
     genres
 }
 
-/// The families of every win celebration a player can choose, and of the random one while the winter
-/// holidays are allowed.
+/// The families of every win celebration a player can choose, and of the random one while every
+/// season is allowed.
 fn every_win_choice() -> impl Iterator<Item = CelebrationFamilies> {
-    let random_in_winter = CelebrationFamilies {
+    let random_in_every_season = CelebrationFamilies {
         winter_holidays: true,
+        carnival: true,
         ..CelebrationFamilies::CLASSIC
     };
     let choices = CelebrationChoice::ALL.map(CelebrationChoice::to_families);
-    choices.into_iter().chain([random_in_winter])
+    choices.into_iter().chain([random_in_every_season])
 }
 
 fn scenes_of(families: CelebrationFamilies) -> impl Iterator<Item = CelebrationId> {

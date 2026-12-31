@@ -99,6 +99,8 @@ fireworks_eve = "Midnight over the snowy town"
 eve_of_yule = "By the fire on the Eve of Yule"
 snowman_bow = "The snowman bows and tips his hat"
 skaters_pond = "Skaters glide across the frozen pond"
+marigold_avenue = "Drummers parade down the avenue"
+make_room = "Make room for the first float"
 
 [keys]
 hint = "{keys}: {label}"

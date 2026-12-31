@@ -1,0 +1,45 @@
+mst 1
+title "Down Marigold Avenue"
+description "One drum calls and the whole row answers, and the band only gives the last word."
+kind win
+tags drums confetti
+tempo 112
+time 2/4
+parts answer brass keys bass drums fireworks
+order intro main_1 main_2 outro
+
+# One snare calls, the low drums answer, twice.
+section intro
+drums     | mf s:16@70 s:16@40 s:16@44 s:16@70 R:16 s:16@70 s:8@76 | t:8@84 t:8@80 R:8 t:8@84 |
+drums     | s:16@72 s:16@44 s:16@72 s:16@44 s:16@74 s:16@74 R:8 |
+drums     | k+t:8@86 t:16@70 t:16@74 k+t:8@88 R:8 |
+
+# G | G | C | C. The whole row falls in.
+section main_1
+answer    | mp R:2 | R:8 B4:16 D5:16 G5:8 D5:8 | R:2 | R:8 C5:16 E5:16 G5:8 E5:8 |
+brass     | mf R:8 G4+B4:16 G4+B4:16 R:16 B4+D5:8 G4+B4:16 | R:2 |
+brass     | R:8 G4+C5:16 G4+C5:16 R:16 C5+E5:8 G4+C5:16 | R:4 E5:8 D5:8 |
+keys      | mp D4+G4+B4:8 R:16 D4+G4+B4:16 R:8 D4+G4+B4:8 | % |
+keys      | E4+G4+C5:8 R:16 E4+G4+C5:16 R:8 E4+G4+C5:8 | % |
+bass      | mf G2:8. G2:16 D3:4 | % | C3:8. C3:16 G2:4 | % |
+drums     | mf k+h:16@66 s+h:16@36 s+h:16@44 k+s:16@60 t+h:16@86 s:16@40 s+h:16@60 k+s:16@60 | % |
+drums     | % | % |
+fireworks | mp r:4@44 R:4 | b:4@50 R:4 | R:2 | r:4@44 R:4 |
+
+# Em | A7 | D | G. The brass climbs to the last word.
+section main_2
+answer    | mp R:2 | % | % | D5:4 R:4 |
+brass     | mf B4+E5:8. G4+B4:16 B4+E5:4 | C#5+E5:8. A4+C#5:16 C#5+G5:4 |
+brass     | A4+D5:16 A4+D5:8 A4+D5:16 C5+F#5:8 A4+D5:8 | B4+G5:4 R:4 |
+keys      | mp E4+G4+B4:8 R:16 E4+G4+B4:16 R:8 E4+G4+B4:8 |
+keys      | E4+G4+C#5:8 R:16 E4+G4+C#5:16 R:8 E4+G4+C#5:8 |
+keys      | D4+F#4+A4:8 R:16 D4+F#4+A4:16 R:8 D4+F#4+A4:8 |
+keys      | D4+G4+B4:8 R:16 D4+G4+B4:16 R:8 D4+G4+B4:8 |
+bass      | mf E2:8. E2:16 B2:4 | A2:8. A2:16 E2:4 | D3:8. D3:16 A2:4 | G2:8. G2:16 D3:4 |
+drums     | mf k+h:16@66 s+h:16@36 s+h:16@44 k+s:16@60 t+h:16@86 s:16@40 s+h:16@60 k+s:16@60 | % |
+drums     | % | k+c:8@86 s:16@60 s:16@64 k+t:8@82 R:8 |
+fireworks | mp b:4@50 R:4 | R:2 | r:4@44 R:4 | b:4@56 R:4 |
+
+# The call once more, and one stroke for everybody.
+section outro
+drums     | mf s:16@70 s:16@40 s:16@44 s:16@70 R:16 s:16@72 t:8@80 | k+t+c:8@82 R:8 R:4 |

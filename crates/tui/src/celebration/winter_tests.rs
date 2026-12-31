@@ -18,7 +18,7 @@ fn snapshot(id: CelebrationId, index: usize, settings: &Settings, unicode: bool)
 
 /// Compares the color of every mark in the last frame with `map`: `A` is the accent color, `T` the
 /// text color and `M` the muted one.
-fn assert_colors(id: CelebrationId, map: [&str; 9]) {
+pub(super) fn assert_colors(id: CelebrationId, map: [&str; 9]) {
     i18n::set_locale(Locale::EnUs);
     let frames = spec(id).frames;
     let last = spec(id).static_index();

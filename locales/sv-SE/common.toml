@@ -99,6 +99,8 @@ fireworks_eve = "Midnatt över den snöiga staden"
 eve_of_yule = "Vid brasan på julafton"
 snowman_bow = "Snögubben bugar och lyfter på hatten"
 skaters_pond = "Skridskoåkare glider över den frusna dammen"
+marigold_avenue = "Trumslagare tågar längs avenyn"
+make_room = "Ge plats för den första vagnen"
 
 [keys]
 hint = "{keys}: {label}"

@@ -9,14 +9,16 @@ pub enum CelebrationChoice {
     DrumRoll,
     Trumpets,
     WinterHolidays,
+    Carnival,
 }
 
 impl CelebrationChoice {
-    pub const ALL: [Self; 4] = [
+    pub const ALL: [Self; 5] = [
         Self::Random,
         Self::DrumRoll,
         Self::Trumpets,
         Self::WinterHolidays,
+        Self::Carnival,
     ];
 
     pub const fn from_families(families: CelebrationFamilies) -> Self {
@@ -24,6 +26,7 @@ impl CelebrationChoice {
             Some(CelebrationFamily::DrumRoll) => Self::DrumRoll,
             Some(CelebrationFamily::Trumpets) => Self::Trumpets,
             Some(CelebrationFamily::WinterHolidays) => Self::WinterHolidays,
+            Some(CelebrationFamily::Carnival) => Self::Carnival,
             None => Self::Random,
         }
     }
@@ -34,6 +37,7 @@ impl CelebrationChoice {
             Self::DrumRoll => CelebrationFamilies::only(CelebrationFamily::DrumRoll),
             Self::Trumpets => CelebrationFamilies::only(CelebrationFamily::Trumpets),
             Self::WinterHolidays => CelebrationFamilies::only(CelebrationFamily::WinterHolidays),
+            Self::Carnival => CelebrationFamilies::only(CelebrationFamily::Carnival),
         }
     }
 
@@ -43,6 +47,7 @@ impl CelebrationChoice {
             Self::DrumRoll => "settings.celebration.drum_roll",
             Self::Trumpets => "settings.celebration.trumpets",
             Self::WinterHolidays => MusicGenre::Holiday.label_key(),
+            Self::Carnival => MusicGenre::Carnival.label_key(),
         }
     }
 }
@@ -53,6 +58,7 @@ impl CelebrationFamily {
         match self {
             Self::DrumRoll | Self::Trumpets => None,
             Self::WinterHolidays => Some(MusicGenre::Holiday),
+            Self::Carnival => Some(MusicGenre::Carnival),
         }
     }
 }
@@ -88,6 +94,10 @@ mod tests {
         assert_eq!(
             CelebrationFamily::WinterHolidays.genre(),
             Some(MusicGenre::Holiday)
+        );
+        assert_eq!(
+            CelebrationFamily::Carnival.genre(),
+            Some(MusicGenre::Carnival)
         );
     }
 
@@ -145,7 +155,7 @@ mod tests {
     }
 
     #[test]
-    fn a_choice_survives_saving_and_an_old_save_has_no_winter_holidays() {
+    fn a_choice_survives_saving_and_an_old_save_has_no_season() {
         for choice in CelebrationChoice::ALL {
             let settings = Settings {
                 celebrations: choice.to_families(),
@@ -160,7 +170,7 @@ mod tests {
         }
         let old =
             toml::from_str::<Settings>("[celebrations]\ndrum_roll = false\ntrumpets = true\n")
-                .expect("a save without the winter holidays is read");
+                .expect("a save without the seasons is read");
         assert_eq!(
             old.celebrations,
             CelebrationFamilies::only(CelebrationFamily::Trumpets)
@@ -168,17 +178,22 @@ mod tests {
     }
 
     #[test]
-    fn random_takes_the_winter_holidays_in_only_while_their_genre_is_on() {
+    fn random_takes_a_season_in_only_while_its_genre_is_on() {
         for music_on in [true, false] {
-            let mut settings = Settings::default();
-            settings.audio.game_music.enabled = music_on;
-            assert_eq!(settings.win_families(), CelebrationFamilies::CLASSIC);
+            for season in CelebrationFamily::ALL {
+                let Some(genre) = season.genre() else {
+                    continue;
+                };
+                let mut settings = Settings::default();
+                settings.audio.game_music.enabled = music_on;
+                assert_eq!(settings.win_families(), CelebrationFamilies::CLASSIC);
 
-            settings.audio.genres.set(MusicGenre::Holiday, true);
-            for family in CelebrationFamily::ALL {
-                assert!(settings.win_families().contains(family), "{family:?}");
+                settings.audio.genres.set(genre, true);
+                let mut expected = CelebrationFamilies::CLASSIC;
+                expected.set(season, true);
+                assert_eq!(settings.win_families(), expected, "{season:?}");
+                assert_eq!(settings.celebrations, CelebrationFamilies::CLASSIC);
             }
-            assert_eq!(settings.celebrations, CelebrationFamilies::CLASSIC);
         }
     }
 
@@ -191,6 +206,7 @@ mod tests {
             };
             assert_eq!(settings.win_families(), CelebrationFamilies::only(family));
             settings.audio.genres.set(MusicGenre::Holiday, true);
+            settings.audio.genres.set(MusicGenre::Carnival, true);
             assert_eq!(settings.win_families(), CelebrationFamilies::only(family));
         }
     }

@@ -494,7 +494,7 @@ typed number field receives it as text.
 | Jazz, Pop, Electro, Calm, Winter holidays, Carnival | on / off each | tab Sound, under Music; at least one stays on | `audio/genres.rs` | own setting (sound) |
 | Fades on a win | on / off | tab Sound, under Music | `audio/options.rs` | own setting (sound) |
 | Game effects, Win effects, Menu effects | as Sound, one row each | tab Sound | `audio/options.rs` | own setting (sound) |
-| Win celebration | Random, Drum roll, Trumpets, Winter holidays (Random takes them in only while their music genre is on) | tab Sound; needs no sound output | `settings/celebration.rs` | own setting (sound) |
+| Win celebration | Random, Drum roll, Trumpets, Winter holidays, Carnival (Random takes the last two in only while their music genre is on) | tab Sound; needs no sound output | `settings/celebration.rs` | own setting (sound) |
 | Player window | opens the player window, which also changes Sound style and Sound; the window names `t` on Sound style and its key line names the remaining keys | tab Sound, last row; needs no sound output, the window says why nothing can be heard | `widgets/overlay/player_window.rs` | nothing |
 | Auto-finish | on / off | tabs Popular and Gameplay; a forced win plays out | `settings.rs` | own setting (gameplay) |
 | Guide | on / off | tab Gameplay; beside the board when wide enough | `settings.rs` | own setting (guide panel) |
@@ -584,20 +584,24 @@ font and font size outside the classic Windows console, single aura and frame gl
 
 ## 8. Win screen (`widgets/overlay/win.rs`, `celebration.rs`)
 
-- **Pictures.** Every win shows one of eight celebrations. Two drum rolls and two trumpets have an opening of their own
+- **Pictures.** Every win shows one of ten celebrations. Two drum rolls and two trumpets have an opening of their own
   (`celebration/drums.rs`, `celebration/trumpets.rs`) and then the same fireworks (`celebration/fireworks.rs`), in 41 columns × 5 rows.
   The four winter celebrations are scenes of 41 columns × 9 rows. In "Fireworks Eve" (`celebration/fireworks_eve.rs`) a clock over a town in
   snow strikes midnight, and the rockets go up left and right of it. In "Eve of Yule" (`celebration/eve_of_yule.rs`) a fire burns under
   three stockings beside a window with presents below it; snow falls behind the panes, then rockets go up there. In "The Snowman's Bow"
   (`celebration/snowman_bow.rs`) a snowman is built from the bottom up between two evergreens, a top hat drops onto his head, and he lifts it
   to bow and greet the player. In "Skaters on the Pond" (`celebration/skaters_pond.rs`) two skaters glide across a frozen pond from opposite
-  banks beneath a starry sky, meet at the center to spin, and finish with raised arms above a figure-eight trail. Every frame has a Unicode
-  and an ASCII form.
-- **Color.** The picture is `Accent` on `Surface` (`draw_picture`). A scene may give parts that stay in place a color of their own
-  (`celebration/scene.rs`): in "Fireworks Eve" the tower and the snow are `Text` and the houses `TextMuted`; in "Eve of Yule" the stockings
+  banks beneath a starry sky, meet at the center to spin, and finish with raised arms above a figure-eight trail.
+  The two carnival celebrations have the same size. In "Marigold Avenue" (`celebration/marigold_avenue.rs`) one drummer, then three, then five
+  play in front of round hills and raise their sticks under fireworks. In "Make Room" (`celebration/make_room.rs`) a ribbon across an avenue
+  tears, a float rolls in under the bunting and its dancer opens a fan of feathers. Every frame has a Unicode and an ASCII form.
+- **Color.** The picture is `Accent` on `Surface` (`draw_picture`). A scene may give its parts a color of their own, also a part
+  that moves, with one place for each frame (`celebration/scene.rs`): in "Fireworks Eve" the tower and the snow are `Text` and the houses `TextMuted`; in "Eve of Yule" the stockings
   and the log are `Text`, and the window frame, the presents and the fireplace `TextMuted`; in "The Snowman's Bow" the snowman and the
   snowbank are `Text`, the evergreens `TextMuted`, and the snow, scarf and top hat `Accent`; in "Skaters on the Pond" the far snowy ridge and
-  the near bank are `TextMuted`, the pond and skaters are `Text`, and the starry sky keeps `Accent`. The caption under it says the same in
+  the near bank are `TextMuted`, the pond and skaters are `Text`, and the starry sky keeps `Accent`;
+  in "Marigold Avenue" the drummers are `Text`, the hills and the ground `TextMuted`, and the drums `Accent`; in "Make Room" the float is `Text`,
+  the crowd and the ground `TextMuted`, and the bunting and the feathers `Accent`. The caption under it says the same in
   words, so neither color nor the picture is needed.
 - **Motion.** One frame lasts 200 ms (`FRAME_STEP`) and the whole at most 4 s (`MAX_DURATION`); then the last frame stays. With **Reduced
   motion** the last frame is there at once, with no Skip button.

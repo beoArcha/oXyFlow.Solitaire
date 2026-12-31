@@ -383,6 +383,9 @@ fn j_set_08_menu_music_fade_and_celebration_step_and_are_saved() {
         hand.step(&mut h, "Win celebration", false);
         assert_eq!(value(&mut h, "Win celebration"), "Random");
         hand.step(&mut h, "Win celebration", false);
+        assert_eq!(value(&mut h, "Win celebration"), "Carnival");
+        assert!(h.saved_settings().celebrations.carnival);
+        hand.step(&mut h, "Win celebration", false);
         assert_eq!(value(&mut h, "Win celebration"), "Winter holidays");
         assert!(h.saved_settings().celebrations.winter_holidays);
         hand.step(&mut h, "Win celebration", false);

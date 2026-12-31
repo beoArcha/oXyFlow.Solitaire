@@ -99,6 +99,8 @@ fireworks_eve = "Meia-noite sobre a cidade nevada"
 eve_of_yule = "Junto à lareira na véspera de Natal"
 snowman_bow = "O boneco de neve saúda com o chapéu"
 skaters_pond = "Patinadores deslizam no lago congelado"
+marigold_avenue = "A bateria desfila pela avenida"
+make_room = "Abram alas para o primeiro carro"
 
 [keys]
 hint = "{keys}: {label}"

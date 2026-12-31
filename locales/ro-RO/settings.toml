@@ -188,7 +188,7 @@ win_music = "Piesa pentru sărbătorirea victoriei, ca procent din volumul maxim
 effects = "Efectele tablei, meniului și victoriei, ca procent din volumul maxim. Sunetele de meniu rămân mai încet."
 genre = "Dacă muzica poate reda acest gen. Cel puțin unul rămâne pornit."
 fades_on_win = "Muzica scade la sărbătoarea victoriei și apoi revine."
-celebration = "Ce rulează după o victorie. Aleator ia Sărbători de iarnă doar când acea muzică e pornită."
+celebration = "Ce rulează după o victorie. Aleator ia un sezon doar când muzica lui e pornită."
 
 hint_knowledge = "La ce se poate uita un indiciu când alege o mutare."
 stock_memory = "Câte cărți deja văzute din pachet poate reține un indiciu."
