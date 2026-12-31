@@ -188,7 +188,7 @@ win_music = "La pieza de celebración de victoria, como porcentaje del volumen m
 effects = "Efectos del tablero, menú y victoria, como porcentaje del volumen máximo. Los del menú suenan más bajo."
 genre = "Si la música puede tocar este género. Al menos uno sigue activo."
 fades_on_win = "La música baja durante la celebración y luego vuelve."
-celebration = "Qué suena tras ganar. Aleatoria incluye Fiestas de invierno solo si esa música está activa."
+celebration = "Qué suena tras ganar. Aleatoria incluye una temporada solo si su música está activa."
 
 hint_knowledge = "Qué puede mirar una pista al elegir una jugada."
 stock_memory = "Cuántas cartas del mazo ya vistas puede recordar una pista."

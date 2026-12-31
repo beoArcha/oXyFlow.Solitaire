@@ -188,7 +188,7 @@ win_music = "Le morceau de célébration de victoire, en pourcentage du volume m
 effects = "Effets du plateau, du menu et de victoire, en pourcentage du volume maximal. Le menu reste plus discret."
 genre = "Si la musique peut jouer ce genre. Au moins un reste actif."
 fades_on_win = "La musique baisse pendant la célébration, puis revient."
-celebration = "Ce qui joue après une victoire. Aléatoire prend Fêtes d’hiver seulement si cette musique est active."
+celebration = "Ce qui joue après une victoire. Aléatoire prend une saison seulement si sa musique est active."
 
 hint_knowledge = "Ce qu'un indice peut regarder pour choisir un coup."
 stock_memory = "Combien de cartes de la pioche déjà vues un indice peut retenir."

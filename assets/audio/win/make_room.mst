@@ -1,0 +1,41 @@
+mst 1
+# The melody is Chiquinha Gonzaga, "Ó Abre Alas", in print by 1904: the first phrase and the closing phrase of the voice, read in
+# the engraving of 2011. The setting is ours.
+title "Make Room for the Brass"
+description "The first Rio carnival march for the first float: short, broad and impossible not to clap to."
+kind win
+tags drums confetti
+tempo 116
+time 2/4
+parts lead brass keys bass drums fireworks
+order intro main_1 main_2 outro
+
+# The drums march up to the ribbon.
+section intro
+drums     | mf k:8@76 s:16@50 s:16@54 s:8@62 s:8@66 | k:8@76 s:16@50 s:16@54 k+s:8@70 s:8@60 |
+drums     | k:8@76 s:16@50 s:16@54 s:8@62 s:8@66 | k+t:8@78 t:16@60 t:16@64 k+s:8@76 k+s:8@80 |
+
+# Fm | Fm | C7 | Fm. Make way, I want to pass.
+section main_1
+lead      | mf R:8 Ab5:8 Ab5:8 G5:8 | G5:16 F5:8 R:16 R:8 Ab5:8~ | Ab5:8 G5:8 F5:8 E5:8 | F5:4 R:4 |
+brass     | mp F4+Ab4:8 R:8 R:4 | R:4 C4+F4:8 R:8 | R:4 C4+G4:8 C4+E4:8 | C4+F4:8 F4+Ab4:8 C5:4 |
+keys      | mp R:8 C4+F4+Ab4:8 R:8 C4+F4+Ab4:8 | % | R:8 E4+G4+Bb4:8 R:8 E4+G4+Bb4:8 |
+keys      | R:8 C4+F4+Ab4:8 R:8 C4+F4+Ab4:8 |
+bass      | mf F2:4 C3:4 | % | C2:4 G2:4 | F2:4 C3:4 |
+drums     | mf k:8@72 s:16@44 s:16@48 k+s:8@66 s:8@50 | % | % |
+drums     | k:8@72 s:16@44 s:16@48 t:16@60 t:16@64 s:8@66 |
+fireworks | mp b:4@50 R:4 | R:2 | r:4@44 R:4 | b:4@50 R:4 |
+
+# Fm | Fm | C7 | Fm. The whole avenue sings the last line.
+section main_2
+lead      | mf R:8 C5:8 F5:8 Ab5:8 | C6:4 C6:8 R:8 | Bb5:8 Bb5:8 G5:8 E5:8 | F5:4 R:4 |
+brass     | mp R:8 C4:8 F4:8 Ab4:8 | C5:4 C5:8 R:8 | Bb4:8 Bb4:8 G4:8 E4:8 | F4:4 R:4 |
+keys      | mp R:8 C4+F4+Ab4:8 R:8 C4+F4+Ab4:8 | % | R:8 E4+G4+Bb4:8 R:8 E4+G4+Bb4:8 |
+keys      | R:8 C4+F4+Ab4:8 R:8 C4+F4+Ab4:8 |
+bass      | mf F2:4 C3:4 | % | C2:4 G2:4 | F2:4 C3:4 |
+drums     | mf k:8@72 s:16@44 s:16@48 k+s:8@66 s:8@50 | % | % | k+c:8@84 s:8@56 k+s:8@70 R:8 |
+fireworks | mp r:4@44 R:4 | b:4@50 R:4 | r:4@44 R:4 | b:4@58 R:4 |
+
+# Two bars of the drums alone, and one stroke.
+section outro
+drums     | mf k:8@76 s:16@50 s:16@54 k+s:8@74 k+s:8@78 | k+s+c:8@88 R:8 R:4 |

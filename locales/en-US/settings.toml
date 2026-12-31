@@ -188,7 +188,7 @@ win_music = "The win celebration piece, as a percentage of Maximum volume."
 effects = "Board, menu and win effects, as a percentage of Maximum volume. Menu sounds stay quieter."
 genre = "Whether the music may play this genre. At least one stays on."
 fades_on_win = "The music gets quiet for the win celebration and comes back after it."
-celebration = "What plays after a win. Random takes Winter holidays only while that music is on."
+celebration = "What plays after a win. Random takes in a season only while its music is on."
 
 hint_knowledge = "What a hint may look at when it chooses a move."
 stock_memory = "How many stock cards you have already seen a hint may remember."

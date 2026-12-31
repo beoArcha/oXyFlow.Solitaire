@@ -188,7 +188,7 @@ win_music = "Het muziekstuk bij de winstviering, als percentage van het maximale
 effects = "Bord-, menu- en winsteffecten, als percentage van het maximale volume. Menugeluiden blijven zachter."
 genre = "Of de muziek dit genre mag spelen. Minstens één blijft aan."
 fades_on_win = "De muziek wordt zachter tijdens de viering en komt daarna terug."
-celebration = "Wat er na winst speelt. Bij Willekeurig spelen Winterfeestdagen alleen mee als die muziek aan is."
+celebration = "Wat er na winst speelt. Bij Willekeurig speelt een seizoen alleen mee als zijn muziek aan is."
 
 hint_knowledge = "Waar een hint naar mag kijken bij het kiezen van een zet."
 stock_memory = "Hoeveel al geziene stapelkaarten een hint mag onthouden."

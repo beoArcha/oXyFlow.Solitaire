@@ -188,7 +188,7 @@ win_music = "Melodia celebracji wygranej, jako procent maksymalnej głośności.
 effects = "Efekty planszy, menu i wygranej, jako procent maksymalnej głośności. Dźwięki menu pozostają cichsze."
 genre = "Czy ten gatunek może być grany. Co najmniej jeden pozostaje włączony."
 fades_on_win = "Muzyka cichnie na czas celebracji wygranej, a potem wraca."
-celebration = "Co gra po wygranej. Losowa wybiera Święta zimowe tylko wtedy, gdy ta muzyka jest włączona."
+celebration = "Co gra po wygranej. Losowa bierze sezon pod uwagę tylko wtedy, gdy jego muzyka jest włączona."
 
 hint_knowledge = "Na co może patrzeć podpowiedź, gdy wybiera ruch."
 stock_memory = "Ile już widzianych kart talii może pamiętać podpowiedź."

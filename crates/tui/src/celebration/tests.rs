@@ -1,4 +1,5 @@
 use super::*;
+use crate::audio::MusicGenre;
 use crate::celebration::{CelebrationFamilies, CelebrationFamily};
 use crate::glyphs::is_wgl4;
 
@@ -11,11 +12,19 @@ fn every_family_has_its_own_tag() {
     assert_eq!(tags.len(), CelebrationFamily::ALL.len());
 }
 
+#[test]
+fn no_family_tag_is_a_music_genre() {
+    for family in CelebrationFamily::ALL {
+        assert_eq!(MusicGenre::from_id(family.tag()), None, "{family:?}");
+    }
+}
+
 fn empty_families() -> CelebrationFamilies {
     CelebrationFamilies {
         drum_roll: false,
         trumpets: false,
         winter_holidays: false,
+        carnival: false,
     }
 }
 

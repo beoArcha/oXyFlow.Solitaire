@@ -99,6 +99,8 @@ fireworks_eve = "Půlnoc nad zasněženým městečkem"
 eve_of_yule = "U krbu na Štědrý večer"
 snowman_bow = "Sněhulák se uklání s kloboukem"
 skaters_pond = "Bruslaři kloužou po zamrzlém rybníce"
+marigold_avenue = "Bubeníci táhnou hlavní třídou"
+make_room = "Uvolněte cestu prvnímu vozu"
 
 [keys]
 hint = "{keys}: {label}"

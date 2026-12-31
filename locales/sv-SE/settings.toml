@@ -188,7 +188,7 @@ win_music = "Vinstfirandets stycke, som procent av maxvolymen."
 effects = "Bräd-, meny- och vinsteffekter, som procent av maxvolymen. Menyljuden förblir tystare."
 genre = "Om musiken får spela den här genren. Minst en är alltid på."
 fades_on_win = "Musiken sänks under vinstfirandet och kommer sedan tillbaka."
-celebration = "Vad som spelas efter en vinst. Vid Slumpmässigt ingår Vinterhelger bara när den musiken är på."
+celebration = "Vad som spelas efter en vinst. Vid Slumpmässigt ingår en säsong bara när dess musik är på."
 
 hint_knowledge = "Vad ett tips får titta på när det väljer ett drag."
 stock_memory = "Hur många redan sedda talongkort ett tips får minnas."

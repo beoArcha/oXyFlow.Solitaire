@@ -188,7 +188,7 @@ win_music = "Melodie oslavy výhry jako procento maximální hlasitosti."
 effects = "Efekty desky, nabídky a výhry jako procento maximální hlasitosti. Zvuky nabídky zůstávají tišší."
 genre = "Zda smí hudba hrát tento žánr. Alespoň jeden zůstává zapnutý."
 fades_on_win = "Hudba se při oslavě výhry ztiší a potom se vrátí."
-celebration = "Co hraje po výhře. Náhodná bere Zimní svátky, jen když je tato hudba zapnutá."
+celebration = "Co hraje po výhře. Náhodná bere sezonu, jen když je zapnutá její hudba."
 
 hint_knowledge = "Na co se rada smí dívat, když vybírá tah."
 stock_memory = "Kolik už viděných karet balíčku si rada smí pamatovat."

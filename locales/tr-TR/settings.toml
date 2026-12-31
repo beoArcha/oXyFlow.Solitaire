@@ -188,7 +188,7 @@ win_music = "Kazanma kutlaması parçası, azami ses düzeyinin yüzdesi olarak.
 effects = "Masa, menü ve kazanma efektleri, azami ses düzeyinin yüzdesi olarak. Menü sesleri daha kısık kalır."
 genre = "Müziğin bu türü çalıp çalmayacağı. En az bir tür açık kalır."
 fades_on_win = "Müzik kazanma kutlamasında kısılır, sonra geri gelir."
-celebration = "Kazandıktan sonra ne çalacağı. Rastgele, Kış tatilini yalnızca o müzik açıkken seçer."
+celebration = "Kazandıktan sonra ne çalacağı. Rastgele, bir sezonu yalnızca müziği açıkken seçer."
 
 hint_knowledge = "İpucunun hamle seçerken nelere bakabileceği."
 stock_memory = "İpucunun, görülmüş deste kartlarından kaçını hatırlayabileceği."

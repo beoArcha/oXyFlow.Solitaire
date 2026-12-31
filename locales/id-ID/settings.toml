@@ -188,7 +188,7 @@ win_music = "Lagu perayaan kemenangan, sebagai persentase dari volume maksimum."
 effects = "Efek papan, menu, dan kemenangan, sebagai persentase dari volume maksimum. Suara menu tetap lebih pelan."
 genre = "Apakah musik boleh memainkan genre ini. Minimal satu tetap aktif."
 fades_on_win = "Musik mengecil untuk perayaan kemenangan, lalu kembali."
-celebration = "Yang diputar setelah menang. Acak memakai Liburan musim dingin hanya jika musik itu aktif."
+celebration = "Yang diputar setelah menang. Acak memakai sebuah musim hanya jika musiknya aktif."
 
 hint_knowledge = "Apa yang boleh dilihat petunjuk saat memilih langkah."
 stock_memory = "Berapa kartu stok yang sudah terlihat boleh diingat petunjuk."

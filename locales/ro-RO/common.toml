@@ -99,6 +99,8 @@ fireworks_eve = "Miezul nopții peste orașul înzăpezit"
 eve_of_yule = "Lângă foc în Ajunul Crăciunului"
 snowman_bow = "Omul de zăpadă salută cu pălăria"
 skaters_pond = "Patinatorii alunecă pe iazul înghețat"
+marigold_avenue = "Toboșarii defilează pe bulevard"
+make_room = "Faceți loc primului car alegoric"
 
 [keys]
 hint = "{keys}: {label}"

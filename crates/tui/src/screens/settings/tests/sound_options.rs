@@ -149,6 +149,18 @@ fn the_win_celebration_row_cycles_by_keyboard_and_mouse() {
     )
     .expect("right col");
     h.click(col, row);
+    assert_eq!(
+        h.app.settings().celebrations,
+        CelebrationChoice::Carnival.to_families()
+    );
+    let line = line_of(&mut h, &t("settings.row.win_celebration"));
+    let col = u16::try_from(
+        line[..line.rfind('►').expect("right arrow")]
+            .chars()
+            .count(),
+    )
+    .expect("right col");
+    h.click(col, row);
     assert_eq!(h.app.settings().celebrations, CelebrationFamilies::CLASSIC);
     assert!(bare(&line_of(&mut h, &t("settings.row.win_celebration"))).ends_with("Random"));
 }
