@@ -79,3 +79,20 @@ pub(super) fn nth_set_bit(mut mask: u64, nth: u32) -> Option<u8> {
     }
     (mask != 0).then(|| mask.trailing_zeros() as u8)
 }
+
+/// The earliest cards of the root with the ranks of the remaining ones, in the same order.
+#[inline]
+pub(super) fn earliest_equal(ranks: &[u8; MAX_CARDS], mut remaining: u64) -> u64 {
+    let mut earliest = 0u64;
+    let mut next = 0usize;
+    while remaining != 0 {
+        let rank = ranks[remaining.trailing_zeros() as usize];
+        while ranks[next] != rank {
+            next += 1;
+        }
+        earliest |= 1u64 << next;
+        next += 1;
+        remaining &= remaining - 1;
+    }
+    earliest
+}

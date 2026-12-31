@@ -5,6 +5,8 @@ mod dead;
 #[cfg(test)]
 mod dead_tests;
 mod grid;
+#[cfg(test)]
+mod key_tests;
 mod layout;
 mod model;
 pub(crate) mod nestor;

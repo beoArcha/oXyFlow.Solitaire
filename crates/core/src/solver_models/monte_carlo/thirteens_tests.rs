@@ -291,10 +291,10 @@ fn thirteens_mid_game_positions_with_gaps_agree_with_reference() {
 fn thirteens_pinned_unwinnable_full_deals_match_reference_and_node_counts() {
     for (seed, expected_nodes) in [
         (830u64, 1u64),
-        (444, 31),
+        (444, 30),
         (905, 57),
-        (291, 636),
-        (473, 8_545),
+        (291, 631),
+        (473, 5_371),
     ] {
         let piles = deal(THIRTEENS, seed).piles();
         let pos = thirteens_pos(&piles);
@@ -324,5 +324,5 @@ fn thirteens_pinned_unwinnable_full_deals_match_reference_and_node_counts() {
 
 #[test]
 fn thirteens_all_200_pinned_seeds_match_reference_on_depth_first_and_best_first() {
-    check_all_200_pinned_seeds(THIRTEENS_RULES, &THIRTEENS_VERDICTS, 17_613, 8_529, false);
+    check_all_200_pinned_seeds(THIRTEENS_RULES, &THIRTEENS_VERDICTS, 13_435, 4_411, false);
 }

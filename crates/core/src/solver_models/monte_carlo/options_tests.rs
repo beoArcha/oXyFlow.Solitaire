@@ -159,15 +159,15 @@ fn auto_close_all_200_pinned_seeds_match_reference() {
     check_all_200_pinned_seeds(
         CLASSIC_AUTO_CLOSE,
         &CLASSIC_AUTO_CLOSE_VERDICTS,
-        13_199,
-        1_498,
+        11_135,
+        853,
         true,
     );
     check_all_200_pinned_seeds(
         THIRTEENS_AUTO_CLOSE,
         &THIRTEENS_AUTO_CLOSE_VERDICTS,
-        6_796,
-        487,
+        6_612,
+        389,
         false,
     );
 }

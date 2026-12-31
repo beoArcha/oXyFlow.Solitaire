@@ -315,8 +315,8 @@ const fn spec_for(variant: Variant) -> Option<MemorySpec> {
             visited: VisitedKind::Table,
             has_heap: false,
             seed: match rules {
-                MonteCarloRules::Classic => 3379,
-                MonteCarloRules::Thirteens => 2965,
+                MonteCarloRules::Classic => 9379,
+                MonteCarloRules::Thirteens => 20_321,
             },
             phased: None,
         }),
