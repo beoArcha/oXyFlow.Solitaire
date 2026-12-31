@@ -2,7 +2,7 @@
 
 ## Jeux
 
-Vingt-trois jeux répartis en dix familles, avec les mêmes touches dans tous. La page [Règles](rules.md) explique chacun.
+Vingt-six jeux répartis en onze familles, avec les mêmes touches dans tous. La page [Règles](rules.md) explique chacun.
 
 - **Klondike** : tirage 1 carte ou 3 cartes.
 - **Spider** : 1, 2 ou 4 couleurs.
@@ -11,8 +11,10 @@ Vingt-trois jeux répartis en dix familles, avec les mêmes touches dans tous. L
 - **Famille Yukon** : Yukon, Solitaire russe, Alaska, Moosehide et Australienne.
 - **Famille Scorpion** : Scorpion, Guêpe et Trois souris aveugles.
 - **Golf**, **TriPeaks**, **Canfield** et **La Belle Lucie**.
+- **Famille Monte Carlo** : Monte Carlo, Monte Carlo Treize et Nestor.
 
-La liste des jeux garde tes favoris ensemble et trouve un jeu pendant que tu tapes son nom. Dix **options de règles** dans les Paramètres,
+La liste des jeux garde tes favoris ensemble et trouve un jeu pendant que tu tapes son nom. Chaque jeu garde sa propre
+donne non terminée : tu peux commencer un autre jeu et la reprendre plus tard. Douze **options de règles** dans les Paramètres,
 Règles, changent les règles de la partie suivante, par exemple le nombre de fois où tu peux parcourir la pioche au Klondike.
 
 ## Donnes
@@ -43,7 +45,7 @@ Les autres aides peuvent être changées ou désactivées dans les Paramètres, 
 Neuf styles de cartes, treize thèmes, de la musique de six genres et une police de cartes : voir [Cartes, thèmes et son](looks.md).
 
 **Saisons :** quand une saison commence, le jeu te demande si tu veux son apparence et sa musique. Un seul interrupteur dans
-l’onglet Saisons des réglages les active ou les coupe n’importe quel jour, et tes propres réglages reviennent. Voir
+l’onglet Saisons des Paramètres les active ou les coupe n’importe quel jour, et tes propres réglages reviennent. Voir
 [Saisons](looks.md#seasons).
 
 ## Accessibilité
@@ -55,7 +57,7 @@ Un mode pour la basse vision, des modes pour le daltonisme, et des signes et des
 
 - Les **statistiques** montrent tes victoires, tes séries, tes meilleurs temps et ton plus petit nombre de coups pour chaque jeu, et l’historique de toutes tes donnes. Tu peux
   en rejouer chacune.
-- **23 succès** t’attendent : pour la première victoire, pour des victoires de suite, pour avoir gagné chaque jeu d’une famille, et plus encore.
+- **24 succès** t’attendent : pour la première victoire, pour des victoires de suite, pour avoir gagné chaque jeu d’une famille, et plus encore.
 - **Export** (`x`) enregistre la partie en cours dans un fichier qu’une personne ou un programme peut lire.
 
 ## Langues

@@ -1,5 +1,5 @@
 {
-  "description": "oXySol: Windows, Mac ve Linux için tek bir küçük programda yirmi üç ücretsiz solitaire oyunu. Fareyle veya klavyeyle oynayın.",
+  "description": "oXySol: Windows, Mac ve Linux için tek bir küçük programda yirmi altı ücretsiz solitaire oyunu. Fareyle veya klavyeyle oynayın.",
   "menu": {
     "home": "Ana sayfa",
     "download": "İndirme",
@@ -20,7 +20,7 @@
     "close": "Kapat"
   },
   "home": {
-    "tagline": "Tek bir küçük programda yirmi üç solitaire oyunu",
+    "tagline": "Tek bir küçük programda yirmi altı solitaire oyunu",
     "lead": "Klondike, Spider, FreeCell ve daha birçoğu; fareyle ya da klavyeyle oynanır. Ücretsizdir, reklam ve hesap yoktur, internet gerektirmez.",
     "button": "Oyunu indirin",
     "button_for": "{system} için indirin",

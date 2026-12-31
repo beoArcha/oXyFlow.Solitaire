@@ -5,7 +5,7 @@ gambar, pratinjau menunjukkan tampilan pilihan Anda.
 
 Setiap perubahan langsung berlaku dan langsung disimpan. Tanda `•` muncul di samping setiap pengaturan yang Anda ubah. Untuk
 mengembalikan nilai bawaannya, tekan <kbd>Backspace</kbd> di baris itu atau klik tandanya. **Atur ulang semua pengaturan** di tab
-**Sistem** melakukannya untuk semuanya. Bahasa, penglihatan rendah, favorit, statistik, pencapaian, dan permainan tersimpan tetap.
+**Sistem** melakukannya untuk semuanya. Bahasa, penglihatan rendah, favorit, statistik, prestasi, dan permainan tersimpan tetap.
 
 ## Kartu
 
@@ -15,11 +15,9 @@ mengembalikan nilai bawaannya, tekan <kbd>Backspace</kbd> di baris itu atau klik
 - **Warna muka:** warna tema, putih, gading, abu muda atau gelap.
 - **Dek empat warna:** sekop hitam, hati merah, wajik biru dan keriting hijau.
 - **Ukuran kartu:** `]` membuat kartu lebih besar, `[` membuatnya lebih kecil dan `0` membiarkan permainan memilih
-  ukuran yang muat di
-  jendela.
+  ukuran yang muat di jendela.
 - **Meja:** warnanya (milik tema, beludru hijau, biru, merah, abu-abu, cokelat atau hitam) dan teksturnya (polos,
-  beludru atau
-  bergaris).
+  beludru atau bergaris).
 
 ## Tema
 
@@ -46,13 +44,14 @@ untuk ditaruh di belakang font yang sudah Anda punya.
 
 ## Suara dan musik
 
-Tab **Suara** memiliki sakelar dan volume untuk musik, suara permainan, kemenangan dan menu.
+Tab **Suara** memiliki sakelar dan volume untuk musik permainan, musik menu, musik kemenangan dan efek, serta
+volume maksimum yang membatasi semuanya.
 
 - **Gaya suara:** Lembut atau Retro. Pilihan ini mengubah bunyi setiap suara dan setiap lagu.
 - **Musik:** jazz, pop, electro, tenang, liburan musim dingin dan karnaval. Dua yang terakhir termasuk dalam sebuah
-  [musim](#seasons) dan mati sampai Anda menyalakannya. Musik diputar hanya selama permainan, atau juga di menu.
+  [musim](#seasons) dan mati sampai Anda menyalakannya.
 - **Perayaan kemenangan:** tabuhan drum, terompet, liburan musim dingin, karnaval atau pilihan acak.
-- **Jendela pemutar:** dengarkan setiap lagu sampai selesai.
+- **Jendela pemutar:** dengarkan setiap lagu secara utuh, maju atau mundur, ubah kecepatannya dan atur ekualisernya.
 
 Tidak ada suara di versi Linux tanpa instalasi, atau saat Anda bermain melalui koneksi jarak jauh (SSH).
 

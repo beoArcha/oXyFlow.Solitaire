@@ -43,13 +43,15 @@ do umieszczenia za czcionką, którą już masz.
 
 ## Dźwięk i muzyka
 
-Zakładka **Dźwięk** ma przełącznik i głośność dla muzyki, efektów gry, efektów wygranej i efektów menu.
+Zakładka **Dźwięk** ma przełącznik i głośność dla muzyki w grze, muzyki w menu, muzyki po wygranej i efektów, a do
+tego maksymalną głośność dla wszystkiego naraz.
 
 - **Styl dźwięku:** Łagodny albo Retro. Zmienia on, jak brzmi każdy dźwięk i każdy utwór.
 - **Muzyka:** Jazz, Pop, Electro, Spokojna, Święta zimowe i Karnawał. Dwa ostatnie gatunki należą do [sezonu](#seasons)
-  i są wyłączone, dopóki ich nie włączysz. Muzyka gra tylko w trakcie gry albo także w menu.
+  i są wyłączone, dopóki ich nie włączysz.
 - **Celebracja wygranej:** Werbel, Fanfary, Święta zimowe, Karnawał albo Losowa.
-- **Okno odtwarzacza:** posłuchaj w całości każdego utworu.
+- **Okno odtwarzacza:** posłuchaj w całości każdego utworu, przewiń go w dowolne miejsce, zmień jego prędkość i ustaw
+  korektor.
 
 W wersji dla Linuksa bez instalowania nie ma dźwięku, podobnie jak przy grze przez połączenie zdalne (SSH).
 
@@ -58,7 +60,7 @@ W wersji dla Linuksa bez instalowania nie ma dźwięku, podobnie jak przy grze p
 Sezon przebiera grę na kilka tygodni: motyw, rewers kart, muzyka i celebracja wygranej zmieniają się razem. Każdy sezon
 jest wyłączony, dopóki go nie włączysz. Gdy zaczynają się jego dni, pyta o niego menu główne. W Ustawieniach, na
 zakładce Sezony, możesz go włączyć i wyłączyć w dowolnym dniu albo pozwolić, żeby zaczynał się i kończył sam. Gdy się
-wyłącza, wracają twoje własne wybory.
+wyłącza, wracają Twoje własne wybory.
 
 - **Święta zimowe**, 7 grudnia – 6 stycznia: śnieg, kolędy i fajerwerki o północy.
 - **Karnawał**, 28 stycznia – 10 lutego: bębny z Rio de Janeiro i maski z Wenecji.

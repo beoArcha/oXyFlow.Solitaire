@@ -1,5 +1,5 @@
 {
-  "description": "oXySol：二十三种免费单人纸牌游戏，都在一个适用于 Windows、Mac 和 Linux 的小程序里。可以用鼠标或键盘来玩。",
+  "description": "oXySol：二十六种免费单人纸牌游戏，都在一个适用于 Windows、Mac 和 Linux 的小程序里。可以用鼠标或键盘来玩。",
   "menu": {
     "home": "首页",
     "download": "下载",
@@ -20,7 +20,7 @@
     "close": "关闭"
   },
   "home": {
-    "tagline": "二十三种单人纸牌游戏，尽在一个小程序里",
+    "tagline": "二十六种单人纸牌游戏，尽在一个小程序里",
     "lead": "克朗代克、蜘蛛纸牌、空当接龙等众多玩法，用鼠标或键盘都能玩。免费，没有广告，无需账号，也不需要联网。",
     "button": "下载游戏",
     "button_for": "下载 {system} 版",

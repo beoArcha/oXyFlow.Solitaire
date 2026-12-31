@@ -1,5 +1,5 @@
 {
-  "description": "oXySol: dvacet tři pasiánsů zdarma v jednom malém programu pro Windows, Mac a Linux. Hrajete myší nebo klávesnicí.",
+  "description": "oXySol: dvacet šest pasiánsů zdarma v jednom malém programu pro Windows, Mac a Linux. Hrajete myší nebo klávesnicí.",
   "menu": {
     "home": "Domů",
     "download": "Stáhnout",
@@ -20,7 +20,7 @@
     "close": "Zavřít"
   },
   "home": {
-    "tagline": "Dvacet tři pasiánsů v jednom malém programu",
+    "tagline": "Dvacet šest pasiánsů v jednom malém programu",
     "lead": "Klondike, Pavouk, FreeCell a mnoho dalších. Hrajete myší nebo klávesnicí. Zdarma, bez reklam, bez účtu a bez internetu.",
     "button": "Stáhnout hru",
     "button_for": "Stáhnout pro {system}",

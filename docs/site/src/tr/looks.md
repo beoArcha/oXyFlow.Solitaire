@@ -42,13 +42,15 @@ resimleri; zaten kullandığınız yazı tipinin arkasına konur.
 
 ## Ses ve müzik
 
-**Ses** sekmesinde müzik, oyun efektleri, kazanma efektleri ve menü efektleri için birer anahtar ve ses düzeyi vardır.
+**Ses** sekmesinde oyun müziği, menü müziği, kazanma müziği ve efektler için birer anahtar ve ses düzeyi, ayrıca
+hepsini sınırlayan bir azami ses düzeyi vardır.
 
 - **Ses stili:** Yumuşak veya Retro. Her sesin ve her müzik parçasının nasıl çalındığını değiştirir.
 - **Müzik:** caz, pop, elektro, sakin, kış tatili ve karnaval. Son ikisi bir [sezona](#seasons) aittir ve siz onları
-  açana kadar kapalıdır. Müzik ya yalnızca bir oyun sırasında çalar ya da menülerde de çalar.
+  açana kadar kapalıdır.
 - **Kazanma kutlaması:** davul, trompet, kış tatili, karnaval veya rastgele bir seçim.
-- **Çalar penceresi:** her parçayı baştan sona dinleyin.
+- **Çalar penceresi:** her parçayı baştan sona dinleyin, ileri veya geri sarın, hızını değiştirin ve
+  ekolayzeri ayarlayın.
 
 Linux'ta kurulum olmadan kullanılan sürümde veya uzak (SSH) bir bağlantı üzerinden oynarken ses yoktur.
 

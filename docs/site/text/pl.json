@@ -1,5 +1,5 @@
 {
-  "description": "oXySol: dwadzieścia trzy darmowe pasjanse w jednym małym programie na Windows, Maca i Linuksa. Grasz myszą lub klawiaturą.",
+  "description": "oXySol: dwadzieścia sześć darmowych pasjansów w jednym małym programie na Windows, Maca i Linuksa. Grasz myszą lub klawiaturą.",
   "menu": {
     "home": "Start",
     "download": "Pobieranie",
@@ -20,7 +20,7 @@
     "close": "Zamknij"
   },
   "home": {
-    "tagline": "Dwadzieścia trzy pasjanse w jednym małym programie",
+    "tagline": "Dwadzieścia sześć pasjansów w jednym małym programie",
     "lead": "Klondike, Pająk, FreeCell i wiele innych. Grasz myszą lub klawiaturą. Za darmo, bez reklam, bez konta i bez internetu.",
     "button": "Pobierz grę",
     "button_for": "Pobierz na {system}",

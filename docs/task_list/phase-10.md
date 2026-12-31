@@ -26,7 +26,7 @@ flowchart TD
         O210["✓ O-210<br/>time from one place"] ==> O230["✓ O-230<br/>switch and tab"]
         O230 ==> O232["✓ O-232<br/>font oXySol Symbols"]
         O233["✓ O-233<br/>list of pictures, owner"] --> O232
-        O232 ==> S["3 international seasons<br/>✓ O-235; open: O-241, O-242"]
+        O232 ==> S["3 international seasons<br/>✓ O-235, O-242; open: O-241"]
     end
     subgraph carlo["Monte Carlo"]
         O228["✓ O-228<br/>safe saves"] --> O195["✓ O-195<br/>Monte Carlo"]
@@ -35,7 +35,7 @@ flowchart TD
         O275 --> O277["✓ O-277<br/>options"]
         O276 --> O277
         O277 --> O278["✓ O-278<br/>solver"]
-        O278 --> O279["O-279<br/>documents"]
+        O278 --> O279["✓ O-279<br/>documents"]
     end
     subgraph look["Windows"]
         O217["✓ O-217<br/>one style"] --> W["window by window<br/>✓ O-219, O-220, O-222, O-223; open: O-221, O-261"]
@@ -261,6 +261,7 @@ A throwaway search over 200 random deals of each game, with all cards known and 
 - **Pull requests:** **a** the technical documents and the journeys of the test plan; **b** the English site and the README: number of games and families, rules pages, options, which
   games have a solver, pictures; **c** the pages of the site that changed, in the fifteen other languages, unless O-272 comes first and takes them.
 - **Also (owner, 2026-12-31):** the rest of the documentation is compared with the code and corrected, and the task list and the decisions are brought up to date, in a pull request of their own.
+- **Done:** the technical documents (#1096), the task list and the decisions (#1097), the English site and the README with a test of the numbers (#1098), and the fifteen other languages.
 - **Acceptance:** no place still says twenty-three games in ten families; every number comes from the game or is tested against it; `xtask docs` and the tests of the site pass.
 
 ## Architecture review 2026-12-18
@@ -416,7 +417,7 @@ O-200 → O-203, O-201 and O-202 on their own.
     name (`src/storage/settings_{read,merge}.rs`); the test `startup_summary_logs_audio_…` depends on which log test ran before it.
 - **Pull requests (estimate):** **a** the core and `xtask`; **b** the duplicate texts; **c** the comments and their lint; **d** the two
   windows that overwrite each other's settings, on its own because it changes what is saved (owner, 2026-12-29).
-- **State on 2026-12-31:** a (#1053), d (#1061) and most of b and c (#1083 to #1086) are done. Left, for a Medium model after O-242: the lint against card and decision IDs in comments, with the last 16 such
+- **State on 2026-12-31:** a (#1053), d (#1061) and most of b and c (#1083 to #1086) are done. The rest is in work: the lint against card and decision IDs in comments, with the last 16 such
   comments; 52 repeated key literals; the test helper `run_with_stdin` in `xtask/src/release/font_tests.rs`, which fails now and then with a broken pipe when the script ends first; and a goal key of its own
   for the Yukon family, which still uses `board.guide.goal.freecell`.
 - **Acceptance:** all tests pass unchanged; `locale-diff` clean; the curated table is byte-identical apart from its
@@ -1093,8 +1094,9 @@ only what is special to it.
 - **Pictures:** mask, feather, drum, confetti
 - **Scope:** steps a to h of "Every season"; international: 8 pieces for the game, 2 for the menu, 4 wins, 2 themes, 1 card back in both variants.
 - **Special:** the first season after Winter Holidays, so it proves that the switch and these steps are general; what does not fit is corrected in "Every season" before the next season starts.
-- **State on 2026-12-31:** step a is done; the pieces, their sources, the themes, the card back, the four wins and the plan of the steps are in `docs/tech/seasons/carnival/preparation.md` (#1071).
-  Merged too: more than one season genre (#1072), the themes (#1073) and the card back (#1074). The rest is written as a stack of pull requests: #1079, #1088 to #1093 and #1099.
+- **Done:** all steps. The pieces, their sources, the themes, the card back, the four wins and the plan of the steps are in `docs/tech/seasons/carnival/preparation.md` (#1071).
+  Merged too: more than one season genre (#1072), the themes (#1073), the card back (#1074), the music (#1079, #1088 to #1090), the wins (#1091, #1092), the entry in the list of seasons
+  (#1093) and the site (#1099).
 - **Acceptance:** as in "Every season".
 
 ## Mouse (2026-12-26)
@@ -1446,7 +1448,7 @@ A review reports first; what must be repaired before the release becomes parts o
 ### O-294 — The MCP server: date, sound and colors of a new game, and shorter answers
 
 - **Owner:** Small
-- **Priority:** P2. Owner request 2026-12-31. Before O-241 and the seasons of phase 11; O-242 is already in work and does not wait for it.
+- **Priority:** P2. Owner request 2026-12-31. Before O-241 and the seasons of phase 11; O-242 did not wait for it.
 - **Depends on:** —
 - **Files:** `dev/mcp-server/**`, `docs/tech/architecture/dev-bridge.md`, tests
 - **Problem:** the `start` command of the dev bridge takes `date`, `sound` and `colors`, but `new_game` of the MCP server offers none of them, so an agent cannot look at a season on its days, at the

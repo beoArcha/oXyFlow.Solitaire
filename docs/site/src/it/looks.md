@@ -25,7 +25,7 @@ Nord, Gruvbox, Feste innevate, Notte di fuochi d'artificio, Tokyo Night, Giorno 
 
 Puoi anche farne uno tuo: metti un file chiamato `theme.toml` nella
 [cartella del gioco](questions.md#files). Apparirà nell'elenco come **Personalizzato**, se i suoi colori sono abbastanza
-legibili.
+leggibili.
 
 ## Il carattere delle carte {#card-font}
 
@@ -43,14 +43,15 @@ delle carte, da mettere dietro un carattere che hai già.
 
 ## Suono e musica
 
-La scheda **Audio** ha un interruttore e un volume per la musica, i suoni del gioco, la vittoria e il menu.
+La scheda **Audio** ha un interruttore e un volume per la musica di gioco, la musica del menu, la musica di vittoria
+e gli effetti, e un volume massimo che vale per tutti.
 
 - **Stile del suono:** Dolce o Retro. Cambia il modo in cui suonano tutti i suoni e i brani.
 - **Musica:** jazz, pop, electro, calma, feste d'inverno e carnevale. Gli ultimi due appartengono a una
-  [stagione](#seasons) e restano disattivati finché non li attivi. La musica suona solo durante una partita, o anche nei
-  menu.
+  [stagione](#seasons) e restano disattivati finché non li attivi.
 - **Celebrazione:** un rullo di tamburo, fanfare, feste d'inverno, carnevale o una scelta casuale.
-- **Finestra del lettore:** ascolta ogni brano per intero.
+- **Finestra del lettore:** ascolta ogni brano per intero, vai avanti o indietro, cambiane la velocità e regola
+  l'equalizzatore.
 
 Non c'è suono nella versione Linux senza installazione, o quando giochi su una connessione remota (SSH).
 

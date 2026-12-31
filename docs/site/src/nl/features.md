@@ -2,7 +2,7 @@
 
 ## Spellen
 
-Drieëntwintig spellen in tien families, met dezelfde toetsen in elk spel. De pagina [Regels](rules.md) legt elk spel uit.
+Zesentwintig spellen in elf families, met dezelfde toetsen in elk spel. De pagina [Regels](rules.md) legt elk spel uit.
 
 - **Klondike**: 1 of 3 kaarten trekken.
 - **Spider**: 1, 2 of 4 kleuren.
@@ -11,10 +11,11 @@ Drieëntwintig spellen in tien families, met dezelfde toetsen in elk spel. De pa
 - **Yukon-familie**: Yukon, Russisch solitair, Alaska, Moosehide en Australisch.
 - **Schorpioen-familie**: Schorpioen, Wesp en Drie blinde muizen.
 - **Golf**, **TriPeaks**, **Canfield** en **La Belle Lucie**.
+- **Monte Carlo-familie**: Monte Carlo, Monte Carlo 13 en Nestor.
 
-De spellenlijst houdt je favorieten bij elkaar en vindt een spel terwijl je de naam typt. Tien **regelopties** in
-Instellingen, Regels veranderen de regels van het volgende spel, bijvoorbeeld hoe vaak je door de stapel mag gaan in
-Klondike.
+De spellenlijst houdt je favorieten bij elkaar en vindt een spel terwijl je de naam typt. Elk spel onthoudt
+waar je gebleven was: je kunt een ander spel beginnen en later weer verdergaan. Twaalf **regelopties** in Instellingen,
+Regels veranderen de regels van het volgende spel, bijvoorbeeld hoe vaak je door de stapel mag gaan in Klondike.
 
 ## Spellen en seeds
 
@@ -57,7 +58,7 @@ Een modus voor slechtziendheid, modi voor kleurblindheid, en tekens en woorden n
 
 - **Statistieken** tonen je overwinningen, reeksen, beste tijden en minste zetten per spel, en de geschiedenis van al
   je spellen. Je kunt elk ervan opnieuw spelen.
-- **23 prestaties** wachten op je: voor de eerste winst, voor winsten op rij, voor het winnen van elk spel van een
+- **24 prestaties** wachten op je: voor de eerste winst, voor winsten op rij, voor het winnen van elk spel van een
   familie, en meer.
 - **Spel exporteren** (`x`) slaat het spel dat je speelt op als een bestand dat een mens of een programma kan lezen.
 

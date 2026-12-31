@@ -1,5 +1,5 @@
 {
-  "description": "oXySol: douăzeci și trei de jocuri solitaire gratuite într-un singur program mic pentru Windows, Mac și Linux. Joacă cu mouse-ul sau cu tastatura.",
+  "description": "oXySol: douăzeci și șase de jocuri solitaire gratuite într-un singur program mic pentru Windows, Mac și Linux. Joacă cu mouse-ul sau cu tastatura.",
   "menu": {
     "home": "Acasă",
     "download": "Descărcare",
@@ -20,7 +20,7 @@
     "close": "Închide"
   },
   "home": {
-    "tagline": "Douăzeci și trei de jocuri solitaire într-un program mic",
+    "tagline": "Douăzeci și șase de jocuri solitaire într-un program mic",
     "lead": "Klondike, Spider, FreeCell și multe altele, cu mouse-ul sau cu tastatura. Gratuit, fără reclame și fără cont. Nu are nevoie de internet.",
     "button": "Descarcă jocul",
     "button_for": "Descarcă pentru {system}",

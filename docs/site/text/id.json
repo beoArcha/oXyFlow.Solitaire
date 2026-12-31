@@ -1,5 +1,5 @@
 {
-  "description": "oXySol: dua puluh tiga permainan solitaire gratis dalam satu program kecil untuk Windows, Mac, dan Linux. Mainkan dengan tetikus atau papan ketik.",
+  "description": "oXySol: dua puluh enam permainan solitaire gratis dalam satu program kecil untuk Windows, Mac, dan Linux. Mainkan dengan tetikus atau papan ketik.",
   "menu": {
     "home": "Beranda",
     "download": "Unduh",
@@ -20,7 +20,7 @@
     "close": "Tutup"
   },
   "home": {
-    "tagline": "Dua puluh tiga permainan solitaire dalam satu program kecil",
+    "tagline": "Dua puluh enam permainan solitaire dalam satu program kecil",
     "lead": "Klondike, Laba-laba, FreeCell dan banyak lagi, dengan tetikus atau papan ketik. Gratis, tanpa iklan dan tanpa akun, dan tidak perlu internet.",
     "button": "Unduh permainan",
     "button_for": "Unduh untuk {system}",

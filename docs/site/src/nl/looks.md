@@ -47,13 +47,15 @@ kaartafbeeldingen, om achter een lettertype te zetten dat je al hebt.
 
 ## Geluid en muziek
 
-Het tabblad **Geluid** heeft een schakelaar en een volume voor de muziek, de spelgeluiden, de winst en het menu.
+Het tabblad **Geluid** heeft een schakelaar en een volume voor de spelmuziek, de menumuziek, de winstmuziek en
+de effecten, plus een maximaal volume dat voor alles samen geldt.
 
 - **Geluidsstijl:** Zacht of Retro. Die verandert hoe elk geluid en elk muziekstuk wordt afgespeeld.
 - **Muziek:** jazz, pop, electro, rustig, winterfeestdagen en carnaval. De laatste twee horen bij een
-  [seizoen](#seasons) en staan uit tot je ze aanzet. De muziek speelt alleen tijdens een spel, of ook in de menu's.
+  [seizoen](#seasons) en staan uit tot je ze aanzet.
 - **Winstviering:** een tromgeroffel, fanfares, winterfeestdagen, carnaval of een willekeurige keuze.
-- **Spelervenster:** beluister elk stuk helemaal.
+- **Spelervenster:** beluister elk stuk helemaal, spoel vooruit of terug, verander de snelheid en stel
+  de equalizer in.
 
 Er is geen geluid in de Linux-versie zonder installatie, of als je via een externe (SSH-)verbinding speelt.
 

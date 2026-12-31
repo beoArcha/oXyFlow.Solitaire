@@ -43,13 +43,15 @@ typsnitt du redan har.
 
 ## Ljud och musik
 
-Fliken **Ljud** har en omkopplare och en volym för musiken, spelets ljud, vinsten och menyn.
+Fliken **Ljud** har en omkopplare och en volym för spelmusiken, menymusiken, vinstmusiken och
+effekterna, och dessutom en maxvolym som gäller för allt.
 
 - **Ljudstil:** Mjuk eller Retro. Den ändrar hur varje ljud och varje musikstycke spelas.
 - **Musik:** jazz, pop, elektro, lugn, vinterhelger och karneval. De två sista hör till en [säsong](#seasons) och är
-  avstängda tills du slår på dem. Musiken spelas bara under ett spel, eller också i menyerna.
+  avstängda tills du slår på dem.
 - **Vinstfirande:** en trumvirvel, trumpeter, vinterhelger, karneval eller ett slumpmässigt val.
-- **Spelarfönster:** lyssna på varje stycke i sin helhet.
+- **Spelarfönster:** lyssna på varje stycke i sin helhet, spola framåt eller bakåt, ändra hastigheten och
+  ställ in equalizern.
 
 Det finns inget ljud i Linux-versionen utan installation, eller när du spelar över en fjärranslutning (SSH).
 

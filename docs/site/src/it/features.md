@@ -2,7 +2,7 @@
 
 ## Giochi
 
-Ventitré giochi in dieci famiglie, con gli stessi tasti in tutti. La pagina [Regole](rules.md) spiega ciascuno.
+Ventisei giochi in undici famiglie, con gli stessi tasti in tutti. La pagina [Regole](rules.md) spiega ciascuno.
 
 - **Klondike**: 1 carta o 3 carte.
 - **Spider**: 1, 2 o 4 semi.
@@ -11,9 +11,11 @@ Ventitré giochi in dieci famiglie, con gli stessi tasti in tutti. La pagina [Re
 - **Famiglia Yukon**: Yukon, Solitario russo, Alaska, Moosehide e Australiano.
 - **Famiglia Scorpione**: Scorpione, Vespa e Tre topolini ciechi.
 - **Golf**, **TriPeaks**, **Canfield** e **La Belle Lucie**.
+- **Famiglia Monte Carlo**: Monte Carlo, Monte Carlo Tredici e Nestor.
 
-L'elenco dei giochi tiene i preferiti insieme e trova un gioco mentre digiti il suo nome. Dieci **opzioni delle regole**
-in Impostazioni, Regole cambiano le regole della prossima partita, per esempio quante volte puoi scorrere il mazzo in Klondike.
+L'elenco dei giochi tiene i preferiti insieme e trova un gioco mentre digiti il suo nome. Ogni gioco conserva la sua
+partita non finita, così puoi iniziarne un'altra e poi riprendere la prima. Dodici **opzioni delle regole** in Impostazioni, Regole
+cambiano le regole della prossima partita, per esempio quante volte puoi scorrere il mazzo in Klondike.
 
 ## Partite
 
@@ -56,7 +58,7 @@ Una modalità per ipovisione, modalità per daltonici, e segni e parole accanto 
 
 - Le **statistiche** mostrano vittorie, serie, tempi migliori e minor numero di mosse per ogni gioco, e la cronologia
   di tutte le tue partite. Puoi rigiocarne ognuna.
-- **23 obiettivi** ti aspettano: per la prima vittoria, per le vittorie di fila, per vincere ogni gioco di una famiglia, e
+- **24 obiettivi** ti aspettano: per la prima vittoria, per le vittorie di fila, per vincere ogni gioco di una famiglia, e
   altro.
 - **Esporta** (`x`) salva la partita che stai giocando in un file che una persona o un programma può leggere.
 

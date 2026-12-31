@@ -1,8 +1,7 @@
 # Cărți, teme și sunet
 
 Tot ce este pe această pagină se găsește în **Setări**. Fila **Populare** adună setările pe care oamenii le schimbă
-cel mai des.
-În filele cu imagini, o previzualizare arată cum se vede alegerea ta.
+cel mai des. În filele cu imagini, o previzualizare arată cum se vede alegerea ta.
 
 Fiecare schimbare se aplică imediat și se salvează imediat. Semnul `•` apare lângă fiecare setare pe care ai schimbat-o. Ca să
 revii la valoarea implicită, apasă <kbd>Backspace</kbd> pe acel rând sau dă clic pe semn. **Resetează toate setările** din fila **Sistem**
@@ -46,13 +45,15 @@ unui font pe care îl ai deja.
 
 ## Sunet și muzică
 
-Fila **Sunet** are câte un comutator și un volum pentru **Muzică**, **Efecte joc**, **Efecte victorie** și **Efecte meniu**.
+Fila **Sunet** are câte un comutator și un volum pentru muzica din joc, muzica din meniu, muzica de la victorie
+și efecte, plus un volum maxim care le limitează pe toate.
 
 - **Stilul sunetului:** Moale sau Retro. Schimbă felul în care se aude fiecare sunet și fiecare piesă de muzică.
 - **Muzică:** Jazz, Pop, Electro, Calm, Sărbători de iarnă și Carnaval. Ultimele două țin de un [sezon](#seasons) și
-  sunt oprite până nu le pornești. Muzica se aude doar în timpul jocului sau și în meniuri.
+  sunt oprite până nu le pornești.
 - **Sărbătoare victorie:** un ropot de tobă, trompete, sărbători de iarnă, carnaval sau o alegere la întâmplare.
-- **Fereastra playerului:** ascultă integral fiecare piesă.
+- **Fereastra playerului:** ascultă integral fiecare piesă, derulează înainte sau înapoi, schimbă-i viteza și setează
+  egalizatorul.
 
 Nu există sunet în versiunea de Linux fără instalare sau când joci printr-o conexiune la distanță (SSH).
 

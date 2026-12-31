@@ -2,7 +2,7 @@
 
 ## Oyunlar
 
-On ailede yirmi üç oyun, hepsinde aynı tuşlarla. [Kurallar](rules.md) sayfası her birini anlatır.
+On bir ailede yirmi altı oyun, hepsinde aynı tuşlarla. [Kurallar](rules.md) sayfası her birini anlatır.
 
 - **Klondike**: 1 kart çek veya 3 kart çek.
 - **Spider**: 1, 2 veya 4 takım.
@@ -11,9 +11,11 @@ On ailede yirmi üç oyun, hepsinde aynı tuşlarla. [Kurallar](rules.md) sayfas
 - **Yukon ailesi**: Yukon, Rus Solitaire'i, Alaska, Moosehide ve Australian Patience.
 - **Akrep ailesi**: Akrep, Yaban Arısı ve Üç Kör Fare.
 - **Golf**, **TriPeaks**, **Canfield** ve **La Belle Lucie**.
+- **Monte Carlo ailesi**: Monte Carlo, Monte Carlo 13 ve Nestor.
 
-Oyun listesi favorilerinizi bir arada tutar ve adını yazdıkça bir oyun bulur. Ayarlar, Kurallar'daki on **kural
-seçeneği** sonraki oyunun kurallarını değiştirir, örneğin Klondike'da kaç deste turu yapabileceğinizi.
+Oyun listesi favorilerinizi bir arada tutar ve adını yazdıkça bir oyun bulur. Her oyun yarım kalan elini saklar,
+böylece başka bir oyuna başlayıp sonra kaldığınız yere dönebilirsiniz. Ayarlar, Kurallar'daki on iki **kural seçeneği** sonraki
+oyunun kurallarını değiştirir, örneğin Klondike'da kaç deste turu yapabileceğinizi.
 
 ## Eller
 
@@ -58,7 +60,7 @@ Az görme için bir mod, renk körlüğü için modlar ve her rengin yanında i�
 
 - **İstatistikler** her oyun için kazançlarınızı, serilerinizi, en iyi sürelerinizi ve en az hamle sayılarınızı, ayrıca tüm
   ellerinizin geçmişini gösterir. Her birini yeniden oynayabilirsiniz.
-- **23 başarım** sizi bekliyor: ilk kazanç, üst üste kazanmalar, bir ailenin her oyununu kazanmak ve daha fazlası için.
+- **24 başarım** sizi bekliyor: ilk kazanç, üst üste kazanmalar, bir ailenin her oyununu kazanmak ve daha fazlası için.
 - **Dışa aktarma** (`x`) oynadığınız oyunu bir kişinin veya programın okuyabileceği bir dosya olarak kaydeder.
 
 ## Diller
