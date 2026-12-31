@@ -156,7 +156,12 @@ fn with_reason(entry: &MoveEntry) -> MoveEntry {
 pub fn draw(frame: &mut Frame, area: Rect, state: &MovesWindow, ctx: &ViewCtx<'_>) -> FooterMap {
     let size = ctx.settings.interface_size;
     let geometry = geometry_for(area, state, size);
-    dialog::draw_box(frame, &geometry, &t("board.moves.window_title"), ctx);
+    dialog::draw_box(
+        frame,
+        &geometry,
+        &t(crate::widgets::moves::WINDOW_TITLE_KEY),
+        ctx,
+    );
     let (_, footer_row) = split(geometry.body);
     for ((index, entry), row) in state
         .entries

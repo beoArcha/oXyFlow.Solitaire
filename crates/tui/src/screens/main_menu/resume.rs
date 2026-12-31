@@ -35,7 +35,7 @@ pub fn label(saved: SavedSummary, columns: u16) -> String {
 /// from it. A text that does not start with the word is drawn whole.
 pub(super) fn item(saved: SavedSummary, columns: u16) -> Item {
     let text = label(saved, columns);
-    let word = t("menu.resume");
+    let word = t(super::items::RESUME_KEY);
     if let Some(details) = text.strip_prefix(word.as_ref()) {
         return Item::new(word.as_ref())
             .with_detail(details)

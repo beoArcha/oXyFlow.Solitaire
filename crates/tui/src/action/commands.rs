@@ -82,6 +82,8 @@ impl DockCommand {
     }
 }
 
+const COPY_SEED_KEY: &str = "help.action.copy_seed";
+
 /// Commands specific to the game board.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum BoardCommand {
@@ -145,7 +147,7 @@ impl BoardCommand {
             BoardCommand::NewGame => "help.action.new_game",
             BoardCommand::Pause => "help.action.pause",
             BoardCommand::Menu => "help.action.menu",
-            BoardCommand::CopySeed => "help.action.copy_seed",
+            BoardCommand::CopySeed => COPY_SEED_KEY,
             BoardCommand::Export => "help.action.export",
         }
     }
@@ -223,7 +225,7 @@ impl StatsCommand {
     /// Localization key of the short name shown in help and in the footer.
     pub const fn label_key(self) -> &'static str {
         match self {
-            StatsCommand::CopySeed => "help.action.copy_seed",
+            StatsCommand::CopySeed => COPY_SEED_KEY,
             StatsCommand::CheckWinnable => "help.action.check_winnable",
             StatsCommand::CheckAllWinnable => "help.action.check_all_winnable",
         }

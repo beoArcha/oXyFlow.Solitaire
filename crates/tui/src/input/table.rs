@@ -14,6 +14,8 @@ pub use bindings::KEY_TABLE;
 const ARROW_UP: &str = "↑";
 const ARROW_DOWN: &str = "↓";
 
+pub(crate) const ESC_KEY: &str = "help.key.esc";
+
 /// A key together with the modifiers that must be held. Shift is ignored for character keys and
 /// for Shift+Tab, which terminals report with or without the Shift flag.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -61,7 +63,7 @@ impl KeySpec {
             KeyCode::Char(c) if c.is_uppercase() => format!("{}+{c}", t(SHIFT_KEY)),
             KeyCode::Char(c) => c.to_string(),
             KeyCode::Enter => t("help.key.enter").into_owned(),
-            KeyCode::Esc => t("help.key.esc").into_owned(),
+            KeyCode::Esc => t(ESC_KEY).into_owned(),
             KeyCode::Up => t("help.key.up").into_owned(),
             KeyCode::Down => t("help.key.down").into_owned(),
             KeyCode::Left => t("help.key.left").into_owned(),

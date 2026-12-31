@@ -28,9 +28,11 @@ use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 use self::banner::{Banner, BannerButton};
 #[cfg(feature = "dev")]
 use self::dev_state::DevMainMenu;
+pub(crate) use self::items::RESUME_KEY;
 #[cfg(feature = "dev")]
 use self::items::entries;
 use self::seed_played::Played;
+pub(crate) use self::seed_screen::PLAY_KEY;
 use self::seed_screen::SeedScreen;
 use super::game_select::GameSelect;
 #[cfg(feature = "dev")]

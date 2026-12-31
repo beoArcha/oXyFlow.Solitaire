@@ -10,6 +10,7 @@ pub(super) use self::draw::{draw_muted_wrapped, draw_slider_row};
 #[cfg(feature = "dev")]
 pub(super) use self::input::record_slider;
 pub(super) use self::input::{handle_mouse_controls, handle_shortcuts, handle_slider_key};
+pub(crate) use self::labels::WON_NO_UNDO_KEY;
 pub(super) use self::labels::{
     key_line, max_key_line_width, mute_always_button, mute_now_button, mute_now_width,
     mute_row_max_width, reason_text, skip_button, slider_wanted_width, undo_note,

@@ -33,6 +33,8 @@ fn draw_notice_above(frame: &mut Frame, footer: Rect, notice: &str, ctx: &ViewCt
     );
 }
 
+const LANGUAGE_KEY: &str = "menu.footer.language";
+
 impl MainMenu {
     /// Draws the current stage: the logo and items, the game picker, or the seed screen.
     pub fn draw(&mut self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
@@ -58,27 +60,27 @@ impl MainMenu {
             return line
                 .several(&[Nav::Up, Nav::Down], &t(CHOOSE_KEY))
                 .may_drop()
-                .one(Nav::Select, &t("help.action.select"))
+                .one(Nav::Select, &t(Nav::Select.label_key()))
                 .one(Nav::Back, &t("menu.footer.close"));
         }
         let (moves, tab, press, back) = match (self.focus, offer) {
             (MenuFocus::Banner(button), Some(offer)) => (
                 line.several(&sideways, &t(CHOOSE_KEY)),
-                "menu.footer.language",
+                LANGUAGE_KEY,
                 offer.button(button).word().to_owned(),
-                "help.action.back",
+                Nav::Back.label_key(),
             ),
             (MenuFocus::Language, _) => (
                 line.several(&sideways, &t("menu.footer.change")),
                 "menu.footer.menu",
                 t(OPEN_KEY).into_owned(),
-                "help.action.quit",
+                Nav::Quit.label_key(),
             ),
             (MenuFocus::Items | MenuFocus::Banner(_), _) => (
                 line.several(&[Nav::Up, Nav::Down], &t(CHOOSE_KEY)),
-                "menu.footer.language",
+                LANGUAGE_KEY,
                 t(OPEN_KEY).into_owned(),
-                "help.action.quit",
+                Nav::Quit.label_key(),
             ),
         };
         let moves = if self.focus == MenuFocus::Language || self.tab_reaches_language(ctx) {
@@ -90,7 +92,7 @@ impl MainMenu {
             .may_drop()
             .one(Nav::Select, &press)
             .one(Nav::Back, &t(back))
-            .one(Nav::Help, &t("help.action.help"))
+            .one(Nav::Help, &t(Nav::Help.label_key()))
     }
 
     /// Draws the key line with the notice beside it, or with the version while there is no notice or

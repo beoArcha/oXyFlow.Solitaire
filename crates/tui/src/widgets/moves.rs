@@ -6,6 +6,7 @@
 
 mod moves_panel;
 
+pub(crate) use self::moves_panel::WINDOW_TITLE_KEY;
 pub use self::moves_panel::draw;
 
 use ratatui::layout::Rect;

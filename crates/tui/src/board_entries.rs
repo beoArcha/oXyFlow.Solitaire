@@ -10,7 +10,9 @@ use crate::action::{BoardCommand, BoardInput, Nav};
 pub(crate) mod priority;
 mod table;
 
-pub(crate) use table::BOARD_ENTRIES;
+pub(crate) use table::{
+    BOARD_ENTRIES, NEW_GAME_LABEL_KEY, RESTART_LABEL_KEY, UNDO_LABEL_KEY, WINNABLE_LABEL_KEY,
+};
 
 pub(crate) const NEW_GAME_KEY: &str = "board.action.new_game";
 pub(crate) const RESTART_KEY: &str = "board.action.restart";
@@ -22,6 +24,7 @@ pub(crate) const MOVES_KEY: &str = "board.action.moves";
 pub(crate) const HELP_KEY: &str = "board.action.help";
 pub(crate) const MOVE_KEY: &str = "board.action.move";
 pub(crate) const RUN_KEY: &str = "board.action.run";
+pub(crate) const CLOSE_GAPS_LABEL_KEY: &str = "board.moves.label.close_gaps";
 
 /// The three board surfaces that display board actions with their own casing.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -211,7 +214,7 @@ pub(crate) const fn stock_label_key(stock: StockKind, surface: Surface) -> &'sta
         (StockKind::DealRows, Surface::Panel) => "board.moves.label.deal",
         (StockKind::DealRows, Surface::Do) => "board.action.deal_row",
         (StockKind::DealRows, Surface::Guide) => "board.guide.deal_row",
-        (StockKind::RefillGrid, Surface::Panel) => "board.moves.label.close_gaps",
+        (StockKind::RefillGrid, Surface::Panel) => CLOSE_GAPS_LABEL_KEY,
         (StockKind::RefillGrid, Surface::Do) => "board.action.close_gaps",
         (StockKind::RefillGrid, Surface::Guide) => "board.guide.close_gaps",
         (StockKind::DrawToWaste | StockKind::None, Surface::Panel) => {

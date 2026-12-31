@@ -15,7 +15,9 @@ use crate::input::primary_key;
 use crate::solver::{DealCheck, Proof, Win, solver_covers};
 use crate::widgets::solver_work::{SolverWorkWidget, with_stop_hint};
 
-pub(super) const NO_CHECK: &str = "board.status.winnable_off";
+pub(crate) const NO_CHECK: &str = "board.status.winnable_off";
+pub(super) const ANSWER_CHECKING_KEY: &str = "board.header.answer_checking";
+pub(super) const WORK_STOP_KEY: &str = "board.header.work_stop";
 pub(super) const ASKED: &str = "board.status.winnable_asked";
 pub(super) const BEST_MOVE_ASKED: &str = "board.status.best_move_asked";
 pub(super) const BEST_MOVE_OFF: &str = "board.status.best_move_off";
@@ -112,10 +114,10 @@ fn fact(
     let answer = match check {
         DealCheck::Unchecked => return None,
         DealCheck::Checking => {
-            let text = SolverWorkWidget::new(frame, reduced_motion, "board.header.answer_checking")
+            let text = SolverWorkWidget::new(frame, reduced_motion, ANSWER_CHECKING_KEY)
                 .text(glyphs.unicode);
             let key = primary_key(WorkCommand::Stop).unwrap_or_default();
-            with_stop_hint(text, "board.header.work_stop", seconds, &key)
+            with_stop_hint(text, WORK_STOP_KEY, seconds, &key)
         }
         DealCheck::Known(proof) => known(question, proof, win, detail, glyphs),
     };

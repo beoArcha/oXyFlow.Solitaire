@@ -165,9 +165,9 @@ impl QuickButton {
 
     const fn word_key(self) -> &'static str {
         match self {
-            Self::NewGame => "board.moves.label.new_game",
-            Self::Restart => "board.moves.label.restart",
-            Self::Winnable => "board.moves.label.winnable",
+            Self::NewGame => crate::board_entries::NEW_GAME_LABEL_KEY,
+            Self::Restart => crate::board_entries::RESTART_LABEL_KEY,
+            Self::Winnable => crate::board_entries::WINNABLE_LABEL_KEY,
             Self::BestMove => "board.moves.label.best_move",
             Self::Close => super::CLOSE_KEY,
         }

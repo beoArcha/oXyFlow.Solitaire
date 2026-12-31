@@ -28,6 +28,12 @@ pub const VOLUME_KEY: &str = "common.keys.volume";
 pub const BUTTONS_KEY: &str = "common.keys.buttons";
 /// Label of the key that moves the focus to the next element, whatever it is.
 pub const NEXT_FIELD_KEY: &str = "settings.player.next_field";
+/// Label of the keys that change a setting or control value.
+pub const CHANGE_KEY: &str = "settings.footer.change";
+/// Label of the key that toggles an on/off setting or switch.
+pub const TOGGLE_KEY: &str = "settings.footer.toggle";
+/// Label of the key that stops playback of a sound or preview.
+pub const STOP_KEY: &str = "settings.footer.stop";
 
 const HINT_KEY: &str = "common.keys.hint";
 /// Stands between the names of keys that share one label.

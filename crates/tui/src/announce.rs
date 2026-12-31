@@ -15,6 +15,8 @@ pub enum Look {
     Up(Card),
 }
 
+const PYRAMID_NAME_KEY: &str = "board.name.pyramid";
+
 /// The localized name of a pile of `variant`, numbered from one: `Tableau 3`, `Foundation 1`.
 pub fn pile_name(variant: Variant, pile: PileRef) -> String {
     match pile {
@@ -24,7 +26,7 @@ pub fn pile_name(variant: Variant, pile: PileRef) -> String {
         PileRef::Tableau(index) if variant.spec().stock == StockKind::RefillGrid => {
             let cols = u8::try_from(GRID_COLS).unwrap_or(5);
             tf(
-                "board.name.pyramid",
+                PYRAMID_NAME_KEY,
                 &[
                     ("row", &ordinal(index / cols)),
                     ("position", &ordinal(index % cols)),
@@ -37,7 +39,7 @@ pub fn pile_name(variant: Variant, pile: PileRef) -> String {
         }
         PileRef::Cell(index) => tf("board.name.free_cell", &[("number", &ordinal(index))]),
         PileRef::Pyramid { row, index } => tf(
-            "board.name.pyramid",
+            PYRAMID_NAME_KEY,
             &[("row", &ordinal(row)), ("position", &ordinal(index))],
         ),
     }

@@ -138,7 +138,7 @@ pub(super) fn option_description(option: OptionId) -> String {
 /// Description of the winnable-deals switch, naming from [`Variant::ALL`] which games lack a
 /// solver (or which have one, when fewer than half do).
 pub(super) fn winnable_description() -> String {
-    let base = t("settings.desc.winnable_only");
+    let base = t(super::options::Field::WinnableOnly.description_key());
     let (with_solver, without_solver): (Vec<Variant>, Vec<Variant>) = Variant::ALL
         .into_iter()
         .partition(|variant| variant.rules().solver().is_some());

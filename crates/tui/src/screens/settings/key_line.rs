@@ -9,16 +9,14 @@ use super::{SettingsScreen, listen};
 use crate::action::{Nav, SettingsCommand};
 use crate::i18n::t;
 use crate::view::ViewCtx;
-use crate::widgets::controls::keys::{CHOOSE_KEY, KeyLine};
-
-const CHANGE_KEY: &str = "settings.footer.change";
+use crate::widgets::controls::keys::{CHANGE_KEY, CHOOSE_KEY, KeyLine, TOGGLE_KEY};
 
 /// What Enter does on the row of `field`.
 pub(super) fn enter_key(field: Field) -> &'static str {
     if field == Field::Sound(SoundField::Player) {
         "settings.footer.open"
     } else if field.has_switch() {
-        "settings.footer.toggle"
+        TOGGLE_KEY
     } else {
         CHANGE_KEY
     }
@@ -27,7 +25,7 @@ pub(super) fn enter_key(field: Field) -> &'static str {
 impl SettingsScreen {
     /// The keys that act on the focused row. A row that cannot be used now names none of its own.
     pub(super) fn key_line(&self, ctx: &ViewCtx<'_>) -> KeyLine {
-        let help = t("help.action.help");
+        let help = t(Nav::Help.label_key());
         if self.typed.is_some() {
             return KeyLine::default()
                 .one(Nav::Select, &t("settings.footer.apply"))
@@ -48,7 +46,7 @@ impl SettingsScreen {
         if share_label {
             line = line.sideways_and_enter(&t(CHANGE_KEY));
         }
-        line = line.one(Nav::FocusNext, &t("help.tab.next"));
+        line = line.one(Nav::FocusNext, &t(crate::widgets::overlay::NEXT_TAB_KEY));
         if let Some(label) = enter.filter(|_| !share_label) {
             line = line.one(Nav::Select, &t(label));
         }
@@ -60,7 +58,7 @@ impl SettingsScreen {
         if usable.is_some_and(|field| can_reset(field, ctx)) {
             line = line.one(SettingsCommand::ResetRow, &t("settings.footer.reset_row"));
         }
-        line.one(Nav::Back, &t("help.action.back"))
+        line.one(Nav::Back, &t(Nav::Back.label_key()))
             .one(Nav::Help, &help)
     }
 }

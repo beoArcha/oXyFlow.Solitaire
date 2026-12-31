@@ -279,7 +279,7 @@ impl App {
                     "the saved game could not be restored; removing it"
                 );
                 self.discard_unusable_save(Some((id, saved_variant, elapsed_ms, moves)));
-                self.push_alert(Modal::alert("common.error.resume"));
+                self.push_alert(Modal::alert(crate::screens::board::RESUME_FAILED));
             }
         }
     }

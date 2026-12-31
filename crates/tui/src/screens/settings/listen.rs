@@ -95,7 +95,7 @@ pub(super) fn word(ctx: &ViewCtx<'_>, focused: Option<Field>) -> Option<&'static
         .playing_sample
         .is_some_and(|playing| Field::Sound(playing.field) == field && playing.sample == sample);
     Some(if plays {
-        "settings.footer.stop"
+        crate::widgets::controls::keys::STOP_KEY
     } else {
         "settings.footer.listen"
     })
