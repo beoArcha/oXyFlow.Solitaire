@@ -2,7 +2,7 @@
 
 ## Juegos
 
-Veintitrés juegos en diez familias, con las mismas teclas en todos. La página [Reglas](rules.md) explica cada uno.
+Veintiséis juegos en once familias, con las mismas teclas en todos. La página [Reglas](rules.md) explica cada uno.
 
 - **Klondike**: robar 1 carta o robar 3 cartas.
 - **Spider**: 1, 2 o 4 palos.
@@ -11,8 +11,10 @@ Veintitrés juegos en diez familias, con las mismas teclas en todos. La página 
 - **Familia Yukon**: Yukon, Solitario ruso, Alaska, Moosehide y Australiano.
 - **Familia Escorpión**: Escorpión, Avispa y Tres ratones ciegos.
 - **Golf**, **TriPeaks**, **Canfield** y **La Belle Lucie**.
+- **Familia Monte Carlo**: Monte Carlo, Monte Carlo Trece y Nestor.
 
-La lista de juegos mantiene tus favoritos juntos y encuentra un juego mientras escribes su nombre. Diez **opciones de
+La lista de juegos mantiene tus favoritos juntos y encuentra un juego mientras escribes su nombre. Cada juego guarda
+su propia partida sin terminar, así que puedes empezar otra y retomar la anterior más tarde. Doce **opciones de
 reglas** en Ajustes, Reglas cambian las reglas de la próxima partida, por ejemplo cuántas veces puedes pasar por el mazo en Klondike.
 
 ## Partidas
@@ -53,7 +55,7 @@ Un modo para baja visión, modos para daltonismo, y signos y palabras junto a ca
 
 - Las **estadísticas** muestran tus victorias, rachas, mejores tiempos y menos movimientos para cada juego, y el historial de todas tus partidas. Puedes
   volver a jugar cada una.
-- **23 logros** te esperan: por la primera victoria, por victorias seguidas, por ganar cada juego de una familia, y más.
+- **24 logros** te esperan: por la primera victoria, por victorias seguidas, por ganar cada juego de una familia, y más.
 - **Exportar** (`x`) guarda la partida en curso en un archivo que puede leer una persona o un programa.
 
 ## Idiomas

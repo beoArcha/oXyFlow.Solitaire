@@ -43,14 +43,15 @@ para poner detrás de una fuente que ya tengas.
 
 ## Sonido y música
 
-La pestaña **Sonido** tiene un interruptor y un volumen para la música, los sonidos del juego, la victoria y el menú.
+La pestaña **Sonido** tiene un interruptor y un volumen para la música del juego, la música del menú, la música de victoria
+y los efectos, además de un volumen máximo que los limita a todos.
 
 - **Estilo de sonido:** Suave o Retro. Cambia cómo se reproduce cada sonido y cada pieza de música.
 - **Música:** jazz, pop, electro, calma, fiestas de invierno y carnaval. Los dos últimos pertenecen a una
-  [temporada](#seasons) y están apagados hasta que los enciendas. La música suena solo durante una partida, o también en
-  los menús.
+  [temporada](#seasons) y están apagados hasta que los enciendas.
 - **Celebración:** un redoble de tambor, trompetas, fiestas de invierno, carnaval o una elección aleatoria.
-- **Ventana del reproductor:** oye cada pieza completa.
+- **Ventana del reproductor:** oye cada pieza completa, avanza o retrocede en ella, cambia su velocidad y ajusta el
+  ecualizador.
 
 No hay sonido en la versión de Linux sin instalar, ni cuando juegas por una conexión remota (SSH).
 

@@ -2,7 +2,7 @@
 
 ## Jogos
 
-Vinte e três jogos em dez famílias, com as mesmas teclas em todos. A página [Regras](rules.md) explica cada um.
+Vinte e seis jogos em onze famílias, com as mesmas teclas em todos. A página [Regras](rules.md) explica cada um.
 
 - **Klondike**: comprar 1 ou comprar 3.
 - **Spider**: 1, 2 ou 4 naipes.
@@ -11,8 +11,10 @@ Vinte e três jogos em dez famílias, com as mesmas teclas em todos. A página [
 - **Família Yukon**: Yukon, Paciência russa, Alasca, Moosehide e Australiana.
 - **Família Escorpião**: Escorpião, Vespa e Três ratos cegos.
 - **Golf**, **TriPeaks**, **Canfield** e **La Belle Lucie**.
+- **Família Monte Carlo**: Monte Carlo, Monte Carlo Treze e Nestor.
 
-A lista de jogos mantém seus favoritos juntos e encontra um jogo enquanto você digita o nome dele. Dez **opções de
+A lista de jogos mantém seus favoritos juntos e encontra um jogo enquanto você digita o nome dele. Cada jogo mantém
+a sua própria partida não terminada: você pode começar outro e retomar a anterior depois. Doze **opções de
 regras** em Configurações, Regras mudam as regras do próximo jogo, por exemplo quantas vezes você pode passar
 pelo monte no Klondike.
 
@@ -59,9 +61,8 @@ Um modo para baixa visão, modos para daltonismo, e sinais e palavras ao lado de
 ## Estatísticas e conquistas
 
 - As **estatísticas** mostram suas vitórias, séries, melhores tempos e menores números de jogadas de cada jogo, e o
-  histórico de
-  todas as suas partidas. Você pode jogar cada uma delas de novo.
-- **23 conquistas** esperam por você: pela primeira vitória, por vitórias seguidas, por vencer cada jogo de uma
+  histórico de todas as suas partidas. Você pode jogar cada uma delas de novo.
+- **24 conquistas** esperam por você: pela primeira vitória, por vitórias seguidas, por vencer cada jogo de uma
   família, e mais.
 - **Exportar** (`x`) salva o jogo que você está jogando em um arquivo que uma pessoa ou um programa pode ler.
 

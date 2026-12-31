@@ -1,5 +1,5 @@
 {
-  "description": "oXySol: drieëntwintig gratis solitairespellen in één klein programma voor Windows, Mac en Linux. Speel met de muis of het toetsenbord.",
+  "description": "oXySol: zesentwintig gratis solitairespellen in één klein programma voor Windows, Mac en Linux. Speel met de muis of het toetsenbord.",
   "menu": {
     "home": "Start",
     "download": "Downloaden",
@@ -20,7 +20,7 @@
     "close": "Sluiten"
   },
   "home": {
-    "tagline": "Drieëntwintig solitairespellen in één klein programma",
+    "tagline": "Zesentwintig solitairespellen in één klein programma",
     "lead": "Klondike, Spider, FreeCell en nog veel meer, te spelen met de muis of het toetsenbord. Gratis, zonder advertenties en zonder account, en je hebt geen internet nodig.",
     "button": "Download het spel",
     "button_for": "Download voor {system}",

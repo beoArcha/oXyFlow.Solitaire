@@ -2,7 +2,7 @@
 
 ## Permainan
 
-Dua puluh tiga permainan dalam sepuluh keluarga, dengan tombol yang sama di semuanya. Halaman [Aturan](rules.md)
+Dua puluh enam permainan dalam sebelas keluarga, dengan tombol yang sama di semuanya. Halaman [Aturan](rules.md)
 menjelaskan masing-masing.
 
 - **Klondike**: ambil 1 atau ambil 3.
@@ -12,10 +12,12 @@ menjelaskan masing-masing.
 - **Keluarga Yukon**: Yukon, Solitaire Rusia, Alaska, Moosehide dan Australian Patience.
 - **Keluarga Kalajengking**: Kalajengking, Tawon dan Tiga Tikus Buta.
 - **Golf**, **TriPeaks**, **Canfield** dan **La Belle Lucie**.
+- **Keluarga Monte Carlo**: Monte Carlo, Monte Carlo 13 dan Nestor.
 
-Daftar permainan mengumpulkan favorit Anda di satu tempat dan menemukan permainan saat Anda mengetik namanya. Sepuluh
-**opsi aturan** di Pengaturan,
-Aturan mengubah aturan permainan berikutnya, misalnya berapa kali Anda boleh melewati stok di Klondike.
+Daftar permainan mengumpulkan favorit Anda di satu tempat dan menemukan permainan saat Anda mengetik namanya. Setiap
+permainan menyimpan pembagiannya sendiri yang belum selesai, sehingga Anda bisa memulai permainan lain dan
+melanjutkannya nanti. Dua belas **opsi aturan** di Pengaturan, Aturan mengubah aturan permainan berikutnya, misalnya
+berapa kali Anda boleh melewati stok di Klondike.
 
 ## Pembagian
 
@@ -60,15 +62,14 @@ Mode untuk penglihatan rendah, mode untuk buta warna, dan tanda serta kata di sa
 
 - **Statistik** menunjukkan kemenangan, rentetan kemenangan, waktu terbaik dan jumlah langkah paling sedikit untuk
   setiap permainan, dan riwayat semua pembagian Anda. Semuanya bisa Anda mainkan lagi.
-- **23 prestasi** menunggu: untuk kemenangan pertama, untuk kemenangan beruntun, untuk menang di setiap permainan
+- **24 prestasi** menunggu: untuk kemenangan pertama, untuk kemenangan beruntun, untuk menang di setiap permainan
   sebuah keluarga, dan lainnya.
 - **Ekspor** (`x`) menyimpan permainan yang Anda mainkan ke berkas yang bisa dibaca oleh orang atau program.
 
 ## Bahasa
 
 Permainan dan situs ini tersedia dalam enam belas bahasa: Inggris, Polandia, Jerman, Spanyol, Prancis, Italia,
-Belanda, Portugis Brasil,
-Ukraina, Ceko, Swedia, Turki, Indonesia, Rumania, Mandarin Sederhana dan Jepang.
+Belanda, Portugis Brasil, Ukraina, Ceko, Swedia, Turki, Indonesia, Rumania, Mandarin Sederhana dan Jepang.
 
 ## Belum selesai
 

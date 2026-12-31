@@ -45,13 +45,14 @@ cartas, para colocar atrás de uma fonte que você já tem.
 
 ## Som e música
 
-A aba **Som** tem um interruptor e um volume para a música, os sons do jogo, da vitória e do menu.
+A aba **Som** tem um interruptor e um volume para a música do jogo, a música do menu, a música de vitória e
+os efeitos, além de um volume máximo que limita todos eles.
 
 - **Estilo do som:** Suave ou Retrô. Ele muda como cada som e cada música é tocado.
 - **Música:** jazz, pop, electro, calma, festas de fim de ano e carnaval. Os dois últimos pertencem a uma
-  [temporada](#seasons) e ficam desligados até você ligá-los. A música toca só durante um jogo, ou também nos menus.
+  [temporada](#seasons) e ficam desligados até você ligá-los.
 - **Celebração:** rufos de tambor, fanfarras, festas de fim de ano, carnaval ou uma escolha aleatória.
-- **Janela do player:** ouça cada música por inteiro.
+- **Janela do player:** ouça cada música por inteiro, avance ou volte, mude a velocidade e ajuste o equalizador.
 
 Não há som na versão Linux sem instalação, nem quando você joga por uma conexão remota (SSH).
 

@@ -45,14 +45,14 @@ de cartes, à mettre derrière une police que tu as déjà.
 
 ## Son et musique
 
-L’onglet **Son** a un interrupteur et un volume pour la musique, les effets du jeu, la victoire et le menu.
+L’onglet **Son** a un interrupteur et un volume pour la musique en jeu, la musique du menu, la musique de victoire et
+les effets, ainsi qu’un volume maximal qui les limite tous.
 
 - **Style sonore :** Doux ou Rétro. Il change la façon dont chaque effet et chaque morceau sont joués.
 - **Musique :** jazz, pop, électro, calme, fêtes d’hiver et carnaval. Les deux derniers genres appartiennent à une
-  [saison](#seasons) et restent coupés tant que tu ne les actives pas. La musique joue seulement pendant une partie, ou
-  aussi dans les menus.
+  [saison](#seasons) et restent coupés tant que tu ne les actives pas.
 - **Célébration :** Aléatoire, Roulements de tambour, Fêtes d’hiver, Carnaval ou Fanfares.
-- **Fenêtre du lecteur :** écoute chaque morceau en entier.
+- **Fenêtre du lecteur :** écoute chaque morceau en entier, avance ou recule, change sa vitesse et règle l’égaliseur.
 
 Il n’y a pas de son dans la version Linux sans installation, ni quand tu joues sur une connexion distante (SSH).
 
@@ -60,7 +60,7 @@ Il n’y a pas de son dans la version Linux sans installation, ni quand tu joues
 
 Une saison habille le jeu pendant quelques semaines : le thème, le dos des cartes, la musique et la célébration changent
 ensemble. Chaque saison est coupée tant que tu ne l’actives pas. Quand ses jours commencent, le menu principal te pose
-la question. Dans les réglages, Saisons, tu peux l’activer et la couper n’importe quel jour, ou la laisser commencer et
+la question. Dans les Paramètres, Saisons, tu peux l’activer et la couper n’importe quel jour, ou la laisser commencer et
 finir toute seule. Quand elle s’arrête, tes propres choix reviennent.
 
 - **Fêtes d’hiver**, 7 décembre – 6 janvier : la neige, les chants de Noël et un feu d’artifice à minuit.

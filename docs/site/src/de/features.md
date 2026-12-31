@@ -2,7 +2,7 @@
 
 ## Spiele
 
-Dreiundzwanzig Spiele in zehn Familien, mit denselben Tasten in allen. Die Seite [Regeln](rules.md) erklärt jedes davon.
+Sechsundzwanzig Spiele in elf Familien, mit denselben Tasten in allen. Die Seite [Regeln](rules.md) erklärt jedes davon.
 
 - **Klondike**: 1 Karte oder 3 Karten ziehen.
 - **Spider**: 1, 2 oder 4 Farben.
@@ -11,8 +11,10 @@ Dreiundzwanzig Spiele in zehn Familien, mit denselben Tasten in allen. Die Seite
 - **Yukon-Familie**: Yukon, Russisches Solitaire, Alaska, Moosehide und Australisch.
 - **Skorpion-Familie**: Skorpion, Wespe und Drei blinde Mäuse.
 - **Golf**, **TriPeaks**, **Canfield** und **La Belle Lucie**.
+- **Monte-Carlo-Familie**: Monte Carlo, Monte Carlo 13 und Nestor.
 
-Die Spieleliste hält deine Favoriten zusammen und findet ein Spiel, sobald du seinen Namen eintippst. Zehn
+Die Spieleliste hält deine Favoriten zusammen und findet ein Spiel, sobald du seinen Namen eintippst. Jedes Spiel
+merkt sich seinen Stand, bis es zu Ende ist: Du kannst ein anderes beginnen und später weiterspielen. Zwölf
 **Regeloptionen** in den Einstellungen, Regeln, ändern die Regeln des nächsten Spiels, zum Beispiel wie oft du in
 Klondike durch den Talon gehen darfst.
 
@@ -46,8 +48,8 @@ Seite [Steuerung](controls.md).
 Neun Kartenstile, dreizehn Designs, Musik in sechs Genres und eine Kartenschrift: Sieh dir
 [Karten, Designs und Ton](looks.md) an.
 
-**Saisons:** Wenn eine Saison beginnt, fragt das Spiel, ob du ihr Aussehen und ihre Musik möchtest. Ein Schalter auf der
-Seite Saisons in den Einstellungen schaltet sie an jedem Tag ein und aus, und deine eigenen Einstellungen kommen zurück.
+**Saisons:** Wenn eine Saison beginnt, fragt das Spiel, ob du ihr Aussehen und ihre Musik möchtest. Ein Schalter auf dem
+Reiter Saisons in den Einstellungen schaltet sie an jedem Tag ein und aus, und deine eigenen Einstellungen kommen zurück.
 Sieh dir [Saisons](looks.md#seasons) an.
 
 ## Barrierefreiheit
@@ -59,7 +61,7 @@ Ein Sehhilfemodus, Modi für Farbsehschwäche und Zeichen und Wörter neben jede
 
 - **Statistik** zeigt deine Siege, Serien, Bestzeiten und die wenigsten Züge für jedes Spiel sowie den Verlauf aller
   deiner Spiele. Du kannst jedes davon noch einmal spielen.
-- **23 Erfolge** warten: für den ersten Sieg, für Siege in Folge, für den Gewinn jedes Spiels einer Familie und mehr.
+- **24 Erfolge** warten: für den ersten Sieg, für Siege in Folge, für den Gewinn jedes Spiels einer Familie und mehr.
 - **Export** (`x`) speichert das Spiel, das du gerade spielst, als Datei, die ein Mensch oder ein Programm lesen kann.
 
 ## Sprachen

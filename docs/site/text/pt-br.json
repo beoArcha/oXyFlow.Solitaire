@@ -1,5 +1,5 @@
 {
-  "description": "oXySol: vinte e três jogos de paciência grátis em um pequeno programa para Windows, Mac e Linux. Jogue com o mouse ou o teclado.",
+  "description": "oXySol: vinte e seis jogos de paciência grátis em um pequeno programa para Windows, Mac e Linux. Jogue com o mouse ou o teclado.",
   "menu": {
     "home": "Início",
     "download": "Baixar",
@@ -20,7 +20,7 @@
     "close": "Fechar"
   },
   "home": {
-    "tagline": "Vinte e três jogos de paciência em um pequeno programa",
+    "tagline": "Vinte e seis jogos de paciência em um pequeno programa",
     "lead": "Klondike, Spider, FreeCell e muitos outros, para jogar com o mouse ou o teclado. Grátis, sem anúncios e sem conta, e não precisa de internet.",
     "button": "Baixar o jogo",
     "button_for": "Baixar para {system}",

@@ -45,11 +45,19 @@ project and knows no game types; that stays so.
 - **Owner:** Small
 - **Priority:** P3. Owner request 2026-12-31.
 - **Depends on:** O-294
-- **Files:** `dev/mcp-server/**`, `docs/tech/architecture/dev-bridge.md`, tests
+- **Files:** `dev/mcp-server/**`, `dev/snapshot/**`, `crates/tui/src/headless/**` and `src/**` where the bridge writes the files, `docs/tech/architecture/dev-bridge.md`, tests
 - **Problem:** `capture_screenshot` gives a PNG at scale 1 only. The bridge already writes an SVG (`svg_path`) and takes a `scale` from 1 to 4 for the PNG.
-- **Scope:** `format: "svg"` and `scale` in the tool. The work decides, and the pull request says, how the SVG comes back, as text or as a file, with its size in mind, and what a viewer without the font
-  `oXySol Mono` sees. The findings of a review of the SVG output, which runs now, are added to this card later.
-- **Acceptance:** both formats work through the server; a wrong `scale`, and a `scale` with SVG, give a clear error; tests cover it; `dev-bridge.md` and the README of the server are up to date.
+- **Scope,** after a review of the SVG output:
+  - **PNG** stays the default and gets `scale` from 1 to 4. A PNG at scale 4 took about 4.7 s in a debug build, so the description of the tool says that a large one is slow.
+  - **SVG** is an option, `format: "svg"`. It comes back as an MCP resource or a text block, with the path of the file. It is not sent as an image block, because many clients do not show an SVG there.
+  - **Letters in Japanese and Chinese:** a PNG shows empty boxes for them, because it knows only the font `oXySol Mono` (`dev/snapshot/src/raster.rs`). They are repaired here. If that needs a font whose
+    size matters, the owner decides.
+  - **An SVG outside the game:** the file only names the font `oXySol Mono` and does not contain it, so a viewer without it draws another one. Bold and underlined text also looks different from the PNG. The
+    card makes both pictures agree or writes the difference down in `dev-bridge.md`.
+  - **Two small faults:** a folder given as a path is answered with an unclear system error; and at scale 4 the entry of the SVG in `images` still says 1080 × 760, the size without the scale. The
+    second one is corrected or explained.
+- **Acceptance:** both formats work through the server; a wrong `scale`, and a `scale` with SVG, give a clear error, and so does a folder as a path; a PNG in Japanese and in Chinese shows its
+  letters, unless the owner decides otherwise; tests cover it; `dev-bridge.md` and the README of the server are up to date.
 
 ### P11-03 — The dev bridge and the MCP server: what the game plays
 

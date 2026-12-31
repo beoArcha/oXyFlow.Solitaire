@@ -2,7 +2,7 @@
 
 ## Gry
 
-Dwadzieścia trzy gry w dziesięciu rodzinach, z tymi samymi klawiszami we wszystkich. Każdą z nich opisuje strona
+Dwadzieścia sześć gier w jedenastu rodzinach, z tymi samymi klawiszami we wszystkich. Każdą z nich opisuje strona
 [Zasady](rules.md).
 
 - **Klondike**: 1 karta lub 3 karty.
@@ -12,9 +12,11 @@ Dwadzieścia trzy gry w dziesięciu rodzinach, z tymi samymi klawiszami we wszys
 - **Rodzina Yukon**: Yukon, Rosyjski pasjans, Alaska, Moosehide i Australijski pasjans.
 - **Rodzina Skorpiona**: Skorpion, Osa i Trzy ślepe myszki.
 - **Golf**, **TriPeaks**, **Canfield** i **La Belle Lucie**.
+- **Rodzina Monte Carlo**: Monte Carlo, Trzynastki Monte Carlo i Nestor.
 
-Lista gier trzyma ulubione razem i znajduje grę, gdy wpisujesz jej nazwę. Dziesięć **opcji zasad** w Ustawieniach, na
-zakładce Zasady, zmienia zasady następnej gry, na przykład ile razy można przejść przez talię w Klondike.
+Lista gier trzyma ulubione razem i znajduje grę, gdy wpisujesz jej nazwę. Każda gra zachowuje swoje niedokończone
+rozdanie, więc możesz zacząć inną i później wrócić. Dwanaście **opcji zasad** w Ustawieniach, na zakładce Zasady, zmienia
+zasady następnej gry, na przykład ile razy można przejść przez talię w Klondike.
 
 ## Rozdania
 
@@ -47,7 +49,7 @@ Dziewięć stylów awersów, trzynaście motywów, muzyka w sześciu gatunkach i
 [Karty, motywy i dźwięk](looks.md).
 
 **Sezony:** gdy zaczyna się sezon, gra pyta, czy chcesz jego wygląd i muzykę. Jeden przełącznik na zakładce Sezony
-w Ustawieniach włącza je i wyłącza w dowolnym dniu, a twoje własne ustawienia wracają. Zobacz [Sezony](looks.md#seasons).
+w Ustawieniach włącza je i wyłącza w dowolnym dniu, a Twoje własne ustawienia wracają. Zobacz [Sezony](looks.md#seasons).
 
 ## Ułatwienia dostępu
 
@@ -58,7 +60,7 @@ Tryb słabowidzący, tryby dla daltonizmu oraz znaki i słowa obok każdego kolo
 
 - **Statystyki** pokazują Twoje wygrane, serie, najlepsze czasy i najmniejszą liczbę ruchów dla każdej gry oraz
   historię wszystkich Twoich rozdań. Każde z nich możesz zagrać jeszcze raz.
-- Czekają na Ciebie **23 osiągnięcia**: za pierwszą wygraną, za wygrane z rzędu, za wygranie każdej gry z rodziny
+- Czekają na Ciebie **24 osiągnięcia**: za pierwszą wygraną, za wygrane z rzędu, za wygranie każdej gry z rodziny
   i nie tylko.
 - **Eksport** (`x`) zapisuje grę, w którą grasz, jako plik, który może odczytać człowiek albo program.
 

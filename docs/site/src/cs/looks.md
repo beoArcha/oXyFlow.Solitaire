@@ -10,8 +10,7 @@ to udělá se všemi najednou; zůstanou jazyk, slabý zrak, oblíbené hry, sta
 ## Karty
 
 - **Devět stylů líce:** mezinárodní, francouzský, německý, italský, španělský, portugalský, švýcarský, maďarský a
-  ruský, každý
-  s vlastními znaky barev nebo písmeny na klucích, dámách a králích.
+  ruský, každý s vlastními znaky barev nebo písmeny na klucích, dámách a králích.
 - **Čtyři styly rubu:** Mřížka, Karneval, Ornament a Sněhuláci. **Barva rubu** je samostatná volba.
 - **Barva líce:** podle motivu, bílá, slonovinová, světle šedá nebo tmavá.
 - **Čtyřbarevný balíček:** piky černé, srdce červená, káry modré a kříže zelené.
@@ -22,7 +21,7 @@ to udělá se všemi najednou; zůstanou jazyk, slabý zrak, oblíbené hry, sta
 ## Motivy
 
 Motiv je sada barev pro celou hru. Je jich třináct: Tmavý, Světlý, Vysoký kontrast, Monokai, Dracula, Nord,
-Gruvbox, Sněžné svátky, Silvestrovská noc, Tokyo Night, Miamský den, Rio ve dne a Benátky v noci. Všechny najdeš na stránce
+Gruvbox, Sněžné svátky, Silvestrovská noc, Tokyo Night, Miamský den, Rio ve dne a Benátky v noci. Všechny najdete na stránce
 [Obrázky](gallery.md#themes).
 
 Můžete si udělat i vlastní motiv: vložte soubor s názvem `theme.toml` do
@@ -44,13 +43,14 @@ máte.
 
 ## Zvuk a hudba
 
-Karta **Zvuk** má přepínač a hlasitost pro hudbu, zvuky hry, výhry a nabídky.
+Karta **Zvuk** má přepínač a hlasitost pro hudbu ve hře, hudbu v nabídce, hudbu při výhře a efekty a navíc
+maximální hlasitost pro všechno dohromady.
 
 - **Styl zvuku:** Měkký nebo Retro. Mění, jak zní každý zvuk a každá skladba.
 - **Hudba:** Jazz, Pop, Electro, Klidná, Zimní svátky a Karneval. Poslední dva žánry patří k [sezoně](#seasons) a jsou
-  vypnuté, dokud je nezapnete. Hudba hraje jen během hry, nebo i v nabídkách.
+  vypnuté, dokud je nezapnete.
 - **Oslava výhry:** Víření bubnů, Trubky, Zimní svátky, Karneval nebo Náhodná.
-- **Okno přehrávače:** poslechněte si každou skladbu celou.
+- **Okno přehrávače:** poslechněte si každou skladbu celou, přetáčejte ji, změňte její rychlost a nastavte ekvalizér.
 
 V linuxové verzi bez instalace není zvuk, ani když hrajete přes vzdálené připojení (SSH).
 

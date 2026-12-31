@@ -47,15 +47,15 @@ Kartenbilder, die hinter eine Schrift kommen, die du schon hast.
 
 ## Ton und Musik
 
-Der Reiter **Ton** hat einen Schalter und eine Lautstärke für die Musik, die Spieleffekte, die Gewinneffekte und die
-Menüeffekte.
+Der Reiter **Ton** hat einen Schalter und eine Lautstärke für die Spielmusik, die Menümusik, die Gewinnmusik und die
+Effekte sowie eine maximale Lautstärke als Obergrenze für alle.
 
 - **Klangstil:** Sanft oder Retro. Er ändert, wie jeder Ton und jedes Musikstück gespielt wird.
 - **Musik:** Jazz, Pop, Elektro, Ruhig, Winterfeiertage und Karneval. Die letzten beiden gehören zu einer
-  [Saison](#seasons) und bleiben aus, bis du sie einschaltest. Die Musik spielt nur während eines Spiels oder auch in
-  den Menüs.
+  [Saison](#seasons) und bleiben aus, bis du sie einschaltest.
 - **Gewinnfeier:** ein Trommelwirbel, Fanfaren, Winterfeiertage, Karneval oder eine zufällige Wahl.
-- **Player-Fenster:** jedes Stück in voller Länge hören.
+- **Player-Fenster:** jedes Stück in voller Länge hören, darin vor- und zurückspringen, seine Geschwindigkeit ändern und den
+  Equalizer einstellen.
 
 Keinen Ton gibt es in der Linux-Version ohne Installation und bei einer entfernten Verbindung (SSH).
 
