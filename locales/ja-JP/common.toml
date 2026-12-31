@@ -101,6 +101,8 @@ snowman_bow = "雪だるまが帽子をとってお辞儀"
 skaters_pond = "スケート選手が凍った池を滑る"
 marigold_avenue = "太鼓隊が大通りを行進する"
 make_room = "先頭の山車が通ります"
+paper_lanterns = "静かな水面に灯る提灯"
+masks_off = "真夜中、仮面を外すとき"
 
 [keys]
 hint = "{keys}: {label}"

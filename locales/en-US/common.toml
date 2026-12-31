@@ -101,6 +101,8 @@ snowman_bow = "The snowman bows and tips his hat"
 skaters_pond = "Skaters glide across the frozen pond"
 marigold_avenue = "Drummers parade down the avenue"
 make_room = "Make room for the first float"
+paper_lanterns = "Lanterns light up over still water"
+masks_off = "Midnight, and the masks come off"
 
 [keys]
 hint = "{keys}: {label}"

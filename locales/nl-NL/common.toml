@@ -101,6 +101,8 @@ snowman_bow = "De sneeuwpop groet met zijn hoed"
 skaters_pond = "Schaatsers glijden over de bevroren vijver"
 marigold_avenue = "Trommelaars trekken over de laan"
 make_room = "Ruim baan voor de eerste praalwagen"
+paper_lanterns = "Lantaarns gaan aan boven stil water"
+masks_off = "Middernacht, de maskers gaan af"
 
 [keys]
 hint = "{keys}: {label}"

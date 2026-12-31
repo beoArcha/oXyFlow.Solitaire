@@ -12,8 +12,10 @@ mod fireworks;
 mod fireworks_eve;
 mod make_room;
 mod marigold_avenue;
+mod masks_off;
 #[cfg(test)]
 mod opening_tests;
+mod paper_lanterns;
 mod picker;
 mod playback;
 #[cfg(test)]
@@ -55,11 +57,13 @@ pub enum CelebrationId {
     SkatersPond,
     MarigoldAvenue,
     MakeRoom,
+    PaperLanterns,
+    MasksOff,
 }
 
 impl CelebrationId {
     /// Every celebration id in registry order.
-    pub const ALL: [Self; 10] = [
+    pub const ALL: [Self; 12] = [
         Self::DrumRoll1,
         Self::DrumRoll2,
         Self::Trumpets1,
@@ -70,6 +74,8 @@ impl CelebrationId {
         Self::SkatersPond,
         Self::MarigoldAvenue,
         Self::MakeRoom,
+        Self::PaperLanterns,
+        Self::MasksOff,
     ];
 
     /// The celebration family that controls whether this id is allowed by settings.
@@ -80,7 +86,9 @@ impl CelebrationId {
             Self::FireworksEve | Self::EveOfYule | Self::SnowmanBow | Self::SkatersPond => {
                 CelebrationFamily::WinterHolidays
             }
-            Self::MarigoldAvenue | Self::MakeRoom => CelebrationFamily::Carnival,
+            Self::MarigoldAvenue | Self::MakeRoom | Self::PaperLanterns | Self::MasksOff => {
+                CelebrationFamily::Carnival
+            }
         }
     }
 
@@ -97,6 +105,8 @@ impl CelebrationId {
             Self::SkatersPond => "skaters_pond",
             Self::MarigoldAvenue => "marigold_avenue",
             Self::MakeRoom => "make_room",
+            Self::PaperLanterns => "paper_lanterns",
+            Self::MasksOff => "masks_off",
         }
     }
 
@@ -113,6 +123,8 @@ impl CelebrationId {
             Self::SkatersPond => 7,
             Self::MarigoldAvenue => 8,
             Self::MakeRoom => 9,
+            Self::PaperLanterns => 10,
+            Self::MasksOff => 11,
         }
     }
 
@@ -200,7 +212,7 @@ const SNOWMAN_BOW: [CelebrationFrame; snowman_bow::BUILD.len() + snowman_bow::BO
 const SKATERS_POND: [CelebrationFrame; skaters_pond::APPROACH.len() + skaters_pond::GLIDE.len()] =
     opening_then(&skaters_pond::APPROACH, &skaters_pond::GLIDE);
 
-const REGISTRY: [CelebrationSpec; 10] = [
+const REGISTRY: [CelebrationSpec; 12] = [
     CelebrationSpec {
         id: CelebrationId::DrumRoll1,
         caption_key: "common.celebration.drum_roll_1",
@@ -260,6 +272,18 @@ const REGISTRY: [CelebrationSpec; 10] = [
         caption_key: "common.celebration.make_room",
         frames: &make_room::FRAMES,
         areas: &make_room::AREAS,
+    },
+    CelebrationSpec {
+        id: CelebrationId::PaperLanterns,
+        caption_key: "common.celebration.paper_lanterns",
+        frames: &paper_lanterns::FRAMES,
+        areas: &paper_lanterns::AREAS,
+    },
+    CelebrationSpec {
+        id: CelebrationId::MasksOff,
+        caption_key: "common.celebration.masks_off",
+        frames: &masks_off::FRAMES,
+        areas: &masks_off::AREAS,
     },
 ];
 

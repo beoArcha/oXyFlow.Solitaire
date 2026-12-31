@@ -101,6 +101,8 @@ snowman_bow = "Kardan adam şapkasını çıkarıp selamlıyor"
 skaters_pond = "Patenciler donmuş gölette süzülüyor"
 marigold_avenue = "Davulcular caddede geçit yapıyor"
 make_room = "İlk geçit arabasına yol açın"
+paper_lanterns = "Durgun suyun üstünde fenerler yanıyor"
+masks_off = "Gece yarısı, maskeler iniyor"
 
 [keys]
 hint = "{keys}: {label}"

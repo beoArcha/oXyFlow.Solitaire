@@ -101,6 +101,8 @@ snowman_bow = "雪人脱帽行礼"
 skaters_pond = "滑冰者在结冰的池塘上滑行"
 marigold_avenue = "鼓手们沿大道游行"
 make_room = "为第一辆花车让路"
+paper_lanterns = "灯笼在静水上亮起"
+masks_off = "午夜，摘下面具"
 
 [keys]
 hint = "{keys}: {label}"

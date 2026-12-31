@@ -101,6 +101,8 @@ snowman_bow = "Manusia salju membungkuk mengangkat topi"
 skaters_pond = "Peseluncur meluncur di atas kolam beku"
 marigold_avenue = "Para penabuh drum berpawai di jalan"
 make_room = "Beri jalan untuk kendaraan hias pertama"
+paper_lanterns = "Lentera menyala di atas air tenang"
+masks_off = "Tengah malam, topeng dilepas"
 
 [keys]
 hint = "{keys}: {label}"
