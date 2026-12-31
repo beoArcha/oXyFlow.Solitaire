@@ -22,6 +22,7 @@ const GOAL_KLONDIKE: &str = "board.guide.goal.klondike";
 const GOAL_SPIDER: &str = "board.guide.goal.spider";
 const GOAL_FREECELL: &str = "board.guide.goal.freecell";
 const GOAL_PYRAMID: &str = "board.guide.goal.pyramid";
+const GOAL_YUKON: &str = "board.guide.goal.yukon";
 
 /// Presentation keys for one concrete [`Variant`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -92,27 +93,27 @@ pub const fn variant_ui(variant: Variant) -> VariantUi {
         Variant::Yukon(YukonRules::Classic) => VariantUi {
             difficulty_key: DIFFICULTY_MEDIUM,
             hint_key: HINT_YUKON,
-            goal_key: GOAL_FREECELL,
+            goal_key: GOAL_YUKON,
         },
         Variant::Yukon(YukonRules::Russian) => VariantUi {
             difficulty_key: DIFFICULTY_MEDIUM,
             hint_key: HINT_YUKON,
-            goal_key: GOAL_FREECELL,
+            goal_key: GOAL_YUKON,
         },
         Variant::Yukon(YukonRules::Alaska) => VariantUi {
             difficulty_key: DIFFICULTY_MEDIUM,
             hint_key: HINT_YUKON,
-            goal_key: GOAL_FREECELL,
+            goal_key: GOAL_YUKON,
         },
         Variant::Yukon(YukonRules::Moosehide) => VariantUi {
             difficulty_key: DIFFICULTY_MEDIUM,
             hint_key: HINT_YUKON,
-            goal_key: GOAL_FREECELL,
+            goal_key: GOAL_YUKON,
         },
         Variant::Yukon(YukonRules::Australian) => VariantUi {
             difficulty_key: DIFFICULTY_MEDIUM,
             hint_key: HINT_YUKON,
-            goal_key: GOAL_FREECELL,
+            goal_key: GOAL_YUKON,
         },
         Variant::Scorpion(ScorpionRules::Classic) => VariantUi {
             difficulty_key: DIFFICULTY_HARD,
