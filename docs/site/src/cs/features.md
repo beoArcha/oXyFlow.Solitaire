@@ -42,7 +42,10 @@ Ostatní pomocné funkce můžete v Nastavení na kartě Hra změnit nebo vypnou
 
 ## Vzhled a zvuk
 
-Devět stylů karet, třináct motivů, hudba v pěti žánrech a písmo karet: viz [Karty, motivy a zvuk](looks.md).
+Devět stylů karet, třináct motivů, hudba v šesti žánrech a písmo karet: viz [Karty, motivy a zvuk](looks.md).
+
+**Sezony:** když začne sezona, hra se zeptá, zda chcete její vzhled a hudbu. Jeden přepínač na kartě Sezony v nastavení je
+zapne a vypne kdykoli a vaše vlastní nastavení se vrátí. Viz [Sezony](looks.md#seasons).
 
 ## Přístupnost
 

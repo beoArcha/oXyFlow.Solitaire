@@ -20,7 +20,7 @@ valore predefinito, premi <kbd>Backspace</kbd> su quella riga o fai clic sul seg
 ## Temi
 
 Un tema è un insieme di colori per tutto il gioco. Ce ne sono tredici: Scuro, Chiaro, Contrasto elevato, Monokai, Dracula,
-Nord, Gruvbox, Feste innevate, Notte di fuochi d'artificio, Tokyo Night, Giorno di Miami, Rio di giorno e Venezia di notte. Li trovi quasi tutti nelle
+Nord, Gruvbox, Feste innevate, Notte di fuochi d'artificio, Tokyo Night, Giorno di Miami, Rio di giorno e Venezia di notte. Li trovi tutti nelle
 [immagini](gallery.md#themes).
 
 Puoi anche farne uno tuo: metti un file chiamato `theme.toml` nella
@@ -46,8 +46,20 @@ delle carte, da mettere dietro un carattere che hai già.
 La scheda **Audio** ha un interruttore e un volume per la musica, i suoni del gioco, la vittoria e il menu.
 
 - **Stile del suono:** Dolce o Retro. Cambia il modo in cui suonano tutti i suoni e i brani.
-- **Musica:** jazz, pop, electro, calma e feste d'inverno. I brani delle feste sono canti natalizi e restano disattivati finché non li attivi. La musica suona solo durante una partita, o anche nei menu.
-- **Celebrazione:** un rullo di tamburo, fanfare, feste d'inverno o una scelta casuale.
+- **Musica:** jazz, pop, electro, calma, feste d'inverno e carnevale. Gli ultimi due appartengono a una
+  [stagione](#seasons) e restano disattivati finché non li attivi. La musica suona solo durante una partita, o anche nei
+  menu.
+- **Celebrazione:** un rullo di tamburo, fanfare, feste d'inverno, carnevale o una scelta casuale.
 - **Finestra del lettore:** ascolta ogni brano per intero.
 
 Non c'è suono nella versione Linux senza installazione, o quando giochi su una connessione remota (SSH).
+
+## Stagioni {#seasons}
+
+Una stagione veste il gioco per qualche settimana: il tema, il dorso delle carte, la musica e la celebrazione cambiano
+insieme. Ogni stagione è spenta finché non la attivi. Quando cominciano i suoi giorni, il menu principale te lo chiede.
+In Impostazioni, Stagioni, puoi attivarla e spegnerla in qualsiasi giorno, o lasciare che cominci e finisca da sola.
+Quando si spegne, tornano le tue scelte.
+
+- **Feste d'inverno**, 7 dicembre – 6 gennaio: neve, canti di Natale e fuochi d'artificio a mezzanotte.
+- **Carnevale**, 28 gennaio – 10 febbraio: i tamburi di Rio de Janeiro e le maschere di Venezia.

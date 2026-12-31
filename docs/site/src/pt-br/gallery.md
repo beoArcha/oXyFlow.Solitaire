@@ -106,7 +106,7 @@ Se o seu sistema pedir movimento reduzido, as animações mostram o último quad
 
 ## Temas {#themes}
 
-Onze dos treze temas, cada um com as mesmas cartas:
+Os treze temas, cada um com as mesmas cartas:
 
 ![O tema Escuro](../img/pt/theme-dark.svg)
 
@@ -130,4 +130,6 @@ Onze dos treze temas, cada um com as mesmas cartas:
 
 ![O tema Dia de Miami](../img/pt/theme-miami-day.svg)
 
-Rio de dia e Veneza à noite também estão em Configurações.
+![O tema Rio de dia](../img/pt/theme-rio-by-day.svg)
+
+![O tema Veneza à noite](../img/pt/theme-venice-by-night.svg)

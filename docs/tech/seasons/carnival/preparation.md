@@ -195,14 +195,15 @@ State on 2026-12-31.
 | 2 (c) | the two themes and their names in sixteen languages | lead: colours; Hy: lists, tests, texts | — | #1073, merged |
 | 3 (d) | the card back | Mistral | — | #1074, merged |
 | 4 (e) | the genre, opened with G2; the build refuses a genre without a piece | lead: sheet; Flash: code and texts | 1 | #1079, in review |
-| 5 (e) | G1, G3, G4 | lead | 4 | in review |
-| 6 (e) | G5, G6, G7, G8 | lead | 4 | in review |
-| 7 (f) | M1, M2 | lead | 4 | in review |
-| 8 (g) | the family of wins, W1 and W2 | lead: frames and sheets; Flash: code; Hy: texts | 4 | W1 drafted; the drawings are on the branch `wip/O-242-a-sketch` |
-| 9 (g) | W3 and W4 | lead | 8 | W3 drafted |
-| 10 (b) | the entry in the list of seasons with its pictures and texts; the switch turns on all parts | Ember | 2, 3, 4, 8 | not started |
-| 11 (h) | site, pictures, documents, the size change, the test that all parts are there | Mistral, Ember | all | not started |
+| 5 (e) | G1, G3, G4 | lead | 4 | #1088, in review |
+| 6 (e) | G5, G6, G7, G8 | lead | 5 | #1089, in review |
+| 7 (f) | M1, M2 | lead | 6 | #1090, in review |
+| 8 (g) | the family of wins, W1 and W2 | lead | 7 | #1091, in review; the first drawings are on the branch `wip/O-242-a-sketch` |
+| 9 (g) | W3 and W4 | lead | 8 | #1092, in review |
+| 10 (b) | the entry in the list of seasons with its pictures and texts; the switch turns on all parts | lead | 2, 3, 9 | #1093, in review; the test that all parts are there came with it |
+| 11 (h) | site, pictures, documents, the size change | lead | all | in review |
 
+- **Size:** the release program for Windows grows by 342 KiB (3 %), from 11,836,416 to 12,186,624 bytes. The fourteen MIDI files are 152 KiB of it.
 - **The entry comes late.** It names the themes, the back, the genre and the wins, so they have to exist, and no player sees a half season.
 - **Side by side:** 1, 2 and 3 at once; then 4; then 5, 6, 7 and 8; then 9. Parallel pieces meet only in `manifest.toml`, which is built again after a merge.
 - **Shared files:** `locales/*/{settings,common,audio}.toml`, `theme/mod.rs`, `audio/genres.rs`, `src/audio/sample.rs`, `celebration.rs`, `celebration/family.rs`, `settings/seasons.rs`,

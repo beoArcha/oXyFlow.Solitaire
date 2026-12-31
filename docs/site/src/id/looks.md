@@ -24,7 +24,7 @@ mengembalikan nilai bawaannya, tekan <kbd>Backspace</kbd> di baris itu atau klik
 ## Tema
 
 Tema adalah kumpulan warna untuk seluruh permainan. Ada tiga belas: Gelap, Terang, Kontras tinggi, Monokai, Dracula, Nord,
-Gruvbox, Liburan Bersalju, Malam Kembang Api, Tokyo Night, Siang Miami, Rio Siang dan Venesia Malam. Sebagian besar ada di
+Gruvbox, Liburan Bersalju, Malam Kembang Api, Tokyo Night, Siang Miami, Rio Siang dan Venesia Malam. Semuanya ada di
 [gambar](gallery.md#themes).
 
 Anda juga bisa membuat sendiri: taruh sebuah berkas bernama `theme.toml` ke dalam
@@ -49,9 +49,19 @@ untuk ditaruh di belakang font yang sudah Anda punya.
 Tab **Suara** memiliki sakelar dan volume untuk musik, suara permainan, kemenangan dan menu.
 
 - **Gaya suara:** Lembut atau Retro. Pilihan ini mengubah bunyi setiap suara dan setiap lagu.
-- **Musik:** jazz, pop, electro, tenang dan liburan musim dingin. Lagu liburan adalah lagu musim dingin dan mati
-  sampai Anda menyalakannya. Musik diputar hanya selama permainan, atau juga di menu.
-- **Perayaan kemenangan:** tabuhan drum, terompet, liburan musim dingin atau pilihan acak.
+- **Musik:** jazz, pop, electro, tenang, liburan musim dingin dan karnaval. Dua yang terakhir termasuk dalam sebuah
+  [musim](#seasons) dan mati sampai Anda menyalakannya. Musik diputar hanya selama permainan, atau juga di menu.
+- **Perayaan kemenangan:** tabuhan drum, terompet, liburan musim dingin, karnaval atau pilihan acak.
 - **Jendela pemutar:** dengarkan setiap lagu sampai selesai.
 
 Tidak ada suara di versi Linux tanpa instalasi, atau saat Anda bermain melalui koneksi jarak jauh (SSH).
+
+## Musim {#seasons}
+
+Sebuah musim menghias permainan selama beberapa minggu: tema, punggung kartu, musik dan perayaan kemenangan berubah
+bersama. Setiap musim mati sampai Anda menyalakannya. Saat hari-harinya dimulai, menu utama bertanya kepada Anda. Di
+Pengaturan, Musim, Anda bisa menyalakan dan mematikannya kapan saja, atau membiarkannya mulai dan berakhir sendiri. Saat
+musim itu mati, pilihan Anda sendiri kembali.
+
+- **Liburan musim dingin**, 7 Desember – 6 Januari: salju, lagu Natal dan kembang api tengah malam.
+- **Karnaval**, 28 Januari – 10 Februari: genderang Rio de Janeiro dan topeng Venesia.

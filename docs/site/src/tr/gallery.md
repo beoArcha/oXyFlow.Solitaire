@@ -106,7 +106,7 @@ Sisteminiz daha az hareket istiyorsa animasyonlar hareket etmek yerine son karel
 
 ## Temalar {#themes}
 
-On üç temadan on biri, her biri aynı kartlarla:
+On üç temanın hepsi, her biri aynı kartlarla:
 
 ![Koyu tema](../img/tr/theme-dark.svg)
 
@@ -130,4 +130,6 @@ On üç temadan on biri, her biri aynı kartlarla:
 
 ![Miami Günü teması](../img/tr/theme-miami-day.svg)
 
-Gündüz Rio ve Gece Venedik de Ayarlar'da bulunur.
+![Gündüz Rio teması](../img/tr/theme-rio-by-day.svg)
+
+![Gece Venedik teması](../img/tr/theme-venice-by-night.svg)

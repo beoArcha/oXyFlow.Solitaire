@@ -22,7 +22,7 @@ to udělá se všemi najednou; zůstanou jazyk, slabý zrak, oblíbené hry, sta
 ## Motivy
 
 Motiv je sada barev pro celou hru. Je jich třináct: Tmavý, Světlý, Vysoký kontrast, Monokai, Dracula, Nord,
-Gruvbox, Sněžné svátky, Silvestrovská noc, Tokyo Night, Miamský den, Rio za dne a Benátky v noci. Většinu z nich najdeš na stránce
+Gruvbox, Sněžné svátky, Silvestrovská noc, Tokyo Night, Miamský den, Rio ve dne a Benátky v noci. Všechny najdeš na stránce
 [Obrázky](gallery.md#themes).
 
 Můžete si udělat i vlastní motiv: vložte soubor s názvem `theme.toml` do
@@ -47,9 +47,18 @@ máte.
 Karta **Zvuk** má přepínač a hlasitost pro hudbu, zvuky hry, výhry a nabídky.
 
 - **Styl zvuku:** Měkký nebo Retro. Mění, jak zní každý zvuk a každá skladba.
-- **Hudba:** Jazz, Pop, Electro, Klidná a Zimní svátky. Skladby žánru Zimní svátky jsou zimní písně a jsou vypnuté,
-  dokud je nezapnete. Hudba hraje jen během hry, nebo i v nabídkách.
-- **Oslava výhry:** Víření bubnů, Trubky, Zimní svátky nebo Náhodná.
+- **Hudba:** Jazz, Pop, Electro, Klidná, Zimní svátky a Karneval. Poslední dva žánry patří k [sezoně](#seasons) a jsou
+  vypnuté, dokud je nezapnete. Hudba hraje jen během hry, nebo i v nabídkách.
+- **Oslava výhry:** Víření bubnů, Trubky, Zimní svátky, Karneval nebo Náhodná.
 - **Okno přehrávače:** poslechněte si každou skladbu celou.
 
 V linuxové verzi bez instalace není zvuk, ani když hrajete přes vzdálené připojení (SSH).
+
+## Sezony {#seasons}
+
+Sezona hru na pár týdnů oblékne: společně se změní motiv, rub karet, hudba a oslava výhry. Každá sezona je vypnutá,
+dokud ji nezapnete. Když začnou její dny, hlavní nabídka se vás zeptá. V nastavení na kartě Sezony ji můžete zapnout a
+vypnout kdykoli, nebo ji nechat začínat a končit samu. Když se vypne, vrátí se vaše vlastní volby.
+
+- **Zimní svátky**, 7. prosince – 6. ledna: sníh, koledy a půlnoční ohňostroj.
+- **Karneval**, 28. ledna – 10. února: bubny z Ria de Janeira a masky z Benátek.

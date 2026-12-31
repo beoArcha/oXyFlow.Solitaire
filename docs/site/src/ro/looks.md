@@ -22,7 +22,7 @@ face asta pentru toate. Rămân limba, vederea scăzută, favoritele, statistici
 ## Teme
 
 O temă este o colecție de culori pentru tot jocul. Sunt treisprezece: Întunecat, Luminos, Contrast mare, Monokai,
-Dracula, Nord, Gruvbox, Sărbători înzăpezite, Noaptea artificiilor, Tokyo Night, Ziua Miami, Rio ziua și Veneția noaptea. Le vezi pe cele mai multe în
+Dracula, Nord, Gruvbox, Sărbători înzăpezite, Noaptea artificiilor, Tokyo Night, Ziua Miami, Rio ziua și Veneția noaptea. Le vezi pe toate în
 [Imagini din joc](gallery.md#themes).
 
 Poți să îți faci și una proprie: pune un fișier numit `theme.toml` în
@@ -49,10 +49,19 @@ unui font pe care îl ai deja.
 Fila **Sunet** are câte un comutator și un volum pentru **Muzică**, **Efecte joc**, **Efecte victorie** și **Efecte meniu**.
 
 - **Stilul sunetului:** Moale sau Retro. Schimbă felul în care se aude fiecare sunet și fiecare piesă de muzică.
-- **Muzică:** Jazz, Pop, Electro, Calm și Sărbători de iarnă. Piesele de sărbători sunt cântece de iarnă și sunt
-  oprite până nu le
-  pornești. Muzica se aude doar în timpul jocului sau și în meniuri.
-- **Sărbătoare victorie:** un ropot de tobă, trompete, sărbători de iarnă sau o alegere la întâmplare.
+- **Muzică:** Jazz, Pop, Electro, Calm, Sărbători de iarnă și Carnaval. Ultimele două țin de un [sezon](#seasons) și
+  sunt oprite până nu le pornești. Muzica se aude doar în timpul jocului sau și în meniuri.
+- **Sărbătoare victorie:** un ropot de tobă, trompete, sărbători de iarnă, carnaval sau o alegere la întâmplare.
 - **Fereastra playerului:** ascultă integral fiecare piesă.
 
 Nu există sunet în versiunea de Linux fără instalare sau când joci printr-o conexiune la distanță (SSH).
+
+## Sezoane {#seasons}
+
+Un sezon îmbracă jocul pentru câteva săptămâni: tema, spatele cărților, muzica și sărbătoarea victoriei se schimbă
+împreună. Fiecare sezon este oprit până nu îl pornești. Când încep zilele lui, meniul principal te întreabă. În Setări,
+Sezoane, îl poți porni și opri în orice zi sau îl poți lăsa să înceapă și să se termine singur. Când se oprește, revin
+alegerile tale.
+
+- **Sărbători de iarnă**, 7 decembrie – 6 ianuarie: zăpadă, colinde și artificii la miezul nopții.
+- **Carnaval**, 28 ianuarie – 10 februarie: tobele din Rio de Janeiro și măștile Veneției.

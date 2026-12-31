@@ -40,7 +40,11 @@ Les autres aides peuvent être changées ou désactivées dans les Paramètres, 
 
 ## Apparence et son
 
-Neuf styles de cartes, treize thèmes, de la musique de cinq genres et une police de cartes : voir [Cartes, thèmes et son](looks.md).
+Neuf styles de cartes, treize thèmes, de la musique de six genres et une police de cartes : voir [Cartes, thèmes et son](looks.md).
+
+**Saisons :** quand une saison commence, le jeu te demande si tu veux son apparence et sa musique. Un seul interrupteur dans
+l’onglet Saisons des réglages les active ou les coupe n’importe quel jour, et tes propres réglages reviennent. Voir
+[Saisons](looks.md#seasons).
 
 ## Accessibilité
 

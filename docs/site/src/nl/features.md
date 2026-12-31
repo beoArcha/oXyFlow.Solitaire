@@ -42,7 +42,11 @@ Je kunt de andere hulpen veranderen of uitzetten in Instellingen, Spel. Alle toe
 
 ## Uiterlijk en geluid
 
-Negen kaartstijlen, dertien thema's, muziek in vijf genres en een kaartlettertype: zie [Kaarten, thema's en geluid](looks.md).
+Negen kaartstijlen, dertien thema's, muziek in zes genres en een kaartlettertype: zie [Kaarten, thema's en geluid](looks.md).
+
+**Seizoenen:** als een seizoen begint, vraagt het spel of je het uiterlijk en de muziek ervan wilt. Eén schakelaar op het
+tabblad Seizoenen in Instellingen zet ze op elke dag aan of uit, en je eigen instellingen komen terug. Zie
+[Seizoenen](looks.md#seasons).
 
 ## Toegankelijkheid
 

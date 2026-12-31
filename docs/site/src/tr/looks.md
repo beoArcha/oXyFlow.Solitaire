@@ -21,7 +21,7 @@ hepsi için yapar. Dil, az görme, favoriler, istatistikler, başarımlar ve kay
 ## Temalar
 
 Bir tema, tüm oyun için bir renkler bütünüdür. On üç tane vardır: Koyu, Açık, Yüksek karşıtlık, Monokai, Dracula, Nord,
-Gruvbox, Karlı Tatiller, Havai Fişek Gecesi, Tokyo Night, Miami Günü, Gündüz Rio ve Gece Venedik. Çoğu [resimlerde](gallery.md#themes) yer alır.
+Gruvbox, Karlı Tatiller, Havai Fişek Gecesi, Tokyo Night, Miami Günü, Gündüz Rio ve Gece Venedik. Hepsi [resimlerde](gallery.md#themes) yer alır.
 
 Kendi temanızı da yapabilirsiniz: `theme.toml` adlı bir dosyayı [oyunun klasörüne](questions.md#files) koyun. Renkleri
 yeterince okunaklıysa listede **Özel** olarak görünür.
@@ -45,9 +45,19 @@ resimleri; zaten kullandığınız yazı tipinin arkasına konur.
 **Ses** sekmesinde müzik, oyun efektleri, kazanma efektleri ve menü efektleri için birer anahtar ve ses düzeyi vardır.
 
 - **Ses stili:** Yumuşak veya Retro. Her sesin ve her müzik parçasının nasıl çalındığını değiştirir.
-- **Müzik:** caz, pop, elektro, sakin ve kış tatili. Kış tatili parçaları kış şarkılarıdır ve siz onları açana kadar
-  kapalıdır. Müzik ya yalnızca bir oyun sırasında çalar ya da menülerde de çalar.
-- **Kazanma kutlaması:** davul, trompet, kış tatili veya rastgele bir seçim.
+- **Müzik:** caz, pop, elektro, sakin, kış tatili ve karnaval. Son ikisi bir [sezona](#seasons) aittir ve siz onları
+  açana kadar kapalıdır. Müzik ya yalnızca bir oyun sırasında çalar ya da menülerde de çalar.
+- **Kazanma kutlaması:** davul, trompet, kış tatili, karnaval veya rastgele bir seçim.
 - **Çalar penceresi:** her parçayı baştan sona dinleyin.
 
 Linux'ta kurulum olmadan kullanılan sürümde veya uzak (SSH) bir bağlantı üzerinden oynarken ses yoktur.
+
+## Sezonlar {#seasons}
+
+Bir sezon oyunu birkaç haftalığına giydirir: tema, kart arkası, müzik ve kazanma kutlaması birlikte değişir. Her sezon,
+siz açana kadar kapalıdır. Günleri başladığında ana menü size sorar. Ayarlar'daki Sezonlar sekmesinde onu istediğiniz
+gün açıp kapatabilir ya da kendiliğinden başlayıp bitmesini sağlayabilirsiniz. Kapandığında kendi seçimleriniz geri
+gelir.
+
+- **Kış tatili**, 7 Aralık – 6 Ocak: kar, Noel şarkıları ve gece yarısı havai fişekleri.
+- **Karnaval**, 28 Ocak – 10 Şubat: Rio de Janeiro'nun davulları ve Venedik'in maskeleri.

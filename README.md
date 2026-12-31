@@ -51,8 +51,8 @@ macOS. Every game plays from start to finish.
   and Swiss), four back styles, table colors and textures, card face colors, four card sizes that follow the window, and an interface size (S, M, L,
   XL) that scales cards, spacing, panels and windows together.
 - **Seasons.** When a season begins, the game asks whether you want its theme, card back, music and wins. One switch turns
-  them on or off on any day, and your own settings come back untouched. The first one is Winter Holidays, 7 December to
-  6 January.
+  them on or off on any day, and your own settings come back untouched. There are two: Winter Holidays,
+  7 December to 6 January, and Carnival, 28 January to 10 February.
 - **Statistics and history.** Wins, streaks, personal bests and every game you played, in your local time, with a mark
   for each deal that was checked as winnable.
 - **In your language.** English, Polski, Deutsch, Español, Français, Italiano, Nederlands, Português (Brasil),

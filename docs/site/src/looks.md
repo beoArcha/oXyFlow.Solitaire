@@ -22,7 +22,7 @@ Your language, low vision, favorites, statistics, achievements and saved game st
 ## Themes
 
 A theme is a set of colors for the whole game. There are thirteen: Dark, Light, High contrast, Monokai, Dracula, Nord,
-Gruvbox, Snowy Holidays, Fireworks Eve, Tokyo Night, Miami Day, Rio by Day and Venice by Night. You can see most of them in the
+Gruvbox, Snowy Holidays, Fireworks Eve, Tokyo Night, Miami Day, Rio by Day and Venice by Night. You can see them in the
 [pictures](gallery.md#themes).
 
 You can also make your own: put a file named `theme.toml` into the
@@ -48,9 +48,18 @@ The tab **Sound** has a switch and a volume for the music in the game, the music
 effects, and a maximum volume above them all.
 
 - **Sound style:** Soft or Retro. It changes how every sound and every piece of music is played.
-- **Music:** jazz, pop, electro, calm and winter holidays. The winter pieces are carols and are off until you turn them
-  on.
-- **Win celebration:** a drum roll, trumpets, winter holidays or a random choice.
+- **Music:** jazz, pop, electro, calm, winter holidays and carnival. The last two belong to a [season](#seasons) and are
+  off until you turn them on.
+- **Win celebration:** a drum roll, trumpets, winter holidays, carnival or a random choice.
 - **Player window:** hear every piece in full, move inside it, change its speed and set the equalizer.
 
 There is no sound in the Linux version without installing, or when you play over a remote (SSH) connection.
+
+## Seasons {#seasons}
+
+A season dresses the game for a few weeks: the theme, the card back, the music and the win celebration change together.
+Every season is off until you turn it on. When its days begin, the main menu asks you. In Settings, Seasons, you can
+turn it on and off on any day, or let it begin and end by itself. When it goes off, your own choices come back.
+
+- **Winter Holidays**, December 7 – January 6: snow, carols and fireworks at midnight.
+- **Carnival**, January 28 – February 10: the drums of Rio de Janeiro and the masks of Venice.

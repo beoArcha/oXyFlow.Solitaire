@@ -41,7 +41,11 @@ Gli altri aiuti si possono cambiare o disattivare in Impostazioni, Gioco. Tutti 
 
 ## Aspetto e suono
 
-Nove stili di carte, tredici temi, musica in cinque generi e un carattere per le carte: vedi [Carte, temi e suono](looks.md).
+Nove stili di carte, tredici temi, musica in sei generi e un carattere per le carte: vedi [Carte, temi e suono](looks.md).
+
+**Stagioni:** quando comincia una stagione, il gioco ti chiede se vuoi il suo aspetto e la sua musica. Un solo interruttore
+nella scheda Stagioni delle Impostazioni li attiva e li spegne in qualsiasi giorno, e tornano le tue impostazioni. Vedi
+[Stagioni](looks.md#seasons).
 
 ## Accessibilità
 

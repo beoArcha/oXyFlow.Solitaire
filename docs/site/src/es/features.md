@@ -39,7 +39,11 @@ Las demás ayudas se pueden cambiar o desactivar en Ajustes, Juego. Todas las te
 
 ## Apariencia y sonido
 
-Nueve estilos de cartas, trece temas, música en cinco géneros y una fuente de cartas: consulta [Cartas, temas y sonido](looks.md).
+Nueve estilos de cartas, trece temas, música en seis géneros y una fuente de cartas: consulta [Cartas, temas y sonido](looks.md).
+
+**Temporadas:** cuando empieza una temporada, el juego te pregunta si quieres su apariencia y su música. Un interruptor en
+la pestaña Temporadas de Ajustes las enciende y las apaga cualquier día, y vuelven tus propios ajustes. Consulta
+[Temporadas](looks.md#seasons).
 
 ## Accesibilidad
 
