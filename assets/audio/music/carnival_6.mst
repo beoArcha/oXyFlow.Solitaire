@@ -1,0 +1,173 @@
+mst 1
+title "Harlequin in Ultraviolet"
+description "A costume made of light in an empty arcade: cool on the beat, sentimental in the melody."
+kind music
+tags in-game carnival
+tempo 120
+time 4/4
+parts lead answer keys pluck pad bell bass drums
+order intro chorus verse chorus_2 verse_2 chorus_3 outro
+
+# Am | Am | F | E. The machine wakes up: kick, then bass, then the lights.
+section intro
+pluck  | p R:1 | % |
+pluck  | A4:16 C5:16 F5:16 C5:16 A4:16 C5:16 F5:16 C5:16 A4:16 C5:16 F5:16 C5:16 A4:16 C5:16 F5:16 C5:16 |
+pluck  | G#4:16 B4:16 E5:16 B4:16 G#4:16 B4:16 E5:16 B4:16 G#4:16 B4:16 E5:16 B4:16 G#4:16 B4:16 E5:16 B4:16 |
+pad    | p A3+C4+E4:1 | % | A3+C4+F4:1 | G#3+B3+E4:1 |
+bass   | mf R:1 | A2:8 A3:8 A2:8 A3:8 A2:8 A3:8 A2:8 A3:8 |
+bass   | F2:8 F3:8 F2:8 F3:8 F2:8 F3:8 F2:8 F3:8 | E2:8 E3:8 E2:8 E3:8 E2:8 E3:8 E2:8 E3:8 |
+drums  | mp k:8@56 h:8@34 k:8@56 h:8@34 k:8@56 h:8@34 k:8@56 h:8@34 | % |
+drums  | k:8@70 h:8@44 k+s:8@70 h:8@44 k:8@70 h:8@44 k+s:8@70 h:16@44 h:16@34 |
+drums  | k:8@70 h:8@44 k+s:8@70 s:8@50 k:8@70 s:16@50 s:16@54 t:8@62 t:8@66 |
+
+# Am | Em | F | Dm | Am | C | G | E. A sentimental tune over octaves in the bass.
+section chorus
+lead   | mf E5:4. C5:8 A4:4 B4:4 | B4:2 R:8 G4:8 B4:8 D5:8 | C5:4. A4:8 F5:4 E5:4 | D5:2. R:4 |
+lead   | E5:4. A5:8 G5:4 E5:4 | G5:4 E5:4 C5:4 D5:8 E5:8 | D5:4. B4:8 G4:4 A4:8 B4:8 |
+lead   | G#4:4 B4:4 E5:2 |
+keys   | mp R:4 R:8 A3+C4+E4:8 R:4 R:8 A3+C4+E4:8 | R:4 R:8 G3+B3+E4:8 R:4 R:8 G3+B3+E4:8 |
+keys   | R:4 R:8 A3+C4+F4:8 R:4 R:8 A3+C4+F4:8 | R:4 R:8 A3+D4+F4:8 R:4 R:8 A3+D4+F4:8 |
+keys   | R:4 R:8 A3+C4+E4:8 R:4 R:8 A3+C4+E4:8 | R:4 R:8 G3+C4+E4:8 R:4 R:8 G3+C4+E4:8 |
+keys   | R:4 R:8 G3+B3+D4:8 R:4 R:8 G3+B3+D4:8 | R:4 R:8 G#3+B3+E4:8 R:4 R:8 G#3+B3+E4:8 |
+pluck  | p A4:16 C5:16 E5:16 C5:16 A4:16 C5:16 E5:16 C5:16 A4:16 C5:16 E5:16 C5:16 A4:16 E5:16 A4:16 E5:16 |
+pluck  | G4:16 B4:16 E5:16 B4:16 G4:16 B4:16 E5:16 B4:16 G4:16 B4:16 E5:16 B4:16 G4:16 B4:16 E5:16 B4:16 |
+pluck  | A4:16 C5:16 F5:16 C5:16 A4:16 C5:16 F5:16 C5:16 A4:16 C5:16 F5:16 C5:16 A4:16 C5:16 A4:16 C5:16 |
+pluck  | A4:16 D5:16 F5:16 D5:16 A4:16 D5:16 F5:16 D5:16 A4:16 D5:16 F5:16 D5:16 A4:16 D5:16 F5:16 D5:16 |
+pluck  | A4:16 C5:16 E5:16 C5:16 A4:16 C5:16 E5:16 C5:16 A4:16 C5:16 E5:16 C5:16 A4:16 C5:16 E5:16 C5:16 |
+pluck  | G4:16 C5:16 E5:16 C5:16 G4:16 C5:16 E5:16 C5:16 G4:16 C5:16 E5:16 C5:16 G4:16 C5:16 E5:16 C5:16 |
+pluck  | G4:16 B4:16 D5:16 B4:16 G4:16 B4:16 D5:16 B4:16 G4:16 B4:16 D5:16 B4:16 G4:16 B4:16 D5:16 B4:16 |
+pluck  | G#4:16 B4:16 E5:16 B4:16 G#4:16 B4:16 E5:16 B4:16 G#4:16 B4:16 E5:16 B4:16 G#4:16 B4:16 E5:16 B4:16 |
+pad    | p A3+C4+E4:1 | G3+B3+E4:1 | A3+C4+F4:1 | A3+D4+F4:1 | A3+C4+E4:1 | G3+C4+E4:1 |
+pad    | G3+B3+D4:1 | G#3+B3+E4:1 |
+bass   | mf A2:8 A3:8 A2:8 A3:8 A2:8 A3:8 A2:8 A3:8 | E2:8 E3:8 E2:8 E3:8 E2:8 E3:8 E2:8 E3:8 |
+bass   | F2:8 F3:8 F2:8 F3:8 F2:8 F3:8 F2:8 F3:8 | D2:8 D3:8 D2:8 D3:8 D2:8 D3:8 D2:8 D3:8 |
+bass   | A2:8 A3:8 A2:8 A3:8 A2:8 A3:8 A2:8 A3:8 | C2:8 C3:8 C2:8 C3:8 C2:8 C3:8 C2:8 C3:8 |
+bass   | G2:8 G3:8 G2:8 G3:8 G2:8 G3:8 G2:8 G3:8 | E2:8 E3:8 E2:8 E3:8 E2:8 E3:8 E2:8 E3:8 |
+drums  | mp k:8@70 h:8@44 k+s:8@70 h:8@44 k:8@70 h:8@44 k+s:8@70 h:16@44 h:16@34 | % | % |
+drums  | k:8@70 h:8@44 k+s:8@70 h:8@44 k:8@70 h:8@44 k+s:8@70 s:8@46 |
+drums  | k:8@70 h:8@44 k+s:8@70 h:8@44 k:8@70 h:8@44 k+s:8@70 h:16@44 h:16@34 | % | % |
+drums  | k:8@70 h:8@44 k+s:8@70 s:8@50 k:8@70 s:16@50 s:16@54 t:8@62 t:8@66 |
+
+# Dm | Am | F | E | Dm | Am | Bb | E. The snare and the bright arpeggio are gone; the tune comes nearer.
+section verse
+lead   | mf A4:4. F4:8 D5:4 C5:4 | C5:2 R:4 A4:8 B4:8 | C5:4. A4:8 F4:4 G4:4 | G#4:2. R:4 |
+lead   | F5:4. E5:8 D5:4 A4:4 | E5:2 R:4 C5:8 D5:8 | D5:4. F5:8 D5:4 Bb4:4 | B4:2 G#4:4 B4:4 |
+keys   | p R:4 R:8 A3+D4+F4:8 R:4 R:8 A3+D4+F4:8 | R:4 R:8 A3+C4+E4:8 R:4 R:8 A3+C4+E4:8 |
+keys   | R:4 R:8 A3+C4+F4:8 R:4 R:8 A3+C4+F4:8 | R:4 R:8 G#3+B3+E4:8 R:4 R:8 G#3+B3+E4:8 |
+keys   | R:4 R:8 A3+D4+F4:8 R:4 R:8 A3+D4+F4:8 | R:4 R:8 A3+C4+E4:8 R:4 R:8 A3+C4+E4:8 |
+keys   | R:4 R:8 Bb3+D4+F4:8 R:4 R:8 Bb3+D4+F4:8 | R:4 R:8 G#3+B3+E4:8 R:4 R:8 G#3+B3+E4:8 |
+pluck  | p A3:8 F4:8 D4:8 F4:8 A3:8 F4:8 D4:8 F4:8 | A3:8 E4:8 C4:8 E4:8 A3:8 E4:8 C4:8 E4:8 |
+pluck  | A3:8 F4:8 C4:8 F4:8 A3:8 F4:8 C4:8 F4:8 | G#3:8 E4:8 B3:8 E4:8 G#3:8 E4:8 B3:8 E4:8 |
+pluck  | A3:8 F4:8 D4:8 F4:8 A3:8 F4:8 D4:8 F4:8 | A3:8 E4:8 C4:8 E4:8 A3:8 E4:8 C4:8 E4:8 |
+pluck  | F3:8 D4:8 Bb3:8 D4:8 F3:8 D4:8 Bb3:8 D4:8 | G#3:8 E4:8 B3:8 E4:8 G#3:8 E4:8 B3:8 E4:8 |
+pad    | p A3+D4+F4:1 | A3+C4+E4:1 | A3+C4+F4:1 | G#3+B3+E4:1 | A3+D4+F4:1 | A3+C4+E4:1 |
+pad    | Bb3+D4+F4:1 | G#3+B3+E4:1 |
+bass   | mf D2:8 D3:8 D2:8 D3:8 D2:8 D3:8 D2:8 D3:8 | A2:8 A3:8 A2:8 A3:8 A2:8 A3:8 A2:8 A3:8 |
+bass   | F2:8 F3:8 F2:8 F3:8 F2:8 F3:8 F2:8 F3:8 | E2:8 E3:8 E2:8 E3:8 E2:8 E3:8 E2:8 E3:8 |
+bass   | D2:8 D3:8 D2:8 D3:8 D2:8 D3:8 D2:8 D3:8 | A2:8 A3:8 A2:8 A3:8 A2:8 A3:8 A2:8 A3:8 |
+bass   | Bb2:8 Bb3:8 Bb2:8 Bb3:8 Bb2:8 Bb3:8 Bb2:8 Bb3:8 | E2:8 E3:8 E2:8 E3:8 E2:8 E3:8 E2:8 E3:8 |
+drums  | mp k:8@56 h:8@34 k:8@56 h:8@34 k:8@56 h:8@34 k:8@56 h:8@34 | % | % | % | % | % | % |
+drums  | k:8@70 h:8@44 k+s:8@70 s:8@50 k:8@70 s:16@50 s:16@54 t:8@62 t:8@66 |
+
+# The lights again, with a second voice below.
+section chorus_2
+lead   | mf E5:4. C5:8 A4:4 B4:4 | B4:2 R:8 G4:8 B4:8 D5:8 | C5:4. A4:8 F5:4 E5:4 | D5:2. R:4 |
+lead   | E5:4. A5:8 G5:4 E5:4 | G5:4 E5:4 C5:4 D5:8 E5:8 | D5:4. B4:8 G4:4 A4:8 B4:8 |
+lead   | G#4:4 B4:4 E5:2 |
+answer | p C5:4. A4:8 E4:4 G4:4 | G4:2 R:2 | A4:4. F4:8 A4:4 C5:4 | F4:2. R:4 |
+answer | C5:4. E5:8 E5:4 C5:4 | E5:4 C5:4 G4:4 R:4 | B4:4. G4:8 D4:4 R:4 | E4:4 G#4:4 B4:2 |
+keys   | mp R:4 R:8 A3+C4+E4:8 R:4 R:8 A3+C4+E4:8 | R:4 R:8 G3+B3+E4:8 R:4 R:8 G3+B3+E4:8 |
+keys   | R:4 R:8 A3+C4+F4:8 R:4 R:8 A3+C4+F4:8 | R:4 R:8 A3+D4+F4:8 R:4 R:8 A3+D4+F4:8 |
+keys   | R:4 R:8 A3+C4+E4:8 R:4 R:8 A3+C4+E4:8 | R:4 R:8 G3+C4+E4:8 R:4 R:8 G3+C4+E4:8 |
+keys   | R:4 R:8 G3+B3+D4:8 R:4 R:8 G3+B3+D4:8 | R:4 R:8 G#3+B3+E4:8 R:4 R:8 G#3+B3+E4:8 |
+pluck  | p A4:16 C5:16 E5:16 C5:16 A4:16 C5:16 E5:16 C5:16 A4:16 C5:16 E5:16 C5:16 A4:16 E5:16 A4:16 E5:16 |
+pluck  | G4:16 B4:16 E5:16 B4:16 G4:16 B4:16 E5:16 B4:16 G4:16 B4:16 E5:16 B4:16 G4:16 B4:16 E5:16 B4:16 |
+pluck  | A4:16 C5:16 F5:16 C5:16 A4:16 C5:16 F5:16 C5:16 A4:16 C5:16 F5:16 C5:16 A4:16 C5:16 A4:16 C5:16 |
+pluck  | A4:16 D5:16 F5:16 D5:16 A4:16 D5:16 F5:16 D5:16 A4:16 D5:16 F5:16 D5:16 A4:16 D5:16 F5:16 D5:16 |
+pluck  | A4:16 C5:16 E5:16 C5:16 A4:16 C5:16 E5:16 C5:16 A4:16 C5:16 E5:16 C5:16 A4:16 C5:16 E5:16 C5:16 |
+pluck  | G4:16 C5:16 E5:16 C5:16 G4:16 C5:16 E5:16 C5:16 G4:16 C5:16 E5:16 C5:16 G4:16 C5:16 E5:16 C5:16 |
+pluck  | G4:16 B4:16 D5:16 B4:16 G4:16 B4:16 D5:16 B4:16 G4:16 B4:16 D5:16 B4:16 G4:16 B4:16 D5:16 B4:16 |
+pluck  | G#4:16 B4:16 E5:16 B4:16 G#4:16 B4:16 E5:16 B4:16 G#4:16 B4:16 E5:16 B4:16 G#4:16 B4:16 E5:16 B4:16 |
+pad    | p A3+C4+E4:1 | G3+B3+E4:1 | A3+C4+F4:1 | A3+D4+F4:1 | A3+C4+E4:1 | G3+C4+E4:1 |
+pad    | G3+B3+D4:1 | G#3+B3+E4:1 |
+bass   | mf A2:8 A3:8 A2:8 A3:8 A2:8 A3:8 A2:8 A3:8 | E2:8 E3:8 E2:8 E3:8 E2:8 E3:8 E2:8 E3:8 |
+bass   | F2:8 F3:8 F2:8 F3:8 F2:8 F3:8 F2:8 F3:8 | D2:8 D3:8 D2:8 D3:8 D2:8 D3:8 D2:8 D3:8 |
+bass   | A2:8 A3:8 A2:8 A3:8 A2:8 A3:8 A2:8 A3:8 | C2:8 C3:8 C2:8 C3:8 C2:8 C3:8 C2:8 C3:8 |
+bass   | G2:8 G3:8 G2:8 G3:8 G2:8 G3:8 G2:8 G3:8 | E2:8 E3:8 E2:8 E3:8 E2:8 E3:8 E2:8 E3:8 |
+drums  | mp k:8@70 h:8@44 k+s:8@70 h:8@44 k:8@70 h:8@44 k+s:8@70 h:16@44 h:16@34 |
+drums  | k:8@70 h:8@44 k+s:8@70 h:8@44 k:8@70 h:8@44 k+s:8@70 s:8@46 |
+drums  | k:8@70 h:8@44 k+s:8@70 h:8@44 k:8@70 h:8@44 k+s:8@70 h:16@44 h:16@34 |
+drums  | k:8@70 h:8@44 k+s:8@70 h:8@44 k:8@70 h:8@44 k+s:8@70 s:8@46 |
+drums  | k:8@70 h:8@44 k+s:8@70 h:8@44 k:8@70 h:8@44 k+s:8@70 h:16@44 h:16@34 |
+drums  | k:8@70 h:8@44 k+s:8@70 h:8@44 k:8@70 h:8@44 k+s:8@70 s:8@46 |
+drums  | k:8@70 h:8@44 k+s:8@70 h:8@44 k:8@70 h:8@44 k+s:8@70 h:16@44 h:16@34 |
+drums  | k:8@70 h:8@44 k+s:8@70 s:8@50 k:8@70 s:16@50 s:16@54 t:8@62 t:8@66 |
+
+# Half the pulse: the arcade is empty, and one light blinks far away.
+section verse_2
+lead   | mf A4:4. F4:8 D5:4 C5:4 | C5:2 R:4 A4:8 B4:8 | C5:4. A4:8 F4:4 G4:4 | G#4:2. R:4 |
+lead   | F5:4. E5:8 D5:4 A4:4 | E5:2 R:4 C5:8 D5:8 | D5:4. F5:8 D5:4 Bb4:4 | B4:2 G#4:4 B4:4 |
+pad    | mp A3+D4+F4:1 | A3+C4+E4:1 | A3+C4+F4:1 | G#3+B3+E4:1 | A3+D4+F4:1 | A3+C4+E4:1 |
+pad    | Bb3+D4+F4:1 | G#3+B3+E4:1 |
+bell   | p R:2 A5:8 D6:8 R:4 | R:2 A5:8 E6:8 R:4 | R:2 A5:8 C6:8 R:4 | R:2 B5:8 E6:8 R:4 |
+bell   | R:2 A5:8 D6:8 R:4 | R:2 A5:8 E6:8 R:4 | R:2 F5:8 D6:8 R:4 | R:1 |
+bass   | mf D2:4. D3:8 D2:2 | A2:4. A3:8 A2:2 | F2:4. F3:8 F2:2 | E2:4. E3:8 E2:2 |
+bass   | D2:4. D3:8 D2:2 | A2:4. A3:8 A2:2 | Bb2:8 Bb3:8 Bb2:8 Bb3:8 Bb2:8 Bb3:8 Bb2:8 Bb3:8 |
+bass   | E2:8 E3:8 E2:8 E3:8 E2:8 E3:8 E2:8 E3:8 |
+drums  | mp k:4@50 h:4@28 h:4@34 h:4@28 | % | % | % | % | % |
+drums  | k:8@56 h:8@34 k:8@56 h:8@34 k:8@56 h:8@34 k:8@56 h:8@34 |
+drums  | k:8@70 h:8@44 k+s:8@70 s:8@50 k:8@70 s:16@50 s:16@54 t:8@62 t:8@66 |
+
+# Everything shines once more.
+section chorus_3
+lead   | mf E5:4. C5:8 A4:4 B4:4 | B4:2 R:8 G4:8 B4:8 D5:8 | C5:4. A4:8 F5:4 E5:4 | D5:2. R:4 |
+lead   | E5:4. A5:8 G5:4 E5:4 | G5:4 E5:4 C5:4 D5:8 E5:8 | D5:4. B4:8 G4:4 A4:8 B4:8 |
+lead   | G#4:4 B4:4 E5:2 |
+answer | p C5:4. A4:8 E4:4 G4:4 | G4:2 R:2 | A4:4. F4:8 A4:4 C5:4 | F4:2. R:4 |
+answer | C5:4. E5:8 E5:4 C5:4 | E5:4 C5:4 G4:4 R:4 | B4:4. G4:8 D4:4 R:4 | E4:4 G#4:4 B4:2 |
+keys   | mp R:4 R:8 A3+C4+E4:8 R:4 R:8 A3+C4+E4:8 | R:4 R:8 G3+B3+E4:8 R:4 R:8 G3+B3+E4:8 |
+keys   | R:4 R:8 A3+C4+F4:8 R:4 R:8 A3+C4+F4:8 | R:4 R:8 A3+D4+F4:8 R:4 R:8 A3+D4+F4:8 |
+keys   | R:4 R:8 A3+C4+E4:8 R:4 R:8 A3+C4+E4:8 | R:4 R:8 G3+C4+E4:8 R:4 R:8 G3+C4+E4:8 |
+keys   | R:4 R:8 G3+B3+D4:8 R:4 R:8 G3+B3+D4:8 | R:4 R:8 G#3+B3+E4:8 R:4 R:8 G#3+B3+E4:8 |
+pluck  | p A4:16 C5:16 E5:16 C5:16 A4:16 C5:16 E5:16 C5:16 A4:16 C5:16 E5:16 C5:16 A4:16 E5:16 A4:16 E5:16 |
+pluck  | G4:16 B4:16 E5:16 B4:16 G4:16 B4:16 E5:16 B4:16 G4:16 B4:16 E5:16 B4:16 G4:16 B4:16 E5:16 B4:16 |
+pluck  | A4:16 C5:16 F5:16 C5:16 A4:16 C5:16 F5:16 C5:16 A4:16 C5:16 F5:16 C5:16 A4:16 C5:16 A4:16 C5:16 |
+pluck  | A4:16 D5:16 F5:16 D5:16 A4:16 D5:16 F5:16 D5:16 A4:16 D5:16 F5:16 D5:16 A4:16 D5:16 F5:16 D5:16 |
+pluck  | A4:16 C5:16 E5:16 C5:16 A4:16 C5:16 E5:16 C5:16 A4:16 C5:16 E5:16 C5:16 A4:16 C5:16 E5:16 C5:16 |
+pluck  | G4:16 C5:16 E5:16 C5:16 G4:16 C5:16 E5:16 C5:16 G4:16 C5:16 E5:16 C5:16 G4:16 C5:16 E5:16 C5:16 |
+pluck  | G4:16 B4:16 D5:16 B4:16 G4:16 B4:16 D5:16 B4:16 G4:16 B4:16 D5:16 B4:16 G4:16 B4:16 D5:16 B4:16 |
+pluck  | G#4:16 B4:16 E5:16 B4:16 G#4:16 B4:16 E5:16 B4:16 G#4:16 B4:16 E5:16 B4:16 G#4:16 B4:16 E5:16 B4:16 |
+pad    | p A3+C4+E4:1 | G3+B3+E4:1 | A3+C4+F4:1 | A3+D4+F4:1 | A3+C4+E4:1 | G3+C4+E4:1 |
+pad    | G3+B3+D4:1 | G#3+B3+E4:1 |
+bass   | mf A2:8 A3:8 A2:8 A3:8 A2:8 A3:8 A2:8 A3:8 | E2:8 E3:8 E2:8 E3:8 E2:8 E3:8 E2:8 E3:8 |
+bass   | F2:8 F3:8 F2:8 F3:8 F2:8 F3:8 F2:8 F3:8 | D2:8 D3:8 D2:8 D3:8 D2:8 D3:8 D2:8 D3:8 |
+bass   | A2:8 A3:8 A2:8 A3:8 A2:8 A3:8 A2:8 A3:8 | C2:8 C3:8 C2:8 C3:8 C2:8 C3:8 C2:8 C3:8 |
+bass   | G2:8 G3:8 G2:8 G3:8 G2:8 G3:8 G2:8 G3:8 | E2:8 E3:8 E2:8 E3:8 E2:8 E3:8 E2:8 E3:8 |
+drums  | mp k:8@70 h:8@44 k+s:8@70 h:8@44 k:8@70 h:8@44 k+s:8@70 h:16@44 h:16@34 |
+drums  | k:8@70 h:8@44 k+s:8@70 h:8@44 k:8@70 h:8@44 k+s:8@70 s:8@46 |
+drums  | k:8@70 h:8@44 k+s:8@70 h:8@44 k:8@70 h:8@44 k+s:8@70 h:16@44 h:16@34 |
+drums  | k:8@70 h:8@44 k+s:8@70 h:8@44 k:8@70 h:8@44 k+s:8@70 s:8@46 |
+drums  | k:8@70 h:8@44 k+s:8@70 h:8@44 k:8@70 h:8@44 k+s:8@70 h:16@44 h:16@34 |
+drums  | k:8@70 h:8@44 k+s:8@70 h:8@44 k:8@70 h:8@44 k+s:8@70 s:8@46 |
+drums  | k:8@70 h:8@44 k+s:8@70 h:8@44 k:8@70 h:8@44 k+s:8@70 h:16@44 h:16@34 |
+drums  | k:8@70 h:8@44 k+s:8@70 s:8@50 k:8@70 s:16@50 s:16@54 t:8@62 t:8@66 |
+
+# Am | F | Am | F | Am | F | E | Am. The lights go out one after another.
+section outro
+lead   | mf E5:4. C5:8 A4:2 | R:1 | E5:4. C5:8 A4:2 | R:1 | E5:4. C5:8 A4:2 | C5:4. A4:8 F4:2 |
+lead   | G#4:4 B4:4 E5:2 | A4:2 R:2 |
+pluck  | p A4:16 C5:16 E5:16 C5:16 A4:16 C5:16 E5:16 C5:16 A4:16 C5:16 E5:16 C5:16 A4:16 C5:16 E5:16 C5:16 |
+pluck  | A4:16 C5:16 F5:16 C5:16 A4:16 C5:16 F5:16 C5:16 A4:16 C5:16 F5:16 C5:16 A4:16 C5:16 F5:16 C5:16 |
+pluck  | A4:16 C5:16 E5:16 C5:16 A4:16 C5:16 E5:16 C5:16 A4:16 C5:16 E5:16 C5:16 A4:16 C5:16 E5:16 C5:16 |
+pluck  | A4:16 C5:16 F5:16 C5:16 A4:16 C5:16 F5:16 C5:16 A4:16 C5:16 F5:16 C5:16 A4:16 C5:16 F5:16 C5:16 |
+pluck  | A3:8 E4:8 C4:8 E4:8 A3:8 E4:8 C4:8 E4:8 | A3:8 F4:8 C4:8 F4:8 A3:8 F4:8 C4:8 F4:8 | R:1 |
+pluck  | % |
+pad    | p A3+C4+E4:1 | A3+C4+F4:1 | A3+C4+E4:1 | A3+C4+F4:1 | A3+C4+E4:1 | A3+C4+F4:1 |
+pad    | G#3+B3+E4:1 | A3+C4+E4:2 R:2 |
+bass   | mf A2:8 A3:8 A2:8 A3:8 A2:8 A3:8 A2:8 A3:8 | F2:8 F3:8 F2:8 F3:8 F2:8 F3:8 F2:8 F3:8 |
+bass   | A2:8 A3:8 A2:8 A3:8 A2:8 A3:8 A2:8 A3:8 | F2:8 F3:8 F2:8 F3:8 F2:8 F3:8 F2:8 F3:8 |
+bass   | A2:8 A3:8 A2:8 A3:8 A2:8 A3:8 A2:8 A3:8 | F2:8 F3:8 F2:8 F3:8 F2:8 F3:8 F2:8 F3:8 |
+bass   | E2:8 E3:8 E2:8 E3:8 E2:8 E3:8 E2:8 E3:8 | A2:2 R:2 |
+drums  | mp k:8@70 h:8@44 k+s:8@70 h:8@44 k:8@70 h:8@44 k+s:8@70 h:16@44 h:16@34 | % |
+drums  | k:8@56 h:8@34 k:8@56 h:8@34 k:8@56 h:8@34 k:8@56 h:8@34 | % | k:4@50 h:4@28 h:4@34 h:4@28 |
+drums  | % | k:4@50 R:2. | k+c:4@60 R:2. |

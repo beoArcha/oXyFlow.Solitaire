@@ -1,0 +1,128 @@
+mst 1
+# The melody is Johann Strauss II, Lagunen-Walzer op. 411, copied from the print of the New York Music
+# Publishing Co., 1884: Waltz 1, bars 1 to 16 (chorus) and 21 to 32 (verse). verse_2 and the setting are ours.
+title "The Duke's Gondola"
+description "A duke, three masks and one wrong gondola: it curtsies, waits, and runs away laughing."
+kind music
+tags in-game carnival
+tempo 176
+time 3/4
+parts lead answer brass keys pluck pad bell bass
+order intro chorus verse chorus_2 verse_2 chorus_3 outro
+
+# D | D | D | D | A7 | A7. Two horns call the boat.
+section intro
+brass  | mp D4:4 A4:4 A4:4 | % | D4:4 A4:4 F#4:4 | D4:4 R:2 | E4+G4:4 E4+G4:4 E4+G4:4 |
+brass  | E4+G4:4 R:2 |
+keys   | mp R:2. | % | R:4 F#4+A4:4 F#4+A4:4 | % | R:4 G4+C#5:4 G4+C#5:4 | % |
+pad    | p R:2. | % | F#3+A3+D4:2. | % | G3+C#4:2. | % |
+bell   | mp R:2. | % | % | % | % | R:4 E6:4 C#6:4 |
+bass   | mf D3:4 R:2 | R:2. | D3:4 R:2 | A2:4 R:2 | % | E3:4 R:2 |
+
+# The violins curtsy, the low voice answers, and the bass runs away with the last two bars.
+section chorus
+lead   | f A5:4 D6:4. D6:8 | D6:4 R:2 | R:2. | % | A5:4 D6:4. D6:8 | D6:4 R:2 | R:2. | % |
+lead   | C#6:4 E6:4. E6:8 | C#6:4 R:2 | R:2. | % | B5:8 R:8 A5:4. E5:8 | E5:4 R:2 | R:2. | % |
+answer | f R:2. | % | A3:4 D4:4. D4:8 | D4:4 E4:4 F#4:4 | R:2. | % | A3:4 C#4:4. C#4:8 |
+answer | C#4:4 E4:4 G4:4 | R:2. | % | A3:4 E4:4. E4:8 | E4:4 F#4:4 G4:4 | R:2. | % |
+answer | R:4 F#4+A4:4 F#4+A4:4 | % |
+keys   | mp R:4 F#4+A4:4 F#4+A4:4 | % | R:4 D4+F#4+B4:4 D4+F#4+B4:4 | % | R:4 F#4+A4:4 F#4+A4:4 |
+keys   | % | R:4 G4+C#5:4 G4+C#5:4 | % | % | % | % | R:4 A4+C#5:4 A4+C#5:4 | % |
+keys   | R:4 G4+C#5:4 G4+C#5:4 | R:4 F#4+A4:4 F#4+A4:4 | % |
+pad    | p F#3+A3+D4:2. | % | F#3+B3+D4:2. | % | F#3+A3+D4:2. | % | G3+C#4:2. | % | % | % | % |
+pad    | A3+C#4:2. | % | G3+C#4:2. | F#3+A3:2. | % |
+bell   | mp R:2. | R:4 A5:8 F#5:8 D6:4 | R:2. | % | % | R:4 A5:8 F#5:8 D6:4 | R:2. | % | % |
+bell   | R:4 A5:8 G5:8 E6:4 | R:2. | % | % | R:4 G5:8 E5:8 C#6:4 | R:2. | % |
+bass   | mf D3:4 R:2 | A2:4 R:2 | B2:4 R:2 | F#2:4 R:2 | D3:4 R:2 | A2:4 R:2 | E3:4 R:2 | A2:4 R:2 |
+bass   | % | E3:4 R:2 | A2:4 R:2 | E3:4 R:2 | A2:4 R:2 | E3:4 R:2 | D3:4 C#3:4. B2:8 |
+bass   | A2:4 F#2:4 E2:4 |
+
+# The tune wanders off to A major and leans on its long notes; then the first answer again.
+section verse
+lead   | f A4:4 D5:4. D5:8 | D5:4 R:2 | G#4:4 F#5:4. E5:8 | D5:4 B4:4 G#4:4 | E4:4 R:2 |
+lead   | B4:4 C#5:4 D5:4 | D5:2.~ | D5:4. C#5:8 E4:4 | C#5:2.~ | C#5:4. B4:8 D4:4 |
+lead   | C#4:4 A4:4 A4:4 | A4:4 R:2 | R:2. | % | % | % |
+answer | mf R:2. | % | % | % | % | % | % | % | % | % | % | % | A3:4 E4:4. E4:8 | E4:4 F#4:4 G4:4 |
+answer | G4:2. | R:2. |
+keys   | mp R:4 F#4+A4:4 F#4+A4:4 | % | R:4 G#3+D4+E4:4 G#3+D4+E4:4 | % | % | % |
+keys   | R:4 A3+E4:4 A3+E4:4 | % | R:4 G#3+B3+E4:4 G#3+B3+E4:4 | % | R:4 A3+E4:4 A3+E4:4 | % |
+keys   | R:4 G4+C#5:4 G4+C#5:4 | R:4 A4+C#5:4 A4+C#5:4 | R:4 G4+C#5:4 G4+C#5:4 | % |
+pad    | p F#3+A3+D4:2. | % | G#3+B3+D4:2. | % | % | % | A3+E4:2. | % | G#3+B3+E4:2. | % |
+pad    | A3+E4:2. | % | G3+C#4:2. | A3+C#4:2. | G3+C#4:2. | % |
+bell   | mp R:2. | R:4 A5:8 F#5:8 D6:4 | R:2. | % | R:4 E6:8 D6:8 B5:4 | R:2. | % | % | % | % | % |
+bell   | R:4 E6:8 C#6:8 A5:4 | R:2. | % | % | R:4 E6:4 C#6:4 |
+bass   | mf D3:4 R:2 | A2:4 R:2 | E3:4 R:2 | B2:4 R:2 | E3:4 R:2 | B2:4 R:2 | A2:4 R:2 | E3:4 R:2 |
+bass   | % | B2:4 R:2 | A2:4 R:2 | E3:4 R:2 | A2:4 R:2 | E3:4 R:2 | A2:4 R:2 | E3:4 R:2 |
+
+# The horns join the curtsy.
+section chorus_2
+lead   | f A5:4 D6:4. D6:8 | D6:4 R:2 | R:2. | % | A5:4 D6:4. D6:8 | D6:4 R:2 | R:2. | % |
+lead   | C#6:4 E6:4. E6:8 | C#6:4 R:2 | R:2. | % | B5:8 R:8 A5:4. E5:8 | E5:4 R:2 | R:2. | % |
+answer | f R:2. | % | A3:4 D4:4. D4:8 | D4:4 E4:4 F#4:4 | R:2. | % | A3:4 C#4:4. C#4:8 |
+answer | C#4:4 E4:4 G4:4 | R:2. | % | A3:4 E4:4. E4:8 | E4:4 F#4:4 G4:4 | R:2. | % |
+answer | R:4 F#4+A4:4 F#4+A4:4 | % |
+brass  | mp D4:2. | D4:4 R:2 | R:2. | % | D4:2. | D4:4 R:2 | R:2. | % | E4:2. | E4:4 R:2 | R:2. |
+brass  | % | % | % | F#4+A4:4 F#4+A4:4 F#4+A4:4 | F#4+A4:4 R:2 |
+keys   | mp R:4 F#4+A4:4 F#4+A4:4 | % | R:4 D4+F#4+B4:4 D4+F#4+B4:4 | % | R:4 F#4+A4:4 F#4+A4:4 |
+keys   | % | R:4 G4+C#5:4 G4+C#5:4 | % | % | % | % | R:4 A4+C#5:4 A4+C#5:4 | % |
+keys   | R:4 G4+C#5:4 G4+C#5:4 | R:4 F#4+A4:4 F#4+A4:4 | % |
+pad    | p F#3+A3+D4:2. | % | F#3+B3+D4:2. | % | F#3+A3+D4:2. | % | G3+C#4:2. | % | % | % | % |
+pad    | A3+C#4:2. | % | G3+C#4:2. | F#3+A3:2. | % |
+bell   | mp R:2. | R:4 A5:8 F#5:8 D6:4 | R:2. | % | % | R:4 A5:8 F#5:8 D6:4 | R:2. | % | % |
+bell   | R:4 A5:8 G5:8 E6:4 | R:2. | % | % | R:4 G5:8 E5:8 C#6:4 | R:2. | % |
+bass   | mf D3:4 R:2 | A2:4 R:2 | B2:4 R:2 | F#2:4 R:2 | D3:4 R:2 | A2:4 R:2 | E3:4 R:2 | A2:4 R:2 |
+bass   | % | E3:4 R:2 | A2:4 R:2 | E3:4 R:2 | A2:4 R:2 | E3:4 R:2 | D3:4 C#3:4. B2:8 |
+bass   | A2:4 F#2:4 E2:4 |
+
+# G major: the three masks dance alone in the middle of the hall, and the plucked strings carry them.
+section verse_2
+lead   | mf B4:2 D5:4 | G5:2. | F#5:4. E5:8 C5:4 | A4:2. | C5:2 D5:4 | A5:2. | G5:4. F#5:8 D5:4 |
+lead   | B4:2. | B4:2 D5:4 | G5:2 F5:4 | E5:4. D5:8 E5:4 | C5:2. | A4:2 C5:4 | F#5:4. E5:8 D5:4 |
+lead   | G5:2. | G5:4 E5:4 C#5:4 |
+answer | mp R:2. | R:4 B4:4 D5:4 | D4:2. | R:4 F#4:4 A4:4 | F#4:2. | R:4 C5:4 F#5:4 | B4:2. |
+answer | R:4 D4:4 G4:4 | G4:2. | B4:2. | G4:2. | R:4 E4:4 G4:4 | E4:2. | D4:2. | B4:4 D5:4 B4:4 |
+answer | R:2. |
+pluck  | mp R:4 B3+D4+G4:4 B3+D4+G4:4 | % | R:4 C4+D4+F#4:4 C4+D4+F#4:4 | % | % | % |
+pluck  | R:4 B3+D4+G4:4 B3+D4+G4:4 | % | % | R:4 B3+F4+G4:4 B3+F4+G4:4 | R:4 C4+E4+G4:4 C4+E4+G4:4 |
+pluck  | % | R:4 C4+E4+A4:4 C4+E4+A4:4 | R:4 C4+D4+F#4:4 C4+D4+F#4:4 | R:4 B3+D4+G4:4 B3+D4+G4:4 |
+pluck  | R:4 G4+C#5:4 G4+C#5:4 |
+pad    | p G3+B3+D4:2. | % | F#3+A3+C4:2. | % | % | % | G3+B3+D4:2. | % | % | G3+B3+F4:2. |
+pad    | G3+C4+E4:2. | % | A3+C4+E4:2. | F#3+A3+C4:2. | G3+B3+D4:2. | G3+C#4:2. |
+bell   | p R:2. | % | % | R:4 A5:4 C6:4 | R:2. | % | % | R:4 G5:4 B5:4 | R:2. | % | % |
+bell   | R:4 G5:4 E6:4 | R:2. | % | % | % |
+bass   | mf G2:4 R:2 | D3:4 R:2 | % | A2:4 R:2 | D3:4 R:2 | A2:4 R:2 | G2:4 R:2 | D3:4 R:2 |
+bass   | G2:4 R:2 | D3:4 R:2 | C3:4 R:2 | G2:4 R:2 | A2:4 R:2 | % | G2:4 R:2 | E3:4 R:2 |
+
+# The whole hall curtsies.
+section chorus_3
+lead   | f A5:4 D6:4. D6:8 | D6:4 R:2 | R:2. | % | A5:4 D6:4. D6:8 | D6:4 R:2 | R:2. | % |
+lead   | C#6:4 E6:4. E6:8 | C#6:4 R:2 | R:2. | % | B5:8 R:8 A5:4. E5:8 | E5:4 R:2 | R:2. | % |
+answer | f R:2. | % | A3:4 D4:4. D4:8 | D4:4 E4:4 F#4:4 | R:2. | % | A3:4 C#4:4. C#4:8 |
+answer | C#4:4 E4:4 G4:4 | R:2. | % | A3:4 E4:4. E4:8 | E4:4 F#4:4 G4:4 | R:2. | % |
+answer | R:4 F#4+A4:4 F#4+A4:4 | % |
+brass  | mp D4:2. | D4:4 R:2 | R:2. | % | D4:2. | D4:4 R:2 | R:2. | % | E4:2. | E4:4 R:2 | R:2. |
+brass  | % | % | % | F#4+A4:4 F#4+A4:4 F#4+A4:4 | F#4+A4:4 R:2 |
+keys   | mp R:4 F#4+A4:4 F#4+A4:4 | % | R:4 D4+F#4+B4:4 D4+F#4+B4:4 | % | R:4 F#4+A4:4 F#4+A4:4 |
+keys   | % | R:4 G4+C#5:4 G4+C#5:4 | % | % | % | % | R:4 A4+C#5:4 A4+C#5:4 | % |
+keys   | R:4 G4+C#5:4 G4+C#5:4 | R:4 F#4+A4:4 F#4+A4:4 | % |
+pad    | p F#3+A3+D4:2. | % | F#3+B3+D4:2. | % | F#3+A3+D4:2. | % | G3+C#4:2. | % | % | % | % |
+pad    | A3+C#4:2. | % | G3+C#4:2. | F#3+A3:2. | % |
+bell   | mp R:2. | R:4 A5:8 F#5:8 D6:4 | R:2. | % | % | R:4 A5:8 F#5:8 D6:4 | R:2. | % | % |
+bell   | R:4 A5:8 G5:8 E6:4 | R:2. | % | % | R:4 G5:8 E5:8 C#6:4 | R:2. | % |
+bass   | mf D3:4 R:2 | A2:4 R:2 | B2:4 R:2 | F#2:4 R:2 | D3:4 R:2 | A2:4 R:2 | E3:4 R:2 | A2:4 R:2 |
+bass   | % | E3:4 R:2 | A2:4 R:2 | E3:4 R:2 | A2:4 R:2 | E3:4 R:2 | D3:4 C#3:4. B2:8 |
+bass   | A2:4 F#2:4 E2:4 |
+
+# D | D | A7 | A7 | A7 | A7 | D | D | D | D. The boat is gone; two chords close the door.
+section outro
+lead   | f A5:4 D6:4. D6:8 | D6:4 R:2 | C#6:4 E6:4. E6:8 | C#6:4 R:2 | R:2. | A5:4 G5:4 E5:4 |
+lead   | A5:4 F#5:4 A5:4 | D6:4 R:2 | R:2. | D6:4 R:2 |
+answer | mf R:2. | % | % | % | A3:4 E4:4. E4:8 | E4:4 E4:4 G4:4 | F#4:2. | F#4:4 R:2 | R:2. |
+answer | F#4:4 R:2 |
+keys   | mp R:4 F#4+A4:4 F#4+A4:4 | % | R:4 G4+C#5:4 G4+C#5:4 | % | % | % | R:4 F#4+A4:4 F#4+A4:4 |
+keys   | F#4+A4+D5:4 R:2 | G4+A4+C#5:4 R:2 | F#4+A4+D5:4 R:2 |
+pad    | p F#3+A3+D4:2. | % | G3+C#4:2. | % | % | % | F#3+A3+D4:2. | R:2. | % | % |
+bell   | mp R:2. | R:4 A5:8 F#5:8 D6:4 | R:2. | R:4 A5:8 G5:8 E6:4 | R:2. | % | % | % | % |
+bell   | D6:4 R:2 |
+bass   | mf D3:4 R:2 | A2:4 R:2 | % | E3:4 R:2 | A2:4 R:2 | E3:4 R:2 | D3:4 R:2 | % | A2:4 R:2 |
+bass   | D3:4 R:2 |

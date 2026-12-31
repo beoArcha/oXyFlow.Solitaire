@@ -65,6 +65,38 @@ file = "music/carnival_4.mid"
 sha512 = "e20e595d5bf834a08a1cc8509aa411c33c05bda2a7a7cfa7d297655c0d2f8db6fd0af62b4f92b2f1990479f0782a9f609a24c745f04fdc09647d8f43a601ee2b"
 
 [[sound]]
+id = "carnival_5"
+kind = "music"
+title = "The Duke's Gondola"
+tags = ["in-game", "carnival"]
+file = "music/carnival_5.mid"
+sha512 = "88b9cd893fb0953ce2cc49ee409abe4c862e5da8c29e4fe3d2b1081a1389543de4f5b1f7613f7cd1c0b6a76eba80a3e1552525a30ddcda50b0204bf5602b0b73"
+
+[[sound]]
+id = "carnival_6"
+kind = "music"
+title = "Harlequin in Ultraviolet"
+tags = ["in-game", "carnival"]
+file = "music/carnival_6.mid"
+sha512 = "9f748e652c108f2a20ef81f7b5007ef470bc4edb57bbc96c7b16abac8713c255f951cda80968d8e3e151ea7161d774e7e885e6648d260e833b8e958fea91eeb4"
+
+[[sound]]
+id = "carnival_7"
+kind = "music"
+title = "Nine Trumpets, One Tarantella"
+tags = ["in-game", "carnival"]
+file = "music/carnival_7.mid"
+sha512 = "f1434615b05cf4b7e7195f42de69b183d11082b49c13db7ff6a6eeb7b5a6728911709cac89b4505864c03ab62816e7935995cee98cbf79d12fae914486eafe5c"
+
+[[sound]]
+id = "carnival_8"
+kind = "music"
+title = "The Fourth Table by the Window"
+tags = ["in-game", "carnival"]
+file = "music/carnival_8.mid"
+sha512 = "a30b77c9a3fd8602cf2cdd4bbc461e5690b87a4f1c54556fe44a155aa7a6645caf8353c4dbdd1d4c54b1d3aee142c4bd506163ba4b00283d31db7c1c06ef9270"
+
+[[sound]]
 id = "electro_1"
 kind = "music"
 title = "Stock Pulse"
