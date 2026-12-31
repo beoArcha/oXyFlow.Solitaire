@@ -101,6 +101,8 @@ snowman_bow = "El muñeco de nieve saluda con su sombrero"
 skaters_pond = "Patinadores se deslizan sobre el estanque"
 marigold_avenue = "Los tambores desfilan por la avenida"
 make_room = "Abran paso a la primera carroza"
+paper_lanterns = "Faroles encendidos sobre el agua quieta"
+masks_off = "Medianoche: fuera las máscaras"
 
 [keys]
 hint = "{keys}: {label}"

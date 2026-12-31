@@ -109,3 +109,104 @@ fn make_room_colors_the_float_the_crowd_and_the_feathers_apart() {
         ],
     );
 }
+
+#[test]
+fn the_lanterns_light_up_one_after_another_and_stay_lit() {
+    const LAMP_ROWS: usize = 3;
+    let frames = spec(CelebrationId::PaperLanterns).frames;
+    let (_, opening) = frames.split_last().expect("frames");
+    let lit: Vec<usize> = opening
+        .iter()
+        .map(|frame| {
+            let rows = frame.unicode[..LAMP_ROWS].iter();
+            rows.map(|row| row.matches('¤').count()).sum()
+        })
+        .collect();
+    assert!(lit.is_sorted());
+    let mut steps = lit;
+    steps.dedup();
+    assert_eq!(steps, [0, 1, 2, 3, 4, 5]);
+}
+
+#[test]
+fn paper_lanterns_colors_the_gondola_apart_from_the_bridge_and_the_water() {
+    assert_colors(
+        CelebrationId::PaperLanterns,
+        [
+            " A A A    A A A     A     A A A    A A A ",
+            " A A A       A      A      A       A A A ",
+            "          MMMMMMMMMMMMMMMMMMMMM          ",
+            "    MMMMMMMMMMMMM       MMMMMMMMMMMMM    ",
+            "MMMMMMMMMM               TTT   MMMMMMMMMM",
+            "MMMMMMM     A  TT  TT     T       MMMMMMM",
+            "MMMMM      TTTTTTTTTTTTTTTTTTTT     MMMMM",
+            "MMMM MM  MMMTTTTTTTTTTTTTTTTTTT  MM MMMM ",
+            "  MMM   MMMMM  MMM   MMM   MMMM   MMMM   ",
+        ],
+    );
+}
+
+#[test]
+fn the_gondola_of_paper_lanterns_never_colors_the_water() {
+    assert_color_in_every_frame(CelebrationId::PaperLanterns, &['≈'], Token::TextMuted);
+}
+
+#[test]
+fn the_bridge_of_paper_lanterns_hides_the_gondola_and_keeps_its_color() {
+    const BRIDGE_ROWS: std::ops::RangeInclusive<usize> = 2..=6;
+    let scene = spec(CelebrationId::PaperLanterns);
+    let empty_right_side = [
+        "█▄▄▄▄          ",
+        "▀▀██████▄▄▄    ",
+        "     ▀▀██████▄▄",
+        "        ▀██████",
+        "          █████",
+    ];
+    for (row, side) in BRIDGE_ROWS.zip(empty_right_side) {
+        let first = 41 - side.chars().count();
+        for (offset, stone) in side.chars().enumerate().filter(|(_, mark)| *mark != ' ') {
+            let column = first + offset;
+            for (index, frame) in scene.frames.iter().enumerate() {
+                let place = format!("frame {index}, row {row}, column {column}");
+                let drawn = frame.unicode[row].chars().nth(column);
+                assert_eq!(drawn, Some(stone), "{place}");
+                let token = token_at(scene, index, column, row);
+                assert_eq!(token, Token::TextMuted, "{place}");
+            }
+        }
+    }
+}
+
+#[test]
+fn the_clock_of_masks_off_strikes_twelve_before_the_great_mask_winks() {
+    let frames = spec(CelebrationId::MasksOff).frames;
+    let strikes = |index: usize| frames[index].unicode[0].contains("XII");
+    let first = (0..frames.len()).find(|index| strikes(*index));
+    assert_eq!(first, Some(3));
+    let eye_row = |index: usize| frames[index].unicode[4];
+    let wink = (1..frames.len()).find(|index| eye_row(*index) != eye_row(0));
+    assert_eq!(wink, Some(4));
+}
+
+#[test]
+fn the_thrown_masks_and_the_confetti_of_masks_off_keep_the_accent_color() {
+    assert_color_in_every_frame(CelebrationId::MasksOff, &['∞', '▪', '·'], Token::Accent);
+}
+
+#[test]
+fn masks_off_colors_the_guests_apart_from_the_hall() {
+    assert_colors(
+        CelebrationId::MasksOff,
+        [
+            "A A A  A   A  AAAA AAA AAAA  A   A  A A A",
+            "A A A   A     AAAAAAAAAAAAA     A   A A A",
+            "           A   AAAAAAAAAAA   A           ",
+            "A A A   TTT      AA   AA      TTT   A A A",
+            "M M M   TTT   TTT   A   TTT   TTT   M M M",
+            "MMMMM    T     T         T     T    MMMMM",
+            "  M      T   AAAAA  A  AAAAA   T      M  ",
+            " MMM    T T AAAAAAA   AAAAAAA T T    MMM ",
+            "M M M M M M M M M M M M M M M M M M M M M",
+        ],
+    );
+}

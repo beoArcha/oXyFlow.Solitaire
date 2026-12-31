@@ -101,6 +101,8 @@ snowman_bow = "Sněhulák se uklání s kloboukem"
 skaters_pond = "Bruslaři kloužou po zamrzlém rybníce"
 marigold_avenue = "Bubeníci táhnou hlavní třídou"
 make_room = "Uvolněte cestu prvnímu vozu"
+paper_lanterns = "Nad klidnou vodou se rozsvěcují lampiony"
+masks_off = "Půlnoc, masky dolů"
 
 [keys]
 hint = "{keys}: {label}"

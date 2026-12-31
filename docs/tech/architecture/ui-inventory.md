@@ -584,7 +584,7 @@ font and font size outside the classic Windows console, single aura and frame gl
 
 ## 8. Win screen (`widgets/overlay/win.rs`, `celebration.rs`)
 
-- **Pictures.** Every win shows one of ten celebrations. Two drum rolls and two trumpets have an opening of their own
+- **Pictures.** Every win shows one of twelve celebrations. Two drum rolls and two trumpets have an opening of their own
   (`celebration/drums.rs`, `celebration/trumpets.rs`) and then the same fireworks (`celebration/fireworks.rs`), in 41 columns × 5 rows.
   The four winter celebrations are scenes of 41 columns × 9 rows. In "Fireworks Eve" (`celebration/fireworks_eve.rs`) a clock over a town in
   snow strikes midnight, and the rockets go up left and right of it. In "Eve of Yule" (`celebration/eve_of_yule.rs`) a fire burns under
@@ -592,16 +592,21 @@ font and font size outside the classic Windows console, single aura and frame gl
   (`celebration/snowman_bow.rs`) a snowman is built from the bottom up between two evergreens, a top hat drops onto his head, and he lifts it
   to bow and greet the player. In "Skaters on the Pond" (`celebration/skaters_pond.rs`) two skaters glide across a frozen pond from opposite
   banks beneath a starry sky, meet at the center to spin, and finish with raised arms above a figure-eight trail.
-  The two carnival celebrations have the same size. In "Marigold Avenue" (`celebration/marigold_avenue.rs`) one drummer, then three, then five
+  The four carnival celebrations have the same size. In "Marigold Avenue" (`celebration/marigold_avenue.rs`) one drummer, then three, then five
   play in front of round hills and raise their sticks under fireworks. In "Make Room" (`celebration/make_room.rs`) a ribbon across an avenue
-  tears, a float rolls in under the bunting and its dancer opens a fan of feathers. Every frame has a Unicode and an ASCII form.
+  tears, a float rolls in under the bunting and its dancer opens a fan of feathers. In
+  "Paper Lanterns" (`celebration/paper_lanterns.rs`) a gondola comes from under a bridge while five lanterns light up, and its guests take off
+  their masks. In "Masks Off" (`celebration/masks_off.rs`) a great mask winks at midnight and rises, and four guests throw their masks into the
+  air. Every frame has a Unicode and an ASCII form.
 - **Color.** The picture is `Accent` on `Surface` (`draw_picture`). A scene may give its parts a color of their own, also a part
   that moves, with one place for each frame (`celebration/scene.rs`): in "Fireworks Eve" the tower and the snow are `Text` and the houses `TextMuted`; in "Eve of Yule" the stockings
   and the log are `Text`, and the window frame, the presents and the fireplace `TextMuted`; in "The Snowman's Bow" the snowman and the
   snowbank are `Text`, the evergreens `TextMuted`, and the snow, scarf and top hat `Accent`; in "Skaters on the Pond" the far snowy ridge and
   the near bank are `TextMuted`, the pond and skaters are `Text`, and the starry sky keeps `Accent`;
   in "Marigold Avenue" the drummers are `Text`, the hills and the ground `TextMuted`, and the drums `Accent`; in "Make Room" the float is `Text`,
-  the crowd and the ground `TextMuted`, and the bunting and the feathers `Accent`. The caption under it says the same in
+  the crowd and the ground `TextMuted`, and the bunting and the feathers `Accent`;
+  in "Paper Lanterns" the gondola is `Text`, the bridge and the water `TextMuted`, and the lanterns and the moon `Accent`; in "Masks Off" the
+  guests are `Text`, the candlesticks and the floor `TextMuted`, and the masks `Accent`. The caption under it says the same in
   words, so neither color nor the picture is needed.
 - **Motion.** One frame lasts 200 ms (`FRAME_STEP`) and the whole at most 4 s (`MAX_DURATION`); then the last frame stays. With **Reduced
   motion** the last frame is there at once, with no Skip button.

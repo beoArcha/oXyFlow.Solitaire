@@ -101,6 +101,8 @@ snowman_bow = "Der Schneemann verneigt sich mit Hut"
 skaters_pond = "Schlittschuhläufer gleiten über den Teich"
 marigold_avenue = "Trommler ziehen über die Allee"
 make_room = "Platz da für den ersten Wagen"
+paper_lanterns = "Laternen leuchten über stillem Wasser"
+masks_off = "Mitternacht, die Masken fallen"
 
 [keys]
 hint = "{keys}: {label}"

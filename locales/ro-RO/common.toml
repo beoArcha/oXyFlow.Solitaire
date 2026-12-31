@@ -101,6 +101,8 @@ snowman_bow = "Omul de zăpadă salută cu pălăria"
 skaters_pond = "Patinatorii alunecă pe iazul înghețat"
 marigold_avenue = "Toboșarii defilează pe bulevard"
 make_room = "Faceți loc primului car alegoric"
+paper_lanterns = "Felinare aprinse peste apa liniștită"
+masks_off = "Miezul nopții, jos măștile"
 
 [keys]
 hint = "{keys}: {label}"

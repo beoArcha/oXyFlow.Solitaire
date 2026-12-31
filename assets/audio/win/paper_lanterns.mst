@@ -1,0 +1,43 @@
+mst 1
+# The melody is the old song "The Carnival of Venice", copied from the print of Gatcomb, Boston, 1893: the theme,
+# bars 1 to 8 with the upbeat. None of the variations of that print is used. The setting is ours.
+title "Paper Lanterns over Still Water"
+description "A cornet over the water, answered by small bells, with a tune everybody has heard."
+kind win
+tags trumpets confetti
+tempo 150
+time 6/8
+parts lead brass pluck pad bell bass fireworks
+order intro main_1 main_2 outro
+
+# The cornet calls the first bars over the water.
+section intro
+brass     | mf F#4:4 E4:8 E4:4 C#4:8 | D4:4. B3:8 C#4:8 D4:8 | E4:4. R:4 E5:8 |
+
+# A | E7 | E7 | A. The song rocks, and the bells answer from the lanterns.
+section main_1
+lead      | mf F#5:4 E5:8 E5:4 C#5:8 | D5:8 B4:8 R:4 B4:8 C#5:8 | D5:4 E5:8 F#5:4 E5:8 |
+lead      | C#5:4. E4:8 C#5:8 E5:8 |
+pluck     | mp R:8 A3+C#4+E4:8 A3+C#4+E4:8 R:8 A3+C#4+E4:8 A3+C#4+E4:8 |
+pluck     | R:8 G#3+B3+D4:8 G#3+B3+D4:8 R:8 G#3+B3+D4:8 G#3+B3+D4:8 | % |
+pluck     | R:8 A3+C#4+E4:8 A3+C#4+E4:8 R:8 A3+C#4+E4:8 A3+C#4+E4:8 |
+pad       | pp A3+C#4+E4:2. | G#3+B3+D4:2. | % | A3+C#4+E4:2. |
+bell      | p R:2. | R:4 B5:8 F#5:8 R:4 | R:2. | R:4. R:8 A5:8 C#6:8 |
+bass      | mf A2:4. E3:4. | E2:4. B2:4. | % | A2:4. E3:4. |
+fireworks | mp r:4@42 R:8 R:4. | b:4@46 R:8 R:4. | R:2. | R:4. b:4@44 R:8 |
+
+# A | E7 | E | A. The song goes home.
+section main_2
+lead      | mf F#5:4 E5:8 E5:4 C#5:8 | D5:8 B4:8 R:4 B4:8 C#5:8 | D5:4 D#5:8 F#5:4 E5:8 |
+lead      | A4:4 R:8 R:4. |
+pluck     | mp R:8 A3+C#4+E4:8 A3+C#4+E4:8 R:8 A3+C#4+E4:8 A3+C#4+E4:8 |
+pluck     | R:8 G#3+B3+D4:8 G#3+B3+D4:8 R:8 G#3+B3+D4:8 G#3+B3+D4:8 |
+pluck     | R:8 G#3+B3+E4:8 G#3+B3+E4:8 R:8 G#3+B3+E4:8 G#3+B3+E4:8 | A3+C#4+E4:4 R:8 R:4. |
+pad       | pp A3+C#4+E4:2. | G#3+B3+D4:2. | G#3+B3+E4:2. | A3+C#4+E4:2. |
+bell      | p R:2. | R:4 B5:8 F#5:8 R:4 | R:2. | C#6:8 A5:8 E5:8 A5:4. |
+bass      | mf A2:4. E3:4. | E2:4. B2:4. | % | A2:4 E2:8 A2:4. |
+fireworks | mp r:4@42 R:8 R:4. | b:4@46 R:8 R:4. | r:4@42 R:8 R:4. | b:4@52 R:8 R:4. |
+
+# One soft call into the dark.
+section outro
+brass     | mf C#4+E4:4 A3+C#4:8 C#4+E4+A4:4. |

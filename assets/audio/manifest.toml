@@ -377,6 +377,22 @@ file = "win/marigold_avenue.mid"
 sha512 = "1b6ce82be5fafb9bab231e53a0d8b0b07fa073ba00f2cb3416eef28c841cc0177cad57118e436ae1cccdacd8b8f43bb85ddf9717275e05bcce172c9f3bb1ecd9"
 
 [[sound]]
+id = "masks_off"
+kind = "win"
+title = "Midnight, Masks Off"
+tags = ["trumpets", "confetti"]
+file = "win/masks_off.mid"
+sha512 = "890318808a991533bd4a9792225395a285b4280ba76e18adc077f80644dfda119a6fd7b5396d7a8dfc08770212d4d727249b90ba0845239ebbfad15376970f06"
+
+[[sound]]
+id = "paper_lanterns"
+kind = "win"
+title = "Paper Lanterns over Still Water"
+tags = ["trumpets", "confetti"]
+file = "win/paper_lanterns.mid"
+sha512 = "eb31980ccb1145688254c7328f160fcdcdf82aecedafdcb113352b3196be00ab06be6206b19abe4c62226fc0759dc07b824018de09d191bc25d8bf097c474bf9"
+
+[[sound]]
 id = "skaters_pond"
 kind = "win"
 title = "Skaters on the Ice"

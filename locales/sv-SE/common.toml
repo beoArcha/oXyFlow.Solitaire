@@ -101,6 +101,8 @@ snowman_bow = "Snögubben bugar och lyfter på hatten"
 skaters_pond = "Skridskoåkare glider över den frusna dammen"
 marigold_avenue = "Trumslagare tågar längs avenyn"
 make_room = "Ge plats för den första vagnen"
+paper_lanterns = "Lyktor tänds över stilla vatten"
+masks_off = "Midnatt, maskerna av"
 
 [keys]
 hint = "{keys}: {label}"
