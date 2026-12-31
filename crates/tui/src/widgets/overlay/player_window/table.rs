@@ -2,12 +2,10 @@
 
 use std::time::Duration;
 
+use super::super::dialog::{NO_KEY, YES_KEY};
 use super::PieceRow;
 use crate::i18n::t;
 use crate::text::{pad_left, pad_right, width as text_width};
-
-const YES_KEY: &str = "common.dialog.yes";
-const NO_KEY: &str = "common.dialog.no";
 
 /// Columns of the sign of the chosen piece, the sign of the playing one and the space after them.
 pub(super) const SIGN_COLUMNS: usize = 3;

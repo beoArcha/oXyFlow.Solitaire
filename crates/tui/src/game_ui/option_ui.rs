@@ -67,13 +67,13 @@ const FREECELL_CELLS: OptionUi = OptionUi {
     ],
 };
 
+const ADJACENT_KEY: &str = "settings.game_option.adjacent";
+const NOT_ADJACENT_KEY: &str = "settings.game_option.not_adjacent";
+
 const GOLF_WRAP: OptionUi = OptionUi {
     label_key: "settings.row.golf_wrap",
     description_key: "settings.desc.golf_wrap",
-    value_keys: &[
-        "settings.game_option.not_adjacent",
-        "settings.game_option.adjacent",
-    ],
+    value_keys: &[NOT_ADJACENT_KEY, ADJACENT_KEY],
     header_keys: &[None, Some("board.header.option.golf_wrap")],
 };
 
@@ -90,10 +90,7 @@ const GOLF_KING_STOPS: OptionUi = OptionUi {
 const TRIPEAKS_NO_WRAP: OptionUi = OptionUi {
     label_key: "settings.row.tripeaks_wrap",
     description_key: "settings.desc.tripeaks_wrap",
-    value_keys: &[
-        "settings.game_option.adjacent",
-        "settings.game_option.not_adjacent",
-    ],
+    value_keys: &[ADJACENT_KEY, NOT_ADJACENT_KEY],
     header_keys: &[None, Some("board.header.option.tripeaks_no_wrap")],
 };
 

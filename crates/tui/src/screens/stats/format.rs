@@ -46,12 +46,14 @@ pub(crate) fn outcome_label(outcome: Option<Outcome>) -> String {
     t(key).into_owned()
 }
 
+const UNCHECKED_KEY: &str = "stats.legend.unchecked";
+
 fn winnable_label(proof: Option<Proof>) -> &'static str {
     match proof {
         Some(Proof::Winnable) => "stats.winnable.yes",
         Some(Proof::Unwinnable) => "stats.winnable.no",
         Some(Proof::Unknown) => "stats.winnable.unknown",
-        None => "stats.legend.unchecked",
+        None => UNCHECKED_KEY,
     }
 }
 
@@ -70,7 +72,7 @@ pub fn legend_line(glyphs: &Glyphs) -> String {
         (glyphs.proof_winnable, t("stats.legend.winnable")),
         (glyphs.proof_unwinnable, t("stats.legend.unwinnable")),
         (glyphs.proof_unknown, t("stats.legend.unknown")),
-        (glyphs.proof_unchecked, t("stats.legend.unchecked")),
+        (glyphs.proof_unchecked, t(UNCHECKED_KEY)),
     ];
     items
         .into_iter()

@@ -74,9 +74,9 @@ const BUTTON_ROWS: u16 = 2;
 pub(super) const TITLE_PADDING_COLUMNS: u16 = 2;
 
 /// Localization key of the shared "Yes" dialog button.
-pub(super) const YES_KEY: &str = "common.dialog.yes";
+pub(crate) const YES_KEY: &str = "common.dialog.yes";
 /// Localization key of the shared "No" dialog button.
-pub(super) const NO_KEY: &str = "common.dialog.no";
+pub(crate) const NO_KEY: &str = "common.dialog.no";
 
 const ASCII_BORDER: border::Set<'static> = border::Set {
     top_left: "+",

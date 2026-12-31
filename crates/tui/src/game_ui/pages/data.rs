@@ -11,7 +11,31 @@ const MOUSE_NOTE: &str = "rules.control.mouse";
 const MOUSE_NOTE_NO_STOCK: &str = "rules.control.mouse_no_stock";
 const MOUSE_NOTE_YUKON: &str = "rules.control.mouse_yukon";
 const MOUSE_NOTE_BELLE_LUCIE: &str = "rules.control.mouse_belle_lucie";
-const MOUSE_NOTE_MONTE_CARLO: &str = "rules.control.mouse_monte_carlo";
+
+pub(in crate::game_ui) const SCORPION_GOAL: &str = "rules.scorpion.goal";
+pub(in crate::game_ui) const GOLF_GOAL: &str = "rules.golf.goal";
+pub(in crate::game_ui) const TRIPEAKS_GOAL: &str = "rules.tripeaks.goal";
+pub(in crate::game_ui) const CANFIELD_GOAL: &str = "rules.canfield.goal";
+pub(in crate::game_ui) const BELLE_LUCIE_GOAL: &str = "rules.belle_lucie.goal";
+
+pub(super) const KLONDIKE_MOVES_2: &str = "rules.klondike.moves_2";
+pub(super) const KLONDIKE_MOVES_5: &str = "rules.klondike.moves_5";
+pub(super) const KLONDIKE_TIPS_3: &str = "rules.klondike.tips_3";
+pub(super) const SPIDER_MOVES_5: &str = "rules.spider.moves_5";
+pub(super) const FREECELL_LAYOUT_2: &str = "rules.freecell.layout_2";
+pub(super) const FREECELL_TIPS_2: &str = "rules.freecell.tips_2";
+pub(super) const GOLF_MOVES_2: &str = "rules.golf.moves_2";
+pub(super) const TRIPEAKS_MOVES_2: &str = "rules.tripeaks.moves_2";
+pub(super) const TRIPEAKS_TIPS_2: &str = "rules.tripeaks.tips_2";
+pub(super) const CANFIELD_MOVES_2: &str = "rules.canfield.moves_2";
+pub(super) const CANFIELD_MOVES_5: &str = "rules.canfield.moves_5";
+pub(super) const BELLE_LUCIE_MOVES_5: &str = "rules.belle_lucie.moves_5";
+pub(super) const MONTE_CARLO_LAYOUT_3: &str = "rules.monte_carlo.layout_3";
+pub(super) const MONTE_CARLO_MOVES_2: &str = "rules.monte_carlo.moves_2";
+pub(super) const MONTE_CARLO_MOVES_4: &str = "rules.monte_carlo.moves_4";
+pub(super) const MONTE_CARLO_MOVES_5: &str = "rules.monte_carlo.moves_5";
+pub(super) const MONTE_CARLO_TIPS_1: &str = "rules.monte_carlo.tips_1";
+pub(super) const MONTE_CARLO_MOUSE: &str = "rules.control.mouse_monte_carlo";
 
 pub(crate) const KLONDIKE: Page = Page {
     goal: &["rules.klondike.goal"],
@@ -22,10 +46,10 @@ pub(crate) const KLONDIKE: Page = Page {
     ],
     moves: &[
         "rules.klondike.moves_1",
-        "rules.klondike.moves_2",
+        KLONDIKE_MOVES_2,
         "rules.klondike.moves_3",
         "rules.klondike.moves_4",
-        "rules.klondike.moves_5",
+        KLONDIKE_MOVES_5,
     ],
     controls: &[
         NAVIGATE,
@@ -43,7 +67,7 @@ pub(crate) const KLONDIKE: Page = Page {
     tips: &[
         "rules.klondike.tips_1",
         "rules.klondike.tips_2",
-        "rules.klondike.tips_3",
+        KLONDIKE_TIPS_3,
         "rules.klondike.tips_4",
     ],
 };
@@ -60,7 +84,7 @@ pub(crate) const SPIDER: Page = Page {
         "rules.spider.moves_2",
         "rules.spider.moves_3",
         "rules.spider.moves_4",
-        "rules.spider.moves_5",
+        SPIDER_MOVES_5,
     ],
     controls: &[
         NAVIGATE, SELECT, BACK, DEAL, RUN, QUICK_MOVE, UNDO, HINT, WINNABLE,
@@ -78,7 +102,7 @@ pub(crate) const FREECELL: Page = Page {
     goal: &["rules.freecell.goal"],
     layout: &[
         "rules.freecell.layout_1",
-        "rules.freecell.layout_2",
+        FREECELL_LAYOUT_2,
         "rules.freecell.layout_3",
         "rules.freecell.layout_4",
         "rules.freecell.layout_5",
@@ -96,7 +120,7 @@ pub(crate) const FREECELL: Page = Page {
     controls_note: MOUSE_NOTE_NO_STOCK,
     tips: &[
         "rules.freecell.tips_1",
-        "rules.freecell.tips_2",
+        FREECELL_TIPS_2,
         "rules.freecell.tips_3",
         "rules.freecell.tips_4",
     ],
@@ -165,7 +189,7 @@ pub(crate) const YUKON: Page = Page {
 };
 
 pub(crate) const SCORPION: Page = Page {
-    goal: &["rules.scorpion.goal"],
+    goal: &[SCORPION_GOAL],
     layout: &[
         "rules.scorpion.layout_1",
         "rules.scorpion.layout_2",
@@ -201,11 +225,11 @@ pub(crate) const SCORPION: Page = Page {
 };
 
 pub(crate) const GOLF: Page = Page {
-    goal: &["rules.golf.goal"],
+    goal: &[GOLF_GOAL],
     layout: &["rules.golf.layout_1", "rules.golf.layout_2"],
     moves: &[
         "rules.golf.moves_1",
-        "rules.golf.moves_2",
+        GOLF_MOVES_2,
         "rules.golf.moves_3",
         "rules.golf.moves_4",
     ],
@@ -221,11 +245,11 @@ pub(crate) const GOLF: Page = Page {
 };
 
 pub(crate) const TRIPEAKS: Page = Page {
-    goal: &["rules.tripeaks.goal"],
+    goal: &[TRIPEAKS_GOAL],
     layout: &["rules.tripeaks.layout_1", "rules.tripeaks.layout_2"],
     moves: &[
         "rules.tripeaks.moves_1",
-        "rules.tripeaks.moves_2",
+        TRIPEAKS_MOVES_2,
         "rules.tripeaks.moves_3",
         "rules.tripeaks.moves_4",
     ],
@@ -235,13 +259,13 @@ pub(crate) const TRIPEAKS: Page = Page {
     controls_note: MOUSE_NOTE,
     tips: &[
         "rules.tripeaks.tips_1",
-        "rules.tripeaks.tips_2",
+        TRIPEAKS_TIPS_2,
         "rules.tripeaks.tips_3",
     ],
 };
 
 pub(crate) const CANFIELD: Page = Page {
-    goal: &["rules.canfield.goal"],
+    goal: &[CANFIELD_GOAL],
     layout: &[
         "rules.canfield.layout_1",
         "rules.canfield.layout_2",
@@ -249,10 +273,10 @@ pub(crate) const CANFIELD: Page = Page {
     ],
     moves: &[
         "rules.canfield.moves_1",
-        "rules.canfield.moves_2",
+        CANFIELD_MOVES_2,
         "rules.canfield.moves_3",
         "rules.canfield.moves_4",
-        "rules.canfield.moves_5",
+        CANFIELD_MOVES_5,
     ],
     controls: &[
         NAVIGATE,
@@ -275,14 +299,14 @@ pub(crate) const CANFIELD: Page = Page {
 };
 
 pub(crate) const BELLE_LUCIE: Page = Page {
-    goal: &["rules.belle_lucie.goal"],
+    goal: &[BELLE_LUCIE_GOAL],
     layout: &["rules.belle_lucie.layout_1", "rules.belle_lucie.layout_2"],
     moves: &[
         "rules.belle_lucie.moves_1",
         "rules.belle_lucie.moves_2",
         "rules.belle_lucie.moves_3",
         "rules.belle_lucie.moves_4",
-        "rules.belle_lucie.moves_5",
+        BELLE_LUCIE_MOVES_5,
     ],
     controls: &[NAVIGATE, SELECT, BACK, REDEAL, QUICK_MOVE, UNDO, HINT],
     controls_note: MOUSE_NOTE_BELLE_LUCIE,
@@ -294,14 +318,14 @@ pub(crate) const MONTE_CARLO: Page = Page {
     layout: &[
         "rules.monte_carlo.layout_1",
         "rules.monte_carlo.layout_2",
-        "rules.monte_carlo.layout_3",
+        MONTE_CARLO_LAYOUT_3,
     ],
     moves: &[
         "rules.monte_carlo.moves_1",
-        "rules.monte_carlo.moves_2",
+        MONTE_CARLO_MOVES_2,
         "rules.monte_carlo.moves_3",
-        "rules.monte_carlo.moves_4",
-        "rules.monte_carlo.moves_5",
+        MONTE_CARLO_MOVES_4,
+        MONTE_CARLO_MOVES_5,
     ],
     controls: &[
         NAVIGATE,
@@ -313,9 +337,9 @@ pub(crate) const MONTE_CARLO: Page = Page {
         HINT,
         WINNABLE,
     ],
-    controls_note: MOUSE_NOTE_MONTE_CARLO,
+    controls_note: MONTE_CARLO_MOUSE,
     tips: &[
-        "rules.monte_carlo.tips_1",
+        MONTE_CARLO_TIPS_1,
         "rules.monte_carlo.tips_2",
         "rules.monte_carlo.tips_3",
         "rules.monte_carlo.tips_4",
