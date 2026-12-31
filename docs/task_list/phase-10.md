@@ -1,7 +1,7 @@
 # Phase 10 (0.9) — Seasons, comfort and clean-up
 
-Goal: the seasons, the Monte Carlo family, more comfort, a clearer look and a cleaner code after the stable 0.8 release. The phase starts right after that release, runs as 0.9.x and
-ends with the stable 0.9 release (decisions T-111 and T-113); nothing in it may delay 0.8 (T-84).
+Goal: the seasons as a whole with the first three of them, the Monte Carlo family, more comfort, a clearer look and a cleaner code after the stable 0.8 release. The phase starts right after that release, runs as 0.9.x and
+ends with the stable 0.9 release, planned for about the beginning of January 2027 (decisions T-111, T-113 and T-129).
 
 Exit criteria:
 
@@ -9,13 +9,13 @@ Exit criteria:
 - the reviews of the code and architecture, CI and CD, the interface, the games, the translations, and the site with the README are done (O-265 to O-270), and
   nothing they call a blocker is open;
 - the new site is online in all sixteen languages (O-271, O-272);
-- the tasks of phase 11, the phase of repairs after the release and of the seasons of one language, are written and agreed (O-273);
+- the tasks of phase 11, the phase of repairs after the release and of the other seasons, are written and agreed (O-273);
 - a stable `v0.9.<patch>` is released (O-274).
 
 ## Map of the phase
 
 Every card with more than one pull request names them **a** to **n**; **n1…nn** stands for a number that is known only after an earlier part.
-The phase started after the stable 0.8.164. Lines do not wait for each other. A ✓ in the picture is a finished card (state of 2026-12-30); the status that counts is in
+The phase started after the stable 0.8.164. Lines do not wait for each other. A ✓ in the picture is a finished card (state of 2026-12-31); the status that counts is in
 [README.md](README.md).
 
 The arrows below lead from a card to the cards that wait for it. A thick arrow is the longest way to the release. Cards without an open dependency can start at once.
@@ -26,7 +26,7 @@ flowchart TD
         O210["✓ O-210<br/>time from one place"] ==> O230["✓ O-230<br/>switch and tab"]
         O230 ==> O232["✓ O-232<br/>font oXySol Symbols"]
         O233["✓ O-233<br/>list of pictures, owner"] --> O232
-        O232 ==> S["9 international seasons<br/>✓ O-235; open: O-225, O-236, O-239 to O-244"]
+        O232 ==> S["3 international seasons<br/>✓ O-235; open: O-241, O-242"]
     end
     subgraph carlo["Monte Carlo"]
         O228["✓ O-228<br/>safe saves"] --> O195["✓ O-195<br/>Monte Carlo"]
@@ -34,11 +34,11 @@ flowchart TD
         O195 --> O276["✓ O-276<br/>Nestor"]
         O275 --> O277["✓ O-277<br/>options"]
         O276 --> O277
-        O277 --> O278["O-278<br/>solver"]
+        O277 --> O278["✓ O-278<br/>solver"]
         O278 --> O279["O-279<br/>documents"]
     end
     subgraph look["Windows"]
-        O217["✓ O-217<br/>one style"] --> W["window by window<br/>✓ O-219, O-220, O-223; open: O-221, O-222, O-261"]
+        O217["✓ O-217<br/>one style"] --> W["window by window<br/>✓ O-219, O-220, O-222, O-223; open: O-221, O-261"]
     end
     subgraph board["Board, saves, clock"]
         P1001["✓ P10-01<br/>row to row"] --> P1003["✓ P10-03<br/>a wrong drop"]
@@ -57,7 +57,7 @@ flowchart TD
         O211["O-211<br/>own key types"] --> O212["O-212<br/>terminal feature"]
     end
     subgraph alone["On their own"]
-        A["open: O-259, O-260<br/>✓ O-262, O-293, O-198, O-201, O-208, O-213 to O-216, O-226, O-231, O-234,<br/>✓ O-281, O-282, O-285 to O-290, O-292, P10-02, P10-04"]
+        A["open: O-259, O-260, O-294 (before O-241)<br/>✓ O-262, O-293, O-198, O-201, O-208, O-213 to O-216, O-226, O-231, O-234,<br/>✓ O-281, O-282, O-285 to O-290, O-292, P10-02, P10-04"]
     end
     O210 --> O263
     REV["Reviews side by side<br/>✓ O-266; open: O-265, O-267 to O-269"]
@@ -72,11 +72,11 @@ flowchart TD
     O272 ==> O273["O-273<br/>plan of phase 11"] ==> O274["O-274<br/>stable 0.9"]
 ```
 
-The parts of O-278 start as soon as the game they solve is there. What the picture cannot show, such as cards that must not run side by side, is in the table.
+What the picture cannot show, such as cards that must not run side by side, is in the table.
 
 | Line | Order |
 |---|---|
-| **Seasons (the longest)** | O-210 → O-230 → O-232 (also needs O-233) → O-225, O-235, O-236, O-239 to O-244; O-234 beside it; the sixteen of one language are in phase 11 (T-119) |
+| **Seasons (the longest)** | O-210 → O-230 → O-232 (also needs O-233) → O-235, O-242, O-241; O-294 before O-241; O-234 beside it; the other seasons are in phase 11 (T-119, T-128) |
 | Saves | O-228 first of all; O-224 → O-264 |
 | Look | O-213 to O-216 on their own; O-217 → O-219 to O-223, O-261 |
 | Site | P10-04 on its own |
@@ -249,8 +249,7 @@ A throwaway search over 200 random deals of each game, with all cards known and 
   - **j — Deals and levels:** three chosen deals for each of the five levels per variant, the limits of the levels, and the table for the documents.
 - **Goals:** no `Unknown` on seeds 0-199 in any variant and option; p90 below 0.1 s and the slowest deal below 1 s in a release build; far inside the 32 MiB of T-70. T-100 is the outer limit; the goals
   come from the numbers above and are corrected by part h when they are wrong.
-- **State on 2026-12-30:** a to e are merged (#1039, #1044, #1050, #1058, #1063). f (#1069) and g (#1070) are written and wait for a review by somebody else than their author. h and i
-  are in work. The chosen deals and the limits of j came with g. Thirteens with gaps that close by themselves gets no levels ("not rated"), because its wins are too much alike.
+- **Done on 2026-12-31:** a to e (#1039, #1044, #1050, #1058, #1063), f (#1069), g with the chosen deals and the limits of j (#1070), h (#1076) and i (#1077). Thirteens with gaps that close by themselves gets no levels ("not rated"), because its wins are too much alike.
 - **Acceptance:** the goals, or the reason why not, in a table per variant and option; all other solvers keep their verdicts and node counts.
 
 ### O-279 — Monte Carlo in the documents, the instructions, the site and the README
@@ -260,7 +259,8 @@ A throwaway search over 200 random deals of each game, with all cards known and 
 - **Depends on:** O-275 to O-278
 - **Files:** `docs/site/**`, `docs/wiki/rules/**`, `README.md`, `docs/tech/architecture/{games,ui-inventory}.md`, `docs/tech/ui-test-plan.md`, `xtask/src/{screenshots,site_pages}/**`
 - **Pull requests:** **a** the technical documents and the journeys of the test plan; **b** the English site and the README: number of games and families, rules pages, options, which
-  games have a solver, pictures; **c** the rules pages of the site in the fifteen other languages, unless O-272 comes first and takes them.
+  games have a solver, pictures; **c** the pages of the site that changed, in the fifteen other languages, unless O-272 comes first and takes them.
+- **Also (owner, 2026-12-31):** the rest of the documentation is compared with the code and corrected, and the task list and the decisions are brought up to date, in a pull request of their own.
 - **Acceptance:** no place still says twenty-three games in ten families; every number comes from the game or is tested against it; `xtask docs` and the tests of the site pass.
 
 ## Architecture review 2026-12-18
@@ -416,8 +416,9 @@ O-200 → O-203, O-201 and O-202 on their own.
     name (`src/storage/settings_{read,merge}.rs`); the test `startup_summary_logs_audio_…` depends on which log test ran before it.
 - **Pull requests (estimate):** **a** the core and `xtask`; **b** the duplicate texts; **c** the comments and their lint; **d** the two
   windows that overwrite each other's settings, on its own because it changes what is saved (owner, 2026-12-29).
-- **State on 2026-12-30:** a (#1053) and d (#1061) are done. b and c wait until the open work on the same files is merged. Also left: the text on impossible move entries, and
-  `screens/board/moves.rs` asking `Session::probe`.
+- **State on 2026-12-31:** a (#1053), d (#1061) and most of b and c (#1083 to #1086) are done. Left, for a Medium model after O-242: the lint against card and decision IDs in comments, with the last 16 such
+  comments; 52 repeated key literals; the test helper `run_with_stdin` in `xtask/src/release/font_tests.rs`, which fails now and then with a broken pipe when the script ends first; and a goal key of its own
+  for the Yukon family, which still uses `board.guide.goal.freecell`.
 - **Acceptance:** all tests pass unchanged; `locale-diff` clean; the curated table is byte-identical apart from its
   header.
 
@@ -728,7 +729,7 @@ Rules for each card of this section:
   - On a large window the menu, the seed pages and the statistics leave most of the screen empty: a wider table, a summary per game, or
     content in the middle, whatever is simplest.
   - `Played 1` above `Game 1 of 2`: say that a game in progress is not counted.
-- **State on 2026-12-30:** statistics and achievements are done (#1059). Left: the menu and the seed pages on large windows, and one rule for the titles.
+- **Done:** statistics and achievements (#1059); the menu and the seed pages on large windows, and one rule for the titles (#1082).
 - **Acceptance:** pictures at 100 × 30, 130 × 40 and 200 × 60.
 
 ### O-223 — Main menu, language list and game list
@@ -973,47 +974,46 @@ deal is played by the options of the player who pastes it.
 - **Scope:** in this order: **a** the seasons (confirmed by the owner 2026-12-26, below); **b** for each season its pictures (proposed below), theme, card
   back, wins and music. The fonts (O-232) start when both are done.
 - **Rules of the list:**
-  - Dates are fixed days. A feast that moves from year to year gets one fixed period in which it usually falls.
+  - The days of a season stand in its card, by the rules of T-128.
   - A season is international or of one language, never both, even when it comes from one country. International ones ask everybody.
   - Spooky Season and Día de Muertos are two seasons that can be on together: their music and wins join in the draw, and the theme and the card
     back come from the one that was turned on last. The same rule holds for any two seasons.
   - A second source checks each season of a country before it is drawn, so that a joke does not offend.
 
-| International | Days | Pictures (proposed) |
+| International | Pictures (proposed) |
+|---|---|
+| Winter Holidays | snowman, Christmas tree, bauble, snowflake, fireworks, present |
+| Lunar New Year | lantern, red envelope, dragon, coin |
+| Valentine's Day | heart, arrow, rose, letter |
+| Carnival | mask, feather, drum, confetti |
+| Hanami | cherry blossom, petal, branch, tea cup |
+| Easter | bunny, painted egg, chick, basket |
+| Midsummer: Midsommar and Noc Kupały | maypole, wreath, bonfire, fern flower |
+| Spooky Season | pumpkin, ghost, bat, spider web, witch's hat |
+| Día de Muertos | sugar skull, marigold, candle, paper banner |
+
+| Of one language | Season | Pictures (proposed) |
 |---|---|---|
-| Winter Holidays | 7 December – 6 January | snowman, Christmas tree, bauble, snowflake, fireworks, present |
-| Lunar New Year | 25 January – 6 February | lantern, red envelope, dragon, coin |
-| Valentine's Day | 7 – 14 February | heart, arrow, rose, letter |
-| Carnival | 6 February – 5 March | mask, feather, drum, confetti |
-| Hanami | 20 March – 4 April | cherry blossom, petal, branch, tea cup |
-| Easter | 5 – 18 April | bunny, painted egg, chick, basket |
-| Midsummer: Midsommar and Noc Kupały | 19 – 26 June | maypole, wreath, bonfire, fern flower |
-| Spooky Season | 20 – 31 October | pumpkin, ghost, bat, spider web, witch's hat |
-| Día de Muertos | 28 October – 2 November | sugar skull, marigold, candle, paper banner |
+| Polish | Croissant Day, Saint Martin in Poznań: charity and sweets | croissant, half a cloak, horseshoe |
+| English | Independence Day as a joke without pathos: saucers, not flags; nothing from the film of that name | flying saucer, alien, beam with a cow |
+| Spanish | Toreador, a comic one: the bull wins | bull, red cape, fan |
+| Dutch | Tulips | tulip, windmill, clog |
+| French | Ratatouille: the dish, no rat as a cook | aubergine, tomato, pot |
+| Ukrainian | Sunflowers | sunflower, bee, seed |
+| Swedish | Cinnamon Bun Day | cinnamon bun, coffee cup |
+| German | Oktoberfest | pretzel, mug, gingerbread heart |
+| Romanian | Mărțișor | red and white cord, snowdrop |
+| Czech | Night of the Witches | witch on a broom, cauldron |
+| Chinese | Mid-Autumn | moon cake, full moon, jade rabbit |
+| Portuguese (Brazil) | Festa Junina | bunting, straw hat, maize |
+| Italian | Ferragosto | ice cream, umbrella, watermelon |
+| Turkish | Kites | kite, bow of its tail |
+| Indonesian | Batik Day | two batik patterns |
+| Japanese | Tanabata, because Hanami is international | bamboo with wishes, star |
 
-| Of one language | Season | Days | Pictures (proposed) |
-|---|---|---|---|
-| Polish | Croissant Day, Saint Martin in Poznań: charity and sweets | 9 – 11 November | croissant, half a cloak, horseshoe |
-| English | Independence Day as a joke without pathos: saucers, not flags; nothing from the film of that name | 1 – 5 July | flying saucer, alien, beam with a cow |
-| Spanish | Toreador, a comic one: the bull wins | 6 – 14 July | bull, red cape, fan |
-| Dutch | Tulips | 19 – 30 April | tulip, windmill, clog |
-| French | Ratatouille: the dish, no rat as a cook | 15 – 31 July | aubergine, tomato, pot |
-| Ukrainian | Sunflowers | 17 – 31 August | sunflower, bee, seed |
-| Swedish | Cinnamon Bun Day | 1 – 4 October | cinnamon bun, coffee cup |
-| German | Oktoberfest | 19 September – 3 October | pretzel, mug, gingerbread heart |
-| Romanian | Mărțișor | 1 – 8 March | red and white cord, snowdrop |
-| Czech | Night of the Witches | 28 – 30 April | witch on a broom, cauldron |
-| Chinese | Mid-Autumn | 15 – 30 September | moon cake, full moon, jade rabbit |
-| Portuguese (Brazil) | Festa Junina | 10 – 18 June | bunting, straw hat, maize |
-| Italian | Ferragosto | 10 – 16 August | ice cream, umbrella, watermelon |
-| Turkish | Kites | 20 – 24 April | kite, bow of its tail |
-| Indonesian | Batik Day | 1 – 3 October | two batik patterns |
-| Japanese | Tanabata, because Hanami is international | 5 – 8 July | bamboo with wishes, star |
-
-- **Order of work:** Winter Holidays (O-235), Spooky Season (O-225) with Día de Muertos (O-236), Midsummer (O-239), then the other international ones. Those of one
-  language follow in phase 11 (`phase-11.md`, T-119), Croissant Day (O-237) and Independence Day (O-238) first. Every season is made in the steps of "Every season"; an international one has twice the music and wins of one of a single language.
+- **Order of work:** Winter Holidays (O-235), Carnival (O-242) and Valentine's Day (O-241) in this phase, all others in phase 11 by their first day (`phase-11.md`, T-128). Every season is made in the steps of "Every season"; an international one has twice the music and wins of one of a single language.
 - **Done:** the owner confirmed the seasons on 2026-12-26 and their pictures on 2026-12-28.
-- **Acceptance:** the owner has confirmed both lists; each season has a card of its own (O-225, O-235 to O-258; O-237, O-238 and O-245 to O-258 in `phase-11.md`).
+- **Acceptance:** the owner has confirmed both lists; each season has a card of its own (O-235, O-241 and O-242 here, the others in `phase-11.md`).
 
 ### O-234 — The fonts install with the game, and go away again
 
@@ -1058,20 +1058,6 @@ only what is special to it.
 - **Acceptance of every season card:** a player who did not turn the season on meets nothing of it; the season is added without a change of the code
   of the switch; `mst check` passes; the owner has agreed to the pictures and the sound.
 
-### O-225 — Season: Spooky Season
-
-- **Owner:** Medium
-- **Priority:** P2. Owner request 2026-12-26.
-- **Depends on:** O-230, O-232, P9-83 (the menu draws its piece by genre)
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
-- **Decision:** T-104
-- **Days:** 20 – 31 October
-- **Pictures:** pumpkin, ghost, bat, spider web, witch's hat
-- **Scope:** steps a to h of "Every season"; international: 8 pieces for the game, 2 for the menu, 4 wins, 2 themes, 1 card back in both variants.
-- **Special:** the first season after Winter Holidays, so it proves that the switch and these steps are general; what does not fit is corrected in
-  "Every season" before the next card starts.
-- **Acceptance:** as in "Every season".
-
 ### O-235 — Season: Winter Holidays, the missing parts
 
 - **Owner:** Medium
@@ -1085,48 +1071,13 @@ only what is special to it.
   (#960); the win *Skaters on the Pond* with Waldteufel's *Les Patineurs* (#962); tests that the season has all its parts and four wins (#963).
 - **Acceptance:** as in "Every season".
 
-### O-236 — Season: Día de Muertos
-
-- **Owner:** Medium
-- **Priority:** P2
-- **Depends on:** O-230, O-232
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
-- **Days:** 28 October – 2 November
-- **Pictures:** sugar skull, marigold, candle, paper banner
-- **Scope:** steps a to h of "Every season"; international: 8 pieces for the game, 2 for the menu, 4 wins, 2 themes, 1 card back in both variants.
-- **Special:** a season of its own that can be on together with Spooky Season (rules in O-233). It is made next to O-225, so that this case is tested.
-- **Acceptance:** as in "Every season".
-
-### O-239 — Season: Midsummer: Midsommar and Noc Kupały
-
-- **Owner:** Medium
-- **Priority:** P3
-- **Depends on:** O-230, O-232
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
-- **Days:** 19 – 26 June
-- **Pictures:** maypole, wreath, bonfire, fern flower
-- **Scope:** steps a to h of "Every season"; international: 8 pieces for the game, 2 for the menu, 4 wins, 2 themes, 1 card back in both variants.
-- **Special:** two of the wins are given: a dance round the maypole, and a couple that jumps over the bonfire. Pieces from both traditions.
-- **Acceptance:** as in "Every season".
-
-### O-240 — Season: Lunar New Year
-
-- **Owner:** Medium
-- **Priority:** P4
-- **Depends on:** O-230, O-232
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
-- **Days:** 25 January – 6 February
-- **Pictures:** lantern, red envelope, dragon, coin
-- **Scope:** steps a to h of "Every season"; international: 8 pieces for the game, 2 for the menu, 4 wins, 2 themes, 1 card back in both variants.
-- **Acceptance:** as in "Every season".
-
 ### O-241 — Season: Valentine's Day
 
 - **Owner:** Medium
 - **Priority:** P4
-- **Depends on:** O-230, O-232
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
-- **Days:** 7 – 14 February
+- **Depends on:** O-230, O-232, O-294
+- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `docs/site/**`, `docs/tech/architecture/**`, tests
+- **Days:** 7 – 14 February, one week as an exception to the 2 weeks of an international season (owner, 2026-12-31, T-128)
 - **Pictures:** heart, arrow, rose, letter
 - **Scope:** steps a to h of "Every season"; international: 8 pieces for the game, 2 for the menu, 4 wins, 2 themes, 1 card back in both variants.
 - **Special:** the heart of the season must not be mistaken for the suit.
@@ -1137,35 +1088,13 @@ only what is special to it.
 - **Owner:** Medium
 - **Priority:** P4
 - **Depends on:** O-230, O-232
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
-- **Days:** 6 February – 5 March (owner, 2026-12-30: both carnivals end on Shrove Tuesday, which falls in these days in 19 of the 20 years to 2046)
+- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `docs/site/**`, `docs/tech/architecture/**`, tests
+- **Days:** 28 January – 10 February, fixed in 0.9 (owner, 2026-12-31). Both carnivals end on Shrove Tuesday, 9 February in 2027; from P11-01 on the days follow it
 - **Pictures:** mask, feather, drum, confetti
 - **Scope:** steps a to h of "Every season"; international: 8 pieces for the game, 2 for the menu, 4 wins, 2 themes, 1 card back in both variants.
-- **State on 2026-12-30:** step a is done and the owner decided on everything in it. The pieces, their sources, the themes, the card back, the four wins, the plan of the
-  steps and what is left are in `docs/tech/seasons/carnival/preparation.md` (#1071). Written and waiting for the look at the graphics: the rules for more than one season
-  genre (#1072), the themes (#1073), the card back (#1074). The sheets of the approved samples are on the branch `wip/O-242-samples`.
-- **Acceptance:** as in "Every season".
-
-### O-243 — Season: Hanami
-
-- **Owner:** Medium
-- **Priority:** P4
-- **Depends on:** O-230, O-232
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
-- **Days:** 20 March – 4 April
-- **Pictures:** cherry blossom, petal, branch, tea cup
-- **Scope:** steps a to h of "Every season"; international: 8 pieces for the game, 2 for the menu, 4 wins, 2 themes, 1 card back in both variants.
-- **Acceptance:** as in "Every season".
-
-### O-244 — Season: Easter
-
-- **Owner:** Medium
-- **Priority:** P4
-- **Depends on:** O-230, O-232
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
-- **Days:** 5 – 18 April
-- **Pictures:** bunny, painted egg, chick, basket
-- **Scope:** steps a to h of "Every season"; international: 8 pieces for the game, 2 for the menu, 4 wins, 2 themes, 1 card back in both variants.
+- **Special:** the first season after Winter Holidays, so it proves that the switch and these steps are general; what does not fit is corrected in "Every season" before the next season starts.
+- **State on 2026-12-31:** step a is done; the pieces, their sources, the themes, the card back, the four wins and the plan of the steps are in `docs/tech/seasons/carnival/preparation.md` (#1071).
+  Merged too: more than one season genre (#1072), the themes (#1073) and the card back (#1074). The rest is written as a stack of pull requests: #1079, #1088 to #1093 and #1099.
 - **Acceptance:** as in "Every season".
 
 ## Mouse (2026-12-26)
@@ -1486,7 +1415,7 @@ A review reports first; what must be repaired before the release becomes parts o
 - **Depends on:** O-265 to O-270
 - **Files:** `docs/task_list/phase-11.md`, `docs/task_list/README.md`, `docs/tech/decisions.md`
 - **Scope:** what the reviews found and what does not hold up the release becomes cards with files, steps and acceptance, in the form of this phase: parts a to n, a map
-  and an order. Added to it: the reports of players, a way to sort them, and what 0.9 leaves open. Phase 11 brings repairs, the seasons of one language (T-119) and no new games. `phase-11.md` exists
+  and an order. Added to it: the reports of players, a way to sort them, and what 0.9 leaves open. Phase 11 brings repairs, the other seasons (T-128) and no new games. `phase-11.md` exists
   already with those seasons; this card adds the rest.
 - **Acceptance:** no finding of a review is without a card, a repair or a refusal; the owner agreed to the list.
 
@@ -1513,3 +1442,21 @@ A review reports first; what must be repaired before the release becomes parts o
 - **Problem:** when Windows Terminal is the default terminal and takes over a console created with `CREATE_NEW_CONSOLE` (`--new-window` or a double-click), `WT_SESSION` is absent. The game treated the window as the classic console, attempted to widen it and enter full screen, and accepted a reported full-screen switch that did not change the mode. A resize returning to the previous size between frames also left ratatui's previous buffer out of sync with the terminal.
 - **Scope:** recognize Windows Terminal by the console window class (`PseudoConsoleWindow`) and the classic console by `ConsoleWindowClass` even when `WT_SESSION` is inherited; keep startup widening, full screen, window size and console font off in Windows Terminal; verify `GetConsoleDisplayMode` after `SetConsoleDisplayMode`; request a full redraw through `redraw_all` on every resize (at most one clear per frame).
 - **Acceptance:** unit tests cover window-class recognition in both directions, mode verification, owned Windows Terminal settings/hints, and redraw after a resize back to the same size; `cargo xtask preflight --card O-293` and `cargo xtask check --quick` pass.
+
+### O-294 — The MCP server: date, sound and colors of a new game, and shorter answers
+
+- **Owner:** Small
+- **Priority:** P2. Owner request 2026-12-31. Before O-241 and the seasons of phase 11; O-242 is already in work and does not wait for it.
+- **Depends on:** —
+- **Files:** `dev/mcp-server/**`, `docs/tech/architecture/dev-bridge.md`, tests
+- **Problem:** the `start` command of the dev bridge takes `date`, `sound` and `colors`, but `new_game` of the MCP server offers none of them, so an agent cannot look at a season on its days, at the
+  sound controls, or at the game in 16 and 256 colors. The answers of `new_game`, `step`, `capture_screenshot`, `get_logs` and `quit` also carry the same JSON twice: as text in `content` and in
+  `structuredContent`. A `step` is about 7 kB, a `new_game` about 21 kB.
+- **Scope:**
+  - **The fields:** `date`, `sound` and `colors` in `NewGameArgs`, with the values that the bridge accepts. The server passes them on, and an error is the message of the bridge.
+  - **The answers:** a short text in `content` in place of the copy of the JSON, as far as the MCP specification and common clients allow it. Check first whether a client that reads only `content`
+    would lose what it needs, and say in the pull request what was decided. `get_state` and `get_screen` already put only their text there.
+- **Out of scope:** SVG and the scale of screenshots. They are in P11-02 (`phase-11.md`).
+- **Pull requests:** **a** the fields; **b** the answers.
+- **Acceptance:** a season is seen on one of its days and not on the day before; a start with 16 colors gives a different picture; the size of a `step` answer before and after is in the pull request;
+  the server still knows no game types.
