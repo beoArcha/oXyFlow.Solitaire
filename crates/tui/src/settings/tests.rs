@@ -572,7 +572,7 @@ fn folded_families_default_empty_for_old_saves_and_round_trip() {
     assert!(matches!(back, Ok(ref s) if *s == settings));
 }
 
-/// The settings text the version before P8-82 wrote with every group folded, taken from that
+/// The settings text an earlier version wrote with every group folded, taken from that
 /// version: a player who folded every group must keep them after the change.
 const SETTINGS_WITH_EVERY_GROUP_FOLDED: &str = r#"locale = "en-US"
 theme = "dark"

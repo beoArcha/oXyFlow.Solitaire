@@ -1,4 +1,4 @@
-//! Row-family invariants (P7-61): no silent Language label or description fallback, exhaustive
+//! Row-family invariants: no silent Language label or description fallback, exhaustive
 //! sub-enum coverage in canonical tabs, and single-source action/interface checks.
 
 use std::collections::HashSet;

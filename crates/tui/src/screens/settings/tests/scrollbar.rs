@@ -1,4 +1,4 @@
-//! Scroll bar tests for the Settings list (O-127, O-143): visibility when scrolling vs fitting,
+//! Scroll bar tests for the Settings list: visibility when scrolling vs fitting,
 //! thumb movement on keys and wheel, track-click paging and thumb dragging in Unicode and ASCII,
 //! and no clipped row text or pane overlap across locales and interface sizes.
 //!

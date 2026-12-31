@@ -1,4 +1,4 @@
-//! The preview pane of the settings screen (O-102): it follows every look setting and fits the
+//! The preview pane of the settings screen: it follows every look setting and fits the
 //! window beside the list, under it or not at all.
 
 use ratatui::crossterm::event::KeyCode;

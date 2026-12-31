@@ -1,4 +1,4 @@
-//! Quick options Music dependency on the Sound row (O-147).
+//! Quick options Music dependency on the Sound row.
 
 use std::time::Instant;
 

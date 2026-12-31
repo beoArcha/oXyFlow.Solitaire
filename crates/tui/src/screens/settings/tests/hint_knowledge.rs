@@ -1,4 +1,4 @@
-//! Hint knowledge and stock memory in Settings, Quick options and the board (P6-10).
+//! Hint knowledge and stock memory in Settings, Quick options and the board.
 
 use oxysol_core::{DrawCount, HintKnowledge, Session, Variant};
 use ratatui::crossterm::event::KeyCode;

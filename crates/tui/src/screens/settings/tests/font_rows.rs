@@ -1,4 +1,4 @@
-//! The font face and font size rows (P3-29): what they ask of the classic console, how they share
+//! The font face and font size rows: what they ask of the classic console, how they share
 //! the face with the oXySol font, and what they show in every other terminal.
 
 use std::cell::RefCell;
