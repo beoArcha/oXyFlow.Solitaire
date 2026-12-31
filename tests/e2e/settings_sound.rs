@@ -16,7 +16,7 @@ use crate::support::settings::{
 };
 use crate::support::sound::library;
 
-const ROWS: [&str; 14] = [
+const ROWS: [&str; 15] = [
     "Maximum volume",
     "Sound style",
     "Game music",
@@ -26,6 +26,7 @@ const ROWS: [&str; 14] = [
     "Electro",
     "Calm",
     "Winter holidays",
+    "Carnival",
     "Fades on a win",
     "Win music",
     "Effects",
@@ -42,12 +43,13 @@ const CHANNELS: [&str; 5] = [
 ];
 
 /// The rows that Game music (and Menu music for genres) block while off.
-const UNDER_MUSIC: [&str; 6] = [
+const UNDER_MUSIC: [&str; 7] = [
     "Jazz",
     "Pop",
     "Electro",
     "Calm",
     "Winter holidays",
+    "Carnival",
     "Fades on a win",
 ];
 
@@ -320,9 +322,44 @@ fn j_set_08_the_last_genre_stays_on() {
         toggle(&mut h, "Winter holidays");
         assert_hidden(&mut h, "At least one genre must stay on.");
         toggle(&mut h, "Calm");
+        toggle(&mut h, "Carnival");
+        assert_eq!(value(&mut h, "Carnival"), "On");
+        toggle(&mut h, "Winter holidays");
+        assert_eq!(value(&mut h, "Winter holidays"), "Off");
+        focus_row(&mut h, "Carnival");
+        let mark = h.cue_count();
+        toggle(&mut h, "Carnival");
+        assert_shown(&mut h, "At least one genre must stay on.");
+        assert_eq!(value(&mut h, "Carnival"), "On");
+        assert_eq!(refusals(&h, mark), 1);
         let genres = h.saved_settings().audio.genres;
         let left = MusicGenre::ALL.map(|genre| genres.contains(genre));
-        assert_eq!(left, [false, false, false, false, true]);
+        assert_eq!(left, [false, false, false, false, false, true]);
+    }
+}
+
+#[test]
+fn j_set_08_carnival_toggles_by_keyboard_and_mouse() {
+    for hand in Hand::BOTH {
+        let folder = folder();
+        let mut h = sound_tab(&folder, |_| {});
+        assert_eq!(value(&mut h, "Carnival"), "Off");
+        let toggle = |h: &mut Harness, label: &str| match hand {
+            Hand::Keys => {
+                focus_row(h, label);
+                h.press(KeyCode::Enter);
+            }
+            Hand::Mouse => {
+                let cell = row_cell(h, label, 'O');
+                h.click(cell.0, cell.1);
+            }
+        };
+        toggle(&mut h, "Carnival");
+        assert_eq!(value(&mut h, "Carnival"), "On");
+        assert!(h.saved_settings().audio.genres.carnival);
+        toggle(&mut h, "Carnival");
+        assert_eq!(value(&mut h, "Carnival"), "Off");
+        assert!(!h.saved_settings().audio.genres.carnival);
     }
 }
 
@@ -491,6 +528,7 @@ fn j_set_10_a_row_plays_its_sample_and_names_the_piece() {
             "Winter holidays",
             Some("Wśród nocnej ciszy (Winter holidays, 1 of 10)"),
         ),
+        ("Carnival", Some("Saltwind Promenade (Carnival, 1 of 1)")),
         ("Fades on a win", Some("Blue Tableau (Jazz, 1 of 5)")),
         ("Win celebration", Some("Full Table (Drum roll, 1 of 2)")),
     ];
@@ -526,6 +564,7 @@ fn j_set_10_a_row_plays_its_sample_and_names_the_piece() {
                 SoundSample::Music(_),
                 SoundSample::Genre(MusicGenre::Jazz),
                 SoundSample::Genre(MusicGenre::Holiday),
+                SoundSample::Genre(MusicGenre::Carnival),
                 SoundSample::FadeOnWin { .. },
                 SoundSample::Win(_)
             ]

@@ -47,7 +47,7 @@ fn a_genre_counts_only_with_an_in_game_music_piece() {
     );
     assert_eq!(
         genres_without_piece(&partial),
-        ["pop", "electro", "calm", "holiday"]
+        ["pop", "electro", "calm", "holiday", "carnival"]
     );
     assert_eq!(genres_without_piece(&[]), GENRES);
 }
@@ -75,24 +75,20 @@ fn first_pieces(lib: &Arc<Library>, scene: &str, genres: MusicGenres) -> Vec<Str
 }
 
 #[test]
-fn the_playlist_plays_a_holiday_piece_only_while_the_genre_is_on() {
+fn the_playlist_plays_a_season_piece_only_while_its_genre_is_on() {
     let lib = Arc::new(Library::load(assets::embedded(), RATE).expect("embedded assets load"));
-    let carols = lib.music_with_tag("holiday");
-    assert!(!carols.is_empty());
-
     let by_default = first_pieces(&lib, "in-game", MusicGenres::CLASSIC);
-    assert!(
-        by_default
-            .iter()
-            .all(|piece| !carols.contains(&piece.as_str()))
-    );
+    for genre in [MusicGenre::Holiday, MusicGenre::Carnival] {
+        let season = lib.music_with_tag(genre.id());
+        assert!(!season.is_empty(), "{genre:?}");
+        let is_of_season = |piece: &String| season.contains(&piece.as_str());
+        assert!(!by_default.iter().any(is_of_season), "{genre:?}");
 
-    let only_carols = MusicGenres {
-        holiday: true,
-        ..MusicGenres::NONE
-    };
-    let chosen = first_pieces(&lib, "in-game", only_carols);
-    assert!(chosen.iter().all(|piece| carols.contains(&piece.as_str())));
+        let mut only = MusicGenres::NONE;
+        only.set(genre, true);
+        let chosen = first_pieces(&lib, "in-game", only);
+        assert!(chosen.iter().all(is_of_season), "{genre:?}");
+    }
 }
 
 fn drawn_in_menu(lib: &Arc<Library>, genres: MusicGenres) -> BTreeSet<String> {

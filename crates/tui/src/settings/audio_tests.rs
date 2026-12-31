@@ -103,6 +103,36 @@ fn a_save_without_the_holiday_genre_loads_it_off_and_a_save_with_it_keeps_it() {
 }
 
 #[test]
+fn a_save_without_the_carnival_genre_loads_it_off_and_a_save_with_it_keeps_it() {
+    let before_carnival = toml::from_str::<Settings>(
+        "[audio.genres]\njazz = true\npop = false\nelectro = true\ncalm = true\nholiday = true\n",
+    )
+    .expect("a save from before the carnival genre");
+    assert!(!before_carnival.audio.genres.contains(MusicGenre::Carnival));
+    assert!(before_carnival.audio.genres.contains(MusicGenre::Holiday));
+    assert!(before_carnival.audio.genres.contains(MusicGenre::Jazz));
+    assert!(!before_carnival.audio.genres.contains(MusicGenre::Pop));
+
+    let carnival_only = toml::from_str::<Settings>(
+        "[audio.genres]\njazz = false\npop = false\nelectro = false\ncalm = false\nholiday = false\ncarnival = true\n",
+    )
+    .expect("a save with only the carnival genre");
+    assert_eq!(
+        carnival_only.audio.genres,
+        MusicGenres {
+            carnival: true,
+            ..MusicGenres::NONE
+        }
+    );
+
+    let mut settings = Settings::default();
+    settings.audio.genres.set(MusicGenre::Carnival, true);
+    let saved = toml::to_string(&settings).unwrap_or_default();
+    let reparsed = toml::from_str::<Settings>(&saved).expect("a saved carnival genre parses");
+    assert!(reparsed.audio.genres.contains(MusicGenre::Carnival));
+}
+
+#[test]
 fn genres_and_fade_on_win_round_trip_and_saving_omits_music_place() {
     let mut settings = Settings::default();
     settings.audio.genres.set(MusicGenre::Electro, false);
@@ -142,6 +172,7 @@ fn old_genre_and_fade_saves_migrate_cleanly() {
             electro: false,
             calm: false,
             holiday: false,
+            carnival: false,
         }
     );
 

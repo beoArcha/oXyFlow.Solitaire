@@ -106,6 +106,7 @@ pub(super) fn sound() -> Vec<Section> {
             genre(MusicGenre::Electro),
             genre(MusicGenre::Calm),
             genre(MusicGenre::Holiday),
+            genre(MusicGenre::Carnival),
             Field::Sound(SoundField::FadesOnWin),
         ]),
         plain(&[

@@ -31,7 +31,7 @@ impl SoundField {
 
     /// Every Sound tab row, in canonical order.
     #[cfg(test)]
-    pub const ALL: [Self; 14] = [
+    pub const ALL: [Self; 15] = [
         Self::MASTER,
         Self::Style,
         Self::GAME_MUSIC,
@@ -41,6 +41,7 @@ impl SoundField {
         Self::Genre(MusicGenre::Electro),
         Self::Genre(MusicGenre::Calm),
         Self::Genre(MusicGenre::Holiday),
+        Self::Genre(MusicGenre::Carnival),
         Self::FadesOnWin,
         Self::WIN_MUSIC,
         Self::EFFECTS,

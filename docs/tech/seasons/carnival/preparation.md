@@ -100,10 +100,10 @@ A melody is copied from the print and its bars are named in the sheet, as `skate
 | Piece | Source that was opened | Bars |
 |---|---|---|
 | G1 | [page 2 of the first print, plate V. M. & C. 401](https://ims.com.br/por-dentro-acervo/abre-alas-para-chiquinha/), Instituto Moreira Salles; the page after it only in the engraving of 2011, Acervo Digital Chiquinha Gonzaga | print: 5–8, 13–16, the notes agree; engraving: 25–28 |
-| G5 | [New York Music Publishing Co., 1884](https://archive.org/details/loc-american-sheet-mus-2023851336-lagunen-walzer-from-a-night-in-venice) | Waltz 1, 1–14 |
+| G5 | [New York Music Publishing Co., 1884](https://archive.org/details/loc-american-sheet-mus-2023851336-lagunen-walzer-from-a-night-in-venice) | Waltz 1, 1–16 and 21–32 |
 | G7 | [*Les soirées musicales*, Paris, Troupenas, 1835](https://archive.org/details/lessoireesmusica00ross), no. 8, pages 24 and 25 | the voice from "Già la luna" to "non mancherà" and four bars from "Presto in danza" |
 | G8 | [the complete edition, Ricordi, 1994, plate 136596](https://archive.org/details/imslp-tamo-pi-tosti-francesco-paolo); only the tune | the voice, 10–18 |
-| M2 | [Philadelphia, Willig, about 1820](https://archive.org/details/loc-early-american-she-2015561324-where-roses-wild-were-blowing-the-beauti) | the voice, 5–8 with the upbeat |
+| M2 | [Philadelphia, Willig, about 1820](https://archive.org/details/loc-early-american-she-2015561324-where-roses-wild-were-blowing-the-beauti) | the voice, 1–14 with the upbeat |
 | W2 | the engraving of 2011, Acervo Digital Chiquinha Gonzaga | the voice, first phrase twice and the closing phrase |
 | W3 | [*The Carnival of Venice*, Boston, Gatcomb, 1893](https://archive.org/details/carnival-of-venice-with-variations-george-l.-lansing) | Theme, 1–8 with the upbeat |
 | W4 | the collected works, volume XI, edited by Malipiero | Toccata, upper part (*clarino*), 1–4 |
@@ -188,15 +188,15 @@ The notes of all samples were reviewed on 2026-12-30. The sound is accepted, so 
 
 ## Steps b to h
 
-State on 2026-12-30.
+State on 2026-12-31.
 
 | PR | Content | Who | After | State |
 |---|---|---|---|---|
 | 0 | samples of 15 to 20 s of all fourteen pieces, no PR | lead | — | accepted; sheets and scripts on the branch `wip/O-242-samples` |
-| 1 (b) | the rules for more than one season genre: song form, win tag, sample rows; nothing visible | DeepSeek Flash | — | #1072, waits for review |
-| 2 (c) | the two themes and their names in sixteen languages | lead: colours; Hy: lists, tests, texts | — | #1073, waits for review |
-| 3 (d) | the card back | Mistral | — | #1074, waits for review |
-| 4 (e) | the genre, opened with G2; the build refuses a genre without a piece | lead: sheet; Flash: code and texts | 1 | started, branch `feat/O-242-e-genre` |
+| 1 (b) | the rules for more than one season genre: song form, win tag, sample rows; nothing visible | DeepSeek Flash | — | #1072, merged |
+| 2 (c) | the two themes and their names in sixteen languages | lead: colours; Hy: lists, tests, texts | — | #1073, merged |
+| 3 (d) | the card back | Mistral | — | #1074, merged |
+| 4 (e) | the genre, opened with G2; the build refuses a genre without a piece | lead: sheet; Flash: code and texts | 1 | #1079, with G2 |
 | 5 (e) | G1, G3, G4 | lead | 4 | G4 drafted |
 | 6 (e) | G5, G6, G7, G8 | lead | 4 | G5 and G6 drafted |
 | 7 (f) | M1, M2 | lead | 4 | both drafted |

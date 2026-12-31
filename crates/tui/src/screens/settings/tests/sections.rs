@@ -120,15 +120,15 @@ fn groups_without_a_heading_count_as_sections_on_sound_and_popular() {
     page(&mut h, true);
     assert_focus(&mut h, Tab::Sound, sound[2]);
     page(&mut h, true);
-    assert_focus(&mut h, Tab::Sound, sound[10]);
-    page(&mut h, true);
-    assert_focus(&mut h, Tab::Sound, sound[12]);
+    assert_focus(&mut h, Tab::Sound, sound[11]);
     page(&mut h, true);
     assert_focus(&mut h, Tab::Sound, sound[13]);
+    page(&mut h, true);
+    assert_focus(&mut h, Tab::Sound, sound[14]);
     page(&mut h, false);
-    assert_focus(&mut h, Tab::Sound, sound[12]);
+    assert_focus(&mut h, Tab::Sound, sound[13]);
     page(&mut h, false);
-    assert_focus(&mut h, Tab::Sound, sound[10]);
+    assert_focus(&mut h, Tab::Sound, sound[11]);
     page(&mut h, false);
     assert_focus(&mut h, Tab::Sound, sound[2]);
     page(&mut h, false);
@@ -197,19 +197,19 @@ fn page_keys_skip_blocked_rows_and_never_focus_one() {
     let mut screen = ScrollScreen::new(settings, TRUE_COLOR, 100, SCROLL_HEIGHT, Tab::Sound);
     let sound = Tab::Sound.fields();
     assert_eq!(sound[0], Field::Sound(SoundField::MASTER));
-    assert_eq!(sound[12], Field::Sound(SoundField::Celebration));
-    assert_eq!(sound[13], Field::Sound(SoundField::Player));
-    assert_eq!(Tab::Sound.lines().section_starts(), [0, 2, 10, 12]);
+    assert_eq!(sound[13], Field::Sound(SoundField::Celebration));
+    assert_eq!(sound[14], Field::Sound(SoundField::Player));
+    assert_eq!(Tab::Sound.lines().section_starts(), [0, 2, 11, 13]);
     assert_short_focus(&mut screen, sound[0]);
 
     act_page(&mut screen, true);
-    assert_short_focus(&mut screen, sound[12]);
-    act_page(&mut screen, true);
     assert_short_focus(&mut screen, sound[13]);
     act_page(&mut screen, true);
-    assert_short_focus(&mut screen, sound[13]);
+    assert_short_focus(&mut screen, sound[14]);
+    act_page(&mut screen, true);
+    assert_short_focus(&mut screen, sound[14]);
     act_page(&mut screen, false);
-    assert_short_focus(&mut screen, sound[12]);
+    assert_short_focus(&mut screen, sound[13]);
     act_page(&mut screen, false);
     assert_short_focus(&mut screen, sound[0]);
     act_page(&mut screen, false);
@@ -221,7 +221,7 @@ fn section_starts_come_from_the_drawn_tabs() {
     let starts = [
         (Tab::Display, vec![0, 4, 6]),
         (Tab::Cards, vec![0, 4, 6, 8]),
-        (Tab::Sound, vec![0, 2, 10, 12]),
+        (Tab::Sound, vec![0, 2, 11, 13]),
         (Tab::Popular, vec![0, 3, 5, 7]),
         (Tab::Gameplay, vec![0, 4, 8]),
         (Tab::Rules, vec![0, 1, 3, 4, 5, 7, 8, 10, 11]),
