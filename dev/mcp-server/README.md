@@ -58,7 +58,7 @@ cargo build --no-default-features --features dev-bridge --target-dir target/mcp
 
 | Tool | What it does |
 |---|---|
-| `new_game(cols, rows, game, seed, options, undo, theme, lang, ascii)` | Builds the game if needed, replaces the game process when the binary changed (keeping the old game if the build or `start` fails), starts a session and returns the state, text frame and `build` revision. |
+| `new_game(cols, rows, game, seed, date, options, undo, theme, lang, ascii, colors, sound)` | Builds the game if needed, replaces the game process when the binary changed (keeping the old game if the build or `start` fails), starts a session and returns the state, text frame and `build` revision. |
 | `step(actions[], include_text)` | Runs one action or an atomic batch of at most 32 actions (`key`, `play`, `mouse`, `resize`, `tick`, `action`), in order; only the last action carries state (and the text frame when `include_text` is set). Stops at the first failed action and reports `failed_action_index`. |
 | `capture_screenshot(format = "png", pointer = false)` | Captures the current frame as a PNG (`snapshot`, without advancing a frame): returned as MCP image content, with the file path and the state with its `warnings`. With `pointer: true`, draws a two-tone outline around the cell of the last mouse event (no mark before any mouse event or if that cell lies outside the frame after a resize). Screenshots are written under a private temp folder removed when the server ends. |
 | `get_screen` | Returns the current screen as text content, with the state, `frame_id` and `warnings` in the structured result, without advancing a frame. |
@@ -68,7 +68,7 @@ cargo build --no-default-features --features dev-bridge --target-dir target/mcp
 
 ## Which tool when
 
-- `new_game` first: starts a session on the current code (rebuilding automatically after edits). `options` and `undo` choose the rules and whether undo is allowed, for example `{"game": "klondike", "seed": 12345, "options": {"klondike_passes": "three"}}` or `{"game": "freecell", "options": {"freecell_cells": "two"}, "undo": false}`.
+- `new_game` first: starts a session on the current code (rebuilding automatically after edits). `options` and `undo` choose the rules and whether undo is allowed, for example `{"game": "klondike", "seed": 12345, "options": {"klondike_passes": "three"}}` or `{"game": "freecell", "options": {"freecell_cells": "two"}, "undo": false}`. `date` shows a season on one of its days (`{"date": "2027-01-28"}`; the main menu asks about it once its low-vision question is answered, for example with a click on `banner.not_now`), `colors` the game in 16 or 256 colors (`{"colors": "16"}`), and `sound` the sound controls with a simulated output.
 - `step` to play: keys, the mouse (clicks, drags, the wheel and every button) on cells or on `targets` of the state (`{"kind": "mouse", "action": "click", "target": "T3"}`, `{"kind": "mouse", "action": "drag", "from": "T3", "to": "F1"}`), `play` codes from `get_state`, `action` ids from the state, `resize`, `tick`.
 - `get_screen` when the words, focus or dialogs matter between steps.
 - `capture_screenshot` when visual layout, colour or card rendering matters.
