@@ -5,7 +5,7 @@
 //! the Windows Fonts key/GDI font table are never touched.
 
 use std::fs;
-use std::io::Write;
+use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 
@@ -101,6 +101,14 @@ pub(super) fn find_sh() -> Option<PathBuf> {
     }
 }
 
+fn write_stdin(mut writer: impl Write, text: &str) -> io::Result<()> {
+    match writer.write_all(text.as_bytes()) {
+        Ok(()) => Ok(()),
+        Err(error) if error.kind() == io::ErrorKind::BrokenPipe => Ok(()),
+        Err(error) => Err(error),
+    }
+}
+
 pub(super) fn run_with_stdin(mut cmd: Command, stdin_text: Option<&str>) -> Output {
     cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
     if stdin_text.is_some() {
@@ -108,14 +116,38 @@ pub(super) fn run_with_stdin(mut cmd: Command, stdin_text: Option<&str>) -> Outp
     }
     let mut child = cmd.spawn().expect("spawn process");
     if let Some(text) = stdin_text {
-        child
-            .stdin
-            .take()
-            .expect("stdin")
-            .write_all(text.as_bytes())
-            .expect("write stdin");
+        write_stdin(child.stdin.take().expect("stdin"), text).expect("write stdin");
     }
     child.wait_with_output().expect("wait process")
+}
+
+#[test]
+fn write_stdin_accepts_broken_pipe_and_keeps_other_errors() {
+    struct FailWith(io::ErrorKind);
+    impl Write for FailWith {
+        fn write(&mut self, _buf: &[u8]) -> io::Result<usize> {
+            Err(io::Error::new(self.0, "simulated write failure"))
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+
+    assert!(write_stdin(FailWith(io::ErrorKind::BrokenPipe), "y\n").is_ok());
+    let err = write_stdin(FailWith(io::ErrorKind::PermissionDenied), "y\n")
+        .expect_err("non-BrokenPipe must fail");
+    assert_eq!(err.kind(), io::ErrorKind::PermissionDenied);
+}
+
+#[test]
+fn run_with_stdin_keeps_exit_status_when_script_exits_early() {
+    let Some(sh) = find_sh() else {
+        return;
+    };
+    let mut cmd = Command::new(sh);
+    cmd.args(["-c", "exit 7"]);
+    let output = run_with_stdin(cmd, Some(&"y\n".repeat(100_000)));
+    assert_eq!(output.status.code(), Some(7));
 }
 
 #[test]
