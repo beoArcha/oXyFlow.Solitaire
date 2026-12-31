@@ -106,7 +106,7 @@ Se il tuo sistema chiede movimento ridotto, le animazioni mostrano l'ultimo foto
 
 ## Temi {#themes}
 
-Undici dei tredici temi, ciascuno con le stesse carte:
+I tredici temi, ciascuno con le stesse carte:
 
 ![Il tema Scuro](../img/it/theme-dark.svg)
 
@@ -130,4 +130,6 @@ Undici dei tredici temi, ciascuno con le stesse carte:
 
 ![Il tema Giorno di Miami](../img/it/theme-miami-day.svg)
 
-Rio di giorno e Venezia di notte sono anche nelle Impostazioni.
+![Il tema Rio di giorno](../img/it/theme-rio-by-day.svg)
+
+![Il tema Venezia di notte](../img/it/theme-venice-by-night.svg)

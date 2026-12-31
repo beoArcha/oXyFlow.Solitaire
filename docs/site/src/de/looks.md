@@ -23,7 +23,7 @@ gespeichertes Spiel bleiben.
 ## Designs
 
 Ein Design ist eine Sammlung von Farben für das ganze Spiel. Es gibt dreizehn: Dunkel, Hell, Hoher Kontrast, Monokai,
-Dracula, Nord, Gruvbox, Schneefeiertage, Feuerwerksabend, Tokyo Night, Miami-Tag, Rio bei Tag und Venedig bei Nacht. Die meisten siehst du in den
+Dracula, Nord, Gruvbox, Schneefeiertage, Feuerwerksabend, Tokyo Night, Miami-Tag, Rio bei Tag und Venedig bei Nacht. Alle siehst du in den
 [Bildern](gallery.md#themes).
 
 Du kannst auch ein eigenes erstellen: Lege eine Datei namens `theme.toml` in den
@@ -51,9 +51,20 @@ Der Reiter **Ton** hat einen Schalter und eine Lautstärke für die Musik, die S
 Menüeffekte.
 
 - **Klangstil:** Sanft oder Retro. Er ändert, wie jeder Ton und jedes Musikstück gespielt wird.
-- **Musik:** Jazz, Pop, Elektro, Ruhig und Winterfeiertage. Die Stücke der Winterfeiertage sind Winterlieder und bleiben
-  aus, bis du sie einschaltest. Die Musik spielt nur während eines Spiels oder auch in den Menüs.
-- **Gewinnfeier:** ein Trommelwirbel, Fanfaren, Winterfeiertage oder eine zufällige Wahl.
+- **Musik:** Jazz, Pop, Elektro, Ruhig, Winterfeiertage und Karneval. Die letzten beiden gehören zu einer
+  [Saison](#seasons) und bleiben aus, bis du sie einschaltest. Die Musik spielt nur während eines Spiels oder auch in
+  den Menüs.
+- **Gewinnfeier:** ein Trommelwirbel, Fanfaren, Winterfeiertage, Karneval oder eine zufällige Wahl.
 - **Player-Fenster:** jedes Stück in voller Länge hören.
 
 Keinen Ton gibt es in der Linux-Version ohne Installation und bei einer entfernten Verbindung (SSH).
+
+## Saisons {#seasons}
+
+Eine Saison kleidet das Spiel für ein paar Wochen ein: Design, Kartenrücken, Musik und Gewinnfeier wechseln zusammen.
+Jede Saison ist aus, bis du sie einschaltest. Wenn ihre Tage beginnen, fragt dich das Hauptmenü. In den Einstellungen,
+Saisons, kannst du sie an jedem Tag ein- und ausschalten oder von selbst beginnen und enden lassen. Geht sie aus, kommt
+deine eigene Auswahl zurück.
+
+- **Winterfeiertage**, 7. Dezember – 6. Januar: Schnee, Weihnachtslieder und Feuerwerk um Mitternacht.
+- **Karneval**, 28. Januar – 10. Februar: die Trommeln von Rio de Janeiro und die Masken von Venedig.

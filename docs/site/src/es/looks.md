@@ -21,7 +21,7 @@ lo hace con todos. Se conservan el idioma, la baja visión, los favoritos, las e
 ## Temas
 
 Un tema es un conjunto de colores para todo el juego. Hay trece: Oscuro, Claro, Alto contraste, Monokai, Dracula, Nord,
-Gruvbox, Fiestas nevadas, Noche de fuegos artificiales, Tokyo Night, Día de Miami, Río de día y Venecia de noche. Puedes ver la mayoría en las [imágenes](gallery.md#themes).
+Gruvbox, Fiestas nevadas, Noche de fuegos artificiales, Tokyo Night, Día de Miami, Río de día y Venecia de noche. Puedes verlos todos en las [imágenes](gallery.md#themes).
 
 También puedes crear el tuyo: pon un archivo llamado `theme.toml` en la
 [carpeta del juego](questions.md#files). Después aparece en la lista como **Personalizado**, si sus
@@ -46,9 +46,20 @@ para poner detrás de una fuente que ya tengas.
 La pestaña **Sonido** tiene un interruptor y un volumen para la música, los sonidos del juego, la victoria y el menú.
 
 - **Estilo de sonido:** Suave o Retro. Cambia cómo se reproduce cada sonido y cada pieza de música.
-- **Música:** jazz, pop, electro, calma y fiestas de invierno. Las piezas de fiestas de invierno son villancicos y están
-  apagadas hasta que las enciendas. La música suena solo durante una partida, o también en los menús.
-- **Celebración:** un redoble de tambor, trompetas, fiestas de invierno o una elección aleatoria.
+- **Música:** jazz, pop, electro, calma, fiestas de invierno y carnaval. Los dos últimos pertenecen a una
+  [temporada](#seasons) y están apagados hasta que los enciendas. La música suena solo durante una partida, o también en
+  los menús.
+- **Celebración:** un redoble de tambor, trompetas, fiestas de invierno, carnaval o una elección aleatoria.
 - **Ventana del reproductor:** oye cada pieza completa.
 
 No hay sonido en la versión de Linux sin instalar, ni cuando juegas por una conexión remota (SSH).
+
+## Temporadas {#seasons}
+
+Una temporada viste el juego durante unas semanas: el tema, el reverso, la música y la celebración cambian juntos. Cada
+temporada está apagada hasta que la enciendas. Cuando empiezan sus días, el menú principal te pregunta. En Ajustes,
+Temporadas, puedes encenderla y apagarla cualquier día, o dejar que empiece y termine sola. Cuando se apaga, vuelve lo
+que tú habías elegido.
+
+- **Fiestas de invierno**, 7 de diciembre – 6 de enero: nieve, villancicos y fuegos artificiales a medianoche.
+- **Carnaval**, 28 de enero – 10 de febrero: los tambores de Río de Janeiro y las máscaras de Venecia.

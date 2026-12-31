@@ -106,7 +106,7 @@
 
 ## 主题 {#themes}
 
-十三种主题中的十一种，使用的纸牌相同：
+全部十三种主题，使用的纸牌相同：
 
 ![深色主题](../img/zh/theme-dark.svg)
 
@@ -130,4 +130,6 @@
 
 ![迈阿密白昼主题](../img/zh/theme-miami-day.svg)
 
-里约白昼和威尼斯之夜也在设置中。
+![里约白昼主题](../img/zh/theme-rio-by-day.svg)
+
+![威尼斯之夜主题](../img/zh/theme-venice-by-night.svg)

@@ -23,7 +23,7 @@ opgeslagen spel blijven staan.
 ## Thema's
 
 Een thema is een set kleuren voor het hele spel. Er zijn er dertien: Donker, Licht, Hoog contrast, Monokai, Dracula, Nord,
-Gruvbox, Besneeuwde feestdagen, Vuurwerkavond, Tokyo Night, Miami-dag, Rio overdag en Venetië 's nachts. Je ziet de meeste bij de
+Gruvbox, Besneeuwde feestdagen, Vuurwerkavond, Tokyo Night, Miami-dag, Rio overdag en Venetië 's nachts. Je ziet ze allemaal bij de
 [afbeeldingen](gallery.md#themes).
 
 Je kunt ook zelf een thema maken: zet een bestand met de naam `theme.toml` in de
@@ -50,10 +50,19 @@ kaartafbeeldingen, om achter een lettertype te zetten dat je al hebt.
 Het tabblad **Geluid** heeft een schakelaar en een volume voor de muziek, de spelgeluiden, de winst en het menu.
 
 - **Geluidsstijl:** Zacht of Retro. Die verandert hoe elk geluid en elk muziekstuk wordt afgespeeld.
-- **Muziek:** jazz, pop, electro, rustig en winterfeestdagen. De stukken van winterfeestdagen zijn winterliederen en
-  staan uit
-  tot je ze aanzet. De muziek speelt alleen tijdens een spel, of ook in de menu's.
-- **Winstviering:** een tromgeroffel, fanfares, winterfeestdagen of een willekeurige keuze.
+- **Muziek:** jazz, pop, electro, rustig, winterfeestdagen en carnaval. De laatste twee horen bij een
+  [seizoen](#seasons) en staan uit tot je ze aanzet. De muziek speelt alleen tijdens een spel, of ook in de menu's.
+- **Winstviering:** een tromgeroffel, fanfares, winterfeestdagen, carnaval of een willekeurige keuze.
 - **Spelervenster:** beluister elk stuk helemaal.
 
 Er is geen geluid in de Linux-versie zonder installatie, of als je via een externe (SSH-)verbinding speelt.
+
+## Seizoenen {#seasons}
+
+Een seizoen kleedt het spel een paar weken aan: het thema, de kaartrug, de muziek en de winstviering veranderen samen.
+Elk seizoen staat uit tot je het aanzet. Als de dagen ervan beginnen, vraagt het hoofdmenu het je. In Instellingen,
+Seizoenen, kun je het op elke dag aan- en uitzetten, of het vanzelf laten beginnen en eindigen. Gaat het uit, dan komen
+je eigen keuzes terug.
+
+- **Winterfeestdagen**, 7 december – 6 januari: sneeuw, kerstliederen en vuurwerk om middernacht.
+- **Carnaval**, 28 januari – 10 februari: de trommels van Rio de Janeiro en de maskers van Venetië.

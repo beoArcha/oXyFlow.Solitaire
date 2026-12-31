@@ -23,7 +23,7 @@ partie enregistrée restent.
 ## Thèmes
 
 Un thème est un ensemble de couleurs pour tout le jeu. Il y en a treize : Sombre, Clair, Contraste élevé, Monokai, Dracula, Nord,
-Gruvbox, Fêtes enneigées, Soir de feux d’artifice, Tokyo Night, Jour de Miami, Rio le jour et Venise la nuit. La plupart sont montrés dans les [images](gallery.md#themes).
+Gruvbox, Fêtes enneigées, Soir de feux d’artifice, Tokyo Night, Jour de Miami, Rio le jour et Venise la nuit. Ils sont tous montrés dans les [images](gallery.md#themes).
 
 Tu peux aussi en créer un : mets un fichier nommé `theme.toml` dans le
 [dossier du jeu](questions.md#files). Il apparaît alors dans la liste comme **Personnalisé**, si ses
@@ -48,8 +48,20 @@ de cartes, à mettre derrière une police que tu as déjà.
 L’onglet **Son** a un interrupteur et un volume pour la musique, les effets du jeu, la victoire et le menu.
 
 - **Style sonore :** Doux ou Rétro. Il change la façon dont chaque effet et chaque morceau sont joués.
-- **Musique :** jazz, pop, électro, calme et fêtes d’hiver. Les morceaux de fêtes d’hiver sont des chants de Noël et restent coupés tant que tu ne les actives pas. La musique joue seulement pendant une partie, ou aussi dans les menus.
-- **Célébration :** Aléatoire, Roulements de tambour, Fêtes d’hiver ou Fanfares.
+- **Musique :** jazz, pop, électro, calme, fêtes d’hiver et carnaval. Les deux derniers genres appartiennent à une
+  [saison](#seasons) et restent coupés tant que tu ne les actives pas. La musique joue seulement pendant une partie, ou
+  aussi dans les menus.
+- **Célébration :** Aléatoire, Roulements de tambour, Fêtes d’hiver, Carnaval ou Fanfares.
 - **Fenêtre du lecteur :** écoute chaque morceau en entier.
 
 Il n’y a pas de son dans la version Linux sans installation, ni quand tu joues sur une connexion distante (SSH).
+
+## Saisons {#seasons}
+
+Une saison habille le jeu pendant quelques semaines : le thème, le dos des cartes, la musique et la célébration changent
+ensemble. Chaque saison est coupée tant que tu ne l’actives pas. Quand ses jours commencent, le menu principal te pose
+la question. Dans les réglages, Saisons, tu peux l’activer et la couper n’importe quel jour, ou la laisser commencer et
+finir toute seule. Quand elle s’arrête, tes propres choix reviennent.
+
+- **Fêtes d’hiver**, 7 décembre – 6 janvier : la neige, les chants de Noël et un feu d’artifice à minuit.
+- **Carnaval**, 28 janvier – 10 février : les tambours de Rio de Janeiro et les masques de Venise.

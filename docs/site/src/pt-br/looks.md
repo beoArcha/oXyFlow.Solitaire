@@ -22,7 +22,7 @@ com todas. Ficam o idioma, a baixa visão, os favoritos, as estatísticas, as co
 ## Temas
 
 Um tema é um conjunto de cores para o jogo inteiro. São treze: Escuro, Claro, Alto contraste, Monokai, Dracula, Nord,
-Gruvbox, Festas nevadas, Noite de fogos de artifício, Tokyo Night, Dia de Miami, Rio de dia e Veneza à noite. A maioria deles está nas
+Gruvbox, Festas nevadas, Noite de fogos de artifício, Tokyo Night, Dia de Miami, Rio de dia e Veneza à noite. Todos estão nas
 [imagens](gallery.md#themes).
 
 Você também pode criar o seu: ponha um arquivo chamado `theme.toml` na
@@ -48,9 +48,19 @@ cartas, para colocar atrás de uma fonte que você já tem.
 A aba **Som** tem um interruptor e um volume para a música, os sons do jogo, da vitória e do menu.
 
 - **Estilo do som:** Suave ou Retrô. Ele muda como cada som e cada música é tocado.
-- **Música:** jazz, pop, electro, calma e festas de fim de ano. As músicas de fim de ano são canções de inverno e
-  ficam desligadas até você ligá-las. A música toca só durante um jogo, ou também nos menus.
-- **Celebração:** rufos de tambor, fanfarras, festas de fim de ano ou uma escolha aleatória.
+- **Música:** jazz, pop, electro, calma, festas de fim de ano e carnaval. Os dois últimos pertencem a uma
+  [temporada](#seasons) e ficam desligados até você ligá-los. A música toca só durante um jogo, ou também nos menus.
+- **Celebração:** rufos de tambor, fanfarras, festas de fim de ano, carnaval ou uma escolha aleatória.
 - **Janela do player:** ouça cada música por inteiro.
 
 Não há som na versão Linux sem instalação, nem quando você joga por uma conexão remota (SSH).
+
+## Temporadas {#seasons}
+
+Uma temporada veste o jogo por algumas semanas: o tema, o verso das cartas, a música e a celebração mudam juntos. Cada
+temporada fica desligada até você ligá-la. Quando os dias dela começam, o menu principal pergunta. Em Configurações,
+Temporadas, você pode ligá-la e desligá-la em qualquer dia, ou deixar que comece e termine sozinha. Quando ela desliga,
+as suas próprias escolhas voltam.
+
+- **Festas de fim de ano**, 7 de dezembro – 6 de janeiro: neve, canções de Natal e fogos à meia-noite.
+- **Carnaval**, 28 de janeiro – 10 de fevereiro: a bateria do Rio de Janeiro e as máscaras de Veneza.

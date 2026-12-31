@@ -22,7 +22,7 @@ standardvärdet genom att trycka på <kbd>Backsteg</kbd> på den raden eller kli
 ## Teman
 
 Ett tema är en uppsättning färger för hela spelet. Det finns tretton: Mörkt, Ljust, Hög kontrast, Monokai, Dracula, Nord,
-Gruvbox, Snöiga helger, Fyrverkerikväll, Tokyo Night, Miami-dag, Rio på dagen och Venedig på natten. De flesta finns i [bilderna](gallery.md#themes).
+Gruvbox, Snöiga helger, Fyrverkerikväll, Tokyo Night, Miami-dag, Rio på dagen och Venedig på natten. Alla finns i [bilderna](gallery.md#themes).
 
 Du kan också göra ditt eget: lägg en fil med namnet `theme.toml` i
 [spelets mapp](questions.md#files). Den visas då i listan som **Eget**, om dess färger är tillräckligt läsbara.
@@ -46,10 +46,18 @@ typsnitt du redan har.
 Fliken **Ljud** har en omkopplare och en volym för musiken, spelets ljud, vinsten och menyn.
 
 - **Ljudstil:** Mjuk eller Retro. Den ändrar hur varje ljud och varje musikstycke spelas.
-- **Musik:** jazz, pop, elektro, lugn och vinterhelger. Styckena för vinterhelgerna är vintersånger och är avstängda
-  tills du slår på dem. Musiken spelas bara
-  under ett spel, eller också i menyerna.
-- **Vinstfirande:** en trumvirvel, trumpeter, vinterhelger eller ett slumpmässigt val.
+- **Musik:** jazz, pop, elektro, lugn, vinterhelger och karneval. De två sista hör till en [säsong](#seasons) och är
+  avstängda tills du slår på dem. Musiken spelas bara under ett spel, eller också i menyerna.
+- **Vinstfirande:** en trumvirvel, trumpeter, vinterhelger, karneval eller ett slumpmässigt val.
 - **Spelarfönster:** lyssna på varje stycke i sin helhet.
 
 Det finns inget ljud i Linux-versionen utan installation, eller när du spelar över en fjärranslutning (SSH).
+
+## Säsonger {#seasons}
+
+En säsong klär spelet i några veckor: temat, kortbaksidan, musiken och vinstfirandet byts tillsammans. Varje säsong är
+av tills du slår på den. När dess dagar börjar frågar huvudmenyn dig. I Inställningar, Säsonger, kan du slå på och av
+den vilken dag som helst, eller låta den börja och sluta av sig själv. När den slås av kommer dina egna val tillbaka.
+
+- **Vinterhelger**, 7 december – 6 januari: snö, julsånger och fyrverkeri vid midnatt.
+- **Karneval**, 28 januari – 10 februari: trummorna från Rio de Janeiro och maskerna från Venedig.

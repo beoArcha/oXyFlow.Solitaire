@@ -42,8 +42,12 @@ sayfasındadır.
 
 ## Görünüm ve ses
 
-Dokuz kart yüzü stili, on üç tema, beş türde müzik ve bir kart yazı tipi: [Kartlar, temalar ve ses](looks.md)
+Dokuz kart yüzü stili, on üç tema, altı türde müzik ve bir kart yazı tipi: [Kartlar, temalar ve ses](looks.md)
 sayfasına bakın.
+
+**Sezonlar:** bir sezon başladığında oyun, onun görünümünü ve müziğini isteyip istemediğinizi sorar. Ayarlar'daki Sezonlar
+sekmesinde tek bir anahtar bunları istediğiniz gün açıp kapatır ve kendi ayarlarınız geri gelir.
+[Sezonlar](looks.md#seasons) bölümüne bakın.
 
 ## Erişilebilirlik
 

@@ -106,7 +106,7 @@ Om ditt system ber om minskad rörelse visar animationerna sin sista bild i stä
 
 ## Teman {#themes}
 
-Elva av de tretton temana, vart och ett med samma kort:
+De tretton temana, vart och ett med samma kort:
 
 ![Temat Mörkt](../img/sv/theme-dark.svg)
 
@@ -130,4 +130,6 @@ Elva av de tretton temana, vart och ett med samma kort:
 
 ![Temat Miami-dag](../img/sv/theme-miami-day.svg)
 
-Rio på dagen och Venedig på natten finns också i Inställningar.
+![Temat Rio på dagen](../img/sv/theme-rio-by-day.svg)
+
+![Temat Venedig på natten](../img/sv/theme-venice-by-night.svg)

@@ -106,7 +106,7 @@ Wenn dein System um reduzierte Bewegung bittet, zeigen die Animationen ihr letzt
 
 ## Designs {#themes}
 
-Elf von dreizehn Designs, jeweils mit denselben Karten:
+Alle dreizehn Designs, jeweils mit denselben Karten:
 
 ![Das Design Dunkel](../img/de/theme-dark.svg)
 
@@ -130,4 +130,6 @@ Elf von dreizehn Designs, jeweils mit denselben Karten:
 
 ![Das Design Miami-Tag](../img/de/theme-miami-day.svg)
 
-Rio bei Tag und Venedig bei Nacht sind ebenfalls in den Einstellungen.
+![Das Design Rio bei Tag](../img/de/theme-rio-by-day.svg)
+
+![Das Design Venedig bei Nacht](../img/de/theme-venice-by-night.svg)

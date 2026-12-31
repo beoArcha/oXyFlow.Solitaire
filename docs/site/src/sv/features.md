@@ -43,7 +43,11 @@ De andra hjälpfunktionerna kan ändras eller stängas av i Inställningar, Spel
 
 ## Utseende och ljud
 
-Nio kortstilar, tretton teman, musik i fem genrer och ett typsnitt för korten: se [Kort, teman och ljud](looks.md).
+Nio kortstilar, tretton teman, musik i sex genrer och ett typsnitt för korten: se [Kort, teman och ljud](looks.md).
+
+**Säsonger:** när en säsong börjar frågar spelet om du vill ha dess utseende och musik. En enda omkopplare på fliken Säsonger
+i Inställningar slår på och av dem vilken dag som helst, och dina egna inställningar kommer tillbaka. Se
+[Säsonger](looks.md#seasons).
 
 ## Tillgänglighet
 

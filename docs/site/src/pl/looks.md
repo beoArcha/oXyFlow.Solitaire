@@ -21,7 +21,7 @@ wartość domyślną, naciśnij <kbd>Backspace</kbd> w tym wierszu albo kliknij 
 ## Motywy
 
 Motyw to zestaw kolorów dla całej gry. Jest ich trzynaście: Ciemny, Jasny, Wysoki kontrast, Monokai, Dracula, Nord,
-Gruvbox, Śnieżne święta, Noc fajerwerków, Tokyo Night, Dzień w Miami, Rio za dnia i Wenecja w nocy. Większość jest na stronie
+Gruvbox, Śnieżne święta, Noc fajerwerków, Tokyo Night, Dzień w Miami, Rio za dnia i Wenecja w nocy. Wszystkie są na stronie
 [Obrazki z gry](gallery.md#themes).
 
 Możesz też zrobić własny: wstaw plik o nazwie `theme.toml` do [folderu gry](questions.md#files). Wtedy pojawi się na
@@ -46,9 +46,19 @@ do umieszczenia za czcionką, którą już masz.
 Zakładka **Dźwięk** ma przełącznik i głośność dla muzyki, efektów gry, efektów wygranej i efektów menu.
 
 - **Styl dźwięku:** Łagodny albo Retro. Zmienia on, jak brzmi każdy dźwięk i każdy utwór.
-- **Muzyka:** Jazz, Pop, Electro, Spokojna i Święta zimowe. Utwory świąteczne to zimowe kolędy i są wyłączone,
-  dopóki ich nie włączysz. Muzyka gra tylko w trakcie gry albo także w menu.
-- **Celebracja wygranej:** Werbel, Fanfary, Święta zimowe albo Losowa.
+- **Muzyka:** Jazz, Pop, Electro, Spokojna, Święta zimowe i Karnawał. Dwa ostatnie gatunki należą do [sezonu](#seasons)
+  i są wyłączone, dopóki ich nie włączysz. Muzyka gra tylko w trakcie gry albo także w menu.
+- **Celebracja wygranej:** Werbel, Fanfary, Święta zimowe, Karnawał albo Losowa.
 - **Okno odtwarzacza:** posłuchaj w całości każdego utworu.
 
 W wersji dla Linuksa bez instalowania nie ma dźwięku, podobnie jak przy grze przez połączenie zdalne (SSH).
+
+## Sezony {#seasons}
+
+Sezon przebiera grę na kilka tygodni: motyw, rewers kart, muzyka i celebracja wygranej zmieniają się razem. Każdy sezon
+jest wyłączony, dopóki go nie włączysz. Gdy zaczynają się jego dni, pyta o niego menu główne. W Ustawieniach, na
+zakładce Sezony, możesz go włączyć i wyłączyć w dowolnym dniu albo pozwolić, żeby zaczynał się i kończył sam. Gdy się
+wyłącza, wracają twoje własne wybory.
+
+- **Święta zimowe**, 7 grudnia – 6 stycznia: śnieg, kolędy i fajerwerki o północy.
+- **Karnawał**, 28 stycznia – 10 lutego: bębny z Rio de Janeiro i maski z Wenecji.
