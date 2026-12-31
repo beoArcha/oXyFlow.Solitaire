@@ -52,6 +52,18 @@ Het spel tekent zelf elke afbeelding op deze pagina, dus dit is wat je zult zien
 
 ![La Belle Lucie](../img/nl/la-belle-lucie.svg)
 
+### Monte Carlo
+
+![Monte Carlo](../img/nl/monte-carlo.svg)
+
+### Monte Carlo 13
+
+![Monte Carlo 13](../img/nl/monte-carlo-thirteens.svg)
+
+### Nestor
+
+![Nestor](../img/nl/nestor.svg)
+
 ## Schermen
 
 ### Hoofdmenu

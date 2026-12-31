@@ -1,7 +1,8 @@
 //! The still screenshots: every screen, and the board in every theme.
 
 use oxysol_core::{
-    DrawCount, FreeCellRules, PyramidRules, ScorpionRules, SuitCount, Variant, YukonRules,
+    DrawCount, FreeCellRules, MonteCarloRules, PyramidRules, ScorpionRules, SuitCount, Variant,
+    YukonRules,
 };
 use oxysol_snapshot::Options;
 use oxysol_tui::crossterm::event::KeyCode;
@@ -27,6 +28,9 @@ const GOLF: Variant = Variant::Golf;
 const TRIPEAKS: Variant = Variant::TriPeaks;
 const CANFIELD: Variant = Variant::Canfield;
 const LA_BELLE_LUCIE: Variant = Variant::BelleLucie;
+const MONTE_CARLO: Variant = Variant::MonteCarlo(MonteCarloRules::Classic);
+const MONTE_CARLO_THIRTEENS: Variant = Variant::MonteCarlo(MonteCarloRules::Thirteens);
+const NESTOR: Variant = Variant::Nestor;
 
 const THEMES: [(&str, ThemeId); 13] = [
     ("theme-dark", ThemeId::Dark),
@@ -65,6 +69,12 @@ pub fn all(locale: Locale) -> Result<Vec<Image>, ScreenshotError> {
             "la-belle-lucie",
             board(locale, ThemeId::Dark, LA_BELLE_LUCIE)?,
         ),
+        still("monte-carlo", board(locale, ThemeId::Dark, MONTE_CARLO)?),
+        still(
+            "monte-carlo-thirteens",
+            board(locale, ThemeId::Dark, MONTE_CARLO_THIRTEENS)?,
+        ),
+        still("nestor", board(locale, ThemeId::Dark, NESTOR)?),
         still("settings", settings(locale, None)?),
         still("settings-cards", settings_cards(locale)?),
         still("help", help(locale)?),

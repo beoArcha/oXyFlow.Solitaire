@@ -52,6 +52,18 @@ Permainan itu sendiri menggambar setiap gambar di halaman ini, jadi inilah yang 
 
 ![La Belle Lucie](../img/id/la-belle-lucie.svg)
 
+### Monte Carlo
+
+![Monte Carlo](../img/id/monte-carlo.svg)
+
+### Monte Carlo 13
+
+![Monte Carlo 13](../img/id/monte-carlo-thirteens.svg)
+
+### Nestor
+
+![Nestor](../img/id/nestor.svg)
+
 ## Layar
 
 ### Menu utama

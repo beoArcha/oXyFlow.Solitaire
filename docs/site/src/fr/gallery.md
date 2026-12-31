@@ -52,6 +52,18 @@ Le jeu dessine lui-même chaque image de cette page, voici donc ce que tu verras
 
 ![La Belle Lucie](../img/fr/la-belle-lucie.svg)
 
+### Monte Carlo
+
+![Monte Carlo](../img/fr/monte-carlo.svg)
+
+### Monte Carlo Treize
+
+![Monte Carlo Treize](../img/fr/monte-carlo-thirteens.svg)
+
+### Nestor
+
+![Nestor](../img/fr/nestor.svg)
+
 ## Écrans
 
 ### Menu principal

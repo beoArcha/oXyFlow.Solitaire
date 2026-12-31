@@ -52,6 +52,18 @@
 
 ![La Belle Lucie](../img/uk/la-belle-lucie.svg)
 
+### Монте-Карло
+
+![Монте-Карло](../img/uk/monte-carlo.svg)
+
+### Монте-Карло 13
+
+![Монте-Карло 13](../img/uk/monte-carlo-thirteens.svg)
+
+### Нестор
+
+![Нестор](../img/uk/nestor.svg)
+
 ## Екрани
 
 ### Головне меню

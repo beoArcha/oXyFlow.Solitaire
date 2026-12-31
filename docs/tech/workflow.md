@@ -549,9 +549,9 @@ return `packages(&[])`, which still runs `clippy`, `tui-check`, `lint`, `archite
 services, drives it with key presses on a Ratatui `TestBackend` terminal and writes each frame buffer as SVG
 (background runs as rectangles, glyphs as text with an explicit x per glyph, box and block characters as paths so
 they join in any font). It writes every offered language to its folder `docs/site/src/img/<language>/` (named by the
-first subtag of the locale ID, such as `pt` for `pt-BR`): the `menu`, `settings`, `help`,
-`guide` and `achievements` screens, one board of each game family and of Wasp and Three Blind Mice, the board in each theme (`theme-dark`, `theme-light`, `theme-high-contrast`, `theme-monokai`,
-`theme-dracula`, `theme-nord`, `theme-gruvbox`) and three animations (`anim-move`, `anim-auto-finish`, `anim-win`; the site has only the first until the other two stop showing an error message of the program). An animation is one SVG:
+first subtag of the locale ID, such as `pt` for `pt-BR`): the `menu`, `settings`, `settings-cards`, `help`,
+`guide` and `achievements` screens, one board of each game family and of Wasp, Three Blind Mice, Monte Carlo Thirteens and Nestor, the board in each of the thirteen themes (`theme-<name>`,
+from `theme-dark` to `theme-venice-by-night`) and three animations (`anim-move`, `anim-auto-finish`, `anim-win`), all three shown in the gallery of the site. An animation is one SVG:
 the first frame, then for each next frame only the changed runs of cells, shown by CSS keyframes in a loop (with
 `prefers-reduced-motion` it shows the last frame and does not move).
 

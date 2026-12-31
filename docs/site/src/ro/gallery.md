@@ -52,6 +52,18 @@ Jocul desenează singur fiecare imagine de pe această pagină, așa că asta ve
 
 ![La Belle Lucie](../img/ro/la-belle-lucie.svg)
 
+### Monte Carlo
+
+![Monte Carlo](../img/ro/monte-carlo.svg)
+
+### Monte Carlo 13
+
+![Monte Carlo 13](../img/ro/monte-carlo-thirteens.svg)
+
+### Nestor
+
+![Nestor](../img/ro/nestor.svg)
+
 ## Ecrane
 
 ### Meniu principal

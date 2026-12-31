@@ -1,5 +1,5 @@
 {
-  "description": "oXySol: twenty-three free solitaire games in one small program for Windows, Mac and Linux. Play with the mouse or the keyboard.",
+  "description": "oXySol: twenty-six free solitaire games in one small program for Windows, Mac and Linux. Play with the mouse or the keyboard.",
   "menu": {
     "home": "Home",
     "download": "Download",
@@ -20,7 +20,7 @@
     "close": "Close"
   },
   "home": {
-    "tagline": "Twenty-three solitaire games in one small program",
+    "tagline": "Twenty-six solitaire games in one small program",
     "lead": "Klondike, Spider, FreeCell and many more, played with the mouse or the keyboard. Free, with no ads and no account, and it needs no internet.",
     "button": "Download the game",
     "button_for": "Download for {system}",

@@ -52,6 +52,18 @@ The game itself draws every picture on this page, so this is what you will see.
 
 ![La Belle Lucie](img/en/la-belle-lucie.svg)
 
+### Monte Carlo
+
+![Monte Carlo](img/en/monte-carlo.svg)
+
+### Monte Carlo Thirteens
+
+![Monte Carlo Thirteens](img/en/monte-carlo-thirteens.svg)
+
+### Nestor
+
+![Nestor](img/en/nestor.svg)
+
 ## Screens
 
 ### Main menu

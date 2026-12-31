@@ -44,12 +44,13 @@ terminal that has one font only, and **oXySol Symbols**, only the card pictures,
 
 ## Sound and music
 
-The tab **Sound** has a switch and a volume for the music, the sounds of the game, the win and the menu.
+The tab **Sound** has a switch and a volume for the music in the game, the music in the menu, the music of a win and the
+effects, and a maximum volume above them all.
 
 - **Sound style:** Soft or Retro. It changes how every sound and every piece of music is played.
 - **Music:** jazz, pop, electro, calm and winter holidays. The winter pieces are carols and are off until you turn them
-  on. The music plays only during a game, or in the menus too.
+  on.
 - **Win celebration:** a drum roll, trumpets, winter holidays or a random choice.
-- **Player window:** hear every piece in full.
+- **Player window:** hear every piece in full, move inside it, change its speed and set the equalizer.
 
 There is no sound in the Linux version without installing, or when you play over a remote (SSH) connection.
