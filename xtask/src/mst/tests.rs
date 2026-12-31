@@ -1,3 +1,4 @@
+mod credits;
 mod fixtures;
 mod pieces;
 mod render;

@@ -1,0 +1,395 @@
+# Where the melody of every piece of music and win comes from. Written by hand; the fields are explained in README.md.
+version = 1
+
+[[piece]]
+id = "calm_1"
+origin = "own"
+
+[[piece]]
+id = "calm_2"
+origin = "own"
+
+[[piece]]
+id = "calm_3"
+origin = "own"
+
+[[piece]]
+id = "calm_4"
+origin = "own"
+
+[[piece]]
+id = "carnival_1"
+origin = "composer"
+work = "Gaúcho (Corta-Jaca)"
+composer = { name = "Chiquinha Gonzaga", born = 1847, died = 1935 }
+first_print = { year = 1895 }
+note = "IMSLP gives 1896 for the print."
+sources = [
+  { use = "melody", title = "First print, Vieira Machado, page 2", url = "https://ims.com.br/por-dentro-acervo/abre-alas-para-chiquinha/" },
+  { use = "melody", title = "Engraving of 2011, Acervo Digital Chiquinha Gonzaga" },
+  { use = "facts", title = "Catalogue of the works, no. 122", url = "https://chiquinhagonzaga.com/musica/Chiquinha_Gonzaga_musica.pdf" },
+]
+
+[[piece]]
+id = "carnival_2"
+origin = "own"
+
+[[piece]]
+id = "carnival_3"
+origin = "own"
+
+[[piece]]
+id = "carnival_4"
+origin = "own"
+
+[[piece]]
+id = "carnival_5"
+origin = "composer"
+work = "Lagunen-Walzer, op. 411"
+composer = { name = "Johann Strauss II", born = 1825, died = 1899 }
+composed = { year = 1883 }
+first_print = { year = 1884 }
+sources = [
+  { use = "melody", title = "New York Music Publishing Co., 1884", url = "https://archive.org/details/loc-american-sheet-mus-2023851336-lagunen-walzer-from-a-night-in-venice" },
+  { use = "facts", title = "IMSLP: first published by Cranz, Hamburg", url = "https://imslp.org/wiki/Lagunen-Walzer%2C_Op.411_%28Strauss_Jr.%2C_Johann%29" },
+  { use = "facts", title = "German Wikipedia: first played on 4 November 1883", url = "https://de.wikipedia.org/wiki/Lagunen-Walzer" },
+]
+
+[[piece]]
+id = "carnival_6"
+origin = "own"
+
+[[piece]]
+id = "carnival_7"
+origin = "composer"
+work = "La danza"
+composer = { name = "Gioachino Rossini", born = 1792, died = 1868 }
+first_print = { year = 1835, precision = "about" }
+note = "Which of the first editions is the earliest is open."
+sources = [
+  { use = "melody", title = "Les soirées musicales, Paris, Troupenas, 1835", url = "https://archive.org/details/lessoireesmusica00ross" },
+  { use = "facts", title = "IMSLP", url = "https://imslp.org/wiki/La_Danza_(Rossini,_Gioachino)" },
+]
+
+[[piece]]
+id = "carnival_8"
+origin = "composer"
+work = "Non t'amo più!"
+composer = { name = "Francesco Paolo Tosti", born = 1846, died = 1916 }
+first_print = { year = 1884, precision = "about" }
+note = "The Lieder Sound Archive gives 1884 for the song; IMSLP has the first print undated, about 1885."
+sources = [
+  { use = "melody", title = "Complete edition, Ricordi, 1994; only the tune", url = "https://archive.org/details/imslp-tamo-pi-tosti-francesco-paolo" },
+  { use = "facts", title = "Lieder Sound Archive", url = "https://liedersoundarchive.org/index.php/composers/75-francesco-paolo-tosti-1846-1916/555-tosti-non-t-amo-piu-mp3" },
+  { use = "facts", title = "IMSLP", url = "https://imslp.org/wiki/Non_t%27amo_pi%C3%B9!_(Tosti,_Francesco_Paolo)" },
+]
+
+[[piece]]
+id = "electro_1"
+origin = "own"
+
+[[piece]]
+id = "electro_2"
+origin = "own"
+
+[[piece]]
+id = "electro_3"
+origin = "own"
+
+[[piece]]
+id = "electro_4"
+origin = "own"
+
+[[piece]]
+id = "holiday_1"
+origin = "traditional"
+work = "Wśród nocnej ciszy"
+country = "PL"
+first_print = { year = 1853 }
+note = "The carol is dated to the turn of the 18th and 19th centuries. The print is the supplement to the church songbook of Mioduszewski, with melodies; today one part has a slightly different rhythm."
+sources = [
+  { use = "melody", title = "Najstarsze polskie kolędy z nutami, 1940, as transcribed by Wikipedia", url = "https://pl.wikipedia.org/wiki/W%C5%9Br%C3%B3d_nocnej_ciszy" },
+  { use = "facts", title = "Biblioteka Polskiej Piosenki, after the anthology of Anna Szweykowska", url = "https://bibliotekapiosenki.pl/utwory/Wsrod_nocnej_ciszy_(koleda)" },
+]
+
+[[piece]]
+id = "holiday_2"
+origin = "folk-tune"
+work = "O Tannenbaum"
+country = "DE"
+note = "No year of a first print was found. Today's tune is known with the student song Lauriger Horatius since the middle of the 19th century. The words of Zarnack (1819) and Anschütz (1824) first had another tune, printed in 1799."
+sources = [
+  { use = "melody", title = "German Wikipedia, score", url = "https://de.wikipedia.org/wiki/O_Tannenbaum" },
+]
+
+[[piece]]
+id = "holiday_3"
+origin = "composer"
+work = "Stille Nacht, heilige Nacht"
+composer = { name = "Franz Xaver Gruber", born = 1787, died = 1863 }
+composed = { year = 1818 }
+first_print = { year = 1833, precision = "about" }
+note = "The first print, by Friese in Dresden, has no date; it followed a concert of December 1832. It already differs from the manuscripts of Gruber, and the form sung today is played."
+sources = [
+  { use = "melody", title = "English Wikipedia, score of the contemporary form", url = "https://en.wikipedia.org/wiki/Silent_Night" },
+  { use = "facts", title = "Hymnology Archive", url = "https://www.hymnologyarchive.com/stille-nacht-silent-night" },
+  { use = "facts", title = "G. Henle, on the manuscripts and the first print", url = "https://www.henle.de/blog/de/2012/12/24/%E2%80%9Estille-nacht%E2%80%9C-revisited/" },
+]
+
+[[piece]]
+id = "holiday_4"
+origin = "composer"
+work = "Cantique de Noël (Minuit, chrétiens)"
+composer = { name = "Adolphe Adam", born = 1803, died = 1856 }
+composed = { year = 1847 }
+sources = [
+  { use = "melody", title = "Paul Hardy's Xmas Tunebook, ABC notation" },
+  { use = "facts", title = "English Wikipedia", url = "https://en.wikipedia.org/wiki/O_Holy_Night" },
+  { use = "facts", title = "IMSLP, with the sixth edition of 1852", url = "https://imslp.org/wiki/Cantique_de_No%C3%ABl_(Adam%2C_Adolphe)" },
+]
+
+[[piece]]
+id = "holiday_5"
+origin = "composer"
+work = "The One Horse Open Sleigh (Jingle Bells)"
+composer = { name = "James Lord Pierpont", born = 1822, died = 1893 }
+first_print = { year = 1857 }
+note = "The chorus is the simpler one sung today, of unknown origin; the chorus of 1857 has another melody."
+sources = [
+  { use = "melody", title = "John Chambers, ABC notation" },
+  { use = "facts", title = "English Wikipedia", url = "https://en.wikipedia.org/wiki/Jingle_Bells" },
+]
+
+[[piece]]
+id = "holiday_6"
+origin = "composer"
+work = "Santa Claus (Up on the Housetop)"
+composer = { name = "Benjamin Hanby", born = 1833, died = 1867 }
+composed = { year = 1864 }
+first_print = { year = 1866 }
+note = "The biography of Hanby in Wikipedia gives 1865 for the print."
+sources = [
+  { use = "melody", title = "abcnotation.com, two versions that agree" },
+  { use = "facts", title = "Westerville Historical Society: sung in 1864, printed in October 1866", url = "https://westervillehistory.org/newsletter/up-on-the-housetop" },
+]
+
+[[piece]]
+id = "holiday_7"
+origin = "composer"
+work = "Canzoncina a Gesù Bambino (Tu scendi dalle stelle)"
+composer = { name = "Alfonso Maria de' Liguori", born = 1696, died = 1787 }
+note = "No year of a first print of the tune was found; a print of 1755 is known for the words. The year of composition is disputed: Italian Wikipedia gives 1744 to 1747, others 1732 or 1754. Part of the tune comes from Quanno nascette Ninno, also given to Liguori."
+sources = [
+  { use = "melody", title = "Italian Wikipedia, score", url = "https://it.wikipedia.org/wiki/Tu_scendi_dalle_stelle" },
+]
+
+[[piece]]
+id = "holiday_8"
+origin = "traditional"
+work = "Los peces en el río"
+country = "ES"
+first_recording = { year = 1961, precision = "by" }
+first_print = { year = 1962, precision = "by" }
+note = "The author and the age of the tune are unknown. Related verses are older. The earliest confirmed trace of the song is the recording of 1961 (a blog names one of 1959), so no document proves an older tune or the public domain. Spanish Wikipedia repeats a belief in the 16th century; the article it cites says that only of the villancico as a form. One record credits Ochaita, Valerio and Solano; whether for the tune or for a version is not known."
+sources = [
+  { use = "melody", title = "Flutetunes, MIDI file", url = "https://flutetunes.com/tunes.php?id=321" },
+  { use = "facts", title = "SGAE archive: sheet music, Unión Musical Española, 1962, composer \"Popular\", adapted by J. Cortina", url = "https://archivo.sgae.es/heritageobject/los-peces-en-el-rio--pero-mira-como-beben--villancico--adaptacion-j-cortina/" },
+  { use = "facts", title = "Spanish Wikipedia: authors unknown; the recording by the Coros y Rondalla de San Lorenzo, Córdoba, 1961", url = "https://es.wikipedia.org/wiki/Los_peces_en_el_r%C3%ADo" },
+  { use = "facts", title = "BnF: undated record that credits Ochaita, Valerio and Solano", url = "https://catalogue.bnf.fr/ark:/12148/cb37788235b" },
+]
+
+[[piece]]
+id = "jazz_1"
+origin = "own"
+
+[[piece]]
+id = "jazz_2"
+origin = "own"
+
+[[piece]]
+id = "jazz_3"
+origin = "own"
+
+[[piece]]
+id = "jazz_4"
+origin = "own"
+
+[[piece]]
+id = "menu_1"
+origin = "own"
+
+[[piece]]
+id = "menu_2"
+origin = "traditional"
+work = "Przybieżeli do Betlejem"
+country = "PL"
+first_print = { year = 1843 }
+note = "The words were printed by Żabczyc in 1630 or 1631 without a tune. Part of the tune is quoted in the Symphonia de Nativitate of 1759."
+sources = [
+  { use = "melody", title = "Mioduszewski, Pastorałki i kolędy z melodyjami, 1843, p. 278", url = "https://pl.wikisource.org/wiki/Pastora%C5%82ki_i_kol%C4%99dy/Przybie%C5%BCeli_do_Betleem" },
+  { use = "facts", title = "Polish Wikipedia", url = "https://pl.wikipedia.org/wiki/Przybie%C5%BCeli_do_Betlejem" },
+]
+
+[[piece]]
+id = "menu_3"
+origin = "folk-tune"
+work = "Nos Galan (Deck the Halls)"
+country = "GB-WLS"
+first_print = { year = 1781 }
+note = "The first print is British Harmony by John Parry, which was not seen; an earlier manuscript of Parry has the tune without a name. Edward Jones printed it in 1784, and his second edition of 1794 was read. The tune is played as it is sung today."
+sources = [
+  { use = "melody", title = "Edward Jones, Musical and Poetical Relicks of the Welsh Bards, second edition, 1794, p. 159", url = "https://commons.wikimedia.org/wiki/File:Nos_galan.png" },
+  { use = "facts", title = "English Wikipedia", url = "https://en.wikipedia.org/wiki/Deck_the_Halls" },
+  { use = "facts", title = "English Wikipedia: John Parry", url = "https://en.wikipedia.org/wiki/John_Parry_(harpist)" },
+  { use = "facts", title = "The Hymns and Carols of Christmas: the editions of Jones", url = "https://www.hymnsandcarolsofchristmas.com/Hymns_and_Carols/deck_the_hall.htm" },
+]
+
+[[piece]]
+id = "menu_4"
+origin = "own"
+
+[[piece]]
+id = "menu_5"
+origin = "own"
+
+[[piece]]
+id = "menu_6"
+origin = "own"
+
+[[piece]]
+id = "menu_7"
+origin = "own"
+
+[[piece]]
+id = "menu_8"
+origin = "own"
+
+[[piece]]
+id = "menu_9"
+origin = "traditional"
+work = "La biondina in gondoleta"
+country = "IT"
+first_print = { year = 1820, precision = "by" }
+note = "The year is the estimate for the print that was read; an earlier one is likely. The tune was long given to Johann Simon Mayr, but RILM says that his authorship can be ruled out."
+sources = [
+  { use = "melody", title = "Where roses wild were blowing, Philadelphia, G. Willig", url = "https://archive.org/details/loc-early-american-she-2015561324-where-roses-wild-were-blowing-the-beauti" },
+  { use = "facts", title = "RILM, on the essay of Henrike Rost, 2022", url = "https://bibliolore.org/tag/gondola-songs/" },
+]
+
+[[piece]]
+id = "pop_1"
+origin = "own"
+
+[[piece]]
+id = "pop_2"
+origin = "own"
+
+[[piece]]
+id = "pop_3"
+origin = "own"
+
+[[piece]]
+id = "pop_4"
+origin = "own"
+
+[[piece]]
+id = "drum_roll_1"
+origin = "own"
+
+[[piece]]
+id = "drum_roll_2"
+origin = "own"
+
+[[piece]]
+id = "eve_of_yule"
+origin = "own"
+
+[[piece]]
+id = "fireworks_eve"
+origin = "folk-tune"
+work = "Auld Lang Syne"
+country = "GB-SCT"
+first_print = { year = 1759, precision = "about" }
+note = "Robert Bremner printed a version of the tune as The Miller's Wedding, a dance. With the words of Burns it was first printed by George Thomson in 1799. Two upbeats follow today's way of singing."
+sources = [
+  { use = "melody", title = "George Thomson, Scottish airs, new edition with the accompaniment of 1821, vol. 2, p. 68" },
+  { use = "facts", title = "English Wikipedia", url = "https://en.wikipedia.org/wiki/Auld_Lang_Syne" },
+  { use = "facts", title = "University of Glasgow, Editing Robert Burns", url = "https://burnsc21.glasgow.ac.uk/online-exhibitions/auld-lang-syne/" },
+  { use = "facts", title = "The Burns Encyclopedia", url = "https://robertburns.org/encyclopedia/auld_lang_syne_5.html" },
+]
+
+[[piece]]
+id = "make_room"
+origin = "composer"
+work = "Ó Abre Alas"
+composer = { name = "Chiquinha Gonzaga", born = 1847, died = 1935 }
+composed = { year = 1899 }
+first_print = { year = 1904 }
+note = "The print of 1904 has the tune under the title Não Venhas!"
+sources = [
+  { use = "melody", title = "Engraving of 2011, Acervo Digital Chiquinha Gonzaga" },
+  { use = "facts", title = "Catalogue of the works, nos. 189 and 201", url = "https://chiquinhagonzaga.com/musica/Chiquinha_Gonzaga_musica.pdf" },
+  { use = "facts", title = "Portuguese Wikipedia, for the year of composition", url = "https://pt.wikipedia.org/wiki/%C3%93_Abre_Alas" },
+]
+
+[[piece]]
+id = "marigold_avenue"
+origin = "own"
+
+[[piece]]
+id = "masks_off"
+origin = "composer"
+work = "L'Orfeo, Toccata"
+composer = { name = "Claudio Monteverdi", born = 1567, died = 1643 }
+composed = { year = 1607 }
+first_print = { year = 1609 }
+sources = [
+  { use = "melody", title = "Collected works, vol. XI, edited by Malipiero" },
+  { use = "facts", title = "IMSLP", url = "https://imslp.org/wiki/L%27Orfeo,_SV_318_(Monteverdi,_Claudio)" },
+  { use = "facts", title = "English Wikipedia", url = "https://en.wikipedia.org/wiki/L%27Orfeo" },
+]
+
+[[piece]]
+id = "paper_lanterns"
+origin = "folk-tune"
+work = "O mamma, mamma cara (The Carnival of Venice)"
+country = "IT"
+first_print = { year = 1844, precision = "by" }
+note = "The year is that of the variations of Heinrich Wilhelm Ernst, op. 18, which IMSLP dates; no earlier print was found. Paganini wrote about his own variations on the tune in 1829, so it is older."
+sources = [
+  { use = "melody", title = "Boston, Gatcomb, 1893, the theme", url = "https://archive.org/details/carnival-of-venice-with-variations-george-l.-lansing" },
+  { use = "facts", title = "IMSLP: Paganini, op. 10, Ricordi", url = "https://imslp.org/wiki/Il_carnevale_di_Venezia,_Op.10_(Paganini,_Niccol%C3%B2)" },
+  { use = "facts", title = "English Wikipedia: a Neapolitan folk tune", url = "https://en.wikipedia.org/wiki/Carnival_of_Venice_(song)" },
+  { use = "facts", title = "IMSLP: Ernst, op. 18, Kistner", url = "https://imslp.org/wiki/Le_carnaval_de_Venise%2C_Op.18_(Ernst%2C_Heinrich_Wilhelm)" },
+]
+
+[[piece]]
+id = "skaters_pond"
+origin = "composer"
+work = "Les Patineurs, op. 183"
+composer = { name = "Émile Waldteufel", born = 1837, died = 1915 }
+composed = { year = 1882 }
+sources = [
+  { use = "melody", title = "Paris, Durand & Schoenewerk, plate D. S. 4117, about 1889; Internet Archive item b10273244" },
+  { use = "facts", title = "IMSLP", url = "https://imslp.org/wiki/Les_patineurs%2C_Op.183_(Waldteufel%2C_Emile)" },
+]
+
+[[piece]]
+id = "snowman_bow"
+origin = "composer"
+work = "The Nutcracker, op. 71, March"
+composer = { name = "Pyotr Ilyich Tchaikovsky", born = 1840, died = 1893 }
+composed = { year = 1892 }
+first_print = { year = 1892 }
+sources = [
+  { use = "melody", title = "G. Schirmer, piano score, plate 30537, p. 10", url = "https://archive.org/details/nutcrackersuiteo00tcha" },
+  { use = "facts", title = "IMSLP: first edition, Jurgenson, Moscow", url = "https://imslp.org/wiki/The_Nutcracker_(suite),_Op.71a_(Tchaikovsky,_Pyotr)" },
+]
+
+[[piece]]
+id = "trumpets_1"
+origin = "own"
+
+[[piece]]
+id = "trumpets_2"
+origin = "own"
