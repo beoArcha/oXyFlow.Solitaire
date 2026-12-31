@@ -33,6 +33,14 @@ file = "music/calm_4.mid"
 sha512 = "5144584c7638b0426162ad134eb51b0afa10da7e5a3624b1361c32f26756b0161ac35604f0a529ab5a06df0a366bf289fa796b47295fb974a53e116f55b755aa"
 
 [[sound]]
+id = "carnival_2"
+kind = "music"
+title = "Saltwind Promenade"
+tags = ["in-game", "carnival"]
+file = "music/carnival_2.mid"
+sha512 = "2da0a500a8ea6fce3dc358687e157b1f6941413e5b517dfe34c1c7a597c720b54c04c969893360e7b4f343806f89c23d4aa172302b6098e2830f973dcf0c0372"
+
+[[sound]]
 id = "electro_1"
 kind = "music"
 title = "Stock Pulse"

@@ -147,7 +147,7 @@ assets/audio/win/drum_roll_1.mst:18:13: bar 2 of lead has 3.5 beats, 4/4 needs 4
 | Applies to | Rule |
 |---|---|
 | all | Grammar; known roles and tags; unique names; every section used; full bars; equal section lengths; ties match; a hairpin ends at a mark in its own direction; pitched notes C1–C7; at most 14 pitched parts |
-| music | Order is `intro chorus verse chorus verse chorus outro`, or for a season genre (`holiday`) either that or the song form `intro chorus verse chorus outro`: the tune, a variation, the tune (`verse_<n>` counts as `verse`, `chorus_<n>` counts as `chorus`); a wrong order is reported against the ordinary form when the order has more than five sections and otherwise against the song form; 60–120 s; at least 4 parts sounding in every `chorus` and `verse` bar |
+| music | Order is `intro chorus verse chorus verse chorus outro`, or for a season genre (`holiday`, `carnival`) either that or the song form `intro chorus verse chorus outro`: the tune, a variation, the tune (`verse_<n>` counts as `verse`, `chorus_<n>` counts as `chorus`); a wrong order is reported against the ordinary form when the order has more than five sections and otherwise against the song form; 60–120 s; at least 4 parts sounding in every `chorus` and `verse` bar |
 | win | Order is `intro main_1 main_2 outro`; 8–15 s; only the solo role, without fireworks, in `intro` and `outro` (`drums` or `brass`, matching the tag); at least 4 parts in every `main` bar; a `fireworks` part in the `main` sections |
 | effect | At most 1 s |
 
@@ -161,11 +161,11 @@ assets/audio/win/drum_roll_1.mst:18:13: bar 2 of lead has 3.5 beats, 4/4 needs 4
 
 | Kind (also an automatic tag) | Exactly one of | Further tags |
 |---|---|---|
-| `music` | `in-game`, `main-menu` | one genre, `jazz`, `pop`, `electro`, `calm` or a season genre (`holiday`): `in-game` needs it, `main-menu` may have it |
+| `music` | `in-game`, `main-menu` | one genre, `jazz`, `pop`, `electro`, `calm` or a season genre (`holiday`, `carnival`): `in-game` needs it, `main-menu` may have it |
 | `win` | `drums`, `trumpets` | the win tag of a season (`winter` for the season genre `holiday`) |
 | `effect` | `board`, `interface` | `move`, `notice` |
 
-- Only the fourteen tags listed in the table are valid in `tags` (since `kind` is added automatically outside the sheet); duplicate tags are rejected.
+- Only the fifteen tags listed in the table are valid in `tags` (since `kind` is added automatically outside the sheet); duplicate tags are rejected.
 - A `main-menu` sheet without a genre is always in the draw of the main menu; one with a genre only while that genre is on. No music sheet has two genres. `win` sheets allow only a season win tag next to the tag of their solo; `effect` sheets allow zero or one of `move`, `notice`.
 
 ## Author guide

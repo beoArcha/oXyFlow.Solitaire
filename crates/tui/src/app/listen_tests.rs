@@ -199,7 +199,7 @@ fn every_button_row_plays_its_literal_sample_by_key_and_by_the_footer_button() {
         celebrations: CelebrationChoice::Trumpets.to_families(),
         ..music_on()
     };
-    let expected: [(Field, SoundSample); 9] = [
+    let expected: [(Field, SoundSample); 10] = [
         (Field::Sound(SoundField::Style), SoundSample::Overall),
         (
             Field::Sound(SoundField::GAME_MUSIC),
@@ -224,6 +224,10 @@ fn every_button_row_plays_its_literal_sample_by_key_and_by_the_footer_button() {
         (
             Field::Sound(SoundField::Genre(MusicGenre::Holiday)),
             SoundSample::Genre(MusicGenre::Holiday),
+        ),
+        (
+            Field::Sound(SoundField::Genre(MusicGenre::Carnival)),
+            SoundSample::Genre(MusicGenre::Carnival),
         ),
         (
             Field::Sound(SoundField::FadesOnWin),

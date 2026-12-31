@@ -175,13 +175,20 @@ lead | C4:1 | C4:1 | C4:1 | C4:1 |
 
 #[test]
 fn a_season_piece_allows_the_song_form_and_the_ordinary_form() {
-    let holiday = |order: &str| {
-        valid_music_sheet(order, 6, "", 96).replace("tags in-game jazz", "tags in-game holiday")
+    let of_genre = |genre: &str, order: &str| {
+        let tags = format!("tags in-game {genre}");
+        valid_music_sheet(order, 6, "", 96).replace("tags in-game jazz", &tags)
     };
     let song = "intro chorus verse chorus outro";
     let ordinary = "intro chorus verse chorus verse chorus outro";
-    assert_eq!(check_text(&holiday(song)), Vec::new());
-    assert_eq!(check_text(&holiday(ordinary)), Vec::new());
+    for genre in ["holiday", "carnival"] {
+        assert_eq!(check_text(&of_genre(genre, song)), Vec::new(), "{genre}");
+        assert_eq!(
+            check_text(&of_genre(genre, ordinary)),
+            Vec::new(),
+            "{genre}"
+        );
+    }
 
     let jazz_song = valid_music_sheet(song, 6, "", 96);
     assert_eq!(
@@ -196,14 +203,14 @@ fn a_season_piece_allows_the_song_form_and_the_ordinary_form() {
         )]
     );
 
-    let wrong_five = holiday("intro chorus chorus verse outro");
+    let wrong_five = of_genre("holiday", "intro chorus chorus verse outro");
     assert!(matches!(
         check_text(&wrong_five).as_slice(),
         [Problem { kind: ProblemKind::InvalidOrderForKind { expected, .. }, .. }]
             if expected.as_str() == song
     ));
 
-    let wrong_seven = holiday("intro chorus verse chorus verse verse outro");
+    let wrong_seven = of_genre("holiday", "intro chorus verse chorus verse verse outro");
     assert!(matches!(
         check_text(&wrong_seven).as_slice(),
         [Problem { kind: ProblemKind::InvalidOrderForKind { expected, .. }, .. }]
@@ -222,6 +229,7 @@ fn a_main_menu_piece_has_one_genre_or_none() {
         (song, "tags main-menu"),
         (song, "tags main-menu calm"),
         (carol, "tags main-menu holiday"),
+        (carol, "tags main-menu carnival"),
     ] {
         assert_eq!(check_text(&menu_piece(order, tags)), Vec::new(), "{tags}");
     }
