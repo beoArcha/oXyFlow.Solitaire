@@ -1,0 +1,195 @@
+mst 1
+title "Crowns Made of Confetti"
+description "Glitter in the hair the morning after, and a bright chorus that a whole street can hum."
+kind music
+tags in-game carnival
+tempo 112
+time 4/4
+parts lead answer brass keys pluck bass drums
+order intro chorus verse chorus_2 verse_2 chorus_3 outro
+
+# G | C | Am D7 | G. The keys clap the rhythm of the street before anybody sings.
+section intro
+brass  | p R:1 | % | A4:2 C5:2 | B4+D5:8. B4+D5:8. G4+B4:8 R:2 |
+keys   | mp D4+G4+B4:8. D4+G4+B4:8. D4+G4+B4:8 R:8 D4+G4+B4:8 D4+G4+B4:4 |
+keys   | E4+G4+C5:8. E4+G4+C5:8. E4+G4+C5:8 R:8 E4+G4+C5:8 E4+G4+C5:4 |
+keys   | E4+A4+C5:8. E4+A4+C5:8. E4+A4+C5:8 D4+A4+C5:8. D4+A4+C5:8. D4+A4+C5:8 |
+keys   | D4+G4+B4:8. D4+G4+B4:8. D4+G4+B4:8 R:8 D4+G4+B4:8 D4+G4+B4:4 |
+pluck  | p R:1 |
+pluck  | R:16 E4+G4+C5:16 E4+G4+C5:8 R:16 E4+G4+C5:16 E4+G4+C5:8 R:16 E4+G4+C5:16 E4+G4+C5:8 R:16 E4+G4+C5:16 E4+G4+C5:8 |
+pluck  | R:16 E4+A4+C5:16 E4+A4+C5:8 R:16 E4+A4+C5:16 E4+A4+C5:8 R:16 D4+A4+C5:16 D4+A4+C5:8 R:16 D4+A4+C5:16 D4+A4+C5:8 |
+pluck  | R:16 D4+G4+B4:16 D4+G4+B4:8 R:16 D4+G4+B4:16 D4+G4+B4:8 R:16 D4+G4+B4:16 D4+G4+B4:8 R:16 D4+G4+B4:16 D4+G4+B4:8 |
+bass   | mf R:1 | C2:8. C2:8. G2:8 C2:4 G2:8 C2:8 | A2:8. A2:8. E2:8 D2:8. D2:8. A2:8 |
+bass   | G2:8. G2:8. D2:8 G2:4 D2:8 G2:8 |
+drums  | mp h:8@34 h:8@22 h:8@40 h:8@22 h:8@34 h:8@22 h:8@40 h:8@22 |
+drums  | k+h:8@56 h:8@26 h:8@38 h:8@26 s+h:8@46 h:8@26 k+h:8@44 h:8@30 |
+drums  | k+h:8@70 h:16@30 k:16@50 s+h:8@66 k+h:8@56 k+h:8@60 h:16@30 s:16@44 s+h:8@66 h:8@40 |
+drums  | k+c:8.@74 k+s:8.@60 k+s:8@66 t:8@60 R:8 R:4 |
+
+# G | Bm | C | D | Em | C | Am D7 | G. Two climbing questions, then the street answers all together.
+section chorus
+lead   | mf B4:8. D5:8. G5:8 F#5:8 D5:4. | D5:8. F#5:8. B5:8 A5:4 R:4 |
+lead   | E5:8. G5:8. C6:8 B5:8 G5:4. | A5:4 G5:8 F#5:4. R:4 | G5:8 G5:8 R:8 B5:8 A5:8 G5:8 E5:4 |
+lead   | E5:8 E5:8 R:8 G5:8 F#5:8 E5:8 C5:4 | A4:8 C5:8 E5:8 A5:4 G5:8 F#5:8 A5:8 | G5:2 R:2 |
+brass  | p R:1 | R:2 R:4 F#4+B4:16 R:16 F#4+B4:8 | R:1 | R:2 R:8 A4:8 B4:8 C5:8 | B4:1 | C5:2 G4:2 |
+brass  | A4:2 C5:2 | B4+D5:8. B4+D5:8. G4+B4:8 R:2 |
+keys   | mp D4+G4+B4:8. D4+G4+B4:8. D4+G4+B4:8 R:8 D4+G4+B4:8 D4+G4+B4:4 |
+keys   | D4+F#4+B4:8. D4+F#4+B4:8. D4+F#4+B4:8 R:8 D4+F#4+B4:8 D4+F#4+B4:4 |
+keys   | E4+G4+C5:8. E4+G4+C5:8. E4+G4+C5:8 R:8 E4+G4+C5:8 E4+G4+C5:4 |
+keys   | D4+A4:8. D4+A4:8. D4+A4:8 R:8 D4+A4:8 D4+A4:4 |
+keys   | E4+G4+B4:8. E4+G4+B4:8. E4+G4+B4:8 R:8 E4+G4+B4:8 E4+G4+B4:4 |
+keys   | E4+G4+C5:8. E4+G4+C5:8. E4+G4+C5:8 R:8 E4+G4+C5:8 E4+G4+C5:4 |
+keys   | E4+A4+C5:8. E4+A4+C5:8. E4+A4+C5:8 D4+A4+C5:8. D4+A4+C5:8. D4+A4+C5:8 |
+keys   | D4+G4+B4:8. D4+G4+B4:8. D4+G4+B4:8 R:8 D4+G4+B4:8 D4+G4+B4:4 |
+pluck  | p R:16 D4+G4+B4:16 D4+G4+B4:8 R:16 D4+G4+B4:16 D4+G4+B4:8 R:16 D4+G4+B4:16 D4+G4+B4:8 R:16 D4+G4+B4:16 D4+G4+B4:8 |
+pluck  | R:16 D4+F#4+B4:16 D4+F#4+B4:8 R:16 D4+F#4+B4:16 D4+F#4+B4:8 R:16 D4+F#4+B4:16 D4+F#4+B4:8 R:16 D4+F#4+B4:16 D4+F#4+B4:8 |
+pluck  | R:16 E4+G4+C5:16 E4+G4+C5:8 R:16 E4+G4+C5:16 E4+G4+C5:8 R:16 E4+G4+C5:16 E4+G4+C5:8 R:16 E4+G4+C5:16 E4+G4+C5:8 |
+pluck  | R:16 D4+A4:16 D4+A4:8 R:16 D4+A4:16 D4+A4:8 R:16 D4+A4:16 D4+A4:8 R:16 D4+A4:16 D4+A4:8 |
+pluck  | R:16 E4+G4+B4:16 E4+G4+B4:8 R:16 E4+G4+B4:16 E4+G4+B4:8 R:16 E4+G4+B4:16 E4+G4+B4:8 R:16 E4+G4+B4:16 E4+G4+B4:8 |
+pluck  | R:16 E4+G4+C5:16 E4+G4+C5:8 R:16 E4+G4+C5:16 E4+G4+C5:8 R:16 E4+G4+C5:16 E4+G4+C5:8 R:16 E4+G4+C5:16 E4+G4+C5:8 |
+pluck  | R:16 E4+A4+C5:16 E4+A4+C5:8 R:16 E4+A4+C5:16 E4+A4+C5:8 R:16 D4+A4+C5:16 D4+A4+C5:8 R:16 D4+A4+C5:16 D4+A4+C5:8 |
+pluck  | R:16 D4+G4+B4:16 D4+G4+B4:8 R:16 D4+G4+B4:16 D4+G4+B4:8 R:16 D4+G4+B4:16 D4+G4+B4:8 R:16 D4+G4+B4:16 D4+G4+B4:8 |
+bass   | mf G2:8. G2:8. D2:8 G2:4 D2:8 G2:8 | B2:8. B2:8. F#2:8 B2:4 F#2:8 B2:8 |
+bass   | C2:8. C2:8. G2:8 C2:4 G2:8 C2:8 | D2:8. D2:8. A2:8 D2:4 A2:8 D2:8 |
+bass   | E2:8. E2:8. B2:8 E2:4 B2:8 E2:8 | C2:8. C2:8. G2:8 C2:4 G2:8 C2:8 |
+bass   | A2:8. A2:8. E2:8 D2:8. D2:8. A2:8 | G2:8. G2:8. D2:8 G2:4 D2:8 G2:8 |
+drums  | mp k+h:8@70 h:16@30 k:16@50 s+h:8@66 k+h:8@56 k+h:8@60 h:16@30 s:16@44 s+h:8@66 h:8@40 |
+drums  | % | % |
+drums  | k+h:8@70 h:16@30 k:16@50 s+h:8@66 k+h:8@56 k+h:8@60 h:16@30 s:16@44 s+h:8@66 t:16@50 t:16@56 |
+drums  | k+h:8@70 h:16@30 k:16@50 s+h:8@66 k+h:8@56 k+h:8@60 h:16@30 s:16@44 s+h:8@66 h:8@40 | % |
+drums  | % | k+c:8.@74 k+s:8.@60 k+s:8@66 t:8@60 R:8 R:4 |
+
+# Am | Em | C | G | Am | Em | C | D. One voice walks home and remembers the night; the band is only a quiet step.
+section verse
+answer | mf E5:4. D5:8 C5:4 A4:4 | B4:2 R:4 G4:8 B4:8 | C5:4. B4:8 G4:4 E4:4 | D5:2. R:4 |
+answer | C5:4. D5:8 E5:4 A5:4 | G5:4. E5:8 B4:4 R:4 | E5:4. D5:8 C5:4 G4:4 | A4:4 D5:4 F#5:4 A5:4 |
+keys   | p C4+E4+A4:4. C4+E4+A4:8 R:4 C4+E4+A4:4 | B3+E4+G4:4. B3+E4+G4:8 R:4 B3+E4+G4:4 |
+keys   | C4+E4+G4:4. C4+E4+G4:8 R:4 C4+E4+G4:4 | B3+D4+G4:4. B3+D4+G4:8 R:4 B3+D4+G4:4 |
+keys   | C4+E4+A4:4. C4+E4+A4:8 R:4 C4+E4+A4:4 | B3+E4+G4:4. B3+E4+G4:8 R:4 B3+E4+G4:4 |
+keys   | C4+E4+G4:4. C4+E4+G4:8 R:4 C4+E4+G4:4 | A3+D4+F#4:4. A3+D4+F#4:8 R:4 A3+D4+F#4:4 |
+pluck  | p R:4 R:8 C4+E4+A4:16 C4+E4+A4:16 R:4 R:8 C4+E4+A4:8 |
+pluck  | R:4 R:8 B3+E4+G4:16 B3+E4+G4:16 R:4 R:8 B3+E4+G4:8 |
+pluck  | R:4 R:8 C4+E4+G4:16 C4+E4+G4:16 R:4 R:8 C4+E4+G4:8 |
+pluck  | R:4 R:8 B3+D4+G4:16 B3+D4+G4:16 R:4 R:8 B3+D4+G4:8 |
+pluck  | R:4 R:8 C4+E4+A4:16 C4+E4+A4:16 R:4 R:8 C4+E4+A4:8 |
+pluck  | R:4 R:8 B3+E4+G4:16 B3+E4+G4:16 R:4 R:8 B3+E4+G4:8 |
+pluck  | R:4 R:8 C4+E4+G4:16 C4+E4+G4:16 R:4 R:8 C4+E4+G4:8 |
+pluck  | R:4 R:8 A3+D4+F#4:16 A3+D4+F#4:16 R:4 R:8 A3+D4+F#4:8 |
+bass   | mp A2:4. E2:8 A2:4 R:4 | E2:4. B2:8 E2:4 R:4 | C2:4. G2:8 C2:4 R:4 | G2:4. D2:8 G2:4 R:4 |
+bass   | A2:4. E2:8 A2:4 R:4 | E2:4. B2:8 E2:4 R:4 | C2:4. G2:8 C2:4 R:4 | D2:4. A2:8 D2:4 R:4 |
+drums  | mp k+h:8@56 h:8@26 h:8@38 h:8@26 s+h:8@46 h:8@26 k+h:8@44 h:8@30 | % | % |
+drums  | k+h:8@56 h:8@26 h:8@38 h:8@26 s+h:8@46 h:8@26 k+h:8@44 t:8@44 |
+drums  | k+h:8@56 h:8@26 h:8@38 h:8@26 s+h:8@46 h:8@26 k+h:8@44 h:8@30 | % | % |
+drums  | k+h:8@66 s:16@44 s:16@48 s+h:8@62 k+h:8@56 t:16@50 t:16@54 s:16@56 s:16@60 k+s:8@66 t:8@66 |
+
+# The street joins in below the tune.
+section chorus_2
+lead   | mf B4:8. D5:8. G5:8 F#5:8 D5:4. | D5:8. F#5:8. B5:8 A5:4 R:4 |
+lead   | E5:8. G5:8. C6:8 B5:8 G5:4. | A5:4 G5:8 F#5:4. R:4 | G5:8 G5:8 R:8 B5:8 A5:8 G5:8 E5:4 |
+lead   | E5:8 E5:8 R:8 G5:8 F#5:8 E5:8 C5:4 | A4:8 C5:8 E5:8 A5:4 G5:8 F#5:8 A5:8 | G5:2 R:2 |
+answer | mp R:1 | % | G4:8. C5:8. E5:8 D5:8 G4:4. | R:1 | B4:8 B4:8 R:8 D5:8 E5:8 B4:8 G4:4 |
+answer | G4:8 G4:8 R:8 C5:8 A4:8 G4:8 E4:4 | R:1 | B4:2 R:2 |
+brass  | p R:1 | R:2 R:4 F#4+B4:16 R:16 F#4+B4:8 | R:1 | R:2 R:8 A4:8 B4:8 C5:8 | B4:1 | C5:2 G4:2 |
+brass  | A4:2 C5:2 | B4+D5:8. B4+D5:8. G4+B4:8 R:2 |
+keys   | mp D4+G4+B4:8. D4+G4+B4:8. D4+G4+B4:8 R:8 D4+G4+B4:8 D4+G4+B4:4 |
+keys   | D4+F#4+B4:8. D4+F#4+B4:8. D4+F#4+B4:8 R:8 D4+F#4+B4:8 D4+F#4+B4:4 |
+keys   | E4+G4+C5:8. E4+G4+C5:8. E4+G4+C5:8 R:8 E4+G4+C5:8 E4+G4+C5:4 |
+keys   | D4+A4:8. D4+A4:8. D4+A4:8 R:8 D4+A4:8 D4+A4:4 |
+keys   | E4+G4+B4:8. E4+G4+B4:8. E4+G4+B4:8 R:8 E4+G4+B4:8 E4+G4+B4:4 |
+keys   | E4+G4+C5:8. E4+G4+C5:8. E4+G4+C5:8 R:8 E4+G4+C5:8 E4+G4+C5:4 |
+keys   | E4+A4+C5:8. E4+A4+C5:8. E4+A4+C5:8 D4+A4+C5:8. D4+A4+C5:8. D4+A4+C5:8 |
+keys   | D4+G4+B4:8. D4+G4+B4:8. D4+G4+B4:8 R:8 D4+G4+B4:8 D4+G4+B4:4 |
+pluck  | p R:16 D4+G4+B4:16 D4+G4+B4:8 R:16 D4+G4+B4:16 D4+G4+B4:8 R:16 D4+G4+B4:16 D4+G4+B4:8 R:16 D4+G4+B4:16 D4+G4+B4:8 |
+pluck  | R:16 D4+F#4+B4:16 D4+F#4+B4:8 R:16 D4+F#4+B4:16 D4+F#4+B4:8 R:16 D4+F#4+B4:16 D4+F#4+B4:8 R:16 D4+F#4+B4:16 D4+F#4+B4:8 |
+pluck  | R:16 E4+G4+C5:16 E4+G4+C5:8 R:16 E4+G4+C5:16 E4+G4+C5:8 R:16 E4+G4+C5:16 E4+G4+C5:8 R:16 E4+G4+C5:16 E4+G4+C5:8 |
+pluck  | R:16 D4+A4:16 D4+A4:8 R:16 D4+A4:16 D4+A4:8 R:16 D4+A4:16 D4+A4:8 R:16 D4+A4:16 D4+A4:8 |
+pluck  | R:16 E4+G4+B4:16 E4+G4+B4:8 R:16 E4+G4+B4:16 E4+G4+B4:8 R:16 E4+G4+B4:16 E4+G4+B4:8 R:16 E4+G4+B4:16 E4+G4+B4:8 |
+pluck  | R:16 E4+G4+C5:16 E4+G4+C5:8 R:16 E4+G4+C5:16 E4+G4+C5:8 R:16 E4+G4+C5:16 E4+G4+C5:8 R:16 E4+G4+C5:16 E4+G4+C5:8 |
+pluck  | R:16 E4+A4+C5:16 E4+A4+C5:8 R:16 E4+A4+C5:16 E4+A4+C5:8 R:16 D4+A4+C5:16 D4+A4+C5:8 R:16 D4+A4+C5:16 D4+A4+C5:8 |
+pluck  | R:16 D4+G4+B4:16 D4+G4+B4:8 R:16 D4+G4+B4:16 D4+G4+B4:8 R:16 D4+G4+B4:16 D4+G4+B4:8 R:16 D4+G4+B4:16 D4+G4+B4:8 |
+bass   | mf G2:8. G2:8. D2:8 G2:4 D2:8 G2:8 | B2:8. B2:8. F#2:8 B2:4 F#2:8 B2:8 |
+bass   | C2:8. C2:8. G2:8 C2:4 G2:8 C2:8 | D2:8. D2:8. A2:8 D2:4 A2:8 D2:8 |
+bass   | E2:8. E2:8. B2:8 E2:4 B2:8 E2:8 | C2:8. C2:8. G2:8 C2:4 G2:8 C2:8 |
+bass   | A2:8. A2:8. E2:8 D2:8. D2:8. A2:8 | G2:8. G2:8. D2:8 G2:4 D2:8 G2:8 |
+drums  | mp k+h:8@70 h:16@30 k:16@50 s+h:8@66 k+h:8@56 k+h:8@60 h:16@30 s:16@44 s+h:8@66 h:8@40 |
+drums  | % | % |
+drums  | k+h:8@70 h:16@30 k:16@50 s+h:8@66 k+h:8@56 k+h:8@60 h:16@30 s:16@44 s+h:8@66 t:16@50 t:16@56 |
+drums  | k+h:8@70 h:16@30 k:16@50 s+h:8@66 k+h:8@56 k+h:8@60 h:16@30 s:16@44 s+h:8@66 h:8@40 | % |
+drums  | % | k+c:8.@74 k+s:8.@60 k+s:8@66 t:8@60 R:8 R:4 |
+
+# The same walk; now the horns hold long notes behind it.
+section verse_2
+answer | mf E5:4. D5:8 C5:4 A4:4 | B4:2 R:4 G4:8 B4:8 | C5:4. B4:8 G4:4 E4:4 | D5:2. R:4 |
+answer | C5:4. D5:8 E5:4 A5:4 | G5:4. E5:8 B4:4 R:4 | E5:4. D5:8 C5:4 G4:4 | A4:4 D5:4 F#5:4 A5:4 |
+brass  | p E4:1 | G4:1 | E4:1 | G4:2. R:4 | A4:1 | G4:1 | % | F#4:2 A4:2 |
+keys   | p C4+E4+A4:4. C4+E4+A4:8 R:4 C4+E4+A4:4 | B3+E4+G4:4. B3+E4+G4:8 R:4 B3+E4+G4:4 |
+keys   | C4+E4+G4:4. C4+E4+G4:8 R:4 C4+E4+G4:4 | B3+D4+G4:4. B3+D4+G4:8 R:4 B3+D4+G4:4 |
+keys   | C4+E4+A4:4. C4+E4+A4:8 R:4 C4+E4+A4:4 | B3+E4+G4:4. B3+E4+G4:8 R:4 B3+E4+G4:4 |
+keys   | C4+E4+G4:4. C4+E4+G4:8 R:4 C4+E4+G4:4 | A3+D4+F#4:4. A3+D4+F#4:8 R:4 A3+D4+F#4:4 |
+pluck  | p R:16 C4+E4+A4:16 C4+E4+A4:8 R:4 R:16 C4+E4+A4:16 C4+E4+A4:8 R:4 |
+pluck  | R:16 B3+E4+G4:16 B3+E4+G4:8 R:4 R:16 B3+E4+G4:16 B3+E4+G4:8 R:4 |
+pluck  | R:16 C4+E4+G4:16 C4+E4+G4:8 R:4 R:16 C4+E4+G4:16 C4+E4+G4:8 R:4 |
+pluck  | R:16 B3+D4+G4:16 B3+D4+G4:8 R:4 R:16 B3+D4+G4:16 B3+D4+G4:8 R:4 |
+pluck  | R:16 C4+E4+A4:16 C4+E4+A4:8 R:4 R:16 C4+E4+A4:16 C4+E4+A4:8 R:4 |
+pluck  | R:16 B3+E4+G4:16 B3+E4+G4:8 R:4 R:16 B3+E4+G4:16 B3+E4+G4:8 R:4 |
+pluck  | R:16 C4+E4+G4:16 C4+E4+G4:8 R:4 R:16 C4+E4+G4:16 C4+E4+G4:8 R:4 |
+pluck  | R:16 A3+D4+F#4:16 A3+D4+F#4:8 R:4 R:16 A3+D4+F#4:16 A3+D4+F#4:8 R:4 |
+bass   | mf A2:4. E2:8 A2:4 E2:4 | E2:4. B2:8 E2:4 B2:4 | C2:4. G2:8 C2:4 G2:4 |
+bass   | G2:4. D2:8 G2:4 D2:4 | A2:4. E2:8 A2:4 E2:4 | E2:4. B2:8 E2:4 B2:4 | C2:4. G2:8 C2:4 G2:4 |
+bass   | D2:4. A2:8 D2:4 A2:4 |
+drums  | mp k+h:8@56 h:8@26 h:8@38 h:8@26 s+h:8@46 h:8@26 k+h:8@44 h:8@30 | % | % |
+drums  | k+h:8@56 h:8@26 h:8@38 h:8@26 s+h:8@46 h:8@26 k+h:8@44 t:8@44 |
+drums  | k+h:8@56 h:8@26 h:8@38 h:8@26 s+h:8@46 h:8@26 k+h:8@44 h:8@30 | % | % |
+drums  | k+h:8@66 s:16@44 s:16@48 s+h:8@62 k+h:8@56 t:16@50 t:16@54 s:16@56 s:16@60 k+s:8@66 t:8@66 |
+
+# All of it at once, for the last time.
+section chorus_3
+lead   | mf B4:8. D5:8. G5:8 F#5:8 D5:4. | D5:8. F#5:8. B5:8 A5:4 R:4 |
+lead   | E5:8. G5:8. C6:8 B5:8 G5:4. | A5:4 G5:8 F#5:4. R:4 | G5:8 G5:8 R:8 B5:8 A5:8 G5:8 E5:4 |
+lead   | E5:8 E5:8 R:8 G5:8 F#5:8 E5:8 C5:4 | A4:8 C5:8 E5:8 A5:4 G5:8 F#5:8 A5:8 | G5:2 R:2 |
+answer | mp R:1 | % | G4:8. C5:8. E5:8 D5:8 G4:4. | R:1 | B4:8 B4:8 R:8 D5:8 E5:8 B4:8 G4:4 |
+answer | G4:8 G4:8 R:8 C5:8 A4:8 G4:8 E4:4 | R:1 | B4:2 R:2 |
+brass  | p R:1 | R:2 R:4 F#4+B4:16 R:16 F#4+B4:8 | R:1 | R:2 R:8 A4:8 B4:8 C5:8 | B4:1 | C5:2 G4:2 |
+brass  | A4:2 C5:2 | B4+D5:8. B4+D5:8. G4+B4:8 R:2 |
+keys   | mp D4+G4+B4:8. D4+G4+B4:8. D4+G4+B4:8 R:8 D4+G4+B4:8 D4+G4+B4:4 |
+keys   | D4+F#4+B4:8. D4+F#4+B4:8. D4+F#4+B4:8 R:8 D4+F#4+B4:8 D4+F#4+B4:4 |
+keys   | E4+G4+C5:8. E4+G4+C5:8. E4+G4+C5:8 R:8 E4+G4+C5:8 E4+G4+C5:4 |
+keys   | D4+A4:8. D4+A4:8. D4+A4:8 R:8 D4+A4:8 D4+A4:4 |
+keys   | E4+G4+B4:8. E4+G4+B4:8. E4+G4+B4:8 R:8 E4+G4+B4:8 E4+G4+B4:4 |
+keys   | E4+G4+C5:8. E4+G4+C5:8. E4+G4+C5:8 R:8 E4+G4+C5:8 E4+G4+C5:4 |
+keys   | E4+A4+C5:8. E4+A4+C5:8. E4+A4+C5:8 D4+A4+C5:8. D4+A4+C5:8. D4+A4+C5:8 |
+keys   | D4+G4+B4:8. D4+G4+B4:8. D4+G4+B4:8 R:8 D4+G4+B4:8 D4+G4+B4:4 |
+pluck  | p R:16 D4+G4+B4:16 D4+G4+B4:8 R:16 D4+G4+B4:16 D4+G4+B4:8 R:16 D4+G4+B4:16 D4+G4+B4:8 R:16 D4+G4+B4:16 D4+G4+B4:8 |
+pluck  | R:16 D4+F#4+B4:16 D4+F#4+B4:8 R:16 D4+F#4+B4:16 D4+F#4+B4:8 R:16 D4+F#4+B4:16 D4+F#4+B4:8 R:16 D4+F#4+B4:16 D4+F#4+B4:8 |
+pluck  | R:16 E4+G4+C5:16 E4+G4+C5:8 R:16 E4+G4+C5:16 E4+G4+C5:8 R:16 E4+G4+C5:16 E4+G4+C5:8 R:16 E4+G4+C5:16 E4+G4+C5:8 |
+pluck  | R:16 D4+A4:16 D4+A4:8 R:16 D4+A4:16 D4+A4:8 R:16 D4+A4:16 D4+A4:8 R:16 D4+A4:16 D4+A4:8 |
+pluck  | R:16 E4+G4+B4:16 E4+G4+B4:8 R:16 E4+G4+B4:16 E4+G4+B4:8 R:16 E4+G4+B4:16 E4+G4+B4:8 R:16 E4+G4+B4:16 E4+G4+B4:8 |
+pluck  | R:16 E4+G4+C5:16 E4+G4+C5:8 R:16 E4+G4+C5:16 E4+G4+C5:8 R:16 E4+G4+C5:16 E4+G4+C5:8 R:16 E4+G4+C5:16 E4+G4+C5:8 |
+pluck  | R:16 E4+A4+C5:16 E4+A4+C5:8 R:16 E4+A4+C5:16 E4+A4+C5:8 R:16 D4+A4+C5:16 D4+A4+C5:8 R:16 D4+A4+C5:16 D4+A4+C5:8 |
+pluck  | R:16 D4+G4+B4:16 D4+G4+B4:8 R:16 D4+G4+B4:16 D4+G4+B4:8 R:16 D4+G4+B4:16 D4+G4+B4:8 R:16 D4+G4+B4:16 D4+G4+B4:8 |
+bass   | mf G2:8. G2:8. D2:8 G2:4 D2:8 G2:8 | B2:8. B2:8. F#2:8 B2:4 F#2:8 B2:8 |
+bass   | C2:8. C2:8. G2:8 C2:4 G2:8 C2:8 | D2:8. D2:8. A2:8 D2:4 A2:8 D2:8 |
+bass   | E2:8. E2:8. B2:8 E2:4 B2:8 E2:8 | C2:8. C2:8. G2:8 C2:4 G2:8 C2:8 |
+bass   | A2:8. A2:8. E2:8 D2:8. D2:8. A2:8 | G2:8. G2:8. D2:8 G2:4 D2:8 G2:8 |
+drums  | mp k+h:8@70 h:16@30 k:16@50 s+h:8@66 k+h:8@56 k+h:8@60 h:16@30 s:16@44 s+h:8@66 h:8@40 |
+drums  | k+h:8@70 h:16@30 k:16@50 s+h:8@66 k+h:8@56 k+h:8@60 h:16@30 s:16@44 s+h:8@66 t:16@50 t:16@56 |
+drums  | k+h:8@70 h:16@30 k:16@50 s+h:8@66 k+h:8@56 k+h:8@60 h:16@30 s:16@44 s+h:8@66 h:8@40 |
+drums  | k+h:8@70 h:16@30 k:16@50 s+h:8@66 k+h:8@56 k+h:8@60 h:16@30 s:16@44 s+h:8@66 t:16@50 t:16@56 |
+drums  | k+h:8@70 h:16@30 k:16@50 s+h:8@66 k+h:8@56 k+h:8@60 h:16@30 s:16@44 s+h:8@66 h:8@40 |
+drums  | k+h:8@70 h:16@30 k:16@50 s+h:8@66 k+h:8@56 k+h:8@60 h:16@30 s:16@44 s+h:8@66 t:16@50 t:16@56 |
+drums  | k+h:8@70 h:16@30 k:16@50 s+h:8@66 k+h:8@56 k+h:8@60 h:16@30 s:16@44 s+h:8@66 h:8@40 |
+drums  | k+c:8.@74 k+s:8.@60 k+s:8@66 t:8@60 R:8 R:4 |
+
+# C | Am D7 | G. A last wave from the balcony.
+section outro
+lead   | mf E5:8 E5:8 R:8 G5:8 F#5:8 E5:8 C5:4 | A4:8 C5:8 E5:8 A5:4 G5:8 F#5:8 A5:8 | G5:2 R:2 |
+brass  | p C5:2 G4:2 | A4:2 C5:2 | B4+D5:8. B4+D5:8. G4+B4:8 R:2 |
+keys   | mp E4+G4+C5:8. E4+G4+C5:8. E4+G4+C5:8 R:8 E4+G4+C5:8 E4+G4+C5:4 |
+keys   | E4+A4+C5:8. E4+A4+C5:8. E4+A4+C5:8 D4+A4+C5:8. D4+A4+C5:8. D4+A4+C5:8 | D4+G4+B4:2 R:2 |
+pluck  | p R:16 E4+G4+C5:16 E4+G4+C5:8 R:16 E4+G4+C5:16 E4+G4+C5:8 R:16 E4+G4+C5:16 E4+G4+C5:8 R:16 E4+G4+C5:16 E4+G4+C5:8 |
+pluck  | R:16 E4+A4+C5:16 E4+A4+C5:8 R:16 E4+A4+C5:16 E4+A4+C5:8 R:16 D4+A4+C5:16 D4+A4+C5:8 R:16 D4+A4+C5:16 D4+A4+C5:8 |
+pluck  | R:1 |
+bass   | mf C2:8. C2:8. G2:8 C2:4 G2:8 C2:8 | A2:8. A2:8. E2:8 D2:8. D2:8. A2:8 | G2:2 R:2 |
+drums  | mp k+h:8@70 h:16@30 k:16@50 s+h:8@66 k+h:8@56 k+h:8@60 h:16@30 s:16@44 s+h:8@66 h:8@40 |
+drums  | k+h:8@66 s:16@44 s:16@48 s+h:8@62 k+h:8@56 t:16@50 t:16@54 s:16@56 s:16@60 k+s:8@66 t:8@66 |
+drums  | k+c:4@74 R:2. |

@@ -33,12 +33,36 @@ file = "music/calm_4.mid"
 sha512 = "5144584c7638b0426162ad134eb51b0afa10da7e5a3624b1361c32f26756b0161ac35604f0a529ab5a06df0a366bf289fa796b47295fb974a53e116f55b755aa"
 
 [[sound]]
+id = "carnival_1"
+kind = "music"
+title = "Jackfruit Samba"
+tags = ["in-game", "carnival"]
+file = "music/carnival_1.mid"
+sha512 = "efdbe7168aa9c5d39d16207045a9df323e0b3a7a3bc788883200e6133feed09af14454bf671a3ae08e89afd048c0154ae0d05cd3baad3d6855cb2fb3c7c98f41"
+
+[[sound]]
 id = "carnival_2"
 kind = "music"
 title = "Saltwind Promenade"
 tags = ["in-game", "carnival"]
 file = "music/carnival_2.mid"
 sha512 = "2da0a500a8ea6fce3dc358687e157b1f6941413e5b517dfe34c1c7a597c720b54c04c969893360e7b4f343806f89c23d4aa172302b6098e2830f973dcf0c0372"
+
+[[sound]]
+id = "carnival_3"
+kind = "music"
+title = "The Lagoon Holds Its Breath"
+tags = ["in-game", "carnival"]
+file = "music/carnival_3.mid"
+sha512 = "cb8d376dc49bd1c84c89a589f81a9cdb91e62cd99278ccd73401a23ec4f20abd0ec37b3c327224729cb5fbdeaf198c41df4eb2fe76990ff33efdedd006a9a140"
+
+[[sound]]
+id = "carnival_4"
+kind = "music"
+title = "Crowns Made of Confetti"
+tags = ["in-game", "carnival"]
+file = "music/carnival_4.mid"
+sha512 = "e20e595d5bf834a08a1cc8509aa411c33c05bda2a7a7cfa7d297655c0d2f8db6fd0af62b4f92b2f1990479f0782a9f609a24c745f04fdc09647d8f43a601ee2b"
 
 [[sound]]
 id = "electro_1"

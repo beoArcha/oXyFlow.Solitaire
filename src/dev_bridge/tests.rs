@@ -171,6 +171,7 @@ fn parse_game_accepts_menu_and_every_variant_slug_and_alias() {
 
 #[test]
 fn a_start_with_sound_lists_the_pieces_and_plays_them_on_the_virtual_clock() {
+    const FIRST_PIECE: &str = "Quiet Foundation";
     let to_player = [
         r#"{"cmd":"action","id":"settings"}"#,
         r#"{"cmd":"action","id":"sound"}"#,
@@ -189,10 +190,10 @@ fn a_start_with_sound_lists_the_pieces_and_plays_them_on_the_virtual_clock() {
         last["text_frame"].as_str().unwrap().to_owned()
     };
     let ready = last_text(r#"{"cmd":"start","sound":true}"#);
-    assert!(ready.contains("First Deal"), "{ready}");
+    assert!(ready.contains(FIRST_PIECE), "{ready}");
     assert!(ready.contains("0:05 / "), "{ready}");
     let without = last_text(r#"{"cmd":"start"}"#);
-    assert!(!without.contains("First Deal"), "{without}");
+    assert!(!without.contains(FIRST_PIECE), "{without}");
     assert!(
         without.contains(&*oxysol_tui::i18n::t("settings.audio.no_device")),
         "{without}"
