@@ -528,7 +528,7 @@ fn j_set_10_a_row_plays_its_sample_and_names_the_piece() {
             "Winter holidays",
             Some("Wśród nocnej ciszy (Winter holidays, 1 of 10)"),
         ),
-        ("Carnival", Some("Jackfruit Samba (Carnival, 1 of 4)")),
+        ("Carnival", Some("Jackfruit Samba (Carnival, 1 of 8)")),
         ("Fades on a win", Some("Blue Tableau (Jazz, 1 of 5)")),
         ("Win celebration", Some("Full Table (Drum roll, 1 of 2)")),
     ];
