@@ -217,3 +217,32 @@ fn a_spent_redeal_field_keeps_its_letters_in_the_colour_of_table_text() {
     }
     assert_eq!(buffer[slot.as_position()].fg, theme.color(Token::Slot));
 }
+
+#[test]
+fn picking_a_buried_card_reports_the_engines_merci_refusal() {
+    use crate::screens::board::cursor::Cursor;
+
+    let mut off = sized(42, (120, 36), GameOptions::DEFAULT);
+    off.app.board_mut().cursor = Cursor {
+        pile: PileRef::Tableau(0),
+        depth: 2,
+    };
+    off.press(KeyCode::Enter);
+    assert_eq!(status(&off), Some("board.error.unsupported"));
+
+    let options = GameOptions {
+        belle_lucie_merci: true,
+        ..GameOptions::DEFAULT
+    };
+    let mut locked = sized(42, (120, 36), options);
+    assert_eq!(
+        session(&locked).game().redeal_status().unwrap().merci,
+        Some(MerciState::Locked)
+    );
+    locked.app.board_mut().cursor = Cursor {
+        pile: PileRef::Tableau(0),
+        depth: 2,
+    };
+    locked.press(KeyCode::Enter);
+    assert_eq!(status(&locked), Some("board.error.merci_unavailable"));
+}

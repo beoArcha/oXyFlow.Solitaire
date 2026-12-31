@@ -1,6 +1,6 @@
 //! Picking, dropping and playing moves: the part of the controller that talks to the engine.
 
-use oxysol_core::{MerciState, Move, MoveError, PileRef, PileSnapshot, Variant};
+use oxysol_core::{Move, MoveError, PileRef, PileSnapshot, Variant};
 
 use super::choices::{Choice, choices_at, quick, waste_quick, waste_to};
 use super::moves_reasons::{pick_error, refusal_key, status_key};
@@ -220,17 +220,16 @@ impl BoardScreen {
             return Err(Refusal::Error(MoveError::FaceDown));
         }
         let extract_index = self.extract_index_at(pile, depth);
-        if extract_index.is_some() {
-            match session
-                .game()
-                .redeal_status()
-                .and_then(|status| status.merci)
+        if let Some(index) = extract_index {
+            let probe = Move::Extract {
+                from: pile,
+                index,
+                to: pile,
+            };
+            if let Err(error @ (MoveError::Unsupported | MoveError::MerciUnavailable)) =
+                session.probe(probe)
             {
-                None => return Err(Refusal::Error(MoveError::Unsupported)),
-                Some(MerciState::Locked | MerciState::Used) => {
-                    return Err(Refusal::Error(MoveError::MerciUnavailable));
-                }
-                Some(MerciState::Available) => {}
+                return Err(Refusal::Error(error));
             }
         }
         let count = if extract_index.is_some() {
