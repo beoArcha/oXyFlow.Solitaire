@@ -109,22 +109,24 @@ fn assert_menu_genre_switch(genre: MusicGenre, id: &str) {
     assert!(!drawn_in_menu(&lib, without).contains(id));
 }
 
+/// The pieces of the main menu that are drawn with the genres of every season.
+const CLASSIC_MENU: [&str; 5] = ["menu_1", "menu_4", "menu_5", "menu_6", "menu_7"];
+
 #[test]
-fn the_menu_has_its_two_carols_only_while_the_genre_is_on() {
+fn the_menu_has_its_two_pieces_of_a_season_only_while_the_genre_is_on() {
     let lib = Arc::new(Library::load(assets::embedded(), RATE).expect("embedded assets load"));
-    let everything_else = MusicGenres::CLASSIC;
-    assert_eq!(
-        drawn_in_menu(&lib, everything_else),
-        piece_set(&["menu_1", "menu_4", "menu_5", "menu_6", "menu_7"])
-    );
-    let mut every_genre = everything_else;
-    every_genre.set(MusicGenre::Holiday, true);
-    assert_eq!(
-        drawn_in_menu(&lib, every_genre),
-        piece_set(&[
-            "menu_1", "menu_2", "menu_3", "menu_4", "menu_5", "menu_6", "menu_7"
-        ])
-    );
+    let classic = MusicGenres::CLASSIC;
+    assert_eq!(drawn_in_menu(&lib, classic), piece_set(&CLASSIC_MENU));
+    for (genre, pieces) in [
+        (MusicGenre::Holiday, ["menu_2", "menu_3"]),
+        (MusicGenre::Carnival, ["menu_8", "menu_9"]),
+    ] {
+        let mut with_season = classic;
+        with_season.set(genre, true);
+        let mut expected = piece_set(&CLASSIC_MENU);
+        expected.extend(piece_set(&pieces));
+        assert_eq!(drawn_in_menu(&lib, with_season), expected, "{genre:?}");
+    }
 }
 
 #[test]

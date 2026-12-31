@@ -196,10 +196,10 @@ State on 2026-12-31.
 | 1 (b) | the rules for more than one season genre: song form, win tag, sample rows; nothing visible | DeepSeek Flash | — | #1072, merged |
 | 2 (c) | the two themes and their names in sixteen languages | lead: colours; Hy: lists, tests, texts | — | #1073, merged |
 | 3 (d) | the card back | Mistral | — | #1074, merged |
-| 4 (e) | the genre, opened with G2; the build refuses a genre without a piece | lead: sheet; Flash: code and texts | 1 | #1079, with G2 |
-| 5 (e) | G1, G3, G4 | lead | 4 | G4 drafted |
-| 6 (e) | G5, G6, G7, G8 | lead | 4 | G5 and G6 drafted |
-| 7 (f) | M1, M2 | lead | 4 | both drafted |
+| 4 (e) | the genre, opened with G2; the build refuses a genre without a piece | lead: sheet; Flash: code and texts | 1 | #1079, in review |
+| 5 (e) | G1, G3, G4 | lead | 4 | in review |
+| 6 (e) | G5, G6, G7, G8 | lead | 4 | in review |
+| 7 (f) | M1, M2 | lead | 4 | in review |
 | 8 (g) | the family of wins, W1 and W2 | lead: frames and sheets; Flash: code; Hy: texts | 4 | W1 drafted; the drawings are on the branch `wip/O-242-a-sketch` |
 | 9 (g) | W3 and W4 | lead | 8 | W3 drafted |
 | 10 (b) | the entry in the list of seasons with its pictures and texts; the switch turns on all parts | Ember | 2, 3, 4, 8 | not started |
