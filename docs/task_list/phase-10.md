@@ -50,14 +50,14 @@ flowchart TD
         O206["✓ O-206<br/>seeking"] --> O207["✓ O-207<br/>speed"]
     end
     subgraph code["Code, solver, terminal"]
-        P817["✓ P8-17<br/>clean code"] --> O204["O-204<br/>what was left"]
+        P817["✓ P8-17<br/>clean code"] --> O204["✓ O-204<br/>what was left"]
         O199["✓ O-199<br/>small surface"] --> O200["✓ O-200<br/>state in parts"] --> O203["O-203<br/>split, analysis"]
         O193["✓ O-193<br/>Klondike, Yukon"] --> O194["✓ O-194<br/>library of parts"]
         O193 --> O202["O-202<br/>same moves"]
         O211["O-211<br/>own key types"] --> O212["O-212<br/>terminal feature"]
     end
     subgraph alone["On their own"]
-        A["open: O-259, O-260, O-294 (before O-241)<br/>✓ O-262, O-293, O-198, O-201, O-208, O-213 to O-216, O-226, O-231, O-234,<br/>✓ O-281, O-282, O-285 to O-290, O-292, P10-02, P10-04"]
+        A["open: O-259, O-260, O-294 (before O-241)<br/>✓ O-262, O-293, O-198, O-201, O-208, O-213 to O-216, O-226, O-231, O-234,<br/>✓ O-281, O-282, O-285 to O-290, O-292, O-295, P10-02, P10-04"]
     end
     O210 --> O263
     REV["Reviews side by side<br/>✓ O-266; open: O-265, O-267 to O-269"]
@@ -83,7 +83,7 @@ What the picture cannot show, such as cards that must not run side by side, is i
 | Leftovers | O-286, O-287, O-288, O-289, O-290 and O-292 on their own; O-288 before the first season card with a back |
 | Comfort | P10-01 → P10-03; O-259, O-260, O-262 on their own; O-210 → O-263 |
 | Settings | P10-02, O-226, O-231 and O-282 on their own; O-281 before O-277; O-280 is rejected |
-| Sound | O-229 → O-205; O-206 → O-207; O-208 on its own; O-219 not beside O-205 to O-207 |
+| Sound | O-229 → O-205; O-206 → O-207; O-208 and O-295 on their own; O-219 not beside O-205 to O-207 |
 | Terminal | O-211 → O-212; O-211 while no other card of `oxysol-tui` is open |
 | Code | P8-17 → O-204; O-199 → O-200 → O-203; O-198 and O-201 on their own |
 | Monte Carlo | O-228 → O-195 → O-275 and O-276 → O-277 → O-279; the parts of the solver O-278 follow the game they solve |
@@ -98,7 +98,7 @@ What the picture cannot show, such as cards that must not run side by side, is i
 - **Files:** `src/**`, `crates/music/src/**`, `crates/mst/src/**`, `crates/audio/src/**`, `xtask/src/**`
 - **Scope:** the rules for P8-14 to P8-17 in `phase-08.md`, section "Code review: Clean Code and Clean Architecture". In the synthesizer a number says what it sets and in which unit; in the storage each table, column and key name exists once, and migrations that were released are not edited.
 - **Pull requests (done):** **a** the application `src/` (#984, #985, #987, #989); **b** `crates/music` and `crates/mst` (#990, #991); **c** `crates/audio` (#997);
-  **d** `xtask` (#998, #999), where `xtask mst build` on Windows also keeps the line ends of a file that did not change. The comments with card and decision IDs in the other crates are in O-204.
+  **d** `xtask` (#998, #999), where `xtask mst build` on Windows also keeps the line ends of a file that did not change. The comments with card and decision IDs in the other crates went with O-204.
 - **Acceptance:** all tests pass unchanged; two renders of the same piece, before and after on the same machine, are identical; a database of 0.7 opens.
 
 ### O-193 — Solver: Klondike and Yukon once more, and a look at Golf and TriPeaks
@@ -417,9 +417,9 @@ O-200 → O-203, O-201 and O-202 on their own.
     name (`src/storage/settings_{read,merge}.rs`); the test `startup_summary_logs_audio_…` depends on which log test ran before it.
 - **Pull requests (estimate):** **a** the core and `xtask`; **b** the duplicate texts; **c** the comments and their lint; **d** the two
   windows that overwrite each other's settings, on its own because it changes what is saved (owner, 2026-12-29).
-- **State on 2026-12-31:** a (#1053), d (#1061) and most of b and c (#1083 to #1086) are done. The rest is in work: the lint against card and decision IDs in comments, with the last 16 such
-  comments; 52 repeated key literals; the test helper `run_with_stdin` in `xtask/src/release/font_tests.rs`, which fails now and then with a broken pipe when the script ends first; and a goal key of its own
-  for the Yukon family, which still uses `board.guide.goal.freecell`.
+- **State on 2026-12-31:** done. a (#1053), d (#1061), most of b and c (#1083 to #1086), and the last part (#1101, #1103, #1104, #1107, #1108): a lint against card and decision IDs in Rust comments;
+  47 of the 52 repeated key literals joined, while the 5 in `overlay/help/site_keys.rs` stay on purpose, so that Help does not depend on the screens; a test helper `run_with_stdin` that no longer fails
+  on a closed pipe; and a goal key of its own for the Yukon family.
 - **Acceptance:** all tests pass unchanged; `locale-diff` clean; the curated table is byte-identical apart from its
   header.
 
@@ -1462,3 +1462,20 @@ A review reports first; what must be repaired before the release becomes parts o
 - **Pull requests:** **a** the fields; **b** the answers.
 - **Acceptance:** a season is seen on one of its days and not on the day before; a start with 16 colors gives a different picture; the size of a `step` answer before and after is in the pull request;
   the server still knows no game types.
+
+### O-295 — Where the melody of every piece comes from
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-31.
+- **Depends on:** —
+- **Files:** `assets/audio/credits.toml` (new), `assets/audio/README.md`, `xtask/src/mst/tests.rs`, `xtask/src/mst/tests/credits.rs` (new)
+- **Problem:** some pieces of music use an old melody. Who wrote it, when, and where it was read stands in comments of the sheets, in task cards, in a document of a season and in descriptions
+  of pull requests. `assets/audio/manifest.toml` cannot hold it, because it is generated.
+- **Scope:**
+  - One file written by hand, keyed by the id of the manifest, with every piece of music and every win and no effects. The title stays in the manifest.
+  - The kind of origin: our own, a folk tune, traditional with an unknown author, a known composer, or only attributed to one. For an old melody also the work, the composer with years of life or the
+    country, the earliest date that was found, the sources with links, and a note where something is uncertain. An unknown value is left out, never guessed.
+  - Every fact is looked up again, not copied from our documents.
+  - Tests in `xtask`: one entry for each piece, none without a piece, the fields that each kind needs, no unknown field. The file is not embedded in the game; that is P11-06.
+- **Acceptance:** the tests pass; the README of the folder explains the fields and asks for an entry in the pull request that brings a new piece; what is uncertain is said in the file and in the pull
+  request. No piece is changed or removed by this card.
