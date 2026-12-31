@@ -281,6 +281,22 @@ file = "music/menu_7.mid"
 sha512 = "63794d2478a52d810853f97315a2139c20c133e4f6f4dea7dd83fe1e84ea85fff89503b96a31b10a7987721347a9ab92a4f9a959045dc05ee7af3892084093d1"
 
 [[sound]]
+id = "menu_8"
+kind = "music"
+title = "Hammock Weather at Four"
+tags = ["main-menu", "carnival"]
+file = "music/menu_8.mid"
+sha512 = "d46d330d9443ff0e956d9402fa3caa6e81fc27ec5d0b4617620e4243bc66ba188f78e2a6abaff20b5bb3d0d7a30d5e051f0955e50cbe35a6c0160f7284c5437a"
+
+[[sound]]
+id = "menu_9"
+kind = "music"
+title = "When the Water Goes Out"
+tags = ["main-menu", "carnival"]
+file = "music/menu_9.mid"
+sha512 = "72c73acda335cbf7aed99055a7e89797b0b6828f36735aefd9774f52e9f62103c3ffb0083d94469383d30e43d044ce062f4c19cf2397174f0fa18a3dd8f49317"
+
+[[sound]]
 id = "pop_1"
 kind = "music"
 title = "Open Columns"

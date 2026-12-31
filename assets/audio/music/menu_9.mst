@@ -1,0 +1,78 @@
+mst 1
+# The melody is the Venetian song "La biondina in gondoleta", copied from the print of G. Willig, Philadelphia,
+# about 1820: the voice, bars 1 to 14 and the repeats, one bar of 6/8 written as two of 3/4. The setting is ours.
+title "When the Water Goes Out"
+description "A gondola tied up in the mist and somebody humming, a slow waltz that rocks more than it dances."
+kind music
+tags main-menu carnival
+tempo 96
+time 3/4
+parts lead answer keys pluck pad bell bass
+order intro chorus verse chorus_2 outro
+
+# F | F | C7 | F. The rope creaks, and somebody begins to hum.
+section intro
+lead   | mf R:2. | % | % | R:4 C5:4 Bb4:4 |
+pluck  | p R:8 C4:8 F4:8 C4:8 F4:8 C4:8 | % | R:8 E4:8 G4:8 E4:8 G4:8 E4:8 |
+pluck  | R:8 C4:8 F4:8 C4:8 F4:8 C4:8 |
+pad    | pp R:2. | F3+C4+F4:2. | G3+C4+E4:2. | F3+C4+F4:2. |
+bell   | p R:2. | R:4 R:8 C6:8 A5:4 | R:2. | % |
+bass   | mp R:2. | F2:2 R:4 | C2:2 R:4 | F2:2 R:4 |
+
+# F | Dm | F | F | Gm | C7 | F | F, twice. The song, with a bell from the other bank.
+section chorus
+lead   | mf A4:2 A4:4 | A4:2 Bb4:4 | D5:4 C5:2 | R:4 Bb4:4 A4:4 | G4:4 D5:4 C5:4 | Bb4:4 A4:4 G4:4 |
+lead   | A4:2. | R:4 C5:4 Bb4:4 | A4:2 A4:4 | A4:2 Bb4:4 | D5:4 C5:2 | R:4 Bb4:4 A4:4 |
+lead   | G4:4 D5:4 C5:4 | Bb4:4 A4:4 G4:4 | F4:2. | R:2. |
+pluck  | p R:8 C4:8 F4:8 C4:8 F4:8 C4:8 | R:8 D4:8 F4:8 D4:8 F4:8 D4:8 |
+pluck  | R:8 C4:8 F4:8 C4:8 F4:8 C4:8 | % | R:8 D4:8 G4:8 D4:8 G4:8 D4:8 |
+pluck  | R:8 E4:8 G4:8 E4:8 G4:8 E4:8 | R:8 C4:8 F4:8 C4:8 F4:8 C4:8 | % | % |
+pluck  | R:8 D4:8 F4:8 D4:8 F4:8 D4:8 | R:8 C4:8 F4:8 C4:8 F4:8 C4:8 | % |
+pluck  | R:8 D4:8 G4:8 D4:8 G4:8 D4:8 | R:8 E4:8 G4:8 E4:8 G4:8 E4:8 |
+pluck  | R:8 C4:8 F4:8 C4:8 F4:8 C4:8 | % |
+pad    | pp F3+C4+F4:2. | F3+D4+F4:2. | F3+C4+F4:2. | % | Bb3+D4+G4:2. | G3+C4+E4:2. | F3+C4+F4:2. |
+pad    | % | % | F3+D4+F4:2. | F3+C4+F4:2. | % | Bb3+D4+G4:2. | G3+C4+E4:2. | F3+C4+F4:2. | % |
+bell   | p R:2. | % | R:4 R:8 C6:8 A5:4 | R:2. | % | % | R:4 R:8 C6:8 F5:4 | R:2. | % | % |
+bell   | R:4 R:8 C6:8 A5:4 | R:2. | % | % | R:4 R:8 C6:8 A5:4 | R:4 F5:4 C6:4 |
+bass   | mp F2:2 R:4 | D2:2 R:4 | F2:2 R:4 | % | G2:2 R:4 | C2:2 R:4 | F2:2 R:4 | % | % | D2:2 R:4 |
+bass   | F2:2 R:4 | % | G2:2 R:4 | C2:2 R:4 | F2:2 R:4 | % |
+
+# C | C | G/B | G/B | C7/Bb | C7/Bb | F | F | G7 | G7 | C | C7. The rocking stops; the bass goes down step by step under long chords.
+section verse
+lead   | mf C5:2 C4:4 | C4:2 C5:4 | C5:4 B4:4 R:4 | R:2 Bb4:4 | Bb4:2 C4:4 | C4:2 Bb4:4 |
+lead   | Bb4:4 A4:4 R:4 | R:2 C5:4 | B4:2 B4:4 | F5:2 B4:4 | C5:2. | R:4 C5:4 Bb4:4 |
+keys   | p R:4 C4+E4+G4:2 | % | R:4 D4+G4:2 | R:4 D4+G4:4 R:4 | R:4 Bb3+E4+G4:2 | % |
+keys   | R:4 F3+C4+F4:2 | % | R:4 G3+B3+F4:2 | % | R:4 C4+E4+G4:2 | R:4 G3+C4+E4:2 |
+pad    | pp C4+E4+G4:2. | % | D4+G4:2. | D4+G4:2 R:4 | Bb3+E4+G4:2. | % | F3+C4+F4:2. | % |
+pad    | G3+B3+F4:2. | % | C4+E4+G4:2. | G3+C4+E4:2. |
+bell   | p R:2. | % | % | G5:4 D6:4 R:4 | R:2. | % | % | F5:4 C6:4 R:4 | R:2. | % | R:4 G5:4 E6:4 |
+bell   | R:2. |
+bass   | mp C3:2. | % | G2:4 B2:2 | B2:2 R:4 | Bb2:2. | % | F2:2. | % | G2:2. | % | C3:2. | C2:2. |
+
+# The song again, with a second voice under it.
+section chorus_2
+lead   | mf A4:2 A4:4 | A4:2 Bb4:4 | D5:4 C5:2 | R:4 Bb4:4 A4:4 | G4:4 D5:4 C5:4 | Bb4:4 A4:4 G4:4 |
+lead   | A4:2. | R:4 C5:4 Bb4:4 | A4:2 A4:4 | A4:2 Bb4:4 | D5:4 C5:2 | R:4 Bb4:4 A4:4 |
+lead   | G4:4 D5:4 C5:4 | Bb4:4 A4:4 G4:4 | F4:2. | R:2. |
+answer | p F4:2. | % | F4:4 A4:2 | R:2. | D4:2. | E4:2. | F4:2. | R:2. | F4:2. | % | F4:4 A4:2 |
+answer | R:2. | D4:2. | E4:2. | F4:2. | R:2. |
+pluck  | p R:4 F4:8 C4:8 F4:4 | R:4 F4:8 D4:8 F4:4 | R:4 F4:8 C4:8 F4:4 | % | R:4 G4:8 D4:8 G4:4 |
+pluck  | R:4 G4:8 E4:8 G4:4 | R:4 F4:8 C4:8 F4:4 | % | R:8 C4:8 F4:8 C4:8 F4:8 C4:8 |
+pluck  | R:8 D4:8 F4:8 D4:8 F4:8 D4:8 | R:8 C4:8 F4:8 C4:8 F4:8 C4:8 | % |
+pluck  | R:8 D4:8 G4:8 D4:8 G4:8 D4:8 | R:8 E4:8 G4:8 E4:8 G4:8 E4:8 |
+pluck  | R:8 C4:8 F4:8 C4:8 F4:8 C4:8 | % |
+pad    | pp F3+C4+F4:2. | F3+D4+F4:2. | F3+C4+F4:2. | % | Bb3+D4+G4:2. | G3+C4+E4:2. | F3+C4+F4:2. |
+pad    | % | % | F3+D4+F4:2. | F3+C4+F4:2. | % | Bb3+D4+G4:2. | G3+C4+E4:2. | F3+C4+F4:2. | % |
+bell   | p R:2. | % | R:4 R:8 C6:8 A5:4 | R:2. | % | % | R:4 R:8 C6:8 F5:4 | R:2. | % | % |
+bell   | R:4 R:8 C6:8 A5:4 | R:2. | % | % | R:4 R:8 C6:8 A5:4 | R:4 F5:4 C6:4 |
+bass   | mp F2:2 R:4 | D2:2 R:4 | F2:2 R:4 | % | G2:2 R:4 | C2:2 R:4 | F2:2 R:4 | % | % | D2:2 R:4 |
+bass   | F2:2 R:4 | % | G2:2 R:4 | C2:2 R:4 | F2:2 R:4 | % |
+
+# Gm | C7 | F | F | F | F. The tide is out, and the boat lies still.
+section outro
+lead   | mp G4:4 D5:4 C5:4 | Bb4:4 A4:4 G4:4 | F4:2. | R:2. | % | % |
+pluck  | p R:8 D4:8 G4:8 D4:8 G4:8 D4:8 | R:8 E4:8 G4:8 E4:8 G4:8 E4:8 |
+pluck  | R:8 C4:8 F4:8 C4:8 F4:8 C4:8 | % | R:8 C4:8 F4:4 C4:4 | A3+C4+F4:2 R:4 |
+pad    | pp Bb3+D4+G4:2. | G3+C4+E4:2. | F3+C4+F4:2. | % | % | % |
+bell   | p R:2. | % | R:4 R:8 C6:8 A5:4 | R:2. | R:4 R:8 C6:8 F5:4 | F5:2 R:4 |
+bass   | mp G2:2 R:4 | C2:2 R:4 | F2:2 R:4 | % | % | % |
