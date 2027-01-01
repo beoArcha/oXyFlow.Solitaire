@@ -118,7 +118,7 @@ fn file_that_does_not_parse_still_reports_separators() {
 #[test]
 fn card_and_decision_ids_are_errors_in_every_comment_kind() {
     let code = concat!(
-        "//! Module note for O-204.\n",
+        "//! Module note for O-204 and BF-01.\n",
         "/// Doc note (T-70, P8-31).\n",
         "// Line note for M-02 and D-06.\n",
         "/* Block note for R-18 and P10-01 and U-03. */\n",
@@ -129,9 +129,10 @@ fn card_and_decision_ids_are_errors_in_every_comment_kind() {
         .iter()
         .map(|finding| (finding.line, finding.message.as_str()))
         .collect();
-    assert_eq!(found.len(), 8, "{summary:?}");
+    assert_eq!(found.len(), 9, "{summary:?}");
     for (needle, line) in [
         ("O-204", 1),
+        ("BF-01", 1),
         ("T-70", 2),
         ("P8-31", 2),
         ("M-02", 3),

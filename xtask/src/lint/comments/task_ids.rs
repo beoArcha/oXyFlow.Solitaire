@@ -1,5 +1,5 @@
-//! Finds card and decision IDs (`T-`, `R-`, `D-`, `O-`, `M-`, `U-`, or `P<phase>-` followed by
-//! digits) inside comment text without flagging move codes, key names, MIDI notes, fonts or
+//! Finds card and decision IDs (`T-`, `R-`, `D-`, `O-`, `M-`, `U-`, `BF-`, or `P<phase>-`
+//! followed by digits) inside comment text without flagging move codes, key names, MIDI notes, fonts or
 //! standards.
 
 /// Returns each card or decision ID found in `comment` in source order.
@@ -41,6 +41,7 @@ fn match_id_at(bytes: &[u8], start: usize) -> Option<usize> {
 fn prefix_end(bytes: &[u8], start: usize) -> Option<usize> {
     match bytes[start] {
         b'R' | b'T' | b'D' | b'O' | b'M' | b'U' => Some(start + 1),
+        b'B' if bytes.get(start + 1) == Some(&b'F') => Some(start + 2),
         b'P' => {
             let phase_digits = bytes[start + 1..]
                 .iter()

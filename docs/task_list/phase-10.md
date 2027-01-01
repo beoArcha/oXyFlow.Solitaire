@@ -53,11 +53,11 @@ flowchart TD
         P817["✓ P8-17<br/>clean code"] --> O204["✓ O-204<br/>what was left"]
         O199["✓ O-199<br/>small surface"] --> O200["✓ O-200<br/>state in parts"] --> O203["O-203<br/>split, analysis"]
         O193["✓ O-193<br/>Klondike, Yukon"] --> O194["✓ O-194<br/>library of parts"]
-        O193 --> O202["O-202<br/>same moves"]
+        O193 --> O202["✓ O-202<br/>same moves"] --> BF01["BF-01<br/>Spider verdict"]
         O211["O-211<br/>own key types"] --> O212["O-212<br/>terminal feature"]
     end
     subgraph alone["On their own"]
-        A["open: O-259, O-260, O-294 (before O-241)<br/>✓ O-262, O-293, O-198, O-201, O-208, O-213 to O-216, O-226, O-231, O-234,<br/>✓ O-281, O-282, O-285 to O-290, O-292, O-295, P10-02, P10-04"]
+        A["open: O-259, O-260, O-294 (part b)<br/>✓ O-262, O-293, O-198, O-201, O-208, O-213 to O-216, O-226, O-231, O-234,<br/>✓ O-281, O-282, O-285 to O-290, O-292, O-295, P10-02, P10-04"]
     end
     O210 --> O263
     REV["Reviews side by side<br/>✓ O-266; open: O-265, O-267 to O-269"]
@@ -76,7 +76,7 @@ What the picture cannot show, such as cards that must not run side by side, is i
 
 | Line | Order |
 |---|---|
-| **Seasons (the longest)** | O-210 → O-230 → O-232 (also needs O-233) → O-235, O-242, O-241; O-294 before O-241; O-234 beside it; the other seasons are in phase 11 (T-119, T-128) |
+| **Seasons (the longest)** | O-210 → O-230 → O-232 (also needs O-233) → O-235, O-242, O-241, which needs part a of O-294 (done); O-234 beside it; the other seasons are in phase 11 (T-119, T-128) |
 | Saves | O-228 first of all; O-224 → O-264 |
 | Look | O-213 to O-216 on their own; O-217 → O-219 to O-223, O-261 |
 | Site | P10-04 on its own |
@@ -87,7 +87,7 @@ What the picture cannot show, such as cards that must not run side by side, is i
 | Terminal | O-211 → O-212; O-211 while no other card of `oxysol-tui` is open |
 | Code | P8-17 → O-204; O-199 → O-200 → O-203; O-198 and O-201 on their own |
 | Monte Carlo | O-228 → O-195 → O-275 and O-276 → O-277 → O-279; the parts of the solver O-278 follow the game they solve |
-| Solver and engine | O-193 → O-194; O-193 → O-202 |
+| Solver and engine | O-193 → O-194; O-193 → O-202 → BF-01 |
 | **End of the phase** | O-265 to O-269 side by side → O-271 → O-270 → O-272 → O-273 → O-274 |
 
 ### P8-17 — Clean code: the application, the sound crates and `xtask`
@@ -365,6 +365,7 @@ O-200 → O-203, O-201 and O-202 on their own.
     one list per family with its reason, and the check allows only those.
   - A difference found becomes its own fix card; this card only adds the check.
 - **Pull requests:** **a** the check over every variant and option; **n1…nn** one fix for each difference found, as cards of their own.
+- **Done:** 2027-01-01 (#1114), for 25 variants and 54 sets of rules. It found one fault, in Spider: BF-01. The late game is compared mostly under the default rules, along known wins.
 - **Acceptance:** every variant with `has_model` and every rule option is walked; the suite time grows by at most 10 %
   (measured as P7-54 did); the check is shown to fail once on a model with one move removed.
 
@@ -1356,7 +1357,7 @@ A review reports first; what must be repaired before the release becomes parts o
 
 - **Owner:** Large
 - **Priority:** P1
-- **Depends on:** O-193 to O-195, O-202, O-259, O-260, O-275 to O-278
+- **Depends on:** O-193 to O-195, O-202, O-259, O-260, O-275 to O-278, BF-01
 - **Files:** `docs/tech/reviews/games-0.9.md` (new)
 - **Scope:** all games and variants: the rules against public sources that are named, every option, scoring and statistics, the end of a game, hints and best
   move, the winnable check and the curated deals. Each variant is played to a win and into a dead end. Solver: verdicts, times and memory against
@@ -1459,7 +1460,7 @@ A review reports first; what must be repaired before the release becomes parts o
   - **The answers:** a short text in `content` in place of the copy of the JSON, as far as the MCP specification and common clients allow it. Check first whether a client that reads only `content`
     would lose what it needs, and say in the pull request what was decided. `get_state` and `get_screen` already put only their text there.
 - **Out of scope:** SVG and the scale of screenshots. They are in P11-02 (`phase-11.md`).
-- **Pull requests:** **a** the fields; **b** the answers.
+- **Pull requests:** **a** the fields (done, #1112); **b** the answers.
 - **Acceptance:** a season is seen on one of its days and not on the day before; a start with 16 colors gives a different picture; the size of a `step` answer before and after is in the pull request;
   the server still knows no game types.
 
@@ -1479,3 +1480,35 @@ A review reports first; what must be repaired before the release becomes parts o
   - Tests in `xtask`: one entry for each piece, none without a piece, the fields that each kind needs, no unknown field. The file is not embedded in the game; that is P11-06.
 - **Acceptance:** the tests pass; the README of the folder explains the fields and asks for an entry in the pull request that brings a new piece; what is uncertain is said in the file and in the pull
   request. No piece is changed or removed by this card.
+
+## Bug fixes
+
+### BF-01 — Spider: the solver calls a table that can be won "unwinnable"
+
+- **Owner:** Large, reviewed by another model
+- **Priority:** P1. Found by O-202 on 2027-01-01. A wrong verdict is repaired before the release (O-268).
+- **Depends on:** O-202
+- **Files:** `crates/core/src/solver_models/spider/**`, `crates/core/src/solver_models/tests/same_moves.rs`, `crates/core/src/curated/**`, `crates/core/src/solver/tests/api.rs`,
+  `crates/core/tests/{curated_seeds,solver_memory,solver_perf,solver_stop}.rs`, `docs/tech/curated-seeds.md`, `docs/tech/architecture/engine.md`, tests
+- **What the player notices:** with one suit the game can say that a table cannot be won although it can. With two and four suits the search proves no such thing, except for a table that is dead
+  at once, so there it can only miss a win.
+- **Cause:** the model takes all columns for alike while the stock still has cards. The stock deals one particular card onto each column, so their order matters. Three places:
+  - `Position::key` in `position.rs` ignores the order of the columns, so a table with two columns swapped counts as visited;
+  - `direct` and `swaps_columns` in `steps/mod.rs` skip every empty column but the first, and a whole column that moves onto an empty one;
+  - `multi_moves/mod.rs` does the same for two and four suits.
+- **How to see it:** one suit, default options, five runs home, all table cards face up, the next card of the stock last:
+
+  ```
+  Stock 3 A J J J 3 6 9 6 K
+  T0 8 7 | T1 8 | T2 8 A | T3 6 4 10 | T4 2 Q 2 10 | T5 4 Q 2 A 5 | T6 4 5 7 3 | T7 9 7 5 | T8 K K | T9 Q 9 10
+  ```
+
+  `solve_from_piles` answers `Unwinnable` after 2 nodes. Moving the 7 from T0 to T1 starts a win of 36 moves. A search on the plain table of the Spider tests, without the model, finds a win too. All
+  104 cards are there; nobody has traced the table back to a deal yet.
+- **Scope:** while the stock has cards, the columns that still get one keep their place, as `fixed_columns` does in Scorpion: in the key, in the steps and in the pruned search. Without a stock
+  nothing changes. The open difference of Spider in `same_moves.rs` goes, and so do the comments that say that the order of the columns never matters.
+- **Out of scope:** another order of the search, another budget. If the repair costs so many steps that deals of today become `Unknown`, the numbers go to the owner first.
+- **Other games:** only Scorpion and Wasp also deal the stock onto columns, and their model already does it right.
+- **Acceptance:** the table above is a test that fails before the repair, and its win is played on the plain rules; the comparison of O-202 passes without an exception for Spider; verdicts and
+  positions of seeds 0-199 for one, two and four suits, with and without `spider_deal_empty`, before and after, in the pull request; no deal changes from winnable to unwinnable; curated deals and
+  limits of the levels are made again if the numbers of a win change; `solver_memory.rs` passes.
