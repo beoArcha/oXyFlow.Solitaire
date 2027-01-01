@@ -8,6 +8,7 @@ mod late_positions;
 mod models;
 mod naive;
 mod oracle;
+mod same_moves;
 mod small_positions;
 mod walk;
 

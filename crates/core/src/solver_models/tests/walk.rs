@@ -5,6 +5,8 @@ use crate::moves::Move;
 use crate::rng::SplitMix64;
 use crate::solver_models::search::Hooks;
 use std::collections::HashSet;
+use std::fmt::{Debug, Display};
+use std::hash::Hash;
 
 const SEEDS: u64 = 25;
 const STEPS: usize = 140;
@@ -38,10 +40,21 @@ pub(in crate::solver_models) fn walk_with(
     }
 }
 
-pub(in crate::solver_models) fn same_moves(model: Vec<Move>, engine: Vec<Move>, context: &str) {
-    let model: HashSet<Move> = model.into_iter().collect();
-    let engine: HashSet<Move> = engine.into_iter().collect();
-    assert_eq!(model, engine, "{context}");
+/// Fails when one of the two sides has a move that the other does not have.
+#[track_caller]
+pub(in crate::solver_models) fn same_moves<M: Eq + Hash + Debug>(
+    model: Vec<M>,
+    engine: Vec<M>,
+    context: &dyn Display,
+) {
+    let model: HashSet<M> = model.into_iter().collect();
+    let engine: HashSet<M> = engine.into_iter().collect();
+    let missing: Vec<&M> = engine.difference(&model).collect();
+    let extra: Vec<&M> = model.difference(&engine).collect();
+    assert!(
+        missing.is_empty() && extra.is_empty(),
+        "{context}: the model misses {missing:?} and adds {extra:?}"
+    );
 }
 
 /// A search without the engine's finishing moves and never stopped.

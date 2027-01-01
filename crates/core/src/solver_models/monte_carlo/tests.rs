@@ -9,7 +9,8 @@ use super::reference_tests::{
 };
 use super::steps::Step;
 use crate::card::{Card, CardId, Rank, Suit};
-use crate::game::{GameOptions, MonteCarloRules, Variant, deal, deal_with};
+use crate::game::{Game, GameOptions, MonteCarloRules, Variant, deal, deal_with};
+use crate::moves::Move;
 use crate::pile::{PileRef, PileSnapshot, TableCard};
 use crate::rng::SplitMix64;
 use crate::solver_models::search::{
@@ -181,8 +182,31 @@ pub(super) fn check_direct_and_replay(set: RuleSet) {
             let mut engine_direct = StepBuf::new();
             from_engine.direct(&mut engine_direct);
             assert_eq!(after_direct.to_vec(), engine_direct.to_vec());
+            check_order_of_removals(set, moves[0], &cold, next.as_ref());
         }
     });
+}
+
+/// After `played` the search leaves out only the removals that begin before its place: they do not
+/// hinder each other, so that order is searched the other way round. Gaps that close by themselves
+/// allow no such order.
+fn check_order_of_removals(set: RuleSet, played: Move, position: &Position, game: &dyn Game) {
+    let first_place = |mv: Move| match mv {
+        Move::Remove {
+            first: PileRef::Tableau(place),
+            ..
+        } => Some(place),
+        _ => None,
+    };
+    let done = first_place(played).filter(|_| !set.auto_close);
+    let comes_before = |mv: Move| first_place(mv).is_some_and(|first| Some(first) < done);
+    let mut steps = StepBuf::new();
+    position.steps(&mut steps);
+    let searched = steps.iter().map(|step| position.engine_move(step));
+    let legal = game.legal_moves().into_iter();
+    let expected = legal.filter(|&mv| !comes_before(mv));
+    let context = format_args!("{set:?} after {played:?}");
+    same_moves(searched.collect(), expected.collect(), &context);
 }
 
 pub(super) fn check_mid_game_positions_for<M, B>(

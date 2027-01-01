@@ -54,7 +54,9 @@ pub(in crate::solver_models) fn with_model_with<V: ModelVisitor>(
         Variant::Golf => {
             visitor.visit(|game| golf::Position::from_piles_with(&game.piles(), options))
         }
-        Variant::TriPeaks => visitor.visit(|game| tripeaks::Position::from_piles(&game.piles())),
+        Variant::TriPeaks => {
+            visitor.visit(|game| tripeaks::Position::from_piles_with(&game.piles(), options))
+        }
         Variant::Scorpion(rules) => {
             visitor.visit(|game| scorpion::Position::from_piles(rules, &game.piles()))
         }
