@@ -139,18 +139,18 @@ pub fn kit_toml(name: Option<&str>, lead_override: &str) -> String {
 pub fn sample_manifest() -> &'static str {
     concat!(
         "version = 1\n\n",
-        "[[sound]]\nid = \"jazz_1\"\nkind = \"music\"\ntitle = \"Jazz One\"\n",
-        "tags = [\"in-game\", \"jazz\"]\nfile = \"music/jazz_1.mid\"\nsha512 = \"00\"\n\n",
-        "[[sound]]\nid = \"calm_1\"\nkind = \"music\"\ntitle = \"Calm One\"\n",
-        "tags = [\"in-game\", \"calm\"]\nfile = \"music/calm_1.mid\"\nsha512 = \"00\"\n\n",
-        "[[sound]]\nid = \"pop_1\"\nkind = \"music\"\ntitle = \"Pop One\"\n",
-        "tags = [\"in-game\", \"pop\"]\nfile = \"music/pop_1.mid\"\nsha512 = \"00\"\n\n",
-        "[[sound]]\nid = \"electro_1\"\nkind = \"music\"\ntitle = \"Electro One\"\n",
-        "tags = [\"in-game\", \"electro\"]\nfile = \"music/electro_1.mid\"\nsha512 = \"00\"\n\n",
-        "[[sound]]\nid = \"menu_1\"\nkind = \"music\"\ntitle = \"Menu One\"\n",
-        "tags = [\"main-menu\"]\nfile = \"music/menu_1.mid\"\nsha512 = \"00\"\n\n",
-        "[[sound]]\nid = \"menu_2\"\nkind = \"music\"\ntitle = \"Menu Two\"\n",
-        "tags = [\"main-menu\"]\nfile = \"music/menu_2.mid\"\nsha512 = \"00\"\n\n",
+        "[[sound]]\nid = \"jazz_001\"\nkind = \"music\"\ntitle = \"Jazz One\"\n",
+        "tags = [\"in-game\", \"jazz\"]\nfile = \"music/jazz_001.mid\"\nsha512 = \"00\"\n\n",
+        "[[sound]]\nid = \"calm_001\"\nkind = \"music\"\ntitle = \"Calm One\"\n",
+        "tags = [\"in-game\", \"calm\"]\nfile = \"music/calm_001.mid\"\nsha512 = \"00\"\n\n",
+        "[[sound]]\nid = \"pop_001\"\nkind = \"music\"\ntitle = \"Pop One\"\n",
+        "tags = [\"in-game\", \"pop\"]\nfile = \"music/pop_001.mid\"\nsha512 = \"00\"\n\n",
+        "[[sound]]\nid = \"electro_001\"\nkind = \"music\"\ntitle = \"Electro One\"\n",
+        "tags = [\"in-game\", \"electro\"]\nfile = \"music/electro_001.mid\"\nsha512 = \"00\"\n\n",
+        "[[sound]]\nid = \"menu_001\"\nkind = \"music\"\ntitle = \"Menu One\"\n",
+        "tags = [\"main-menu\"]\nfile = \"music/menu_001.mid\"\nsha512 = \"00\"\n\n",
+        "[[sound]]\nid = \"menu_002\"\nkind = \"music\"\ntitle = \"Menu Two\"\n",
+        "tags = [\"main-menu\"]\nfile = \"music/menu_002.mid\"\nsha512 = \"00\"\n\n",
         "[[sound]]\nid = \"drum_roll_1\"\nkind = \"win\"\ntitle = \"Drum Roll\"\n",
         "tags = [\"drums\"]\nfile = \"win/drum_roll_1.mid\"\nsha512 = \"00\"\n\n",
         "[[sound]]\nid = \"trumpets_1\"\nkind = \"win\"\ntitle = \"Trumpets\"\n",
@@ -218,27 +218,27 @@ impl TestBundle {
     pub fn files(&self) -> [FileAsset<'_>; 11] {
         [
             FileAsset {
-                path: "music/jazz_1.mid",
+                path: "music/jazz_001.mid",
                 bytes: &self.jazz,
             },
             FileAsset {
-                path: "music/calm_1.mid",
+                path: "music/calm_001.mid",
                 bytes: &self.calm,
             },
             FileAsset {
-                path: "music/pop_1.mid",
+                path: "music/pop_001.mid",
                 bytes: &self.pop,
             },
             FileAsset {
-                path: "music/electro_1.mid",
+                path: "music/electro_001.mid",
                 bytes: &self.electro,
             },
             FileAsset {
-                path: "music/menu_1.mid",
+                path: "music/menu_001.mid",
                 bytes: &self.menu,
             },
             FileAsset {
-                path: "music/menu_2.mid",
+                path: "music/menu_002.mid",
                 bytes: &self.menu2,
             },
             FileAsset {

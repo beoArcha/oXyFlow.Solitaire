@@ -56,7 +56,7 @@ fn loads_valid_bundle_with_styles_and_automatic_kind_tags() {
     assert!(lib.sound("card_pick").is_some());
     assert!(lib.resolves("card_pick", "default"));
     assert!(!lib.resolves("menu_select", "retro"));
-    assert!(lib.resolves("jazz_1", "retro"));
+    assert!(lib.resolves("jazz_001", "retro"));
 }
 
 #[test]
@@ -67,23 +67,27 @@ fn lists_every_music_and_win_piece_with_its_title_tags_and_length() {
     assert_eq!(
         ids,
         [
-            "jazz_1",
-            "calm_1",
-            "pop_1",
-            "electro_1",
-            "menu_1",
-            "menu_2",
+            "jazz_001",
+            "calm_001",
+            "pop_001",
+            "electro_001",
+            "menu_001",
+            "menu_002",
             "drum_roll_1",
             "trumpets_1",
         ]
     );
     let expected: [(&str, &str, &[&str]); 8] = [
-        ("jazz_1", "Jazz One", &["music", "in-game", "jazz"]),
-        ("calm_1", "Calm One", &["music", "in-game", "calm"]),
-        ("pop_1", "Pop One", &["music", "in-game", "pop"]),
-        ("electro_1", "Electro One", &["music", "in-game", "electro"]),
-        ("menu_1", "Menu One", &["music", "main-menu"]),
-        ("menu_2", "Menu Two", &["music", "main-menu"]),
+        ("jazz_001", "Jazz One", &["music", "in-game", "jazz"]),
+        ("calm_001", "Calm One", &["music", "in-game", "calm"]),
+        ("pop_001", "Pop One", &["music", "in-game", "pop"]),
+        (
+            "electro_001",
+            "Electro One",
+            &["music", "in-game", "electro"],
+        ),
+        ("menu_001", "Menu One", &["music", "main-menu"]),
+        ("menu_002", "Menu Two", &["music", "main-menu"]),
         ("drum_roll_1", "Drum Roll", &["win", "drums"]),
         ("trumpets_1", "Trumpets", &["win", "trumpets"]),
     ];
@@ -122,7 +126,7 @@ fn tag_rules_and_levels_combine_across_automatic_and_explicit_tags() {
     let lib = load_bundle(&bundle);
 
     let default_mix = lib.mix(&Settings::default());
-    let jazz_entry = lib.shared_entry(lib.sound("jazz_1").unwrap()).unwrap();
+    let jazz_entry = lib.shared_entry(lib.sound("jazz_001").unwrap()).unwrap();
     let pick_entry = lib
         .effect_entry(lib.sound("card_pick").unwrap(), 0)
         .unwrap();
@@ -158,7 +162,7 @@ fn tag_rules_and_levels_combine_across_automatic_and_explicit_tags() {
     assert!(mix.is_on(jazz_entry));
     assert!((mix.gain(jazz_entry) - 0.25).abs() < 1e-6);
 
-    let calm_entry = lib.shared_entry(lib.sound("calm_1").unwrap()).unwrap();
+    let calm_entry = lib.shared_entry(lib.sound("calm_001").unwrap()).unwrap();
     assert!(!mix.is_on(calm_entry));
     assert!((mix.gain(calm_entry) - 0.30).abs() < 1e-6);
 

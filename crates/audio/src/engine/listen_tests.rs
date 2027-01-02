@@ -23,7 +23,7 @@ fn library() -> Arc<Library> {
 fn listen(lib: &Library, id: u32) -> Command {
     Command::Listen(Listen {
         id,
-        music: lib.sound("calm_1").unwrap(),
+        music: lib.sound("calm_001").unwrap(),
         win: lib.sound("trumpets_1").unwrap(),
         lead: LEAD,
         win_frames: WIN_FRAMES,
@@ -183,7 +183,7 @@ fn ending_the_listen_puts_the_game_music_back_as_it_was() {
     assert!(game.is_some());
 
     engine.apply(listen(&lib, 1));
-    assert_eq!(engine.current_music(), Some("calm_1"));
+    assert_eq!(engine.current_music(), Some("calm_001"));
 
     block(&mut engine);
     engine.apply(Command::EndAudition);
@@ -328,7 +328,7 @@ fn changing_the_settings_during_a_listen_keeps_its_music() {
     let music_off = settings_with("default", 100, true, &[("music", false, 100)]);
     engine.apply(Command::Configure(lib.mix(&music_off)));
     assert!(engine.listen_active());
-    assert_eq!(engine.current_music(), Some("calm_1"));
+    assert_eq!(engine.current_music(), Some("calm_001"));
 }
 
 fn peak(samples: &[f32]) -> f32 {
@@ -471,7 +471,7 @@ fn a_listen_that_ends_restores_the_playlist_when_the_game_piece_left_it() {
     let mut engine = Engine::new(Arc::clone(&lib), 9);
     engine.apply(Command::Configure(lib.mix(&only_jazz)));
     engine.apply(Command::Scene(lib.tag("in-game")));
-    assert_eq!(engine.current_music(), Some("jazz_1"));
+    assert_eq!(engine.current_music(), Some("jazz_001"));
 
     engine.apply(listen(&lib, 1));
     let only_calm = settings_with(
@@ -487,7 +487,7 @@ fn a_listen_that_ends_restores_the_playlist_when_the_game_piece_left_it() {
     engine.apply(Command::Configure(lib.mix(&only_calm)));
     engine.apply(Command::EndAudition);
 
-    assert_eq!(engine.current_music(), Some("calm_1"));
+    assert_eq!(engine.current_music(), Some("calm_001"));
     let after = render(&mut engine, 100);
     assert!(peak(&after[after.len() - 2048..]) > 1e-3);
 }

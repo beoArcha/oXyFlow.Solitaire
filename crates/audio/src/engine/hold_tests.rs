@@ -37,7 +37,7 @@ fn jazz_engine(lib: &Arc<Library>) -> Engine {
     let mut engine = Engine::new(Arc::clone(lib), 55);
     engine.apply(Command::Configure(lib.mix(&only_jazz())));
     engine.apply(Command::Scene(lib.tag("in-game")));
-    assert_eq!(engine.current_music(), Some("jazz_1"));
+    assert_eq!(engine.current_music(), Some("jazz_001"));
     engine
 }
 
@@ -47,7 +47,7 @@ fn held_jazz(lib: &Arc<Library>) -> (Engine, u64) {
     engine.apply(Command::HoldMusic(true));
     let _ = render(&mut engine, SECOND / 4);
     let position = engine.music.position().unwrap();
-    assert_eq!(engine.current_music(), Some("jazz_1"));
+    assert_eq!(engine.current_music(), Some("jazz_001"));
     assert_eq!(engine.music_fade, 0.0);
     (engine, position)
 }
@@ -70,7 +70,7 @@ fn a_hold_keeps_the_same_piece_and_place_and_fades_it_back_in() {
     );
     let held_position = engine.music.position().unwrap();
     assert!(held_position > before_hold, "the fade-out itself advances");
-    assert_eq!(engine.current_music(), Some("jazz_1"));
+    assert_eq!(engine.current_music(), Some("jazz_001"));
 
     let held = render(&mut engine, SECOND);
     assert!(held.iter().all(|s| *s == 0.0));
@@ -83,7 +83,7 @@ fn a_hold_keeps_the_same_piece_and_place_and_fades_it_back_in() {
     let compare_len = 8_192;
     let _ = render(&mut engine, fade_in);
     let resumed = render(&mut engine, compare_len);
-    assert_eq!(engine.current_music(), Some("jazz_1"));
+    assert_eq!(engine.current_music(), Some("jazz_001"));
     assert_eq!(
         engine.music.position(),
         Some(held_position + (fade_in + compare_len) as u64)
@@ -120,13 +120,13 @@ fn a_piece_played_in_the_window_leaves_the_held_music_in_its_place() {
         after[4096..].iter().all(|s| *s == 0.0),
         "the held music came back before the release"
     );
-    assert_eq!(engine.current_music(), Some("jazz_1"));
+    assert_eq!(engine.current_music(), Some("jazz_001"));
     assert_eq!(engine.music.position(), Some(held_position));
     assert!(engine.is_silent());
 
     engine.apply(Command::HoldMusic(false));
     let after_release = render(&mut engine, 6_400 + 512);
-    assert_eq!(engine.current_music(), Some("jazz_1"));
+    assert_eq!(engine.current_music(), Some("jazz_001"));
     assert_eq!(engine.music.position(), Some(held_position + 6_400 + 512));
     assert!(peak(&after_release[6_400..]) > 0.001);
 }
@@ -138,14 +138,14 @@ fn a_listen_in_the_window_plays_and_restores_the_held_music_silently() {
 
     engine.apply(Command::Listen(Listen {
         id: 1,
-        music: lib.sound("calm_1").unwrap(),
+        music: lib.sound("calm_001").unwrap(),
         win: lib.sound("trumpets_1").unwrap(),
         lead: LEAD,
         win_frames: WIN_FRAMES,
         tail: TAIL,
     }));
     assert!(engine.listen_active());
-    assert_eq!(engine.current_music(), Some("calm_1"));
+    assert_eq!(engine.current_music(), Some("calm_001"));
     let lead = render(&mut engine, 4_096);
     assert!(peak(&lead) > 0.01, "the listen was silenced by the hold");
 
@@ -157,7 +157,7 @@ fn a_listen_in_the_window_plays_and_restores_the_held_music_silently() {
     }
     assert!(!engine.listen_active());
     assert_eq!(engine.finished_audition(), 1);
-    assert_eq!(engine.current_music(), Some("jazz_1"));
+    assert_eq!(engine.current_music(), Some("jazz_001"));
     assert_eq!(engine.music.position(), Some(held_position));
     assert_eq!(engine.music_fade, 0.0);
 
@@ -168,7 +168,7 @@ fn a_listen_in_the_window_plays_and_restores_the_held_music_silently() {
 
     engine.apply(Command::HoldMusic(false));
     let after_release = render(&mut engine, SECOND / 2);
-    assert_eq!(engine.current_music(), Some("jazz_1"));
+    assert_eq!(engine.current_music(), Some("jazz_001"));
     assert_eq!(
         engine.music.position(),
         Some(held_position + (SECOND / 2) as u64)
@@ -192,7 +192,7 @@ fn a_genre_switched_off_during_the_hold_replaces_the_held_piece() {
         ],
     );
     engine.apply(Command::Configure(lib.mix(&only_calm)));
-    assert_eq!(engine.current_music(), Some("calm_1"));
+    assert_eq!(engine.current_music(), Some("calm_001"));
     assert_eq!(engine.music_fade, 0.0);
     assert!(engine.is_silent());
     let started = engine.music.position();
@@ -202,7 +202,7 @@ fn a_genre_switched_off_during_the_hold_replaces_the_held_piece() {
 
     engine.apply(Command::HoldMusic(false));
     let after_release = render(&mut engine, SECOND / 4);
-    assert_eq!(engine.current_music(), Some("calm_1"));
+    assert_eq!(engine.current_music(), Some("calm_001"));
     assert!(peak(&after_release[after_release.len() - 2_048..]) > 0.001);
 
     engine.apply(Command::HoldMusic(true));
@@ -223,7 +223,10 @@ fn a_scene_change_during_the_hold_applies_to_the_release() {
 
     engine.apply(Command::Scene(lib.tag("main-menu")));
     let menu_piece = engine.current_music().map(str::to_owned);
-    assert!(matches!(menu_piece.as_deref(), Some("menu_1" | "menu_2")));
+    assert!(matches!(
+        menu_piece.as_deref(),
+        Some("menu_001" | "menu_002")
+    ));
     assert_eq!(engine.music_fade, 0.0);
     let started = engine.music.position();
     let held = render(&mut engine, SECOND / 4);
@@ -261,7 +264,7 @@ fn music_that_starts_during_the_hold_starts_at_fade_zero() {
 
     engine.apply(Command::HoldMusic(true));
     engine.apply(Command::Configure(lib.mix(&only_jazz())));
-    assert_eq!(engine.current_music(), Some("jazz_1"));
+    assert_eq!(engine.current_music(), Some("jazz_001"));
     assert_eq!(engine.music_fade, 0.0);
     assert!(engine.is_silent());
     let started = engine.music.position();
@@ -271,7 +274,7 @@ fn music_that_starts_during_the_hold_starts_at_fade_zero() {
 
     engine.apply(Command::HoldMusic(false));
     let after_release = render(&mut engine, 6_400 + 512);
-    assert_eq!(engine.current_music(), Some("jazz_1"));
+    assert_eq!(engine.current_music(), Some("jazz_001"));
     assert_eq!(
         engine.music.position(),
         started.map(|position| position + 6_400 + 512)

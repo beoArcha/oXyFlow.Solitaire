@@ -128,7 +128,7 @@ fn the_playing_line_fits_at_100_by_30_in_every_locale_and_moves_no_row() {
 #[test]
 fn a_winter_win_piece_counts_only_among_those_of_the_winter_holidays() {
     let carol = PieceInfo {
-        id: "holiday_1".to_owned(),
+        id: "holiday_001".to_owned(),
         title: "Stille Nacht".to_owned(),
         tags: ["music", "in-game", "holiday"].map(str::to_owned).to_vec(),
         length: Duration::from_secs(60),

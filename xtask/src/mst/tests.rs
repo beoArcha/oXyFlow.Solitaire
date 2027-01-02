@@ -1,5 +1,6 @@
 mod credits;
 mod fixtures;
+mod piece_id;
 mod pieces;
 mod render;
 mod render_errors;
@@ -539,5 +540,24 @@ fn two_sheets_with_the_same_description_fail_the_check() {
             .iter()
             .any(|d| d.contains("second.mst") && d.contains("description is the same as")),
         "expected duplicate description diagnostic, got: {check_texts:?}"
+    );
+}
+
+#[test]
+fn a_music_sheet_with_a_one_digit_id_fails_the_check_and_shows_the_three_digit_form() {
+    let dir = TempDir::new("mst-piece-id-check");
+    write_file(
+        dir.path(),
+        "assets/audio/music/menu_2.mst",
+        MUSIC_SHEET.as_bytes(),
+    );
+
+    let check_texts = diag_texts(dir.path());
+
+    assert!(
+        check_texts
+            .iter()
+            .any(|d| { d.contains("assets/audio/music/menu_2.mst") && d.contains("menu_002") }),
+        "expected numbered-series id diagnostic, got: {check_texts:?}"
     );
 }

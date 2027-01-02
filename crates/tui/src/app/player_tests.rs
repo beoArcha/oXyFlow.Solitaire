@@ -32,8 +32,8 @@ use crate::test_support::{Harness, TRUE_COLOR, wheel};
 
 const PLAYER: Field = Field::Sound(SoundField::Player);
 /// The first and the second piece of the list and its last one.
-const FIRST: &str = "calm_1";
-const SECOND: &str = "calm_2";
+const FIRST: &str = "calm_001";
+const SECOND: &str = "calm_002";
 const LAST: &str = "trumpets_2";
 const SECOND_TITLE: &str = "Lifting Mist";
 const LAST_TITLE: &str = "Royal Finish";
@@ -334,10 +334,10 @@ fn previous_and_next_stop_at_the_ends_and_leave_what_plays() {
 fn a_click_on_a_piece_plays_it_and_one_beside_the_list_does_not() {
     let mut player = Player::open();
     player.click_text("Blue Tableau");
-    assert_eq!(player.playing().as_deref(), Some("jazz_1"));
+    assert_eq!(player.playing().as_deref(), Some("jazz_001"));
     player.click_text("Where it plays");
     player.click_text("Playing:");
-    assert_eq!(player.playing().as_deref(), Some("jazz_1"));
+    assert_eq!(player.playing().as_deref(), Some("jazz_001"));
     assert!(player.is_open());
 }
 
