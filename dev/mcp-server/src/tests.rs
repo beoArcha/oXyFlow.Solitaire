@@ -184,9 +184,18 @@ fn server_lists_tools_starts_a_game_and_quits() {
             started["result"]["structuredContent"]["state"]["screen"],
             "board"
         );
+        let started_text = started["result"]["content"][0]["text"].as_str().unwrap();
+        assert!(!started_text.starts_with('{'), "{started_text}");
+        assert!(started_text.contains("screen: board"), "{started_text}");
+        assert!(started_text.contains("get_screen"), "{started_text}");
 
         let quit = harness.client.call_tool("quit", json!({})).await;
         assert_eq!(quit["result"]["isError"], false);
+        let quit_text = quit["result"]["content"][0]["text"].as_str().unwrap();
+        assert!(!quit_text.starts_with('{'), "{quit_text}");
+        assert!(quit_text.contains("screen: board"), "{quit_text}");
+        assert!(quit_text.contains("events: quit"), "{quit_text}");
+        assert!(!quit_text.contains("targets:"), "{quit_text}");
         harness.server.await.unwrap().unwrap();
 
         let starts = commands_of(&harness.launcher, "start");
@@ -225,6 +234,10 @@ fn server_maps_a_bridge_error_and_exits_on_end_of_input() {
         assert_eq!(
             bad_game["result"]["structuredContent"]["error"],
             "unknown game `nope`"
+        );
+        assert_eq!(
+            bad_game["result"]["content"][0]["text"],
+            "error: unknown game `nope`"
         );
 
         harness.client.close().await;
@@ -286,6 +299,7 @@ fn server_steps_captures_a_screenshot_and_reads_the_logs() {
             .await;
         assert_eq!(stepped["result"]["isError"], false);
         assert_eq!(stepped["result"]["structuredContent"]["frame_id"], 2);
+        assert_eq!(stepped["result"]["content"][0]["text"], "frame: 2");
 
         let empty = harness
             .client
@@ -296,6 +310,10 @@ fn server_steps_captures_a_screenshot_and_reads_the_logs() {
             empty["result"]["structuredContent"]["error"],
             "step requires at least one action"
         );
+        assert_eq!(
+            empty["result"]["content"][0]["text"],
+            "error: step requires at least one action"
+        );
 
         let shot = harness
             .client
@@ -303,6 +321,9 @@ fn server_steps_captures_a_screenshot_and_reads_the_logs() {
             .await;
         assert_eq!(shot["result"]["isError"], false);
         let content = shot["result"]["content"].as_array().unwrap();
+        let shot_text = content[0]["text"].as_str().unwrap();
+        assert!(!shot_text.starts_with('{'), "{shot_text}");
+        assert!(shot_text.contains("images:"), "{shot_text}");
         let image = content.iter().find(|b| b["type"] == "image").unwrap();
         assert_eq!(image["mimeType"], "image/png");
         assert_eq!(
@@ -319,6 +340,11 @@ fn server_steps_captures_a_screenshot_and_reads_the_logs() {
             .client
             .call_tool("get_logs", json!({ "tail": 1, "warnings_only": true }))
             .await;
+        let logs_text = logs["result"]["content"][0]["text"].as_str().unwrap();
+        assert_eq!(
+            logs_text,
+            "frame: 1\nlogs: 1\nframe 1: warning: RECT_CLIP_OR_OVERFLOW"
+        );
         let logs = logs["result"]["structuredContent"]["logs"]
             .as_array()
             .unwrap();
@@ -536,6 +562,10 @@ fn server_step_stops_at_the_first_failed_action() {
             )
             .await;
         assert_eq!(failed["result"]["isError"], true, "{failed}");
+        assert_eq!(
+            failed["result"]["content"][0]["text"],
+            "error: the move code `T2-` cannot be read\nfailed action index: 1\nframe: 1"
+        );
         let failed = &failed["result"]["structuredContent"];
         assert_eq!(failed["ok"], false);
         assert_eq!(
