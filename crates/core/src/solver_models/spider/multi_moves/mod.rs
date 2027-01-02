@@ -88,7 +88,8 @@ fn score_candidate(
     ))
 }
 
-/// A whole all-face-up column onto an empty one only swaps two columns.
+/// A whole all-face-up column onto an empty one only swaps two columns. While the stock still deals
+/// onto them even that could matter, but this search may miss a win: it never proves a loss.
 fn only_swaps_columns(pos: &Position, from: usize, count: usize) -> bool {
     count == pos.columns.len(from) && pos.columns.hidden(from) == 0
 }

@@ -1,5 +1,6 @@
 //! The steps of a Spider position: the row deal and every movable run onto every column that takes
-//! it (onto an empty column only the first one), ordered by what the move achieves.
+//! it, ordered by what the move achieves. Of the empty columns that are alike only the first one is a
+//! target.
 
 mod score;
 
@@ -67,13 +68,12 @@ impl Position {
         if self.can_deal() {
             out.push(Step::Deal);
         }
-        let first_empty = self.first_empty_column();
         for from in 0..COLUMNS {
-            self.run_moves(from, first_empty, out);
+            self.run_moves(from, out);
         }
     }
 
-    fn run_moves(&self, from: usize, first_empty: Option<usize>, out: &mut StepBuf<Step>) {
+    fn run_moves(&self, from: usize, out: &mut StepBuf<Step>) {
         let cards = self.columns.cards(from);
         for count in 1..=self.run_len(from) {
             let card = cards[cards.len() - count];
@@ -81,15 +81,15 @@ impl Position {
                 if to == from || !self.accepts(to, card) {
                     continue;
                 }
-                if !self.columns.is_empty(to) || first_empty == Some(to) {
+                if !self.columns.is_empty(to) || !self.repeats_an_empty_column(to) {
                     out.push(Step::run(from, to, count));
                 }
             }
         }
     }
 
-    /// The steps worth searching, best first. Only moves that cannot matter are left out: a whole
-    /// column with nothing face down to an empty column only swaps two columns.
+    /// The steps worth searching, best first. Only moves that cannot matter are left out: a second
+    /// empty column that is like the first, and a whole column that swaps places with one like it.
     pub(super) fn ordered(&self, out: &mut StepBuf<Step>) {
         out.clear();
         self.direct(out);
@@ -103,7 +103,7 @@ impl Position {
 
     fn score_run(&self, from: usize, to: usize, count: usize) -> Option<u32> {
         let start = self.columns.len(from) - count;
-        if self.swaps_columns(from, count, to) {
+        if self.swaps_alike_columns(from, to, count) {
             return None;
         }
         let card: Face = self.columns.cards(from)[start];
@@ -111,12 +111,5 @@ impl Position {
         let base = self.run_base(from, to, start, count, joins);
         let breaks = self.breaks_suit_run(from, start, card);
         Some(base.saturating_sub(u32::from(breaks) * BREAK_PENALTY))
-    }
-
-    /// A whole all-face-up column onto an empty one only swaps two columns; never searched.
-    fn swaps_columns(&self, from: usize, count: usize, to: usize) -> bool {
-        self.columns.is_empty(to)
-            && count == self.columns.len(from)
-            && self.columns.hidden(from) == 0
     }
 }
