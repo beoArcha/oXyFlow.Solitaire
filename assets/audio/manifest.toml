@@ -337,6 +337,14 @@ file = "music/valentine_1.mid"
 sha512 = "8076e0026e4840f32e7694d4c4c1a74acf402b65e512334a41a4e579b0e58667f82be12c5aff6915fab0506166542bfb433859bf965d958fb6a8366d7ff33e0a"
 
 [[sound]]
+id = "valentine_2"
+kind = "music"
+title = "Pulse Before Hello"
+tags = ["in-game", "valentine"]
+file = "music/valentine_2.mid"
+sha512 = "d03eb12314a32df6c035acbfbe5d32cbb501f9c3e26654ad74fb8f1fdc9211d69c69de6b8cc4e3947dbfcf1903a210aec7ff1a3415ee4981100bb48fd14d85d7"
+
+[[sound]]
 id = "drum_roll_1"
 kind = "win"
 title = "Full Table"

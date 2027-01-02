@@ -308,6 +308,18 @@ sources = [
 ]
 
 [[piece]]
+id = "valentine_2"
+origin = "composer"
+work = "Fantaisie-Impromptu, op. 66"
+arrangement = "liquid drum and bass"
+composer = { name = "Frédéric Chopin", born = 1810, died = 1849 }
+first_print = { year = 1855 }
+note = "The catalogue names another edition; the pages read say Durand, Paris, 1915, plate D. & F. 9700."
+sources = [
+  { use = "melody", title = "Durand, Paris, 1915, plate D. & F. 9700", url = "https://archive.org/details/jbc.bj.uj.edu.pl.NDIGMUZ031206" },
+]
+
+[[piece]]
 id = "drum_roll_1"
 origin = "own"
 
