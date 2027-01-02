@@ -241,7 +241,6 @@ fn every_guide_label_fits_the_window_in_every_offered_locale() {
         "board.guide.winnable_note",
         "board.guide.hint_best",
         "board.guide.new_game",
-        "board.guide.mouse.click",
         "board.guide.mouse.double_click",
         "board.guide.mouse.right_click",
     ];
@@ -300,10 +299,18 @@ fn every_guide_label_fits_the_window_in_every_offered_locale() {
                 if spec.runs {
                     expected_keys.push("board.guide.run");
                 }
+                let waste_only = spec.foundation == oxysol_core::FoundationOrder::None;
                 expected_keys.push(if spec.pair_removal {
                     "board.guide.select_pair"
+                } else if waste_only {
+                    "board.guide.select_waste"
                 } else {
                     "board.guide.select"
+                });
+                expected_keys.push(if waste_only {
+                    "board.guide.mouse.click_waste"
+                } else {
+                    "board.guide.mouse.click"
                 });
                 if spec.stock == StockKind::DealRows {
                     expected_keys.push("board.guide.deal_row");

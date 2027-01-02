@@ -19,7 +19,7 @@ Vyčistěte všech 28 karet ze tří vrcholů jejich hraním na odkládací hrom
 ## Ovládání
 
 - **Vlevo/Vpravo/Nahoru/Dolů** — Posunujte kurzor. Nahoru a dolů také volí kartu uvnitř sloupce.
-- **Enter / Mezerník** — Vezměte karty pod kurzorem a opětovným stiskem na cíli je pusťte.
+- **Enter / Mezerník** — Zahrajte kartu pod kurzorem na odkládací hromádku.
 - **Esc** — Zrušte vzaté karty, nebo opusťte hru.
 - **s** — Otočte kartu z balíčku.
 - **a** — Pošlete karty pod kurzorem na nejlepší cíl.
@@ -27,7 +27,7 @@ Vyčistěte všech 28 karet ze tří vrcholů jejich hraním na odkládací hrom
 - **h** — Zvýrazněte možný tah.
 - **w** — Zeptejte se řešitele, zda lze rozdání i hru odsud vyhrát při znalosti všech karet.
 
-Myší: klikněte na kartu a pak na její cíl; dvojklik pošle kartu na nejlepší cíl; kliknutím na balíček otočíte kartu.
+Myší: kliknutím na kartu ji zahrajete na odkládací hromádku; kliknutím na balíček otočíte kartu.
 
 ## Tipy
 

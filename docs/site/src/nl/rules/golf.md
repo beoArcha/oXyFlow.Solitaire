@@ -19,7 +19,7 @@ Ruim alle 35 kaarten van de zeven kolommen op door ze op de aflegstapel te spele
 ## Bediening
 
 - **Links/Rechts/Omhoog/Omlaag** — Beweeg de cursor. Omhoog en Omlaag kiezen ook een kaart binnen een kolom.
-- **Enter / Spatie** — Pak de kaarten onder de cursor op en druk opnieuw op een doelstapel om ze neer te leggen.
+- **Enter / Spatie** — Speel de kaart onder de cursor naar de aflegstapel.
 - **Esc** — Annuleer de opgepakte kaarten of verlaat het spel.
 - **s** — Draai een kaart van de stapel om.
 - **a** — Stuur de kaarten onder de cursor naar het beste doel.
@@ -27,7 +27,7 @@ Ruim alle 35 kaarten van de zeven kolommen op door ze op de aflegstapel te spele
 - **h** — Licht een mogelijke zet op.
 - **w** — Vraagt de oplosser of het spel, en de stand vanaf hier, te winnen is met alle kaarten bekend.
 
-Met de muis: klik op een kaart, klik dan op het doel; dubbelklik stuurt naar het beste doel; klik op de stapel om hem om te draaien.
+Met de muis: klik op een kaart om deze naar de aflegstapel te spelen; klik op de stapel om hem om te draaien.
 
 ## Tips
 

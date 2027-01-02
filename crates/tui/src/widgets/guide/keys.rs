@@ -2,7 +2,7 @@
 //! the key table, the mouse gestures and the goal of the game. Keys usable at this moment are
 //! marked with a symbol and drawn bold, so they stand out without color.
 
-use oxysol_core::{GameOptions, StockKind, Variant};
+use oxysol_core::{FoundationOrder, GameOptions, StockKind, Variant};
 use ratatui::crossterm::event::KeyCode;
 use ratatui::style::Modifier;
 use ratatui::text::Line;
@@ -23,6 +23,7 @@ use crate::view::ViewCtx;
 /// Columns between the key column and its label.
 const KEY_GAP: usize = 2;
 const MOUSE_CLICK: &str = "board.guide.mouse.click";
+const MOUSE_CLICK_WASTE: &str = "board.guide.mouse.click_waste";
 const MOUSE_DOUBLE: &str = "board.guide.mouse.double_click";
 const MOUSE_STOCK: &str = "board.guide.mouse.stock";
 const MOUSE_CLOSE_GAPS: &str = "board.guide.mouse.close_gaps";
@@ -126,6 +127,8 @@ fn entries(
             LabelRule::Select => {
                 let label = if spec.pair_removal {
                     "board.guide.select_pair"
+                } else if spec.foundation == FoundationOrder::None {
+                    "board.guide.select_waste"
                 } else {
                     "board.guide.select"
                 };
@@ -154,7 +157,12 @@ fn entries(
 }
 
 fn mouse_gestures(variant: Variant, options: GameOptions, quick_move: bool) -> Vec<&'static str> {
-    let mut gestures = vec![MOUSE_CLICK];
+    let click = if variant.spec().foundation == FoundationOrder::None {
+        MOUSE_CLICK_WASTE
+    } else {
+        MOUSE_CLICK
+    };
+    let mut gestures = vec![click];
     gestures.extend(quick_move.then_some(MOUSE_DOUBLE));
     match variant.spec().stock {
         StockKind::None => {}
@@ -381,6 +389,35 @@ mod tests {
                 }
                 StockKind::DrawToWaste => {
                     assert!(has_label("board.guide.stock"), "{variant:?}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn golf_and_tripeaks_describe_playing_to_the_waste_and_other_games_keep_two_step_text() {
+        for variant in Variant::DEFINED {
+            let rows = entries(
+                variant,
+                GameOptions::DEFAULT,
+                true,
+                true,
+                WasteKey::Automatic,
+                true,
+            );
+            let mouse = mouse_gestures(variant, GameOptions::DEFAULT, true);
+            let has_label = |label: &str| rows.iter().any(|row| row.label == label);
+            if matches!(variant, Variant::Golf | Variant::TriPeaks) {
+                assert!(has_label("board.guide.select_waste"), "{variant:?}");
+                assert!(!has_label("board.guide.select"), "{variant:?}");
+                assert!(mouse.contains(&MOUSE_CLICK_WASTE), "{variant:?}");
+                assert!(!mouse.contains(&MOUSE_CLICK), "{variant:?}");
+            } else {
+                assert!(!has_label("board.guide.select_waste"), "{variant:?}");
+                assert!(mouse.contains(&MOUSE_CLICK), "{variant:?}");
+                assert!(!mouse.contains(&MOUSE_CLICK_WASTE), "{variant:?}");
+                if !variant.spec().pair_removal {
+                    assert!(has_label("board.guide.select"), "{variant:?}");
                 }
             }
         }

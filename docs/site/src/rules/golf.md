@@ -19,7 +19,7 @@ Clear all 35 cards from the seven columns by playing them onto the waste.
 ## Controls
 
 - **Left/Right/Up/Down** — Move the cursor. Up and Down also choose a card inside a column.
-- **Enter / Space** — Pick up the cards under the cursor, then press again on a target pile to drop them.
+- **Enter / Space** — Play the card under the cursor onto the waste.
 - **Esc** — Cancel the cards you picked up, or leave the game.
 - **s** — Draw a card from the stock.
 - **a** — Send the cards under the cursor to the best target.
@@ -27,7 +27,7 @@ Clear all 35 cards from the seven columns by playing them onto the waste.
 - **h** — Highlight a move you can make.
 - **w** — Ask the solver whether the deal, and the game from here, can be won with every card known.
 
-With the mouse: click a card, then click its target; double-click sends a card to its best target; click the stock to draw.
+With the mouse: click a card to play it onto the waste; click the stock to draw.
 
 ## Tips
 

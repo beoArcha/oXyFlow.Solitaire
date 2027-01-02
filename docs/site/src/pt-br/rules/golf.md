@@ -19,7 +19,7 @@ Limpe as 35 cartas das sete colunas jogando-as no descarte.
 ## Controles
 
 - **Esquerda/Direita/Cima/Baixo** — Mova o cursor. Cima e Baixo também escolhem uma carta na coluna.
-- **Enter / Espaço** — Pegue as cartas sob o cursor e pressione novamente no monte de destino para soltá-las.
+- **Enter / Espaço** — Jogue a carta sob o cursor no descarte.
 - **Esc** — Cancele as cartas que você pegou ou saia do jogo.
 - **s** — Compre uma carta do monte.
 - **a** — Envie as cartas sob o cursor para o melhor destino.
@@ -27,7 +27,7 @@ Limpe as 35 cartas das sete colunas jogando-as no descarte.
 - **h** — Destaque uma jogada que você pode fazer.
 - **w** — Pergunta ao solucionador se a partida, e a posição daqui, pode ser vencida com todas as cartas conhecidas.
 
-Com o mouse: clique na carta e depois no destino; clique duplo envia para o melhor destino; clique no monte para comprar.
+Com o mouse: clique na carta para jogá-la no descarte; clique no monte para comprar.
 
 ## Dicas
 

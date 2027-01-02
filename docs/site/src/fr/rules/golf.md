@@ -19,7 +19,7 @@ Retire les 35 cartes des sept colonnes en les jouant sur la défausse.
 ## Commandes
 
 - **Gauche/Droite/Haut/Bas** — Déplace le curseur. Haut et Bas choisissent aussi une carte dans une colonne.
-- **Enter / Espace** — Prends les cartes sous le curseur, puis appuie à nouveau sur une pile cible pour les poser.
+- **Enter / Espace** — Joue la carte sous le curseur sur la défausse.
 - **Esc** — Repose les cartes prises, ou quitte la partie.
 - **s** — Pioche une carte.
 - **a** — Envoie les cartes sous le curseur vers la meilleure cible.
@@ -27,7 +27,7 @@ Retire les 35 cartes des sept colonnes en les jouant sur la défausse.
 - **h** — Met en surbrillance un coup possible.
 - **w** — Demande au solveur si la donne, et la partie depuis ici, peut être gagnée en connaissant toutes les cartes.
 
-À la souris : clique sur une carte, puis sur sa cible ; un double-clic envoie une carte sur sa meilleure cible ; clique sur la pioche pour piocher.
+À la souris : clique sur une carte pour la jouer sur la défausse ; clique sur la pioche pour piocher.
 
 ## Conseils
 

@@ -4,10 +4,11 @@
 use super::Page;
 use super::controls::{
     BACK, CLOSE_GAPS, DEAL, DEAL_SCORPION, HINT, NAVIGATE, QUICK_MOVE, REDEAL, RUN, SELECT,
-    SELECT_PAIR, SELECT_TOUCHING_PAIR, STOCK, UNDO, WASTE_QUICK_MOVE, WINNABLE,
+    SELECT_PAIR, SELECT_TOUCHING_PAIR, SELECT_WASTE, STOCK, UNDO, WASTE_QUICK_MOVE, WINNABLE,
 };
 
 const MOUSE_NOTE: &str = "rules.control.mouse";
+const MOUSE_NOTE_WASTE: &str = "rules.control.mouse_waste";
 const MOUSE_NOTE_NO_STOCK: &str = "rules.control.mouse_no_stock";
 const MOUSE_NOTE_YUKON: &str = "rules.control.mouse_yukon";
 const MOUSE_NOTE_BELLE_LUCIE: &str = "rules.control.mouse_belle_lucie";
@@ -234,9 +235,16 @@ pub(crate) const GOLF: Page = Page {
         "rules.golf.moves_4",
     ],
     controls: &[
-        NAVIGATE, SELECT, BACK, STOCK, QUICK_MOVE, UNDO, HINT, WINNABLE,
+        NAVIGATE,
+        SELECT_WASTE,
+        BACK,
+        STOCK,
+        QUICK_MOVE,
+        UNDO,
+        HINT,
+        WINNABLE,
     ],
-    controls_note: MOUSE_NOTE,
+    controls_note: MOUSE_NOTE_WASTE,
     tips: &[
         "rules.golf.tips_1",
         "rules.golf.tips_2",
@@ -254,9 +262,16 @@ pub(crate) const TRIPEAKS: Page = Page {
         "rules.tripeaks.moves_4",
     ],
     controls: &[
-        NAVIGATE, SELECT, BACK, STOCK, QUICK_MOVE, UNDO, HINT, WINNABLE,
+        NAVIGATE,
+        SELECT_WASTE,
+        BACK,
+        STOCK,
+        QUICK_MOVE,
+        UNDO,
+        HINT,
+        WINNABLE,
     ],
-    controls_note: MOUSE_NOTE,
+    controls_note: MOUSE_NOTE_WASTE,
     tips: &[
         "rules.tripeaks.tips_1",
         TRIPEAKS_TIPS_2,

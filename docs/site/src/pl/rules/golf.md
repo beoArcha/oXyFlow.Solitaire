@@ -19,7 +19,7 @@ Usuń wszystkie 35 kart z siedmiu kolumn, zagrywając je na stos odrzuconych.
 ## Sterowanie
 
 - **Lewo/Prawo/Góra/Dół** — Przesuwa kursor. Góra i dół wybierają też kartę w kolumnie.
-- **Enter / Spacja** — Bierze karty spod kursora. Naciśnij ponownie na stosie docelowym, aby je położyć.
+- **Enter / Spacja** — Zagrywa kartę spod kursora na odrzucone.
 - **Esc** — Odkłada wybrane karty albo opuszcza grę.
 - **s** — Dobiera kartę z talii.
 - **a** — Przenosi karty spod kursora w najlepsze miejsce.
@@ -27,7 +27,7 @@ Usuń wszystkie 35 kart z siedmiu kolumn, zagrywając je na stos odrzuconych.
 - **h** — Podświetla możliwy ruch.
 - **w** — Pyta solver, czy rozdanie i gra od tego miejsca są do wygrania przy znanych wszystkich kartach.
 
-Myszą: kliknij kartę, a potem cel; dwuklik przenosi kartę w najlepsze miejsce; kliknięcie talii dobiera kartę.
+Myszą: kliknij kartę, aby zagrać ją na odrzucone; kliknięcie talii dobiera kartę.
 
 ## Wskazówki
 

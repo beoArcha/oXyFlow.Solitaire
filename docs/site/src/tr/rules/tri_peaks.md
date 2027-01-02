@@ -19,7 +19,7 @@
 ## Kontroller
 
 - **Sol/Sağ/Yukarı/Aşağı** — İmleci taşıyın. Yukarı ve Aşağı ayrıca bir sütun içindeki kartı seçer.
-- **Enter / Boşluk** — İmlecin altındaki kartları alın, sonra hedef desteye bırakmak için yeniden basın.
+- **Enter / Boşluk** — İmlecin altındaki kartı ıskartaya oynayın.
 - **Esc** — Aldığınız kartları iptal edin veya oyundan çıkın.
 - **s** — Desteden bir kart çekin.
 - **a** — İmlecin altındaki kartları en iyi hedefe gönderin.
@@ -27,7 +27,7 @@
 - **h** — Yapabileceğiniz bir hamleyi vurgulayın.
 - **w** — Çözücüye, tüm kartlar biliniyorken elin ve buradan oyunun kazanılabilir olup olmadığını sorun.
 
-Fareyle: bir karta tıklayın, sonra hedefine tıklayın; çift tıklama kartı en iyi hedefine gönderir; çekmek için desteye tıklayın.
+Fareyle: bir karta tıklayarak ıskartaya oynayın; çekmek için desteye tıklayın.
 
 ## İpuçları
 

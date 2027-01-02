@@ -19,7 +19,7 @@ Rensa alla 35 kort från de sju kolumnerna genom att spela dem till kasthögen.
 ## Styrning
 
 - **Vänster/Höger/Upp/Ner** — Flytta markören. Upp och Ner väljer också ett kort inne i en kolumn.
-- **Enter / Blanksteg** — Ta upp korten under markören, tryck sedan igen på en målhög för att släppa dem.
+- **Enter / Blanksteg** — Spela kortet under markören till kasthögen.
 - **Esc** — Avbryt korten du tog upp, eller lämna spelet.
 - **s** — Dra ett kort från talongen.
 - **a** — Skicka korten under markören till bästa målet.
@@ -27,7 +27,7 @@ Rensa alla 35 kort från de sju kolumnerna genom att spela dem till kasthögen.
 - **h** — Markera ett drag du kan göra.
 - **w** — Fråga lösaren om given, och spelet härifrån, går att vinna när varje kort är känt.
 
-Med musen: klicka på ett kort, klicka sedan på dess mål; dubbelklick skickar ett kort till dess bästa mål; klicka på talongen för att dra.
+Med musen: klicka på ett kort för att spela det till kasthögen; klicka på talongen för att dra.
 
 ## Tips
 

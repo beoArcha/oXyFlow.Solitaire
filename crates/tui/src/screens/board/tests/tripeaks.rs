@@ -205,6 +205,7 @@ fn footer_and_guide_labels_match_every_focus_state() {
     let blocked_do = h.lines().last().cloned().unwrap_or_default();
     assert!(!blocked_do.contains("Enter: to waste"), "{blocked_do}");
     assert!(!blocked_do.contains("Enter: pick up"), "{blocked_do}");
+    assert!(!blocked_do.contains("a: quick move"), "{blocked_do}");
     assert!(blocked_do.contains("s: turn stock"), "{blocked_do}");
 
     put_cursor(&mut h, peak(0, 0));

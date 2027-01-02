@@ -19,7 +19,7 @@ Habiskan semua 35 kartu dari tujuh kolom dengan memainkannya ke buangan.
 ## Kendali
 
 - **Kiri/Kanan/Atas/Bawah** — Pindahkan kursor. Atas dan Bawah juga memilih kartu di dalam kolom.
-- **Enter / Spasi** — Ambil kartu di bawah kursor, lalu tekan lagi pada tumpukan target untuk meletakkannya.
+- **Enter / Spasi** — Mainkan kartu di bawah kursor ke buangan.
 - **Esc** — Batalkan kartu yang Anda ambil, atau tinggalkan permainan.
 - **s** — Ambil kartu dari stok.
 - **a** — Kirim kartu di bawah kursor ke target terbaik.
@@ -27,7 +27,7 @@ Habiskan semua 35 kartu dari tujuh kolom dengan memainkannya ke buangan.
 - **h** — Sorot langkah yang dapat Anda lakukan.
 - **w** — Tanya solver apakah pembagian, dan permainan dari sini, dapat dimenangkan bila semua kartu diketahui.
 
-Dengan tetikus: klik kartu, lalu klik targetnya; klik dua kali mengirim kartu ke target terbaik; klik stok untuk mengambil.
+Dengan tetikus: klik kartu untuk memainkannya ke buangan; klik stok untuk mengambil.
 
 ## Kiat
 

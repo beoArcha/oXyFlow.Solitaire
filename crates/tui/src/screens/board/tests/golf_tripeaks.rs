@@ -363,3 +363,50 @@ fn every_pile_is_reachable_by_arrow_keys_in_golf_and_tripeaks() {
         assert_eq!(seen, expected, "{variant:?}");
     }
 }
+
+#[test]
+fn guide_and_rules_pages_describe_waste_play_only_for_golf_and_tripeaks() {
+    use oxysol_core::GameFamily;
+
+    for family in GameFamily::ALL {
+        let page = crate::game_ui::family_ui(family).page;
+        let has_control = |key: &str| page.controls.iter().any(|c| c.text == key);
+        if matches!(family, GameFamily::Golf | GameFamily::TriPeaks) {
+            assert!(has_control("rules.control.select_waste"), "{family:?}");
+            assert!(!has_control("rules.control.select"), "{family:?}");
+            assert_eq!(
+                page.controls_note, "rules.control.mouse_waste",
+                "{family:?}"
+            );
+        } else {
+            assert!(!has_control("rules.control.select_waste"), "{family:?}");
+            assert_ne!(
+                page.controls_note, "rules.control.mouse_waste",
+                "{family:?}"
+            );
+            if !matches!(family, GameFamily::Pyramid | GameFamily::MonteCarlo) {
+                assert!(has_control("rules.control.select"), "{family:?}");
+            }
+        }
+    }
+
+    for variant in ONE_KEY_VARIANTS {
+        let mut h = start(variant, SEED);
+        h.resize(130, 40);
+        let text = h.text();
+        assert!(text.contains("play to waste"), "{variant:?}: {text}");
+        assert!(text.contains("Click: play to waste"), "{variant:?}: {text}");
+        assert!(!text.contains("pick up / drop"), "{variant:?}: {text}");
+        assert!(
+            !text.contains("Click: pick up, drop"),
+            "{variant:?}: {text}"
+        );
+    }
+    let mut klondike = start(Variant::Klondike(oxysol_core::DrawCount::One), SEED);
+    klondike.resize(130, 40);
+    let text = klondike.text();
+    assert!(text.contains("pick up / drop"), "{text}");
+    assert!(text.contains("Click: pick up, drop"), "{text}");
+    assert!(!text.contains("play to waste"), "{text}");
+    assert!(!text.contains("Click: play to waste"), "{text}");
+}

@@ -17,6 +17,10 @@ pub(super) const SELECT: Control = Control {
     actions: &[Action::Nav(Nav::Select)],
     text: "rules.control.select",
 };
+pub(super) const SELECT_WASTE: Control = Control {
+    actions: &[Action::Nav(Nav::Select)],
+    text: "rules.control.select_waste",
+};
 pub(super) const SELECT_PAIR: Control = Control {
     actions: &[Action::Nav(Nav::Select)],
     text: "rules.control.select_pair",
