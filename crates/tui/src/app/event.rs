@@ -34,10 +34,10 @@ impl App {
     /// How long the event loop waits for input before its next tick: shorter than usual when a
     /// picture of the win screen has to change with the music.
     pub(crate) fn wait_for_input(&self, now: Instant) -> Duration {
-        let change = match &self.overlays.modal {
-            Some(Modal::Win(dialog)) => dialog.win.time_to_change(now),
-            _ => None,
+        let Some(Modal::Win(dialog)) = &self.overlays.modal else {
+            return INTERFACE_TICK;
         };
+        let change = dialog.win.time_to_change(now);
         change.map_or(INTERFACE_TICK, |change| change.min(INTERFACE_TICK))
     }
 

@@ -340,7 +340,7 @@ fn win_sound_controls_update_audio_and_settings_by_key_and_mouse() {
 #[test]
 fn the_loop_waits_only_until_the_next_picture_of_a_win_that_follows_its_music() {
     const LATE: Duration = Duration::from_millis(50);
-    let (mut app, _, _, now) = app(AudioStatus::Ready);
+    let (mut app, _, _, now) = setup_app(Settings::default(), AudioStatus::Ready);
     assert_eq!(app.wait_for_input(now), INTERFACE_TICK);
 
     let spec = celebration::spec(CelebrationId::StreetLight);

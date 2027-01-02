@@ -41,7 +41,7 @@ impl Pace {
                 let begun = starts.partition_point(|start| *start <= elapsed);
                 (begun.saturating_sub(1), elapsed >= length)
             }
-            _ => frame_at(frame_count, elapsed, reduced_motion),
+            Self::Steady | Self::Music { .. } => frame_at(frame_count, elapsed, reduced_motion),
         }
     }
 
