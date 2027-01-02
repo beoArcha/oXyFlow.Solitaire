@@ -193,7 +193,7 @@ pub enum ProblemKind {
         group: &'static str,
     },
     #[error(
-        "`in-game` music sheet requires one genre tag (`jazz`, `pop`, `electro`, `calm`, `holiday`, `carnival`)"
+        "`in-game` music sheet requires one genre tag (`jazz`, `pop`, `electro`, `calm`, `holiday`, `carnival`, `valentine`)"
     )]
     MissingGenreTag,
     #[error("`music` sheet can only have one genre tag")]

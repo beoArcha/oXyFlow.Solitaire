@@ -242,7 +242,7 @@ sequenceDiagram
   SplitMix64 generator without repeating the last one, and its state survives a reopened device.
 - **The main menu draws by genre.** A piece for the main menu may have a genre next to its tag `main-menu`, and then it
   is in the draw only while the settings have that genre on. "First Deal" has none, so it is always in the draw and the
-  menu is never without a piece. "Przybieżeli do Betlejem" and "Deck the Halls" have the genre `holiday`, "Hammock Weather at Four" and "When the Water Goes Out" the genre `carnival`; `pop`, `jazz`, `electro` and `calm` have one piece each. The menu draws when it opens and again at the end of a piece. A genre switched off
+  menu is never without a piece. "Przybieżeli do Betlejem" and "Deck the Halls" have the genre `holiday`, "Hammock Weather at Four" and "When the Water Goes Out" the genre `carnival`, "Last Table on the Terrace" and "As Long as the Lamp Burns" the genre `valentine`; `pop`, `jazz`, `electro` and `calm` have one piece each. The menu draws when it opens and again at the end of a piece. A genre switched off
   while its piece plays ends that piece at once and another one starts, as in the game.
 - **The device may come and go.** Without a device the game starts silent and keeps trying. A lost device is
   reopened on a worker thread that the game never waits for. A stream that has been silent for 60 s is paused, so
@@ -377,14 +377,14 @@ The reason sound is unavailable is decided once, in this order: remote session (
 **Settings the person needs**
 - Maximum volume (`master`) and Sound style (Soft, Retro); code and files say `style` or timbre.
 - Five rows matching the five channels in the model: Maximum volume (`master`), Game music (`in-game`), Menu music (`main-menu`), Win music (`win`) and Effects (`effect`). Maximum volume is the anchor: every other level is a percentage of it, so lowering it keeps the balance, and muting it silences everything without changing the other switches or levels. All board, menu and win effects share the single effects channel, with menu cues trimmed to 50 % via the `interface` tag so the menu stays quiet beside board cues; the win celebration piece is its own music channel.
-- Under Music: six genres (blocked only when both Game music and Menu music are off), and "Fades on a win" (blocked when Game music is off) (owner, 2026-12-02). Winter holidays (`holiday`) is a
+- Under Music: seven genres (blocked only when both Game music and Menu music are off), and "Fades on a win" (blocked when Game music is off) (owner, 2026-12-02). Winter holidays (`holiday`) is a
   set of public-domain carols in arrangements of this project; it is off by default and in a save that does not name it, and
-  a player turns it on like any other genre (owner, 2026-12-19). Carnival (`carnival`) is another season genre, off by default
-  and in a save that does not name it, and a player turns it on the same way.
+  a player turns it on like any other genre (owner, 2026-12-19). Carnival (`carnival`) and Valentine's Day (`valentine`) are
+  other season genres, off by default and in a save that does not name them, and a player turns them on the same way.
 - Win celebration: General, Drum roll or Trumpets outside a season with wins; Season, Season and general, General, Drum roll or Trumpets while at least one season with wins is on. No season win plays outside a season, even while its music genre is on.
 - Player, a row that opens the window with every piece ([tui.md](tui.md)); it has no value of its own.
 - The first-start values stand in `crates/tui/src/settings/defaults.rs` (T-112, T-117): while Maximum volume is on, the music, win music and effects are heard. The levels multiply (channel × master), and the soft clipping after the master keeps every sum inside the range.
-- That is 15 rows on the Sound tab (no scrolling at 100 × 30). Per-genre levels, `move` and `notice` stay API-only. Reduced motion sits on the Display tab.
+- That is 16 rows on the Sound tab (no scrolling at 100 × 30). Per-genre levels, `move` and `notice` stay API-only. Reduced motion sits on the Display tab.
 
 ## Roles and how both styles define them
 

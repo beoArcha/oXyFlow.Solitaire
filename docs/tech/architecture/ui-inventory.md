@@ -492,7 +492,7 @@ typed number field receives it as text.
 | Sound style | Soft, Retro (the folders of `assets/audio/` with a `style.toml`) | tab Sound; `sound_style` in the code, Soft is `default` | `settings.rs`; `screens/settings/sound_rows.rs` | own setting (sound) |
 | Music | as Sound | tabs Popular and Sound | `audio/options.rs` | own setting (sound) |
 | Where it plays | Game only, Game and main menu | tab Sound, under Music | `audio/genres.rs` | own setting (sound) |
-| Jazz, Pop, Electro, Calm, Winter holidays, Carnival | on / off each | tab Sound, under Music; at least one stays on | `audio/genres.rs` | own setting (sound) |
+| Jazz, Pop, Electro, Calm, Winter holidays, Carnival, Valentine's Day | on / off each | tab Sound, under Music; at least one stays on | `audio/genres.rs` | own setting (sound) |
 | Fades on a win | on / off | tab Sound, under Music | `audio/options.rs` | own setting (sound) |
 | Game effects, Win effects, Menu effects | as Sound, one row each | tab Sound | `audio/options.rs` | own setting (sound) |
 | Win celebration | General, Drum roll, Trumpets (outside a season with wins); Season, Season and general, General, Drum roll, Trumpets (while a season with wins is on) | tab Sound; needs no sound output | `settings/celebration.rs` | own setting outside a season; separate `season_win` inside one |

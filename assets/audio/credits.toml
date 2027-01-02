@@ -277,6 +277,35 @@ sources = [
 ]
 
 [[piece]]
+id = "menu_010"
+origin = "composer"
+work = "Je te veux"
+arrangement = "city pop"
+composer = { name = "Erik Satie", born = 1866, died = 1925 }
+composed = { year = 1902, precision = "by" }
+first_print = { year = 1903 }
+note = "Registered on 20 November 1902; Alexis Roland-Manuel argued for 1897. The words are by Henry Pacory, born in 1873, year of death unknown; they are not used."
+sources = [
+  { use = "melody", title = "Scan of an old print for piano, without its title page", url = "https://archive.org/details/imslp-te-veux-satie-erik" },
+  { use = "melody", title = "OpenScore Lieder, CC0, score 6986302" },
+  { use = "facts", title = "Print for voice and piano, Paris, Bellon, Ponscarme & Cie, 1903, plate 773" },
+  { use = "facts", title = "English Wikipedia", url = "https://en.wikipedia.org/wiki/Je_te_veux" },
+  { use = "facts", title = "Bibliothèque nationale de France: Henry Pacory", url = "https://data.bnf.fr/en/ark:/12148/cb16405772p" },
+]
+
+[[piece]]
+id = "menu_011"
+origin = "composer"
+work = "Liebesträume, S. 541, no. 3"
+arrangement = "smooth jazz"
+composer = { name = "Franz Liszt", born = 1811, died = 1886 }
+first_print = { year = 1850 }
+sources = [
+  { use = "melody", title = "Kunkel Brothers, St. Louis, 1895, pp. 3 and 4", url = "https://archive.org/details/b10335377" },
+  { use = "facts", title = "English Wikipedia", url = "https://en.wikipedia.org/wiki/Liebestr%C3%A4ume" },
+]
+
+[[piece]]
 id = "pop_001"
 origin = "own"
 
@@ -291,6 +320,112 @@ origin = "own"
 [[piece]]
 id = "pop_004"
 origin = "own"
+
+[[piece]]
+id = "valentine_001"
+origin = "composer"
+work = "Ständchen, D 957 no. 4"
+arrangement = "salsa romántica"
+composer = { name = "Franz Schubert", born = 1797, died = 1828 }
+composed = { year = 1828 }
+first_print = { year = 1829 }
+note = "Words by Ludwig Rellstab (1799–1860); only the melody is used. One bar of 3/4 in the print becomes one bar of 4/4."
+sources = [
+  { use = "melody", title = "Haslinger, Vienna, about 1840, printed pages 28 to 31", url = "https://archive.org/details/schwanengesangin01schu" },
+  { use = "facts", title = "English Wikipedia: Schwanengesang (first print, 1829)", url = "https://en.wikipedia.org/wiki/Schwanengesang" },
+  { use = "facts", title = "Oxford Song: Ludwig Rellstab (1799–1860)", url = "https://oxfordsong.org/poet/rellstab-ludwig" },
+]
+
+[[piece]]
+id = "valentine_002"
+origin = "composer"
+work = "Fantaisie-Impromptu, op. 66"
+arrangement = "liquid drum and bass"
+composer = { name = "Frédéric Chopin", born = 1810, died = 1849 }
+first_print = { year = 1855 }
+note = "The catalogue names another edition; the pages read say Durand, Paris, 1915, plate D. & F. 9700."
+sources = [
+  { use = "melody", title = "Durand, Paris, 1915, plate D. & F. 9700", url = "https://archive.org/details/jbc.bj.uj.edu.pl.NDIGMUZ031206" },
+]
+
+[[piece]]
+id = "valentine_003"
+origin = "composer"
+work = "Carmen, Habanera (L'amour est un oiseau rebelle)"
+arrangement = "reggaeton"
+composer = { name = "Georges Bizet", born = 1838, died = 1875 }
+composed = { year = 1875, precision = "by" }
+note = "Bizet adapted the song El arreglito by Sebastián Yradier (1809–1865), printed in 1863, which he took for a folk song. The year is that of the first performance, 3 March 1875."
+sources = [
+  { use = "melody", title = "Vocal score, Paris, Choudens, pp. 45–50", url = "https://archive.org/details/carmenopraen4act00bize" },
+  { use = "facts", title = "English Wikipedia: the aria and the song of Yradier", url = "https://en.wikipedia.org/wiki/Habanera_(aria)" },
+]
+
+[[piece]]
+id = "valentine_004"
+origin = "composer"
+work = "Romeo and Juliet, overture-fantasia, love theme"
+arrangement = "synth-pop"
+composer = { name = "Pyotr Ilyich Tchaikovsky", born = 1840, died = 1893 }
+composed = { year = 1869 }
+first_print = { year = 1871 }
+note = "The first print is that of the second version, Bote & Bock, Berlin. The melody was read in a later arrangement for four hands."
+sources = [
+  { use = "melody", title = "Piano four hands, edited by Louis Oesterle, G. Schirmer, 1909, pp. 117, 131 and 133", url = "https://archive.org/details/imslp-and-juliet-overture-fantasia-tchaikovsky-pyotr" },
+  { use = "facts", title = "Tchaikovsky Research", url = "https://en.tchaikovsky-research.net/pages/Romeo_and_Juliet" },
+]
+
+[[piece]]
+id = "valentine_005"
+origin = "traditional"
+work = "À la claire fontaine"
+arrangement = "neo-soul"
+country = "CA"
+first_print = { year = 1865, precision = "by" }
+note = "The author is unknown; the song is known in France as well. The tune is the one printed in Canada, with the variant that stands below it. The year is that of the print that was read."
+sources = [
+  { use = "melody", title = "Ernest Gagnon, Chansons populaires du Canada, Québec, 1865, p. 2", url = "https://archive.org/details/chansonspopulair00gagn" },
+]
+
+[[piece]]
+id = "valentine_006"
+origin = "traditional"
+work = "Czerwone jabłuszko"
+arrangement = "soft deep house"
+country = "PL"
+first_print = { year = 1873 }
+note = "The author is unknown. This is the krakowiak from Zabierzów that Kolberg printed, not the kujawiak that is sung most today. It was read in the re-edition of the 20th century."
+sources = [
+  { use = "melody", title = "Oskar Kolberg, Lud, VI, Krakowskie II, 1873, no. 724, in Dzieła wszystkie, volume 6", url = "https://archive.org/details/dzieawszystkievo0000unse_j2i4" },
+]
+
+[[piece]]
+id = "valentine_007"
+origin = "traditional"
+work = "아리랑 (Arirang)"
+arrangement = "lo-fi"
+country = "KR"
+note = "This is the form sung today, from the Korean film Arirang of 1926, not the one Hulbert printed in 1896. Na Woon-gyu (1902–1937), its director, said that he rebuilt the tune from memory and that a cinema band wrote it down. Kim Young-hwan (1898–1936) is only presumed to be the arranger; no score of 1926 was found. Three notes that the file lacks were added."
+sources = [
+  { use = "melody", title = "PDMX collection, CC0, MIDI file QmaYPfaRcsG3bYM9e42SL3jaBGA1uhAHCyqgDEMzKd4h3X", url = "https://zenodo.org/records/15571083" },
+  { use = "facts", title = "Encyclopedia of Korean Folk Culture: Arirang, the song of the film and its presumed arranger", url = "https://folkency.nfm.go.kr/topic/detail/6290" },
+  { use = "facts", title = "Pressian: what Na Woon-gyu said in 1937", url = "https://www.pressian.com/pages/articles/265340" },
+  { use = "facts", title = "Encyclopedia of Korean Culture: Kim Young-hwan", url = "https://encykorea.aks.ac.kr/Article/E0009896" },
+  { use = "facts", title = "English Wikipedia: Na Woon-gyu", url = "https://en.wikipedia.org/wiki/Na_Woon-gyu" },
+]
+
+[[piece]]
+id = "valentine_008"
+origin = "traditional"
+work = "Greensleeves"
+arrangement = "slow R&B"
+country = "GB-ENG"
+first_print = { year = 1859, precision = "by" }
+note = "The author is unknown. A ballad of this name was registered in London in 1580, and the tune stands in manuscripts of the late 16th century. The year is that of the print that was read, which calls this its oldest copy."
+sources = [
+  { use = "melody", title = "William Chappell, Popular Music of the Olden Time, 1859, p. 230", url = "https://archive.org/details/popularmusicofol00chap" },
+  { use = "facts", title = "English Wikipedia", url = "https://en.wikipedia.org/wiki/Greensleeves" },
+]
 
 [[piece]]
 id = "drum_roll_1"
