@@ -19,7 +19,7 @@ Elimina tutte le 28 carte dei tre picchi giocandole sugli scarti.
 ## Comandi
 
 - **Sinistra/Destra/Su/Giù** — Muovi il cursore. Su e Giù scelgono anche una carta all'interno della colonna.
-- **Enter / Spazio** — Prendi le carte sotto il cursore, poi premi su una pila meta per posarle.
+- **Enter / Spazio** — Gioca la carta sotto il cursore sugli scarti.
 - **Esc** — Riponi le carte prese, o esci dalla partita.
 - **s** — Pesca una carta dal mazzo.
 - **a** — Invia le carte sotto il cursore alla meta migliore.
@@ -27,7 +27,7 @@ Elimina tutte le 28 carte dei tre picchi giocandole sugli scarti.
 - **h** — Evidenzia una mossa disponibile.
 - **w** — Chiede al risolutore se la partita si può vincere da qui conoscendo tutte le carte.
 
-Con il mouse: clicca su una carta, poi sulla meta; doppio clic invia alla meta migliore; clicca sul mazzo per pescare.
+Con il mouse: clicca su una carta per giocarla sugli scarti; clicca sul mazzo per pescare.
 
 ## Consigli
 

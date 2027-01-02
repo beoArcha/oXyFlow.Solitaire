@@ -1244,7 +1244,11 @@ placeholder, fit and layout tests for it as well. No code changes.
 
 After a source is picked, the TUI filters
 `legal_moves()` by `Move::source()`, highlights targets and applies the matching move. A move with
-no target (a king in Pyramid or Thirteens) applies immediately. A pair in Pyramid and in the Monte Carlo family is picked from either card.
+no target (a king in Pyramid or Thirteens) or whose only destination is the waste (Golf and
+TriPeaks, where the game has no foundation) applies immediately on a single `Enter` or click. A
+second press on the same pile within the double-click window after such a direct play is ignored,
+so double-clicking does not play a card uncovered underneath. A pair in Pyramid and in the Monte
+Carlo family is picked from either card.
 
 ### Board controller (`screens/board/`)
 

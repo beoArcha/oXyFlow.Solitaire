@@ -19,7 +19,7 @@ Räume alle 35 Karten der sieben Spalten ab, indem du sie auf den Ablagestapel s
 ## Steuerung
 
 - **Links/Rechts/Hoch/Runter** — Bewege den Cursor. Nach oben und unten wählt auch eine Karte innerhalb einer Spalte.
-- **Enter / Leertaste** — Nimm die Karten unter dem Cursor auf und drücke erneut auf einem Zielstapel, um sie abzulegen.
+- **Enter / Leertaste** — Spiele die Karte unter dem Cursor auf den Ablagestapel.
 - **Esc** — Nimm aufgenommene Karten zurück oder verlasse das Spiel.
 - **s** — Ziehe eine Karte vom Talon.
 - **a** — Bringe die Karten unter dem Cursor auf das beste Ziel.
@@ -27,7 +27,7 @@ Räume alle 35 Karten der sieben Spalten ab, indem du sie auf den Ablagestapel s
 - **h** — Hebe einen möglichen Zug hervor.
 - **w** — Fragt den Löser, ob sich das Spiel und die Lage von hier aus bei bekannten Karten gewinnen lässt.
 
-Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelklick bewegt zum besten Ziel; Klick auf den Talon zieht.
+Mit der Maus: Klicke eine Karte an, um sie auf den Ablagestapel zu spielen; Klick auf den Talon zieht.
 
 ## Tipps
 

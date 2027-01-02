@@ -19,7 +19,7 @@ Eliberează toate cele 28 de cărți din cele trei vârfuri jucându-le pe grăm
 ## Comenzi
 
 - **Stânga/Dreapta/Sus/Jos** — Mută cursorul. Sus și Jos aleg și o carte într-o coloană.
-- **Enter / Spațiu** — Ridică cărțile de sub cursor, apoi apasă din nou pe o grămadă destinație ca să le lași.
+- **Enter / Spațiu** — Joacă cartea de sub cursor la grămadă.
 - **Esc** — Anulează cărțile ridicate sau părăsește jocul.
 - **s** — Trage o carte din pachet.
 - **a** — Trimite cărțile de sub cursor la cea mai bună destinație.
@@ -27,7 +27,7 @@ Eliberează toate cele 28 de cărți din cele trei vârfuri jucându-le pe grăm
 - **h** — Evidențiază o mutare pe care o poți face.
 - **w** — Întreabă solverul dacă mâna, și jocul de aici, pot fi câștigate cu toate cărțile cunoscute.
 
-Cu mouse-ul: clic pe o carte, apoi clic pe destinația ei; dublu clic trimite o carte la cea mai bună destinație; clic pe pachet ca să tragi.
+Cu mouse-ul: clic pe o carte ca s-o joci la grămadă; clic pe pachet ca să tragi.
 
 ## Sfaturi
 

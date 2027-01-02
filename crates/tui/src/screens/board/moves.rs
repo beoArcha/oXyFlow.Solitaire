@@ -1,6 +1,6 @@
 //! Picking, dropping and playing moves: the part of the controller that talks to the engine.
 
-use oxysol_core::{Move, MoveError, PileRef, PileSnapshot, Variant};
+use oxysol_core::{FoundationOrder, Move, MoveError, PileRef, PileSnapshot, Variant};
 
 use super::choices::{Choice, choices_at, quick, waste_quick, waste_to};
 use super::moves_reasons::{pick_error, refusal_key, status_key};
@@ -148,8 +148,9 @@ impl BoardScreen {
         extract_index: Option<u8>,
         found: Vec<Choice>,
     ) -> Effect {
-        if let Some(immediate) = found.iter().find(|choice| choice.target.is_none()) {
-            return self.play(immediate.mv);
+        let variant = self.session.as_ref().map(|session| session.variant());
+        if let Some(immediate) = variant.and_then(|variant| immediate_move(variant, &found)) {
+            return self.play(immediate);
         }
         self.pick = Some(Pick {
             source,
@@ -182,15 +183,12 @@ impl BoardScreen {
         }
     }
 
-    /// The move that removes the top card of `pile` on its own, when the game has one: a king
-    /// that leaves alone goes even while another card is picked, with one key press or click.
+    /// The move that plays the top card of `pile` without asking for a target: a king that leaves
+    /// alone goes even while another card is picked, with one key press or click.
     fn lone_removal(&self, pile: PileRef) -> Option<Move> {
         let session = self.session.as_ref()?;
         let legal = session.legal_moves();
-        choices_at(legal, pile, 1, None)
-            .iter()
-            .find(|choice| choice.target.is_none())
-            .map(|choice| choice.mv)
+        immediate_move(session.variant(), &choices_at(legal, pile, 1, None))
     }
 
     pub(super) fn candidates(
@@ -359,6 +357,8 @@ impl BoardScreen {
         self.hint = None;
         self.no_win = false;
         self.status = None;
+        self.pointer.last = None;
+        self.pointer.played = None;
         self.cursor.depth = 1;
         self.keep_cursor_valid();
         self.persist();
@@ -387,6 +387,24 @@ impl BoardScreen {
     fn persist(&mut self) {
         self.dirty = true;
     }
+}
+
+/// Whether `variant` has only the waste as a destination, so a legal move to it plays at once
+/// without asking the player to pick a target.
+pub(super) fn waste_only(variant: Variant) -> bool {
+    variant.spec().foundation == FoundationOrder::None
+}
+
+/// The move in `found` that plays at once without asking for a target: a lone removal in pair
+/// games, or a card going straight to the waste in Golf and TriPeaks.
+fn immediate_move(variant: Variant, found: &[Choice]) -> Option<Move> {
+    let to_waste = waste_only(variant);
+    found
+        .iter()
+        .find(|choice| {
+            choice.target.is_none() || (to_waste && choice.target == Some(PileRef::Waste))
+        })
+        .map(|choice| choice.mv)
 }
 
 fn face_down(piles: &[PileSnapshot]) -> usize {

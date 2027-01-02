@@ -775,7 +775,7 @@ From two reviews of the whole game without its settings, by Opus and Neon. The f
 - **Owner:** Medium
 - **Priority:** P2
 - **Depends on:** —
-- **Files:** `crates/tui/src/screens/board/**`, `crates/tui/src/board_entries/**`, `locales/**`, tests, `docs/tech/architecture/tui.md`
+- **Files:** `crates/tui/src/screens/board/**`, `crates/tui/src/board_entries/**`, `crates/tui/src/widgets/guide/{keys,tests}.rs`, `crates/tui/src/game_ui/pages/{controls,data}.rs`, `locales/**`, `tests/e2e/{golf,tripeaks}.rs`, `docs/site/src/**`, `docs/tech/architecture/tui.md`
 - **Problem:** Golf and TriPeaks ask for a target although the waste is the only one. In Pyramid Up and Down skip every other row. In FreeCell it takes up to
   seven Up to reach a free cell, and Home and End do nothing on the board although the help names them.
 - **Scope:**

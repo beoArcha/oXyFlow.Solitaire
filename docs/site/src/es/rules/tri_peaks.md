@@ -19,7 +19,7 @@ Despeja las 28 cartas de los tres picos jugándolas al descarte.
 ## Controles
 
 - **Izquierda/Derecha/Arriba/Abajo** — Mueve el cursor. Arriba y Abajo también eligen una carta dentro de una columna.
-- **Enter / Espacio** — Coge las cartas bajo el cursor y vuelve a pulsar en una pila de destino para soltarlas.
+- **Enter / Espacio** — Juega la carta bajo el cursor al descarte.
 - **Esc** — Cancela las cartas cogidas o sal de la partida.
 - **s** — Roba una carta del mazo.
 - **a** — Envía las cartas bajo el cursor a su mejor destino.
@@ -27,7 +27,7 @@ Despeja las 28 cartas de los tres picos jugándolas al descarte.
 - **h** — Resalta un movimiento que puedes hacer.
 - **w** — Pregunta al solucionador si la partida, y el juego desde aquí, se puede ganar conociendo todas las cartas.
 
-Con el ratón: clic en una carta y luego en su destino; doble clic envía la carta a su mejor destino; clic en el mazo para robar.
+Con el ratón: clic en una carta para jugarla al descarte; clic en el mazo para robar.
 
 ## Consejos
 
