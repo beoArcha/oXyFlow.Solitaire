@@ -2,13 +2,17 @@
 //! stock, and waste at 100×30 and 130×40; non-color distinction between covered and playable
 //! cards; cursor navigation; and accurate footer/guide labels in every focus state.
 
-use oxysol_core::{Move, PileRef, Variant};
+use std::collections::{HashSet, VecDeque};
+
+use oxysol_core::{Move, PileRef, PyramidKind, Variant};
 use ratatui::crossterm::event::KeyCode;
 use ratatui::style::Modifier;
 
 use super::*;
 use crate::glyphs::Glyphs;
 use crate::i18n::{Locale, set_locale};
+use crate::screens::board::cursor::{Dir, closest, focusable};
+use crate::screens::board::rows::{beside, in_next_row};
 use crate::settings::{GlyphMode, Settings};
 use crate::test_support::{PLAIN, TRUE_COLOR};
 
@@ -252,4 +256,279 @@ fn footer_and_guide_labels_match_every_focus_state() {
         "{}",
         stock_lines[39]
     );
+}
+
+#[test]
+fn up_and_down_walk_all_four_rows_from_columns_and_peaks_and_count_keys() {
+    let mut h = start(Variant::TriPeaks, SEED);
+    for col in [0u8, 1, 3, 4, 6, 8, 9] {
+        let origin = peak(3, col);
+        h.app.board_mut().pointer = Default::default();
+        put_cursor(&mut h, origin);
+
+        for expected_row in [2u8, 1, 0] {
+            h.press(KeyCode::Up);
+            assert_eq!(
+                match cursor(&h).0 {
+                    PileRef::Pyramid { row, .. } => Some(row),
+                    _ => None,
+                },
+                Some(expected_row),
+                "from {origin:?}, Up should step to row {expected_row}"
+            );
+        }
+        for expected_row in [1u8, 2, 3] {
+            h.press(KeyCode::Down);
+            assert_eq!(
+                match cursor(&h).0 {
+                    PileRef::Pyramid { row, .. } => Some(row),
+                    _ => None,
+                },
+                Some(expected_row),
+                "from {origin:?}, Down should step back to row {expected_row}"
+            );
+        }
+        assert_eq!(cursor(&h).0, origin, "RowWalk returns to {origin:?}");
+
+        h.press(KeyCode::Down);
+        assert!(
+            matches!(cursor(&h).0, PileRef::Stock | PileRef::Waste),
+            "one Down from {origin:?} reaches Stock or Waste, got {:?}",
+            cursor(&h).0
+        );
+    }
+
+    for tip_index in 0..3u8 {
+        let origin = peak(0, tip_index);
+        h.app.board_mut().pointer = Default::default();
+        put_cursor(&mut h, origin);
+
+        for expected_row in [1u8, 2, 3] {
+            h.press(KeyCode::Down);
+            assert_eq!(
+                match cursor(&h).0 {
+                    PileRef::Pyramid { row, .. } => Some(row),
+                    _ => None,
+                },
+                Some(expected_row),
+                "from {origin:?}, Down should step to row {expected_row}"
+            );
+        }
+        h.press(KeyCode::Down);
+        assert!(
+            matches!(cursor(&h).0, PileRef::Stock | PileRef::Waste),
+            "four Down presses from {origin:?} reach Stock or Waste, got {:?}",
+            cursor(&h).0
+        );
+        for expected_row in [3u8, 2, 1, 0] {
+            h.press(KeyCode::Up);
+            assert_eq!(
+                match cursor(&h).0 {
+                    PileRef::Pyramid { row, .. } => Some(row),
+                    _ => None,
+                },
+                Some(expected_row),
+                "from base back to {origin:?}, Up should step to row {expected_row}"
+            );
+        }
+        assert_eq!(cursor(&h).0, origin, "RowWalk returns to {origin:?}");
+    }
+}
+
+#[test]
+fn up_and_down_cross_peak_gaps_and_partly_or_wholly_empty_rows() {
+    let mut h = start(Variant::TriPeaks, SEED);
+    let geometry = placed(&h);
+
+    for gap in [peak(2, 3), peak(2, 6)] {
+        h.app.board_mut().pointer = Default::default();
+        put_cursor(&mut h, gap);
+        h.press(KeyCode::Up);
+        assert!(
+            matches!(cursor(&h).0, PileRef::Pyramid { row: 1, .. }),
+            "Up from {gap:?} lands on row 1 beside the gap, got {:?}",
+            cursor(&h).0
+        );
+        h.press(KeyCode::Down);
+        assert_eq!(cursor(&h).0, gap, "Down returns to {gap:?}");
+    }
+
+    let mut piles = session(&h).game().piles();
+    for snapshot in &mut piles {
+        if matches!(snapshot.pile, PileRef::Pyramid { row: 2, .. }) {
+            snapshot.cards.clear();
+        }
+    }
+    let above_empty = in_next_row(
+        Variant::TriPeaks,
+        &piles,
+        &geometry,
+        peak(3, 1),
+        peak(3, 1),
+        false,
+    );
+    assert!(
+        matches!(above_empty, Some(PileRef::Pyramid { row: 1, .. })),
+        "wholly empty row 2 is skipped going Up: {above_empty:?}"
+    );
+    let below_empty = in_next_row(
+        Variant::TriPeaks,
+        &piles,
+        &geometry,
+        above_empty.expect("row 1 card exists"),
+        peak(3, 1),
+        true,
+    );
+    assert_eq!(
+        below_empty,
+        Some(peak(3, 1)),
+        "wholly empty row 2 is skipped going Down and returns to aim"
+    );
+
+    let mut partial = session(&h).game().piles();
+    for snapshot in &mut partial {
+        if matches!(
+            snapshot.pile,
+            PileRef::Pyramid {
+                row: 1,
+                index: 0 | 1,
+            }
+        ) {
+            snapshot.cards.clear();
+        }
+    }
+    let side = in_next_row(
+        Variant::TriPeaks,
+        &partial,
+        &geometry,
+        peak(2, 1),
+        peak(2, 1),
+        false,
+    );
+    assert_eq!(
+        side,
+        Some(peak(1, 2)),
+        "partly empty row 1 picks the nearest remaining card"
+    );
+}
+
+#[test]
+fn every_focusable_pile_in_tripeaks_is_reachable_by_arrows() {
+    let mut h = start(Variant::TriPeaks, SEED);
+    let piles = session(&h).game().piles();
+    let expected: HashSet<PileRef> = piles
+        .iter()
+        .filter(|snapshot| focusable(Variant::TriPeaks, snapshot))
+        .map(|snapshot| snapshot.pile)
+        .collect();
+    assert_eq!(expected.len(), 30);
+    let start_pile = cursor(&h).0;
+    let mut seen = HashSet::from([start_pile]);
+    let mut queue = VecDeque::from([start_pile]);
+    while let Some(pile) = queue.pop_front() {
+        for key in [KeyCode::Up, KeyCode::Down, KeyCode::Left, KeyCode::Right] {
+            h.app.board_mut().pointer = Default::default();
+            put_cursor(&mut h, pile);
+            h.press(key);
+            let next = cursor(&h).0;
+            if seen.insert(next) {
+                queue.push_back(next);
+            }
+        }
+    }
+    assert_eq!(seen, expected);
+}
+
+#[test]
+fn tripeaks_removal_and_history_focus_stay_unchanged() {
+    let mut h = start(Variant::TriPeaks, SEED);
+    let playable = loop {
+        if let Some(pile) = legal(&h).into_iter().find_map(|mv| match mv {
+            Move::Transfer {
+                from,
+                to: PileRef::Waste,
+                count: 1,
+            } => Some(from),
+            _ => None,
+        }) {
+            break pile;
+        }
+        h.type_char('s');
+    };
+    put_cursor(&mut h, playable);
+    h.press(KeyCode::Enter);
+    let geometry = placed(&h);
+    let piles_after = session(&h).game().piles();
+    assert_eq!(
+        Some(cursor(&h).0),
+        closest(Variant::TriPeaks, &piles_after, &geometry, playable)
+    );
+
+    put_cursor(&mut h, peak(0, 0));
+    h.type_char('u');
+    assert_eq!(
+        cursor(&h).0,
+        peak(0, 0),
+        "undo in TriPeaks does not jump off a covered card"
+    );
+    h.type_char('r');
+    assert_eq!(
+        cursor(&h).0,
+        peak(0, 0),
+        "redo in TriPeaks does not jump off a covered card"
+    );
+}
+
+#[test]
+fn golf_and_other_games_keep_geometry_up_and_down_navigation() {
+    let row_arrow_variants: Vec<Variant> = Variant::DEFINED
+        .into_iter()
+        .filter(|variant| variant.rules().facts().pyramid != PyramidKind::None)
+        .collect();
+    assert_eq!(
+        row_arrow_variants,
+        vec![
+            Variant::Pyramid(oxysol_core::PyramidRules::Relaxed),
+            Variant::Pyramid(oxysol_core::PyramidRules::Classic),
+            Variant::TriPeaks,
+        ]
+    );
+
+    let mut golf = start(Variant::Golf, SEED);
+    put_cursor(&mut golf, PileRef::Tableau(0));
+    golf.press(KeyCode::Up);
+    assert_eq!(
+        cursor(&golf),
+        (PileRef::Tableau(0), 2),
+        "Golf Up deepens inside column"
+    );
+
+    let cases = [
+        (Variant::Golf, PileRef::Stock, KeyCode::Down, Dir::Down),
+        (
+            Variant::Klondike(oxysol_core::DrawCount::One),
+            PileRef::Stock,
+            KeyCode::Down,
+            Dir::Down,
+        ),
+        (
+            Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
+            PileRef::Cell(0),
+            KeyCode::Down,
+            Dir::Down,
+        ),
+    ];
+    for (variant, origin, key, dir) in cases {
+        let mut h = start(variant, SEED);
+        let geometry = placed(&h);
+        let piles = session(&h).game().piles();
+        let expected = beside(variant, &piles, &geometry, origin, dir);
+        put_cursor(&mut h, origin);
+        h.press(key);
+        assert_eq!(
+            Some(cursor(&h).0),
+            expected,
+            "{variant:?} {origin:?} {key:?}"
+        );
+    }
 }
