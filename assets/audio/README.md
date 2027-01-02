@@ -39,6 +39,7 @@ request**; a test of `xtask` fails without it. The titles of the pieces stay in 
 
 - `work` is the name of the original work, in its own language; a better known name stands in brackets. A work whose own name is in
   another script, such as Cyrillic, may have its English name.
+- `arrangement` (optional, not allowed for `origin = "own"`) names the style in which this project arranged a borrowed melody, and must not be empty.
 - `composer` has `name` and, when known, `born` and `died`. `country` is an ISO 3166 code, such as `PL` or `GB-SCT`.
 - `composed`, `first_print` and `first_recording` have a `year` and, when it is not exact, `precision = "about"` or `"by"` (that year
   or earlier). `composed` belongs to a composer, `first_recording` to a tune without one. They name the earliest date that was found.
@@ -77,8 +78,8 @@ Sound cues map to sound ids in `src/audio/mod.rs` and play through `oxysol-audio
 `assets/audio/manifest.toml`. The effects of every style load at the start and the selected style folder decides which
 ones play; win celebrations play the shared files in `assets/audio/win/`, one for each celebration id. A missing
 celebration file fails a test, and a music genre without an in-game piece fails the build. The genres are `jazz`, `pop`,
-`electro`, `calm`, `holiday` and `carnival`; the holiday pieces are carols and the carnival pieces are festive music, and
-they play only after a player turns their genre on.
+`electro`, `calm`, `holiday`, `carnival` and `valentine`; the holiday pieces are carols, the carnival pieces are festive music
+and the valentine pieces are love songs and classics, and they play only after a player turns their genre on.
 A piece for the main menu (tag `main-menu`) may have a genre too: the menu then plays it only while that genre is on, and
 it does not count as the in-game piece of its genre.
 

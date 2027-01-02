@@ -77,7 +77,7 @@ fn drag(h: &mut Harness, kind: MouseEventKind, column: u16, row: u16) {
 
 #[test]
 fn sound_owns_every_audio_row_and_the_other_canonical_tabs_own_none() {
-    assert_eq!(Tab::Sound.fields().len(), 15);
+    assert_eq!(Tab::Sound.fields().len(), 16);
     for tab in [
         Tab::Cards,
         Tab::Display,
@@ -333,7 +333,7 @@ fn only_button_rows_have_a_sample_and_it_is_the_literal_one() {
     use crate::settings::CelebrationFamilies;
 
     let settings = music_off();
-    let expected: [(SoundField, Option<SoundSample>); 14] = [
+    let expected: [(SoundField, Option<SoundSample>); 15] = [
         (SoundField::MASTER, None),
         (SoundField::Style, Some(SoundSample::Overall)),
         (
@@ -364,6 +364,10 @@ fn only_button_rows_have_a_sample_and_it_is_the_literal_one() {
         (
             SoundField::Genre(MusicGenre::Carnival),
             Some(SoundSample::Genre(MusicGenre::Carnival)),
+        ),
+        (
+            SoundField::Genre(MusicGenre::Valentine),
+            Some(SoundSample::Genre(MusicGenre::Valentine)),
         ),
         (
             SoundField::FadesOnWin,

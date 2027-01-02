@@ -27,6 +27,7 @@ enum Piece {
     Composer {
         id: String,
         work: String,
+        arrangement: Option<String>,
         composer: Person,
         composed: Option<Date>,
         first_print: Option<Date>,
@@ -36,6 +37,7 @@ enum Piece {
     Attributed {
         id: String,
         work: String,
+        arrangement: Option<String>,
         composer: Person,
         composed: Option<Date>,
         first_print: Option<Date>,
@@ -49,6 +51,7 @@ enum Piece {
 struct Tune {
     id: String,
     work: String,
+    arrangement: Option<String>,
     country: String,
     first_print: Option<Date>,
     first_recording: Option<Date>,
@@ -122,6 +125,7 @@ impl Piece {
             Self::FolkTune(tune) | Self::Traditional(tune) => tune.problems(),
             Self::Composer {
                 work,
+                arrangement,
                 composer,
                 composed,
                 first_print,
@@ -129,13 +133,19 @@ impl Piece {
                 sources,
                 ..
             } => {
-                let mut found =
-                    borrowed_problems(work, [composed, first_print], note.as_deref(), sources);
+                let mut found = borrowed_problems(
+                    work,
+                    arrangement.as_deref(),
+                    [composed, first_print],
+                    note.as_deref(),
+                    sources,
+                );
                 found.extend(person_problem(composer));
                 found
             }
             Self::Attributed {
                 work,
+                arrangement,
                 composer,
                 composed,
                 first_print,
@@ -143,8 +153,13 @@ impl Piece {
                 sources,
                 ..
             } => {
-                let mut found =
-                    borrowed_problems(work, [composed, first_print], Some(note), sources);
+                let mut found = borrowed_problems(
+                    work,
+                    arrangement.as_deref(),
+                    [composed, first_print],
+                    Some(note),
+                    sources,
+                );
                 found.extend(person_problem(composer));
                 found
             }
@@ -156,6 +171,7 @@ impl Tune {
     fn problems(&self) -> Vec<&'static str> {
         let mut found = borrowed_problems(
             &self.work,
+            self.arrangement.as_deref(),
             [&self.first_print, &self.first_recording],
             self.note.as_deref(),
             &self.sources,
@@ -185,6 +201,7 @@ fn has_country_shape(code: &str) -> bool {
 
 fn borrowed_problems(
     work: &str,
+    arrangement: Option<&str>,
     dates: [&Option<Date>; 2],
     note: Option<&str>,
     sources: &[Source],
@@ -192,6 +209,10 @@ fn borrowed_problems(
     let has_link = |url: &String| url.starts_with("https://");
     let rules = [
         (work.trim().is_empty(), "the work is empty"),
+        (
+            arrangement.is_some_and(|text| text.trim().is_empty()),
+            "the arrangement is empty",
+        ),
         (
             note.is_some_and(|text| text.trim().is_empty()),
             "the note is empty",
@@ -301,6 +322,10 @@ fn a_missing_or_foreign_field_does_not_parse() {
             "id = 'a'\norigin = 'own'\nwork = 'x'",
         ),
         (
+            "own piece with an arrangement",
+            "id = 'a'\norigin = 'own'\narrangement = 'waltz'",
+        ),
+        (
             "folk tune without a country",
             "id = 'a'\norigin = 'folk-tune'\nwork = 'x'\nsources = []",
         ),
@@ -329,6 +354,38 @@ fn a_missing_or_foreign_field_does_not_parse() {
 
     for (name, fields) in cases {
         assert!(parse_piece(fields).is_err(), "{name}");
+    }
+}
+
+#[test]
+fn an_empty_arrangement_is_reported_and_a_named_one_is_accepted() {
+    let source = "sources = [{ use = 'melody', title = 't', url = 'https://example.org' }]";
+    let base_cases = [
+        format!(
+            "id = 'a'\norigin = 'folk-tune'\nwork = 'x'\ncountry = 'PL'\nfirst_print = {{ year = 1900 }}\n{source}"
+        ),
+        format!(
+            "id = 'a'\norigin = 'traditional'\nwork = 'x'\ncountry = 'PL'\nfirst_print = {{ year = 1900 }}\n{source}"
+        ),
+        format!(
+            "id = 'a'\norigin = 'composer'\nwork = 'x'\ncomposer = {{ name = 'N' }}\nfirst_print = {{ year = 1900 }}\n{source}"
+        ),
+        format!(
+            "id = 'a'\norigin = 'attributed'\nwork = 'x'\ncomposer = {{ name = 'N' }}\nnote = 'n'\n{source}"
+        ),
+    ];
+
+    for base in &base_cases {
+        for empty in ["''", "'   '"] {
+            let problems = parse_piece(&format!("{base}\narrangement = {empty}"))
+                .unwrap()
+                .problems();
+            assert_eq!(problems, ["the arrangement is empty"], "{base}");
+        }
+        let problems = parse_piece(&format!("{base}\narrangement = 'waltz'"))
+            .unwrap()
+            .problems();
+        assert!(problems.is_empty(), "{problems:?}");
     }
 }
 

@@ -16,7 +16,7 @@ use crate::support::settings::{
 };
 use crate::support::sound::library;
 
-const ROWS: [&str; 15] = [
+const ROWS: [&str; 16] = [
     "Maximum volume",
     "Sound style",
     "Game music",
@@ -27,6 +27,7 @@ const ROWS: [&str; 15] = [
     "Calm",
     "Winter holidays",
     "Carnival",
+    "Valentine's Day",
     "Fades on a win",
     "Win music",
     "Effects",
@@ -43,13 +44,14 @@ const CHANNELS: [&str; 5] = [
 ];
 
 /// The rows that Game music (and Menu music for genres) block while off.
-const UNDER_MUSIC: [&str; 7] = [
+const UNDER_MUSIC: [&str; 8] = [
     "Jazz",
     "Pop",
     "Electro",
     "Calm",
     "Winter holidays",
     "Carnival",
+    "Valentine's Day",
     "Fades on a win",
 ];
 
@@ -334,7 +336,32 @@ fn j_set_08_the_last_genre_stays_on() {
         assert_eq!(refusals(&h, mark), 1);
         let genres = h.saved_settings().audio.genres;
         let left = MusicGenre::ALL.map(|genre| genres.contains(genre));
-        assert_eq!(left, [false, false, false, false, false, true]);
+        assert_eq!(left, [false, false, false, false, false, true, false]);
+    }
+}
+
+#[test]
+fn j_set_08_valentine_toggles_by_keyboard_and_mouse() {
+    for hand in Hand::BOTH {
+        let folder = folder();
+        let mut h = sound_tab(&folder, |_| {});
+        assert_eq!(value(&mut h, "Valentine's Day"), "Off");
+        let toggle = |h: &mut Harness, label: &str| match hand {
+            Hand::Keys => {
+                focus_row(h, label);
+                h.press(KeyCode::Enter);
+            }
+            Hand::Mouse => {
+                let cell = row_cell(h, label, 'O');
+                h.click(cell.0, cell.1);
+            }
+        };
+        toggle(&mut h, "Valentine's Day");
+        assert_eq!(value(&mut h, "Valentine's Day"), "On");
+        assert!(h.saved_settings().audio.genres.valentine);
+        toggle(&mut h, "Valentine's Day");
+        assert_eq!(value(&mut h, "Valentine's Day"), "Off");
+        assert!(!h.saved_settings().audio.genres.valentine);
     }
 }
 
@@ -532,6 +559,10 @@ fn j_set_10_a_row_plays_its_sample_and_names_the_piece() {
             Some("Wśród nocnej ciszy (Winter holidays, 1 of 10)"),
         ),
         ("Carnival", Some("Jackfruit Samba (Carnival, 1 of 10)")),
+        (
+            "Valentine's Day",
+            Some("Last Table on the Terrace (Valentine's Day, 1 of 10)"),
+        ),
         ("Fades on a win", Some("Blue Tableau (Jazz, 1 of 5)")),
         ("Win celebration", Some("Full Table (Drum roll, 1 of 2)")),
     ];
@@ -568,6 +599,7 @@ fn j_set_10_a_row_plays_its_sample_and_names_the_piece() {
                 SoundSample::Genre(MusicGenre::Jazz),
                 SoundSample::Genre(MusicGenre::Holiday),
                 SoundSample::Genre(MusicGenre::Carnival),
+                SoundSample::Genre(MusicGenre::Valentine),
                 SoundSample::FadeOnWin { .. },
                 SoundSample::Win(_)
             ]

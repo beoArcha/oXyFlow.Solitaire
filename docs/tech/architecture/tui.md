@@ -178,8 +178,8 @@ pub struct MemoryStorage { pub settings, pub saved: SavedDeals, pub history, pub
 pub enum SoundCue { CardPick, CardPlace, CardFlip, StockDeal, Illegal, Undo, Hint, Celebration(CelebrationId), MenuMove, MenuSelect,
                     MenuOpen, MenuBack, MenuToggle, MenuStep(AudioChannel), MenuUnavailable }   // MenuStep names the adjusted channel
 pub enum AudioChannel { GameMusic, MenuMusic, WinMusic, Effects }
-pub enum MusicGenre { Jazz, Pop, Electro, Calm, Holiday, Carnival }             // audio.genre.<id>; Holiday is winter carols, Carnival is carnival music
-pub struct MusicGenres { pub jazz: bool, pub pop: bool, pub electro: bool, pub calm: bool, pub holiday: bool, pub carnival: bool } // at least one true
+pub enum MusicGenre { Jazz, Pop, Electro, Calm, Holiday, Carnival, Valentine }  // audio.genre.<id>; Holiday is winter carols, Carnival is carnival music, Valentine is Valentine's Day music
+pub struct MusicGenres { pub jazz: bool, pub pop: bool, pub electro: bool, pub calm: bool, pub holiday: bool, pub carnival: bool, pub valentine: bool } // at least one true
 pub struct ChannelSettings { pub enabled: bool, pub level: u8 }                 // level clamped to 0..=100
 pub struct AudioOptions { pub enabled: bool, pub master: u8, pub game_music: ChannelSettings, pub menu_music: ChannelSettings,
                           pub win_music: ChannelSettings, pub effects: ChannelSettings,

@@ -56,6 +56,7 @@ fn a_new_player_hears_music_and_every_effect_at_the_chosen_levels() {
     assert_eq!(audio.genres, MusicGenres::CLASSIC);
     assert!(!audio.genres.contains(MusicGenre::Holiday));
     assert!(!audio.genres.contains(MusicGenre::Carnival));
+    assert!(!audio.genres.contains(MusicGenre::Valentine));
 }
 
 #[test]

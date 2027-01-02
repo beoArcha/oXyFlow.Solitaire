@@ -30,6 +30,10 @@ impl CheckTarget {
 
 /// A request from a screen or a dialog to the application.
 #[derive(Debug, Clone, PartialEq)]
+#[allow(
+    clippy::large_enum_variant,
+    reason = "an effect is made for one input and moved once to the application; no collection holds effects, so boxing the settings would save nothing"
+)]
 pub enum Effect {
     None,
     Goto(Screen),
