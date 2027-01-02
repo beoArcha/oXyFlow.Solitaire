@@ -221,7 +221,7 @@ Every refusal returns `ok: false`, records no layout warnings and changes nothin
 {"cmd":"win_strip","id":"snowman_bow","frames":8,"svg_path":"/tmp/strip.svg","png_path":"/tmp/strip.png"}
 ```
 
-- `frames` accepts `4`, `8` (default) or `16`. Evenly spaced distinct frames are chosen, always including the first and last frame. When an animation has fewer frames than requested, every frame is drawn once; under `reduced_motion` (or for a single-frame celebration), only the final static frame is drawn.
+- `frames` accepts `4`, `8` (default) or `16`. Evenly spaced distinct frames are chosen, always including the first and last frame. When an animation has fewer frames than requested, every frame is drawn once; the time of a frame is its own one when the celebration follows its music; under `reduced_motion` (or for a single-frame celebration), only the final static frame is drawn.
 - Layout is reading order (left to right, top to bottom): 1 column for 1 frame, 2 columns for 2–4 frames, and 4 columns for 5–16 frames. Each tile carries a developer label below it (`frame <index>  <ms> ms`).
 - Because it renders onto a scratch buffer without touching the screen, board or modals, `win_strip` works everywhere after `start` (main menu, board, settings, stats, achievements, while another modal or win screen is open, and below the minimum terminal size). It never changes the session, `frame_id`, virtual clock, celebration picker, audio or layout warnings.
 - Refusals: missing session (`no session started; send \`start\` first`), unknown `id` (same message and valid id list as `win`), invalid `frames` (``invalid frame count `N`; valid counts are: 4, 8, 16``), invalid `scale`, duplicate output paths, missing output path outside a script, or unwritable file.

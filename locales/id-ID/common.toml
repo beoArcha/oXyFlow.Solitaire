@@ -103,6 +103,8 @@ marigold_avenue = "Para penabuh drum berpawai di jalan"
 make_room = "Beri jalan untuk kendaraan hias pertama"
 paper_lanterns = "Lentera menyala di atas air tenang"
 masks_off = "Tengah malam, topeng dilepas"
+street_light = "Lampu menyala di seberang jalan"
+valley_post = "Surat itu mendapat cap pos"
 
 [keys]
 hint = "{keys}: {label}"

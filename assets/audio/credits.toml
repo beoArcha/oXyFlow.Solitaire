@@ -522,9 +522,36 @@ sources = [
 ]
 
 [[piece]]
+id = "street_light"
+origin = "composer"
+work = "The Nutcracker, op. 71, Waltz of the Flowers"
+arrangement = "rumba flamenca"
+composer = { name = "Pyotr Ilyich Tchaikovsky", born = 1840, died = 1893 }
+composed = { year = 1892 }
+first_print = { year = 1892 }
+note = "The theme of the horns. Three beats of the waltz became 3+3+2."
+sources = [
+  { use = "melody", title = "G. Schirmer, piano score, 1922, p. 34", url = "https://archive.org/details/nutcrackersuiteo00tcha" },
+  { use = "facts", title = "IMSLP: first edition, Jurgenson, Moscow", url = "https://imslp.org/wiki/The_Nutcracker_(suite),_Op.71a_(Tchaikovsky,_Pyotr)" },
+]
+
+[[piece]]
 id = "trumpets_1"
 origin = "own"
 
 [[piece]]
 id = "trumpets_2"
 origin = "own"
+
+[[piece]]
+id = "valley_post"
+origin = "composer"
+work = "Le nozze di Figaro, KV 492, no. 20, Canzonetta sull'aria"
+arrangement = "Irish jig"
+composer = { name = "Wolfgang Amadeus Mozart", born = 1756, died = 1791 }
+composed = { year = 1786 }
+note = "The voices from the words Che soave zeffiretto. The year is that of the first performance."
+sources = [
+  { use = "melody", title = "Vocal score, C. F. Peters, about 1910, no. 20", url = "https://archive.org/details/diehochzeitdesfi00moza" },
+  { use = "facts", title = "English Wikipedia", url = "https://en.wikipedia.org/wiki/The_Marriage_of_Figaro" },
+]

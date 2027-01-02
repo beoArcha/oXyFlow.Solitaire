@@ -103,6 +103,8 @@ marigold_avenue = "Bubeníci táhnou hlavní třídou"
 make_room = "Uvolněte cestu prvnímu vozu"
 paper_lanterns = "Nad klidnou vodou se rozsvěcují lampiony"
 masks_off = "Půlnoc, masky dolů"
+street_light = "Naproti přes ulici se rozsvítí"
+valley_post = "Dopis dostává razítko"
 
 [keys]
 hint = "{keys}: {label}"

@@ -103,6 +103,8 @@ marigold_avenue = "Toboșarii defilează pe bulevard"
 make_room = "Faceți loc primului car alegoric"
 paper_lanterns = "Felinare aprinse peste apa liniștită"
 masks_off = "Miezul nopții, jos măștile"
+street_light = "O lumină se aprinde peste drum"
+valley_post = "Scrisoarea își primește ștampila"
 
 [keys]
 hint = "{keys}: {label}"

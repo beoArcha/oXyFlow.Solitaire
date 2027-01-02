@@ -586,7 +586,7 @@ font and font size outside the classic Windows console, single aura and frame gl
 
 ## 8. Win screen (`widgets/overlay/win.rs`, `celebration.rs`)
 
-- **Pictures.** Every win shows one of twelve celebrations. Two drum rolls and two trumpets have an opening of their own
+- **Pictures.** Every win shows one of fourteen celebrations. Two drum rolls and two trumpets have an opening of their own
   (`celebration/drums.rs`, `celebration/trumpets.rs`) and then the same fireworks (`celebration/fireworks.rs`), in 41 columns × 5 rows.
   The four winter celebrations are scenes of 41 columns × 9 rows. In "Fireworks Eve" (`celebration/fireworks_eve.rs`) a clock over a town in
   snow strikes midnight, and the rockets go up left and right of it. In "Eve of Yule" (`celebration/eve_of_yule.rs`) a fire burns under
@@ -599,7 +599,12 @@ font and font size outside the classic Windows console, single aura and frame gl
   tears, a float rolls in under the bunting and its dancer opens a fan of feathers. In
   "Paper Lanterns" (`celebration/paper_lanterns.rs`) a gondola comes from under a bridge while five lanterns light up, and its guests take off
   their masks. In "Masks Off" (`celebration/masks_off.rs`) a great mask winks at midnight and rises, and four guests throw their masks into the
-  air. Every frame has a Unicode and an ASCII form.
+  air.
+  The two celebrations of Valentine's Day have the same size and follow their piece of music. In "A Light Across the Street"
+  (`celebration/street_light.rs`) a rose opens on a window sill, one ring of petals with each bar; a light goes on in the window across the street,
+  two people come to look, and one petal falls onto the sill. In "Postmark Over the Valley" (`celebration/valley_post.rs`) a letter hops to the edge
+  of a valley, leaps over it to the other house, and in a close picture gets its postmark. No season turns them on yet; the `win` command of the dev
+  bridge opens them. Every frame has a Unicode and an ASCII form.
 - **Color.** The picture is `Accent` on `Surface` (`draw_picture`). A scene may give its parts a color of their own, also a part
   that moves, with one place for each frame (`celebration/scene.rs`): in "Fireworks Eve" the tower and the snow are `Text` and the houses `TextMuted`; in "Eve of Yule" the stockings
   and the log are `Text`, and the window frame, the presents and the fireplace `TextMuted`; in "The Snowman's Bow" the snowman and the
@@ -608,9 +613,14 @@ font and font size outside the classic Windows console, single aura and frame gl
   in "Marigold Avenue" the drummers are `Text`, the hills and the ground `TextMuted`, and the drums `Accent`; in "Make Room" the float is `Text`,
   the crowd and the ground `TextMuted`, and the bunting and the feathers `Accent`;
   in "Paper Lanterns" the gondola is `Text`, the bridge and the water `TextMuted`, and the lanterns and the moon `Accent`; in "Masks Off" the
-  guests are `Text`, the candlesticks and the floor `TextMuted`, and the masks `Accent`. The caption under it says the same in
+  guests are `Text`, the candlesticks and the floor `TextMuted`, and the masks `Accent`;
+  in "A Light Across the Street" the pot, the lit window frame and the people are `Text`, the sill, the leaves and the dark window `TextMuted`, and
+  the rose and the light `Accent`; in "Postmark Over the Valley" the houses and the envelope are `Text`, the valley, the address and the edge of the
+  stamp `TextMuted`, and the letter, the lit windows, the heart and the postmark `Accent`. The caption under it says the same in
   words, so neither color nor the picture is needed.
-- **Motion.** One frame lasts 200 ms (`FRAME_STEP`) and the whole at most 4 s (`MAX_DURATION`); then the last frame stays. With **Reduced
+- **Motion.** One frame lasts 200 ms (`FRAME_STEP`) and the whole at most 4 s (`MAX_DURATION`); then the last frame stays. The two
+  celebrations of Valentine's Day have a time of its own for each frame, counted in the notes of their piece (`Pace::Music` in
+  `celebration/playback.rs`), and end with it, after 14.8 s and 12.9 s. With **Reduced
   motion** the last frame is there at once, with no Skip button.
 - **Layout.** From top to bottom: heading, picture, caption, time and moves, personal bests, sound controls, Skip, keys, and the buttons
   New game, Same seed and Menu. The box does not move while the picture plays (`layout_for` in `widgets/overlay/win_layout.rs`).

@@ -25,6 +25,7 @@ fn empty_families() -> CelebrationFamilies {
         trumpets: false,
         winter_holidays: false,
         carnival: false,
+        valentines_day: false,
     }
 }
 
@@ -79,8 +80,10 @@ fn neighbouring_frames_differ_and_playback_is_not_squeezed() {
             assert_ne!(pair[0].unicode, pair[1].unicode, "{id:?} frame {index}");
             assert_ne!(pair[0].ascii, pair[1].ascii, "{id:?} frame {index}");
         }
-        let steps = u32::try_from(frames.len() - 1).expect("few frames");
-        assert!(FRAME_STEP * steps <= MAX_DURATION, "{id:?}");
+        if spec(id).pace == Pace::Steady {
+            let steps = u32::try_from(frames.len() - 1).expect("few frames");
+            assert!(FRAME_STEP * steps <= MAX_DURATION, "{id:?}");
+        }
     }
 }
 

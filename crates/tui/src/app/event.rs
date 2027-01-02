@@ -1,5 +1,7 @@
 //! Input events routing and handling: key presses, mouse clicks, text capture, and modal dispatch.
 
+use std::time::Duration;
+
 use ratatui::crossterm::event::{
     KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseEvent, MouseEventKind,
 };
@@ -7,7 +9,7 @@ use ratatui::layout::Rect;
 
 use super::{App, Modal};
 use crate::action::{Action, BoardCommand, BoardInput, MenuCommand, Nav, Screen, WorkCommand};
-use crate::clock::Instant;
+use crate::clock::{INTERFACE_TICK, Instant};
 use crate::effect::Effect;
 use crate::input::{
     Input, action_for_key_in, action_for_overlay_key, is_text_key, key_event_beside_text,
@@ -29,6 +31,16 @@ fn moves_pointer(input: &Input) -> bool {
 }
 
 impl App {
+    /// How long the event loop waits for input before its next tick: shorter than usual when a
+    /// picture of the win screen has to change with the music.
+    pub(crate) fn wait_for_input(&self, now: Instant) -> Duration {
+        let change = match &self.overlays.modal {
+            Some(Modal::Win(dialog)) => dialog.win.time_to_change(now),
+            _ => None,
+        };
+        change.map_or(INTERFACE_TICK, |change| change.min(INTERFACE_TICK))
+    }
+
     pub(super) fn too_small(&self) -> bool {
         self.view.too_small()
     }

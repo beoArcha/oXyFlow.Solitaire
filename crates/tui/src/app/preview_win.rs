@@ -92,9 +92,10 @@ impl App {
             &self.events,
             self.now,
         );
-        let frames = celebration::spec(id).frames;
+        let spec = celebration::spec(id);
         let mut focus = 0;
-        let mut win = WinState::open(frames, self.now, &self.settings, ctx.audio_status);
+        let mut win = WinState::open(spec.frames, self.now, &self.settings, ctx.audio_status)
+            .at_pace(spec.pace);
         win.tick(self.now + elapsed, &mut focus);
         let modal = Modal::Win(WinDialog {
             focus,

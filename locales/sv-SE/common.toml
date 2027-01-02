@@ -103,6 +103,8 @@ marigold_avenue = "Trumslagare tågar längs avenyn"
 make_room = "Ge plats för den första vagnen"
 paper_lanterns = "Lyktor tänds över stilla vatten"
 masks_off = "Midnatt, maskerna av"
+street_light = "Ett ljus tänds tvärs över gatan"
+valley_post = "Brevet får sin poststämpel"
 
 [keys]
 hint = "{keys}: {label}"

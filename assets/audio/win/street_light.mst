@@ -1,0 +1,73 @@
+mst 1
+# The melody is Pyotr Ilyich Tchaikovsky, The Nutcracker, Waltz of the Flowers, the theme of the horns, read in the print of Schirmer, 1922, page 34.
+# Three beats of the waltz become 3+3+2, as in a rumba flamenca. The setting is ours.
+title "A Light Across the Street"
+description "A rose opens in the heat of the night, every petal brings one more pair of hands, and a light goes on across the street."
+kind win
+tags drums sweetheart
+tempo 130
+time 4/4
+parts lead answer keys pluck pluck_2 bell bass drums fireworks
+order intro main_1 main_2 outro
+
+# Palms and the box alone: a bud.
+section intro
+drums     | k:8@44 s:8@34 s:8@36 s:8@64 k:8@40 s:8@36 s:8@68 s:8@58 |
+
+# First phrase. Each bar adds a guitar or more palms, and one more ring of petals opens.
+section main_1
+lead      | A4:4.@70 D5:4.@70 F#5:4@70 |
+lead      | G5:2~@70 G5:4. F#5:8~@70 |
+lead      | F#5:2. R:4 |
+keys      | p B3+D4:1 |
+keys      | B3+E4:1 |
+keys      | A#3+C#4:1 |
+pluck     | D4+F#4+B4:8@26 D4+F#4+B4:16@14 D4+F#4+B4:16@12 D4+F#4+B4:8@19 D4+F#4+B4:8@25 D4+F#4+B4:16@14 D4+F#4+B4:16@12 D4+F#4+B4:8@25 D4+F#4+B4:8@17 D4+F#4+B4:8@19 |
+pluck     | E4+G4+B4:8@26 E4+G4+B4:16@14 E4+G4+B4:16@12 E4+G4+B4:8@19 E4+G4+B4:8@25 E4+G4+B4:16@14 E4+G4+B4:16@12 E4+G4+B4:8@25 E4+G4+B4:8@17 E4+B4:8@19 |
+pluck     | E4+F#4+A#4:8@26 E4+F#4+A#4:16@14 E4+F#4+A#4:16@12 E4+F#4+A#4:8@19 E4+F#4+A#4:8@25 E4+F#4+A#4:16@14 E4+F#4+A#4:16@12 E4+F#4+A#4:8@25 E4+F#4+A#4:8@17 E4+F#4+A#4:8@19 |
+pluck_2   | R:1 |
+pluck_2   | R:2 B4:16@26 C#5:16@26 D5:16@27 E5:16@28 D5:8@26 C#5:8@24 |
+pluck_2   | C#5:16@29 D5:16@28 C#5:16@27 B4:16@26 A#4:8@28 F#4:8@25 R:2 |
+bass      | mf B2:4. B2:4. B2:4 |
+bass      | E2:4. E2:4. E2:4 |
+bass      | F#2:4. F#2:4. F#2:4 |
+drums     | k:8@44 R:8 R:8 s:8@42 k:8@34 R:8 s:8@42 R:8 |
+drums     | k:8@46 s:8@22 s:8@24 s:8@44 k:8@36 s:8@24 s:8@46 s:8@28 |
+drums     | k:8@46 s:8@24 s:8@26 s:8@46 k:8@36 s:16@22 s:16@22 s:8@48 t:8@32 |
+fireworks | mp r:4@36 R:2. |
+fireworks | R:1 |
+fireworks | R:2 r:4@44 R:4 |
+
+# Second phrase with a second voice. The light goes on with the bell in bar 1, two people come with the bell in bar 2, and the rose is open on the second stroke of bar 3.
+section main_2
+lead      | A4:4.@70 D5:4.@70 F#5:4@70 |
+lead      | G5:4.@70 F#5:4.@70 E5:4@70 |
+lead      | A5:4.@70 D5:4.@70 R:4 |
+answer    | mp F#4:4. A4:4. D5:4 |
+answer    | E5:4. A4:4. C#5:4 |
+answer    | F#5:4. F#4:4. R:4 |
+keys      | p B3+D4:1 |
+keys      | A3+C#4+E4:1 |
+keys      | A3+D4:4. A3+D4:4. R:4 |
+pluck     | D4+F#4+B4:8@29 D4+F#4+B4:16@17 D4+F#4+B4:16@16 D4+F#4+B4:8@22 D4+F#4+B4:8@28 D4+F#4+B4:16@17 D4+F#4+B4:16@16 D4+F#4+B4:8@28 D4+F#4+B4:8@20 D4+F#4+B4:8@22 |
+pluck     | E4+G4+A4:8@30 E4+G4+A4:16@18 E4+G4+A4:16@17 E4+G4+A4:8@23 E4+A4+C#5:8@29 E4+A4+C#5:16@18 E4+A4+C#5:16@17 E4+A4+C#5:8@29 E4+G4+A4:8@21 E4+G4+A4:8@23 |
+pluck     | D4+F#4+A4+D5:4.@76 D4+F#4+A4+D5:4.@83 R:4 |
+pluck_2   | F#5:16@27 E5:16@26 D5:16@26 C#5:16@26 B4:8@27 D5:8@26 F#5:8@28 D5:8@25 B4:4@24 |
+pluck_2   | A4:16@28 B4:16@28 C#5:16@29 D5:16@29 E5:8@30 C#5:8@27 A4:8@27 E5:8@28 G5:4@29 |
+pluck_2   | F#5:16@31 E5:16@29 D5:8@29 R:8 D5:4.@63 R:4 |
+bell      | R:8 D6:8@32 F#6:4@38 R:2 |
+bell      | R:2 C#6:8@34 E6:8@38 R:4 |
+bell      | R:1 |
+bass      | mf B2:4. B2:4. B2:4 |
+bass      | A2:4. A2:4. A2:4 |
+bass      | D2:4. D2:4. R:4 |
+drums     | k+t:8@48 s:16@22 s:16@22 s:8@28 s:8@48 k:8@38 s:16@22 s:16@22 s:8@50 t:8@36 |
+drums     | k+t:8@50 s:16@24 s:16@24 s:8@30 s:8@52 k:8@40 s:16@26 s:16@28 s:8@54 s:16@34 s:16@40 |
+drums     | k+t+s:4.@76 k+t+c:4.@88 R:4 |
+fireworks | mf r:4 R:2. |
+fireworks | r:4 R:4 r:4 R:4 |
+fireworks | b:4. b:4.@104 R:4 |
+
+# A petal falls and lands on the last clap.
+section outro
+drums     | k:8@40 s:8@30 s:8@30 s:8@54 k:8@32 s:8@26 s:8@60 R:8 |

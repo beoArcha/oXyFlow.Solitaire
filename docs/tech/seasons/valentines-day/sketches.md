@@ -217,6 +217,9 @@ ASCII, last picture:
 +-----------------------------------------+
 ```
 
+**As built** (`celebration/street_light.rs`): the rose is open with the second stroke of the band, at 11.77 s, and the last clap is the petal landing on the sill. The game draws only with the marks of WGL4, so the
+sill is `▀` and the leaves are `\│/`. The pot has a rim, and the lit room keeps its light behind the two people.
+
 ## 3. Letter: "Over the Valley"
 
 **Story:** A letter does not wait for the postman and hops over the valley to the other house, where it gets its postmark at last.
@@ -318,6 +321,9 @@ ASCII, last picture:
 |   +---------------------------------+   |
 +-----------------------------------------+
 ```
+
+**As built** (`celebration/valley_post.rs`): the marks are those of WGL4 here too. The houses stand at the edges and the valley is narrower, so that the letter has ground under it on every strong beat and room for a
+run-up. The singing house has a light and a note. The stamp is one row higher, with a heart of seven cells in Unicode, and the postmark no longer touches it.
 
 ## 4. Heart: "Two Beats"
 

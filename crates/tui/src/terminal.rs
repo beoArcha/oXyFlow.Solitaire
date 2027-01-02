@@ -1,5 +1,6 @@
 //! Terminal setup, the event loop and restoring the terminal on every exit path.
 
+use std::cell::Cell;
 use std::io;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
@@ -213,6 +214,7 @@ pub fn run(deps: Deps, on_game_mode: impl FnOnce()) -> Result<(), TuiError> {
     let _guard = enter_game_mode()?;
     let mut terminal = Terminal::new(CrosstermBackend::new(io::stdout()))?;
     on_game_mode();
+    let wait = Cell::new(INTERFACE_TICK);
     drive(
         &mut app,
         &SystemClock,
@@ -220,9 +222,11 @@ pub fn run(deps: Deps, on_game_mode: impl FnOnce()) -> Result<(), TuiError> {
             if app.take_redraw_all() {
                 terminal.clear()?;
             }
-            terminal.draw(|frame| app.draw(frame)).map(|_| ())
+            terminal.draw(|frame| app.draw(frame))?;
+            wait.set(app.wait_for_input(SystemClock.now()));
+            Ok(())
         },
-        || read_input(INTERFACE_TICK),
+        || read_input(wait.get()),
     )?;
     Ok(())
 }

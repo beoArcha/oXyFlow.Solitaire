@@ -10,14 +10,16 @@ pub enum CelebrationFamily {
     Trumpets,
     WinterHolidays,
     Carnival,
+    ValentinesDay,
 }
 
 impl CelebrationFamily {
-    pub const ALL: [Self; 4] = [
+    pub const ALL: [Self; 5] = [
         Self::DrumRoll,
         Self::Trumpets,
         Self::WinterHolidays,
         Self::Carnival,
+        Self::ValentinesDay,
     ];
 
     /// The manifest tag of the pieces of this family. A season tag stands next to the solo tag of
@@ -29,6 +31,7 @@ impl CelebrationFamily {
             Self::Trumpets => "trumpets",
             Self::WinterHolidays => "winter",
             Self::Carnival => "confetti",
+            Self::ValentinesDay => "sweetheart",
         }
     }
 }
@@ -43,6 +46,7 @@ pub struct CelebrationFamilies {
     pub trumpets: bool,
     pub winter_holidays: bool,
     pub carnival: bool,
+    pub valentines_day: bool,
 }
 
 #[derive(Deserialize)]
@@ -61,6 +65,7 @@ impl Default for CelebrationFamiliesFile {
             trumpets,
             winter_holidays,
             carnival,
+            ..
         } = CelebrationFamilies::CLASSIC;
         Self {
             drum_roll,
@@ -78,13 +83,17 @@ impl From<CelebrationFamiliesFile> for CelebrationFamilies {
             trumpets: file.trumpets,
             winter_holidays: file.winter_holidays,
             carnival: file.carnival,
+            ..Self::NONE
         };
         match saved.single() {
             Some(CelebrationFamily::DrumRoll) => Self::only(CelebrationFamily::DrumRoll),
             Some(CelebrationFamily::Trumpets) => Self::only(CelebrationFamily::Trumpets),
-            Some(CelebrationFamily::WinterHolidays | CelebrationFamily::Carnival) | None => {
-                Self::CLASSIC
-            }
+            Some(
+                CelebrationFamily::WinterHolidays
+                | CelebrationFamily::Carnival
+                | CelebrationFamily::ValentinesDay,
+            )
+            | None => Self::CLASSIC,
         }
     }
 }
@@ -95,6 +104,7 @@ impl CelebrationFamilies {
         trumpets: false,
         winter_holidays: false,
         carnival: false,
+        valentines_day: false,
     };
     /// The families of every season.
     pub const CLASSIC: Self = Self {
@@ -102,6 +112,7 @@ impl CelebrationFamilies {
         trumpets: true,
         winter_holidays: false,
         carnival: false,
+        valentines_day: false,
     };
 
     pub const fn only(family: CelebrationFamily) -> Self {
@@ -110,6 +121,7 @@ impl CelebrationFamilies {
             trumpets: matches!(family, CelebrationFamily::Trumpets),
             winter_holidays: matches!(family, CelebrationFamily::WinterHolidays),
             carnival: matches!(family, CelebrationFamily::Carnival),
+            valentines_day: matches!(family, CelebrationFamily::ValentinesDay),
         }
     }
 
@@ -120,12 +132,20 @@ impl CelebrationFamilies {
             trumpets,
             winter_holidays,
             carnival,
+            valentines_day,
         } = self;
-        match (drum_roll, trumpets, winter_holidays, carnival) {
-            (true, false, false, false) => Some(CelebrationFamily::DrumRoll),
-            (false, true, false, false) => Some(CelebrationFamily::Trumpets),
-            (false, false, true, false) => Some(CelebrationFamily::WinterHolidays),
-            (false, false, false, true) => Some(CelebrationFamily::Carnival),
+        match (
+            drum_roll,
+            trumpets,
+            winter_holidays,
+            carnival,
+            valentines_day,
+        ) {
+            (true, false, false, false, false) => Some(CelebrationFamily::DrumRoll),
+            (false, true, false, false, false) => Some(CelebrationFamily::Trumpets),
+            (false, false, true, false, false) => Some(CelebrationFamily::WinterHolidays),
+            (false, false, false, true, false) => Some(CelebrationFamily::Carnival),
+            (false, false, false, false, true) => Some(CelebrationFamily::ValentinesDay),
             _ => None,
         }
     }
@@ -136,6 +156,7 @@ impl CelebrationFamilies {
             CelebrationFamily::Trumpets => self.trumpets,
             CelebrationFamily::WinterHolidays => self.winter_holidays,
             CelebrationFamily::Carnival => self.carnival,
+            CelebrationFamily::ValentinesDay => self.valentines_day,
         }
     }
 
@@ -145,11 +166,16 @@ impl CelebrationFamilies {
             CelebrationFamily::Trumpets => self.trumpets = enabled,
             CelebrationFamily::WinterHolidays => self.winter_holidays = enabled,
             CelebrationFamily::Carnival => self.carnival = enabled,
+            CelebrationFamily::ValentinesDay => self.valentines_day = enabled,
         }
     }
 
     pub const fn is_empty(self) -> bool {
-        !(self.drum_roll || self.trumpets || self.winter_holidays || self.carnival)
+        !(self.drum_roll
+            || self.trumpets
+            || self.winter_holidays
+            || self.carnival
+            || self.valentines_day)
     }
 
     /// All families present in either `self` or `other`.
@@ -159,6 +185,7 @@ impl CelebrationFamilies {
             trumpets: self.trumpets || other.trumpets,
             winter_holidays: self.winter_holidays || other.winter_holidays,
             carnival: self.carnival || other.carnival,
+            valentines_day: self.valentines_day || other.valentines_day,
         }
     }
 }

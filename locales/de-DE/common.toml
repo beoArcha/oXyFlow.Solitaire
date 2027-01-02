@@ -103,6 +103,8 @@ marigold_avenue = "Trommler ziehen über die Allee"
 make_room = "Platz da für den ersten Wagen"
 paper_lanterns = "Laternen leuchten über stillem Wasser"
 masks_off = "Mitternacht, die Masken fallen"
+street_light = "Gegenüber geht ein Licht an"
+valley_post = "Der Brief bekommt seinen Stempel"
 
 [keys]
 hint = "{keys}: {label}"

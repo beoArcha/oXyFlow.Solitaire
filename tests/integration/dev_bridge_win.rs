@@ -387,3 +387,19 @@ fn a_script_runs_win_and_refuses_capture_on_it() -> Result<(), String> {
     );
     Ok(())
 }
+
+#[test]
+fn a_win_that_follows_its_music_lasts_as_long_as_its_piece() {
+    /// Half a tick of the interface.
+    const TOLERANCE_MS: u128 = 100;
+    let pieces = oxysol::audio::embedded_pieces().expect("the embedded pieces load");
+    for id in [CelebrationId::StreetLight, CelebrationId::ValleyPost] {
+        let piece = pieces.iter().find(|piece| piece.id == id.id());
+        let music = piece.expect("the win has a piece").length.as_millis();
+        let picture = u128::from(celebration_info(id).duration_ms);
+        assert!(
+            music.abs_diff(picture) <= TOLERANCE_MS,
+            "{id:?}: music {music} ms, picture {picture} ms"
+        );
+    }
+}

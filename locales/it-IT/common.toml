@@ -103,6 +103,8 @@ marigold_avenue = "I tamburi sfilano lungo il viale"
 make_room = "Fate largo al primo carro"
 paper_lanterns = "Lanterne accese sull'acqua calma"
 masks_off = "Mezzanotte, giù le maschere"
+street_light = "Una luce si accende di fronte"
+valley_post = "La lettera riceve il timbro"
 
 [keys]
 hint = "{keys}: {label}"

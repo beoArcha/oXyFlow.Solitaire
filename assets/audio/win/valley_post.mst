@@ -1,0 +1,79 @@
+mst 1
+# The melody is Wolfgang Amadeus Mozart, Le nozze di Figaro, no. 20, Canzonetta sull'aria, the voices from Che soave zeffiretto, read in the vocal score of
+# Peters, about 1910. It keeps its 6/8 and is an Irish jig. The setting is ours.
+title "Postmark Over the Valley"
+description "Two friends write one letter, it hops over the valley on a light wind, and the postmark lands on the last strong beat."
+kind win
+tags drums sweetheart
+tempo 168
+time 6/8
+parts lead answer pluck pad bass drums fireworks
+order intro main_1 main_2 outro
+
+# The letter hops on the spot: a hand drum alone.
+section intro
+drums     | t:8@22 t:8@12 t:8@16 t:8@26 t:8@12 t:8@18 |
+drums     | t:8@30 t:8@16 t:8@20 t:8@36 t:16@20 t:16@22 t:8@28 |
+
+# One house sings, the other answers. The letter touches the ground on every strong beat.
+section main_1
+lead      | mf D5:4 D5:8 E5:4 E5:8 |
+lead      | F#5:8 D5:8 A5:8 G5:8 E5:8 C#5:8 |
+lead      | D5:8 F#5:8 D5:8 A4:4. |
+lead      | R:2. |
+answer    | R:2. |
+answer    | R:2. |
+answer    | R:2. |
+answer    | mf E5:8 G5:8 E5:8 A4:4. |
+pluck     | mp D4+A4:4@40 D4+A4:8@28 C#4+A4:4@38 C#4+A4:8@28 |
+pluck     | D4+A4:4@40 D4+A4:8@28 C#4+G4:4@38 C#4+G4:8@28 |
+pluck     | D4+A4:4@40 D4+A4:8@28 D4+F#4:4@38 D4+F#4:8@28 |
+pluck     | C#4+G4:4@40 C#4+G4:8@28 C#4+G4:4@38 C#4+G4:8@28 |
+bass      | mp D3:4. A2:4. |
+bass      | D3:4. A2:4. |
+bass      | D3:4. D2:4. |
+bass      | A2:4. A2:4. |
+drums     | k:8@50 t:8@20 t:8@26 t:8@40 t:8@20 t:8@28 |
+drums     | k:8@52 t:16@22 t:16@20 t:8@28 t:8@44 t:16@22 t:16@20 t:8@30 |
+drums     | k:8@50 t:8@20 t:16@22 t:16@24 t:8@40 t:8@20 t:8@28 |
+drums     | k:8@52 t:16@22 t:16@20 t:8@28 t:8@44 t:16@22 t:16@20 t:8@30 |
+fireworks | R:2. |
+fireworks | R:2. |
+fireworks | mp R:4. r:4.@40 |
+fireworks | R:2. |
+
+# The highest note, in bar 1, is the top of the leap over the valley; then both voices together, and the letter lands at the end of bar 4.
+section main_2
+lead      | R:2. |
+lead      | mf G5:8 E5:8 A5:8 F#5:8 D5:8 A5:8 |
+lead      | F#5:8 D5:8 A5:8 G5:8 E5:8 C#5:8 |
+lead      | D5:8 F#5:8 A5:8 D6:4@96 R:8 |
+answer    | mf A5:8 F#5:8 A5:8 D6:4. |
+answer    | B4:8 G4:8 C#5:8 D5:8 B4:8 F#5:8 |
+answer    | D5:8 A4:8 F#5:8 E5:8 C#5:8 A4:8 |
+answer    | F#4:8 A4:8 D5:8 F#5:4@92 R:8 |
+pluck     | mf D4+A4:4@44 D4+A4:8@32 D4+F#4:4@42 D4+F#4:8@32 |
+pluck     | E4+G4:4@44 E4+G4:8@32 D4+F#4:4@42 D4+F#4:8@32 |
+pluck     | D4+A4:4@46 D4+A4:8@34 C#4+G4:4@44 C#4+G4:8@34 |
+pluck     | D4+A4:4@48 D4+A4:8@36 D4+F#4+A4+D5:4@80 R:8 |
+pad       | F#3+A3:4.@26 F#3+B3:4.@26 |
+pad       | G3+B3:4.@27 F#3+B3:4.@27 |
+pad       | F#3+A3:4.@28 E3+A3:4.@28 |
+pad       | F#3+A3:4.@30 F#3+A3:4@32 R:8 |
+bass      | mf D3:4. B2:4. |
+bass      | E3:4. B2:4. |
+bass      | A2:4. A2:4. |
+bass      | D3:4. D2:4 R:8 |
+drums     | k:8@54 t:8@22 t:8@28 t:8@44 t:16@24 t:16@22 t:8@32 |
+drums     | k:8@52 t:16@22 t:16@20 t:8@28 t:8@44 t:16@22 t:16@20 t:8@30 |
+drums     | k:8@54 t:16@24 t:16@22 t:8@30 t:8@46 t:16@26 t:16@28 t:8@36 |
+drums     | k:8@54 t:8@30 t:8@36 k+t+s:4@96 R:8 |
+fireworks | R:2. |
+fireworks | mf r:4. R:4. |
+fireworks | r:4. r:4. |
+fireworks | R:4. b:4 R:8 |
+
+# Close up: small steps of the drum, then the postmark on the last strong beat.
+section outro
+drums     | t:8@34 t:8@16 t:8@20 t:8@26 t:8@12 t:8@14 |
+drums     | t:8@18 t:8@10 t:8@12 k+t+s:4@98 R:8 |

@@ -489,6 +489,14 @@ file = "win/snowman_bow.mid"
 sha512 = "2351f70b8e2bd4556a96601d94d9c011aca1719207b07db59763383757ab43eb5295633a5586f1d16b4d4e306f5d1ad90c92199cf90f868cad31ebe1fc326cd3"
 
 [[sound]]
+id = "street_light"
+kind = "win"
+title = "A Light Across the Street"
+tags = ["drums", "sweetheart"]
+file = "win/street_light.mid"
+sha512 = "10fff12f3b1305f77bf7d1f3299db5a41778fa90aeedbcfc019fb97655a3da8a9b79e440bac616396e5098817c9dc84232d3e881eafd34cb4c944a06dddac502"
+
+[[sound]]
 id = "trumpets_1"
 kind = "win"
 title = "Kings in Order"
@@ -503,6 +511,14 @@ title = "Royal Finish"
 tags = ["trumpets"]
 file = "win/trumpets_2.mid"
 sha512 = "8ff7b738cef49fdc1795b6f03c39adad1cf85903f1ac94fff7fc7569cb5191ae017e052d10f3ba54d4b034d154b75ecfca0a25ebdc15e0f46a405e621f56a417"
+
+[[sound]]
+id = "valley_post"
+kind = "win"
+title = "Postmark Over the Valley"
+tags = ["drums", "sweetheart"]
+file = "win/valley_post.mid"
+sha512 = "8e479a404705468456ae4ce6c179d14cc758d099038faaaa1e437139dfc6889757c41d9a994e64c39367a47e2fbb9249bb0a5d59b5937877eca6a55df124f5d0"
 
 [[sound]]
 id = "card_flip"

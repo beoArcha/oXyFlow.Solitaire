@@ -79,12 +79,14 @@ impl App {
         };
         self.services.audio.play(SoundCue::Celebration(celebration));
         dialog.celebration = celebration;
+        let spec = celebration::spec(celebration);
         dialog.win = WinState::open(
-            celebration::spec(celebration).frames,
+            spec.frames,
             self.now,
             &self.settings,
             self.services.audio.status(),
-        );
+        )
+        .at_pace(spec.pace);
         Modal::Win(dialog)
     }
 

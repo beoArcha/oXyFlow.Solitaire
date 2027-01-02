@@ -8,7 +8,7 @@ use ratatui::layout::Rect;
 use ratatui::style::Color;
 
 use super::fireworks::FIREWORKS;
-use super::{CelebrationFrame, CelebrationId, FRAME_STEP, spec};
+use super::{CelebrationFrame, CelebrationId, FRAME_STEP, Pace, spec};
 use crate::Modal;
 use crate::audio::AudioStatus;
 use crate::glyphs::Glyphs;
@@ -81,9 +81,14 @@ pub(super) fn show(
 ) -> Shown {
     let now = Instant::now();
     let mut focus = 0;
-    let mut win = WinState::open(frames, now, settings, status);
+    let pace = spec(celebration).pace;
+    let mut win = WinState::open(frames, now, settings, status).at_pace(pace);
     let steps = u32::try_from(index).expect("small index");
-    win.tick(now + FRAME_STEP * steps, &mut focus);
+    let moment = match pace {
+        Pace::Steady => FRAME_STEP * steps,
+        Pace::Music { starts, .. } => starts[index],
+    };
+    win.tick(now + moment, &mut focus);
     let modal = Modal::Win(WinDialog {
         focus,
         summary: WinSummary {

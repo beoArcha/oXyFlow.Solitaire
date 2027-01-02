@@ -245,6 +245,7 @@ fn a_win_piece_may_be_one_of_a_season() {
     let tagged = |tags: &str| check_text(&EXAMPLE_SHEET.replace("tags drums", tags));
     assert_eq!(tagged("tags drums winter"), Vec::new());
     assert_eq!(tagged("tags drums confetti"), Vec::new());
+    assert_eq!(tagged("tags drums sweetheart"), Vec::new());
     let trumpets = trumpet_sheet().replace("tags trumpets", "tags trumpets winter");
     assert_eq!(check_text(&trumpets), Vec::new());
     assert_eq!(

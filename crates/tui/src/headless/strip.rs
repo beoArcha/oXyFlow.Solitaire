@@ -5,7 +5,7 @@ use std::time::Duration;
 use ratatui::buffer::Buffer;
 
 use super::Headless;
-use crate::celebration::{self, CelebrationId};
+use crate::celebration::{self, CelebrationId, Pace};
 
 /// Allowed frame counts for a win film strip.
 pub const STRIP_COUNTS: [usize; 3] = [4, 8, 16];
@@ -82,6 +82,18 @@ fn strip_entry(index: usize, total_frames: usize, last: usize, total_ms: u64) ->
     }
 }
 
+/// Gives a frame that follows the music its own time.
+fn at_pace(frame: StripFrame, pace: Pace) -> StripFrame {
+    let Pace::Music { starts, .. } = pace else {
+        return frame;
+    };
+    let start = starts.get(frame.index).copied().unwrap_or_default();
+    StripFrame {
+        elapsed_ms: u64::try_from(start.as_millis()).unwrap_or(u64::MAX),
+        ..frame
+    }
+}
+
 /// Developer-facing caption shown beneath one strip frame.
 pub fn strip_label(frame: StripFrame) -> String {
     format!("frame {}  {} ms", frame.index, frame.elapsed_ms)
@@ -91,10 +103,12 @@ impl Headless {
     /// Renders the frames of `id` for a film strip without changing the session, frame counter,
     /// clock, celebration picker, audio or layout warnings.
     pub fn render_win_strip(&self, id: CelebrationId, requested: usize) -> Vec<RenderedStripFrame> {
+        let pace = celebration::spec(id).pace;
         let info = celebration::celebration_info(id);
         let selected = strip_frames(info.frames, requested, self.app.settings().reduced_motion);
         selected
             .into_iter()
+            .map(|frame| at_pace(frame, pace))
             .filter_map(|frame| {
                 let buffer = self
                     .app

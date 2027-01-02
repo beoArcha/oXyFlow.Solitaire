@@ -10,8 +10,9 @@ use ratatui::crossterm::event::{
 
 use super::*;
 use crate::audio::{Audio, AudioChannel, AudioSettings, AudioStatus, SoundCue};
-use crate::celebration::CelebrationFrame;
+use crate::celebration::{self, CelebrationFrame, CelebrationId, Pace};
 use crate::clipboard::NullClipboard;
+use crate::clock::INTERFACE_TICK;
 use crate::dialog::DialogRequest;
 use crate::effect::Effect;
 use crate::export::NullExporter;
@@ -334,4 +335,33 @@ fn win_sound_controls_update_audio_and_settings_by_key_and_mouse() {
         mouse(&mut app, now, kind, col, row_y);
     }
     assert_eq!(app.settings().audio.win_music.level, 25);
+}
+
+#[test]
+fn the_loop_waits_only_until_the_next_picture_of_a_win_that_follows_its_music() {
+    const LATE: Duration = Duration::from_millis(50);
+    let (mut app, _, _, now) = app(AudioStatus::Ready);
+    assert_eq!(app.wait_for_input(now), INTERFACE_TICK);
+
+    let spec = celebration::spec(CelebrationId::StreetLight);
+    open_win(&mut app, now, AudioStatus::Ready, spec.frames);
+    assert_eq!(app.wait_for_input(now), INTERFACE_TICK);
+
+    if let Some(Modal::Win(dialog)) = &mut app.overlays.modal {
+        dialog.win = dialog.win.clone().at_pace(spec.pace);
+    }
+    assert_eq!(app.wait_for_input(now), INTERFACE_TICK);
+    let Pace::Music { starts, length } = spec.pace else {
+        panic!("the win follows its music");
+    };
+    assert_eq!(app.wait_for_input(now + starts[1] - LATE), LATE);
+    app.handle(Input::Tick, now + starts[1]);
+    let frame = |app: &App| match &app.overlays.modal {
+        Some(Modal::Win(dialog)) => (dialog.win.frame, dialog.win.anim_done),
+        _ => panic!("the win is open"),
+    };
+    assert_eq!(frame(&app), (1, false));
+    app.handle(Input::Tick, now + length);
+    assert_eq!(frame(&app), (spec.static_index(), true));
+    assert_eq!(app.wait_for_input(now + length), INTERFACE_TICK);
 }

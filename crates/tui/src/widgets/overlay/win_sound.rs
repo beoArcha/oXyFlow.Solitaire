@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use super::win::{MENU, MUTE_ALWAYS, MUTE_NOW, NEW_GAME, SAME_SEED, SKIP, WIN_SLIDER};
 use crate::audio::{AudioStatus, ChannelSettings};
-use crate::celebration::{self, CelebrationFrame, CelebrationId};
+use crate::celebration::{self, CelebrationFrame, CelebrationId, Pace};
 use crate::clock::Instant;
 use crate::settings::Settings;
 use crate::widgets::sound_row::{self, SoundRow};
@@ -24,6 +24,7 @@ const FOCUS_ORDER: [usize; 7] = [
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct WinState {
     pub frames: &'static [CelebrationFrame],
+    pub pace: Pace,
     pub frame: usize,
     pub anim_done: bool,
     pub has_animation: bool,
@@ -43,6 +44,7 @@ impl Default for WinState {
     fn default() -> Self {
         Self {
             frames: celebration::spec(CelebrationId::default()).frames,
+            pace: Pace::Steady,
             frame: 0,
             anim_done: true,
             has_animation: false,
@@ -69,7 +71,7 @@ impl WinState {
         audio_status: AudioStatus,
     ) -> Self {
         let (frame, anim_done) =
-            celebration::frame_at(frames.len(), Duration::ZERO, settings.reduced_motion);
+            Pace::Steady.frame_at(frames.len(), Duration::ZERO, settings.reduced_motion);
         let win_channel = settings.audio.win_music.clamped();
         let sound_enabled = settings.audio.enabled;
         let can_mute_now = audio_status.is_ready()
@@ -79,6 +81,7 @@ impl WinState {
             && win_channel.level > 0;
         Self {
             frames,
+            pace: Pace::Steady,
             frame,
             anim_done,
             has_animation: !anim_done,
@@ -93,6 +96,27 @@ impl WinState {
             undo_note: false,
             sound_row: SoundRow::default(),
         }
+    }
+
+    /// The same state with its frames changing at `pace`.
+    pub fn at_pace(self, pace: Pace) -> Self {
+        Self { pace, ..self }
+    }
+
+    fn elapsed(&self, now: Instant) -> Duration {
+        self.started_at
+            .map_or(Duration::ZERO, |start| now.saturating_duration_since(start))
+    }
+
+    /// How long the frame shown at `now` still stands, when its end is not left to the interface
+    /// tick.
+    pub fn time_to_change(&self, now: Instant) -> Option<Duration> {
+        if self.anim_done {
+            return None;
+        }
+        let elapsed = self.elapsed(now);
+        let change = self.pace.next_change(elapsed)?;
+        Some(change.saturating_sub(elapsed))
     }
 
     pub fn current_frame(&self, celebration: CelebrationId) -> &'static CelebrationFrame {
@@ -111,10 +135,8 @@ impl WinState {
         if self.anim_done {
             return false;
         }
-        let elapsed = self
-            .started_at
-            .map_or(Duration::ZERO, |start| now.saturating_duration_since(start));
-        let (next, done) = celebration::frame_at(self.frames.len(), elapsed, false);
+        let elapsed = self.elapsed(now);
+        let (next, done) = self.pace.frame_at(self.frames.len(), elapsed, false);
         if next == self.frame && done == self.anim_done {
             return false;
         }

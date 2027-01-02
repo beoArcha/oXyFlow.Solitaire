@@ -103,6 +103,8 @@ marigold_avenue = "Bębniarze maszerują aleją"
 make_room = "Miejsce dla pierwszej platformy"
 paper_lanterns = "Lampiony nad spokojną wodą"
 masks_off = "Północ, maski w dół"
+street_light = "Naprzeciwko zapala się światło"
+valley_post = "List dostaje stempel"
 
 [keys]
 hint = "{keys}: {label}"

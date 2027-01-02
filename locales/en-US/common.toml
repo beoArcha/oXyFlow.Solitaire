@@ -103,6 +103,8 @@ marigold_avenue = "Drummers parade down the avenue"
 make_room = "Make room for the first float"
 paper_lanterns = "Lanterns light up over still water"
 masks_off = "Midnight, and the masks come off"
+street_light = "A light goes on across the street"
+valley_post = "The letter gets its postmark"
 
 [keys]
 hint = "{keys}: {label}"

@@ -103,6 +103,8 @@ marigold_avenue = "太鼓隊が大通りを行進する"
 make_room = "先頭の山車が通ります"
 paper_lanterns = "静かな水面に灯る提灯"
 masks_off = "真夜中、仮面を外すとき"
+street_light = "通りの向こうに灯りがともる"
+valley_post = "手紙に消印が押される"
 
 [keys]
 hint = "{keys}: {label}"

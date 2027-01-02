@@ -139,6 +139,7 @@ fn app_respects_allowed_families_and_handles_all_off_without_panic() {
             trumpets: false,
             winter_holidays: false,
             carnival: false,
+            valentines_day: false,
         },
         ..Settings::default()
     };

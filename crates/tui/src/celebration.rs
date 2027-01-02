@@ -25,9 +25,14 @@ mod skaters_pond;
 #[cfg(test)]
 mod snapshot_tests;
 mod snowman_bow;
+mod stage;
+mod street_light;
 #[cfg(test)]
 mod tests;
 mod trumpets;
+#[cfg(test)]
+mod valentine_tests;
+mod valley_post;
 #[cfg(test)]
 mod winter_tests;
 
@@ -37,11 +42,11 @@ use self::fireworks::FIREWORKS;
 
 pub use family::{CelebrationFamilies, CelebrationFamily};
 pub use picker::CelebrationPicker;
+pub use playback::Pace;
 #[cfg(any(test, feature = "dev"))]
 pub use playback::duration;
-pub use playback::frame_at;
 #[cfg(test)]
-pub use playback::{FRAME_STEP, MAX_DURATION};
+pub use playback::{FRAME_STEP, MAX_DURATION, frame_at};
 pub use scene::SceneArea;
 
 /// Metadata for one win celebration, used by developer tools.
@@ -60,7 +65,7 @@ pub struct CelebrationInfo {
 pub fn celebration_info(id: CelebrationId) -> CelebrationInfo {
     let entry = spec(id);
     let frames = entry.frames.len();
-    let duration_ms = u64::try_from(duration(frames).as_millis()).unwrap_or(u64::MAX);
+    let duration_ms = u64::try_from(entry.pace.duration(frames).as_millis()).unwrap_or(u64::MAX);
     CelebrationInfo {
         id,
         family: id.family(),
@@ -87,11 +92,13 @@ pub enum CelebrationId {
     MakeRoom,
     PaperLanterns,
     MasksOff,
+    StreetLight,
+    ValleyPost,
 }
 
 impl CelebrationId {
     /// Every celebration id in registry order.
-    pub const ALL: [Self; 12] = [
+    pub const ALL: [Self; 14] = [
         Self::DrumRoll1,
         Self::DrumRoll2,
         Self::Trumpets1,
@@ -104,6 +111,8 @@ impl CelebrationId {
         Self::MakeRoom,
         Self::PaperLanterns,
         Self::MasksOff,
+        Self::StreetLight,
+        Self::ValleyPost,
     ];
 
     /// The celebration family that controls whether this id is allowed by settings.
@@ -117,6 +126,7 @@ impl CelebrationId {
             Self::MarigoldAvenue | Self::MakeRoom | Self::PaperLanterns | Self::MasksOff => {
                 CelebrationFamily::Carnival
             }
+            Self::StreetLight | Self::ValleyPost => CelebrationFamily::ValentinesDay,
         }
     }
 
@@ -135,6 +145,8 @@ impl CelebrationId {
             Self::MakeRoom => "make_room",
             Self::PaperLanterns => "paper_lanterns",
             Self::MasksOff => "masks_off",
+            Self::StreetLight => "street_light",
+            Self::ValleyPost => "valley_post",
         }
     }
 
@@ -153,6 +165,8 @@ impl CelebrationId {
             Self::MakeRoom => 9,
             Self::PaperLanterns => 10,
             Self::MasksOff => 11,
+            Self::StreetLight => 12,
+            Self::ValleyPost => 13,
         }
     }
 
@@ -184,6 +198,7 @@ pub struct CelebrationSpec {
     pub frames: &'static [CelebrationFrame],
     /// Later areas lie over earlier ones.
     pub areas: &'static [SceneArea],
+    pub pace: Pace,
 }
 
 impl CelebrationSpec {
@@ -240,78 +255,104 @@ const SNOWMAN_BOW: [CelebrationFrame; snowman_bow::BUILD.len() + snowman_bow::BO
 const SKATERS_POND: [CelebrationFrame; skaters_pond::APPROACH.len() + skaters_pond::GLIDE.len()] =
     opening_then(&skaters_pond::APPROACH, &skaters_pond::GLIDE);
 
-const REGISTRY: [CelebrationSpec; 12] = [
+const REGISTRY: [CelebrationSpec; 14] = [
     CelebrationSpec {
         id: CelebrationId::DrumRoll1,
         caption_key: "common.celebration.drum_roll_1",
         frames: &DRUM_ROLL_1,
         areas: &[],
+        pace: Pace::Steady,
     },
     CelebrationSpec {
         id: CelebrationId::DrumRoll2,
         caption_key: "common.celebration.drum_roll_2",
         frames: &DRUM_ROLL_2,
         areas: &[],
+        pace: Pace::Steady,
     },
     CelebrationSpec {
         id: CelebrationId::Trumpets1,
         caption_key: "common.celebration.trumpets_1",
         frames: &TRUMPETS_1,
         areas: &[],
+        pace: Pace::Steady,
     },
     CelebrationSpec {
         id: CelebrationId::Trumpets2,
         caption_key: "common.celebration.trumpets_2",
         frames: &TRUMPETS_2,
         areas: &[],
+        pace: Pace::Steady,
     },
     CelebrationSpec {
         id: CelebrationId::FireworksEve,
         caption_key: "common.celebration.fireworks_eve",
         frames: &FIREWORKS_EVE,
         areas: &fireworks_eve::AREAS,
+        pace: Pace::Steady,
     },
     CelebrationSpec {
         id: CelebrationId::EveOfYule,
         caption_key: "common.celebration.eve_of_yule",
         frames: &EVE_OF_YULE,
         areas: &eve_of_yule::AREAS,
+        pace: Pace::Steady,
     },
     CelebrationSpec {
         id: CelebrationId::SnowmanBow,
         caption_key: "common.celebration.snowman_bow",
         frames: &SNOWMAN_BOW,
         areas: &snowman_bow::AREAS,
+        pace: Pace::Steady,
     },
     CelebrationSpec {
         id: CelebrationId::SkatersPond,
         caption_key: "common.celebration.skaters_pond",
         frames: &SKATERS_POND,
         areas: &skaters_pond::AREAS,
+        pace: Pace::Steady,
     },
     CelebrationSpec {
         id: CelebrationId::MarigoldAvenue,
         caption_key: "common.celebration.marigold_avenue",
         frames: &marigold_avenue::FRAMES,
         areas: &marigold_avenue::AREAS,
+        pace: Pace::Steady,
     },
     CelebrationSpec {
         id: CelebrationId::MakeRoom,
         caption_key: "common.celebration.make_room",
         frames: &make_room::FRAMES,
         areas: &make_room::AREAS,
+        pace: Pace::Steady,
     },
     CelebrationSpec {
         id: CelebrationId::PaperLanterns,
         caption_key: "common.celebration.paper_lanterns",
         frames: &paper_lanterns::FRAMES,
         areas: &paper_lanterns::AREAS,
+        pace: Pace::Steady,
     },
     CelebrationSpec {
         id: CelebrationId::MasksOff,
         caption_key: "common.celebration.masks_off",
         frames: &masks_off::FRAMES,
         areas: &masks_off::AREAS,
+        pace: Pace::Steady,
+    },
+    CelebrationSpec {
+        id: CelebrationId::StreetLight,
+        caption_key: "common.celebration.street_light",
+        frames: &street_light::FRAMES,
+        areas: &street_light::AREAS,
+        pace: street_light::PACE,
+    },
+    CelebrationSpec {
+        id: CelebrationId::ValleyPost,
+        caption_key: "common.celebration.valley_post",
+        frames: &valley_post::FRAMES,
+        areas: &valley_post::AREAS,
+        pace: valley_post::PACE,
     },
 ];
 

@@ -103,6 +103,8 @@ marigold_avenue = "Trommelaars trekken over de laan"
 make_room = "Ruim baan voor de eerste praalwagen"
 paper_lanterns = "Lantaarns gaan aan boven stil water"
 masks_off = "Middernacht, de maskers gaan af"
+street_light = "Aan de overkant gaat een licht aan"
+valley_post = "De brief krijgt zijn poststempel"
 
 [keys]
 hint = "{keys}: {label}"

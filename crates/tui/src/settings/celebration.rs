@@ -20,9 +20,12 @@ impl CelebrationChoice {
         match families.single() {
             Some(CelebrationFamily::DrumRoll) => Self::DrumRoll,
             Some(CelebrationFamily::Trumpets) => Self::Trumpets,
-            Some(CelebrationFamily::WinterHolidays | CelebrationFamily::Carnival) | None => {
-                Self::General
-            }
+            Some(
+                CelebrationFamily::WinterHolidays
+                | CelebrationFamily::Carnival
+                | CelebrationFamily::ValentinesDay,
+            )
+            | None => Self::General,
         }
     }
 
@@ -103,6 +106,7 @@ impl CelebrationFamily {
             Self::Trumpets => "settings.celebration.trumpets",
             Self::WinterHolidays => MusicGenre::Holiday.label_key(),
             Self::Carnival => MusicGenre::Carnival.label_key(),
+            Self::ValentinesDay => MusicGenre::Valentine.label_key(),
         }
     }
 }
@@ -249,6 +253,7 @@ mod tests {
 
                 settings.audio.genres.set(MusicGenre::Holiday, true);
                 settings.audio.genres.set(MusicGenre::Carnival, true);
+                settings.audio.genres.set(MusicGenre::Valentine, true);
                 assert_eq!(settings.win_families(), own.to_families());
             }
         }

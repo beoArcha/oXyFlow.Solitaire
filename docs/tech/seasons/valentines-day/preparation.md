@@ -222,7 +222,7 @@ The five steps are those of "Every season" in `docs/task_list/phase-10.md`. Opus
 
 ## What is missing
 
-No question to the owner is open, and nothing is missing for the ten pieces of the game and the menu. Still to make are the four pieces of the wins with their animations (PR 5 and 6) and the switching on (PR 7); until
+No question to the owner is open, and nothing is missing for the ten pieces of the game and the menu. Still to make are the wins of the arrow and the heart (PR 6) and the switching on (PR 7); until
 then nothing turns the season on. Both old prints now exist locally, given by the owner on 2027-01-02:
 
 | Print | For | State |

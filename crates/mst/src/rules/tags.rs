@@ -15,7 +15,7 @@ const ORDINARY_GENRES: [&str; 4] = ["jazz", "pop", "electro", "calm"];
 /// Music genres that belong to a season.
 const SEASON_GENRES: [&str; 3] = ["holiday", "carnival", "valentine"];
 /// Win piece tags that belong to a season, beside [`SEASON_GENRES`].
-const SEASON_WIN_TAGS: [&str; 2] = ["winter", "confetti"];
+const SEASON_WIN_TAGS: [&str; 3] = ["winter", "confetti", "sweetheart"];
 const MUSIC_PRIMARY_TAGS: [&str; 2] = [IN_GAME_TAG, "main-menu"];
 const WIN_PRIMARY_TAGS: [&str; 2] = [TAG_DRUMS, TAG_TRUMPETS];
 const EFFECT_PRIMARY_TAGS: [&str; 2] = ["board", "interface"];
