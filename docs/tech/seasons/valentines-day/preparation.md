@@ -3,7 +3,7 @@
 ## Abstract
 
 The direction of the season, its dates, every motif with its origin and state, the rule that keeps its heart apart from the suit, and the plan of the work. Every motif is
-accepted or out. Both old prints named in [What is missing](#what-is-missing) now exist locally (given by the owner on 2027-01-02); comparing the *Capricho* with the first edition stays open.
+accepted or out. The ten pieces for the game and the menu are written, and the owner accepted them on 2027-01-02. Both old prints named in [What is missing](#what-is-missing) now exist locally (given by the owner on 2027-01-02); comparing the *Capricho* with the first edition stays open.
 
 ## Contents
 
@@ -43,16 +43,16 @@ The origin of each melody is in [the next section](#the-origin-of-the-melodies).
 
 | Motif | Used for | Why it belongs to the season | Source or origin | State |
 |---|---|---|---|---|
-| *Ständchen*, as salsa romántica | piece 1 | a serenade: one person sings under the window of another | Schubert | accepted |
-| *Fantaisie-Impromptu*, as liquid drum and bass | piece 2 | a racing heart, then a tune that holds its breath | Chopin | accepted |
-| Habanera, as reggaeton | piece 3 | love is a bird that nobody can catch | Bizet after Yradier | accepted |
-| Love theme of *Romeo and Juliet*, as synth-pop | piece 4 | the best known lovers of all | Tchaikovsky | accepted |
-| *À la claire fontaine*, as neo-soul | piece 5 | a folk song of a love that is not forgotten | France and Canada | accepted |
-| *Czerwone jabłuszko*, as soft deep house | piece 6 | a red apple is a gift between two who like each other | Poland, Kolberg | accepted |
-| *Arirang*, as lo-fi in its own 3/4 | piece 7 | a farewell to the one who leaves | Korea, the tune of the film of 1926 | accepted |
-| *Greensleeves*, as slow R&B | piece 8 | a plea to a lady who does not answer | England | accepted |
-| *Je te veux*, as city pop | menu piece | a love waltz from the cafés of Paris | Satie | accepted, print received on 2027-01-02 |
-| *Liebestraum* no. 3, as smooth jazz | menu piece | "love as long as you can" | Liszt | accepted |
+| *Ständchen*, as salsa romántica | piece 1 | a serenade: one person sings under the window of another | Schubert | piece accepted |
+| *Fantaisie-Impromptu*, as liquid drum and bass | piece 2 | a racing heart, then a tune that holds its breath | Chopin | piece accepted |
+| Habanera, as reggaeton | piece 3 | love is a bird that nobody can catch | Bizet after Yradier | piece accepted |
+| Love theme of *Romeo and Juliet*, as synth-pop | piece 4 | the best known lovers of all | Tchaikovsky | piece accepted |
+| *À la claire fontaine*, as neo-soul | piece 5 | a folk song of a love that is not forgotten | France and Canada | piece accepted |
+| *Czerwone jabłuszko*, as soft deep house | piece 6 | a red apple is a gift between two who like each other | Poland, Kolberg | piece accepted |
+| *Arirang*, as lo-fi in its own 3/4 | piece 7 | a farewell to the one who leaves | Korea, the tune of the film of 1926 | piece accepted |
+| *Greensleeves*, as slow R&B | piece 8 | a plea to a lady who does not answer | England | piece accepted |
+| *Je te veux*, as city pop | menu piece | a love waltz from the cafés of Paris | Satie | piece accepted |
+| *Liebestraum* no. 3, as smooth jazz | menu piece | "love as long as you can" | Liszt | piece accepted |
 | Arrow, as bachata | win 1 | the arrow of Cupid; bachata is a flirt | Tárrega, *Capricho árabe*, for two guitars without a piano | accepted |
 | Rose, as rumba flamenca | win 2 | the flower of Rose Day; passion | Tchaikovsky, *Waltz of the Flowers* | accepted |
 | Letter, as Irish jig | win 3 | [valentines were written by hand](https://www.history.com/articles/history-of-valentines-day) long before there were printed cards | Mozart, *Canzonetta sull'aria*, a duet about writing a letter | accepted |
@@ -106,14 +106,14 @@ made by a composer and a poet together is free in the EU 70 years after the **la
 |---|---|---|---|
 | 1 | Franz Schubert, 1797–1828; composed in 1828, [printed in 1829](https://en.wikipedia.org/wiki/Schwanengesang) | Ludwig Rellstab, [1799–1860](https://oxfordsong.org/poet/rellstab-ludwig) | [Haslinger, Vienna, about 1840](https://archive.org/details/schwanengesangin01schu), printed pages 28 to 31 |
 | 2 | Frédéric Chopin, 1810–1849; printed in 1855 | none | [Durand, Paris, 1915](https://archive.org/details/jbc.bj.uj.edu.pl.NDIGMUZ031206), plate 9700, bars 5–12 and 43–46; the catalogue names another edition, the pages say Durand |
-| 3 | Georges Bizet, 1838–1875, after Sebastián Yradier, 1809–1865, *El arreglito*, 1863; first played on 3 March 1875 | Bizet himself and Ludovic Halévy, died 1908 ([Opéra-Comique](https://www.opera-comique.com/fr/la-habanera-de-carmen-et-celestine-galli-marie)); the libretto is by Halévy and Henri Meilhac, died 1897 | [vocal score, Paris, Choudens](https://archive.org/details/carmenopraen4act00bize), pages 45–47 |
-| 4 | Pyotr Ilyich Tchaikovsky, 1840–1893; printed in 1871 | none | [four hands, edited by Louis Oesterle, Schirmer, 1909](https://archive.org/details/imslp-and-juliet-overture-fantasia-tchaikovsky-pyotr), page 131; only the melody |
+| 3 | Georges Bizet, 1838–1875, after Sebastián Yradier, 1809–1865, *El arreglito*, 1863; first played on 3 March 1875 | Bizet himself and Ludovic Halévy, died 1908 ([Opéra-Comique](https://www.opera-comique.com/fr/la-habanera-de-carmen-et-celestine-galli-marie)); the libretto is by Halévy and Henri Meilhac, died 1897 | [vocal score, Paris, Choudens](https://archive.org/details/carmenopraen4act00bize), pages 45–50 |
+| 4 | Pyotr Ilyich Tchaikovsky, 1840–1893; printed in 1871 | none | [four hands, edited by Louis Oesterle, Schirmer, 1909](https://archive.org/details/imslp-and-juliet-overture-fantasia-tchaikovsky-pyotr), pages 117, 131 and 133; only the melody |
 | 5 | traditional, author unknown, CA and FR; printed in 1865 | traditional | [Ernest Gagnon, *Chansons populaires du Canada*, Québec, 1865](https://archive.org/details/chansonspopulair00gagn), page 2 |
 | 6 | traditional, author unknown, PL; printed in 1873 | traditional | Oskar Kolberg, *Lud*, VI, *Krakowskie* II, 1873, no. 724, from Zabierzów, read in the [re-edition of the 20th century](https://archive.org/details/dzieawszystkievo0000unse_j2i4) (*Dzieła wszystkie*, volume 6) |
 | 7 | traditional, KR, in the form of the film *Arirang* of 1926; its arranger is presumed to be Kim Young-hwan, [1898–1936](https://encykorea.aks.ac.kr/Article/E0009896) | Na Woon-gyu, the director of the film, [1902–1937](https://en.wikipedia.org/wiki/Na_Woon-gyu) | no old print; a [CC0 file of the collection PDMX](https://zenodo.org/records/15571083), 16 bars |
 | 8 | traditional, author unknown, GB; named in 1580 | traditional | [William Chappell, *Popular Music of the Olden Time*, 1859](https://archive.org/details/popularmusicofol00chap), page 230, "oldest copy" |
 | menu, Satie | Erik Satie, 1866–1925 | Henry Pacory, born 1873, **year of death unknown** | [scan of an old engraving](https://archive.org/details/imslp-te-veux-satie-erik) **without its title page**; Bellon, Ponscarme & Cie, Paris, 1903, plate 773 (IMSLP), given by the owner on 2027-01-02 |
-| menu, Liszt | Franz Liszt, 1811–1886; printed in 1850 | Ferdinand Freiligrath, died 1876 | [Kunkel, St. Louis, 1895](https://archive.org/details/b10335377), bars 1–6 and 10–12 |
+| menu, Liszt | Franz Liszt, 1811–1886; printed in 1850 | Ferdinand Freiligrath, died 1876 | [Kunkel, St. Louis, 1895](https://archive.org/details/b10335377), pages 3 and 4, bars 1–22 |
 | arrow | Francisco Tárrega, [1852–1909](https://en.wikipedia.org/wiki/Francisco_T%C3%A1rrega) | none | [old print, plate 2087](https://archive.org/details/b33384228), page 1, without title page and year; Antich y Tena, Valencia, plate A. y T. 357 (National Library of Spain), given by the owner on 2027-01-02 (comparison stays open) |
 | rose | Pyotr Ilyich Tchaikovsky; 1892 | none | [Schirmer, 1922](https://archive.org/details/nutcrackersuiteo00tcha), page 34; only the melody, since the editor Carl Deis died in [1960](https://imslp.org/wiki/Category:Deis,_Carl) |
 | letter | Wolfgang Amadeus Mozart, 1756–1791; 1786 | Lorenzo Da Ponte, died 1838 | [Peters, about 1910](https://archive.org/details/diehochzeitdesfi00moza), no. 20, the voices from "Che soave zeffiretto" |
@@ -204,8 +204,7 @@ The five steps are those of "Every season" in `docs/task_list/phase-10.md`. Opus
 | PR | Step | Content | Opus | Helper | After |
 |---|---|---|---|---|---|
 | 1 | 1 idea | this document | all | — | — |
-| 2 | 2 music | the genre, off by default, and pieces 1 to 4 | sheets | genre in the code, texts, credits | 1, A |
-| 3 | 2 music | pieces 5 to 8 and the two menu pieces | sheets | credits | 2 |
+| 2 and 3 | 2 music | one pull request for both halves: the genre, off by default, the eight pieces for the game and the two for the menu | sheets, credits | genre in the code, texts | 1 |
 | 4 | 3 look | two themes, both drawings of the card back, the Unicode pictures, the test of the suit sign | colors, drawings | lists, tests, texts | 1 |
 | 5 | 4 wins | the family of wins with its tag, rose and letter; the suit test reads the frames of the wins | animations, sheets | texts, settings, tests | 3 |
 | 6 | 4 wins | arrow and heart | animations, sheets | texts, tests | 5 |
@@ -214,7 +213,7 @@ The five steps are those of "Every season" in `docs/task_list/phase-10.md`. Opus
 - **A, outside the season:** the field `arrangement` in `credits.toml` is for every borrowed melody of the game, so it is a pull request of its own. It changes `assets/audio/credits.toml`, `assets/audio/README.md` and
   `xtask/src/mst/tests/credits.rs`. The field comes with the music of this season as an optional one, refused for `own`; its own pull request fills in the older pieces and then makes it required for every other origin. A piece that stays in its own genre names that genre: a waltz that is still a waltz says "waltz". Card P11-06 (credits window) should
   show it.
-- **The wins follow the music:** PR 5 comes after 3, because both write `manifest.toml` and `credits.toml`. Music (2, 3) and look (4) can run side by side.
+- **The wins follow the music:** PR 5 comes after the music, because both write `manifest.toml` and `credits.toml`. Music (2 and 3) and look (4) can run side by side.
 - **Names in the code:** the genre is `valentine`, the tag of its wins `sweetheart`; a win tag must differ from the genre.
 - **Names for the player:** the themes have theirs. The pieces and the wins have [theirs](#the-titles) too.
 - **Shared files:** `assets/audio/{credits,manifest}.toml`, `locales/*/{settings,common,audio}.toml`, `theme/mod.rs`, `audio/genres.rs`, `src/audio/sample.rs`, `crates/mst/src/rules/tags.rs`, `celebration.rs`, `celebration/family.rs`,
@@ -223,11 +222,12 @@ The five steps are those of "Every season" in `docs/task_list/phase-10.md`. Opus
 
 ## What is missing
 
-No question to the owner is open. Both old prints now exist locally, given by the owner on 2027-01-02:
+No question to the owner is open, and nothing is missing for the ten pieces of the game and the menu. Still to make are the four pieces of the wins with their animations (PR 5 and 6) and the switching on (PR 7); until
+then nothing turns the season on. Both old prints now exist locally, given by the owner on 2027-01-02:
 
 | Print | For | State |
 |---|---|---|
-| *Je te veux*, Bellon, Ponscarme & Cie, Paris, 1903, plate 773 (IMSLP) | menu piece, PR 3 | received locally on 2027-01-02 |
+| *Je te veux*, Bellon, Ponscarme & Cie, Paris, 1903, plate 773 (IMSLP) | menu piece | received locally on 2027-01-02; the piece is accepted |
 | *Capricho árabe*, Antich y Tena, Valencia, plate A. y T. 357 (National Library of Spain) | arrow, PR 6 | received locally on 2027-01-02; comparing with the first edition stays open |
 
 ## Decisions of the owner
@@ -242,3 +242,4 @@ All on 2027-01-02:
 6. **Look:** both themes as shown, with the names Rose Garden and Chocolate Box; the card back has letters with small hearts, the one exception to the rule of the suit.
 7. **Unicode:** `<3` for the heart, `»►` for the arrow, `□•` for the letter.
 8. **Sketches:** all four wins with their stories, as in [sketches.md](sketches.md).
+9. **Full pieces:** all ten for the game and the menu, heard and accepted; pieces 5 and 6 in their second version, with a few corrected chords.
