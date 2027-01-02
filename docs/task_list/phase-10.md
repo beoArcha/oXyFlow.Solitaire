@@ -63,6 +63,7 @@ flowchart TD
         O297 --> O299["O-299<br/>its piece, on time"]
         P1104["P11-04<br/>MCP: sheets"] --> O299
     end
+    O302["O-302<br/>wins of a season"] -. before step 4 .-> S
     O298 -. before step 4 .-> S
     O300 -. before the menu pieces .-> S
     subgraph alone["On their own"]
@@ -96,6 +97,7 @@ What the picture cannot show, such as cards that must not run side by side, is i
 | Terminal | O-211 → O-212; O-211 while no other card of `oxysol-tui` is open |
 | Code | P8-17 → O-204; O-199 → O-200 → O-203; O-198 and O-201 on their own |
 | Monte Carlo | O-228 → O-195 → O-275 and O-276 → O-277 → O-279; the parts of the solver O-278 follow the game they solve |
+| Wins of a season | O-302 before step 4 of O-241 |
 | Developer tools | O-296 → O-297 → O-298 (done), which the wins of O-241 needed; P11-04 → O-299, which wait for the owner |
 | Solver and engine | O-193 → O-194; O-193 → O-202 → BF-01 |
 | **End of the phase** | O-265 to O-269 side by side → O-271 → O-270 → O-272 → O-273 → O-274 |
@@ -1450,6 +1452,27 @@ each with a test and its place in the documents. Nothing of it is in the normal 
   check only.
 - **Acceptance:** tests with the theme as it is, in another key and octave, with grace notes, with a wrong note, and with another tune; the limit of the warning is a named constant, and the pull request shows the
   result for every piece that has a theme; no `.mst` and no `.mid` changes; the release build does not hold the themes; `mst.md` and `README.md` explain the files and the field.
+
+### O-302 — The win choice follows the seasons
+
+- **Owner:** Medium
+- **Priority:** P1. Bug found by the owner on 2027-01-02. Before the wins of Valentine's Day (O-241, step 4), which add a family to the same code.
+- **Depends on:** O-230, O-242
+- **Files:** `crates/tui/src/settings/{celebration,defaults,file}.rs`, `crates/tui/src/settings.rs`, `crates/tui/src/settings/seasons/**`, `crates/tui/src/celebration/family.rs`, `crates/tui/src/screens/settings/**`, `crates/tui/src/app/**`, `src/audio/**`,
+  `src/dev_bridge/**` if it names the choices, `locales/*/settings.toml`, `docs/tech/architecture/{tui,audio,ui-inventory}.md`, `docs/tech/ui-test-plan.md`, tests
+- **Problem:** the row Win celebration offers Random, Drum roll, Trumpets, Winter holidays and Carnival all year. With a season on it can say Random although only the wins of the season play; choosing Random there draws from the
+  general and the season's wins; the general wins alone cannot be chosen; and a season's wins can be chosen outside the season.
+- **Scope (T-134):**
+  - **No season on:** General (default), Drum roll, Trumpets. General is what Random was without a season. No win of a season plays, even while the music genre of that season is on.
+  - **A season with wins on:** Season (default), Season and general, General, Drum roll, Trumpets. Season means the wins of all seasons that are on. A season that changes no wins does not count.
+  - The choice in a season is a value of its own. It never changes the player's own choice, lasts until the last season goes off, and starts as Season the next time.
+  - `Settings::win_families()` stays the one answer for the win itself, the samples and the player window. `CelebrationFamily::genre` goes if nothing else needs it.
+  - Adding a season must need no change of the list of choices.
+  - **Saves:** an own choice of Winter holidays or Carnival loads as General. An old note that a season leaves the wins alone is dropped, so that season starts with Season. Nothing fails to load.
+  - The description of the row says what the focused choice does; the line that names the season of a row stays right. New texts in all 16 languages, with the words of `docs/tech/glossaries/`; texts that nothing uses go.
+- **Out of scope:** new wins, the music genres, the days of a season.
+- **Acceptance:** tests for no season, one season and two seasons, each with every choice: the options shown, the families drawn, and the own choice after the season goes off; old saves load as above; both tests by keyboard and by mouse;
+  the row looked at through the dev bridge at 100 × 30 with and without a season. Changed expectations of older tests are listed in the pull request, old and new.
 
 ## Leftovers of the first weeks (2026-12-28)
 
