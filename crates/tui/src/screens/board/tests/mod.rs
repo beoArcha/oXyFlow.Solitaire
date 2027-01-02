@@ -31,6 +31,7 @@ mod locale_fit;
 mod low_vision;
 mod monte_carlo;
 mod mouse;
+mod move_messages;
 mod moves;
 mod moves_panel;
 mod navigation;

@@ -107,6 +107,21 @@ fn event_sign(tone: Tone, unicode: bool) -> &'static str {
     }
 }
 
+fn fit_event_text(event: &Event, room: usize, unicode: bool) -> String {
+    if event.from_end {
+        return clip_export(event, room, unicode);
+    }
+    if text_width(&event.text) <= room {
+        return event.text.clone();
+    }
+    for candidate in &event.shorter {
+        if text_width(candidate) <= room {
+            return candidate.clone();
+        }
+    }
+    clip(&event.text, room)
+}
+
 fn draw_now(
     frame: &mut Frame,
     area: Rect,
@@ -115,12 +130,14 @@ fn draw_now(
     ctx: &ViewCtx<'_>,
 ) -> Option<Rect> {
     let width = usize::from(area.width);
-    let budget = if event.is_some_and(|event| event.path.is_some()) {
+    let base_budget = EVENT_WIDTH.min(width / 2);
+    let budget = if event.is_some_and(|event| event.path.is_some() || !event.shorter.is_empty()) {
         width
             .saturating_sub(text_width(&guidance.now_line(width)))
             .saturating_sub(1)
+            .max(base_budget)
     } else {
-        EVENT_WIDTH.min(width / 2)
+        base_budget
     };
     let shortest_body = guidance.shorter.last().unwrap_or(&guidance.now);
     let min_now = text_width(&tf(
@@ -131,11 +148,7 @@ fn draw_now(
         .map(|event| {
             let sign = event_sign(event.tone, ctx.glyphs.unicode);
             let room = budget.saturating_sub(text_width(sign));
-            let body = if event.from_end {
-                clip_export(event, room, ctx.glyphs.unicode)
-            } else {
-                clip(&event.text, room)
-            };
+            let body = fit_event_text(event, room, ctx.glyphs.unicode);
             (format!("{sign}{body}"), event.tone)
         })
         .or_else(|| {
@@ -239,11 +252,29 @@ mod tests {
         let start = text.find(path).unwrap_or_default();
         Event {
             text: text.to_owned(),
+            shorter: Vec::new(),
             tone: Tone::Success,
             from_end: true,
             path: Some(start..start + path.len()),
             folder_text: folder_text.map(str::to_owned),
         }
+    }
+
+    #[test]
+    fn move_event_falls_back_to_shorter_pile_names_when_narrow() {
+        let event = Event {
+            text: "Moved: seven of hearts (Tableau 4 -> Tableau 1)".to_owned(),
+            shorter: vec!["Moved: seven of hearts (T4 -> T1)".to_owned()],
+            tone: Tone::Success,
+            from_end: false,
+            path: None,
+            folder_text: None,
+        };
+        assert_eq!(fit_event_text(&event, 60, true), event.text);
+        assert_eq!(
+            fit_event_text(&event, 40, true),
+            "Moved: seven of hearts (T4 -> T1)"
+        );
     }
 
     #[test]
