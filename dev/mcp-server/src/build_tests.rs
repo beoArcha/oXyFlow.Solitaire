@@ -10,7 +10,8 @@ use tokio::task::LocalSet;
 
 use crate::managed::{ManagedConfig, ManagedSession};
 use crate::test_support::{
-    BuildStep, FakeBuilder, FakeLauncher, FakeLauncherState, McpClient, built_game, standard_reply,
+    BuildStep, FakeBuilder, FakeLauncher, FakeLauncherState, McpClient, built_game, repo_root,
+    standard_reply,
 };
 use crate::transport::{load_initial_offered, serve_managed_transport};
 
@@ -41,7 +42,8 @@ fn initialize_ping_tools_list_and_get_logs_answer_while_initial_build_runs() {
             None,
         ));
         let (client_io, server_io) = tokio::io::duplex(64 * 1024);
-        let server_task = tokio::task::spawn_local(serve_managed_transport(session, server_io));
+        let server_task =
+            tokio::task::spawn_local(serve_managed_transport(session, repo_root(), server_io));
         let mut client = McpClient::new(client_io);
 
         let init = client.initialize().await;
@@ -111,7 +113,8 @@ fn failed_build_reports_compiler_lines_and_next_new_game_rebuilds() {
             None,
         ));
         let (client_io, server_io) = tokio::io::duplex(64 * 1024);
-        let server_task = tokio::task::spawn_local(serve_managed_transport(session, server_io));
+        let server_task =
+            tokio::task::spawn_local(serve_managed_transport(session, repo_root(), server_io));
         let mut client = McpClient::new(client_io);
         client.initialize().await;
 
@@ -154,7 +157,8 @@ fn first_build_runs_describe_before_any_new_game_and_updates_tools_list_and_file
             None,
         ));
         let (client_io, server_io) = tokio::io::duplex(64 * 1024);
-        let server_task = tokio::task::spawn_local(serve_managed_transport(session, server_io));
+        let server_task =
+            tokio::task::spawn_local(serve_managed_transport(session, repo_root(), server_io));
         let mut client = McpClient::new(client_io);
         client.initialize().await;
 
@@ -229,7 +233,8 @@ fn stored_offered_suggests_without_enum_broken_gives_plain_and_unknown_name_reac
             loaded,
         ));
         let (client_io, server_io) = tokio::io::duplex(64 * 1024);
-        let server_task = tokio::task::spawn_local(serve_managed_transport(session, server_io));
+        let server_task =
+            tokio::task::spawn_local(serve_managed_transport(session, repo_root(), server_io));
         let mut client = McpClient::new(client_io);
         client.initialize().await;
 
@@ -296,7 +301,8 @@ fn panicking_builder_does_not_leave_coordinator_stuck_in_running() {
             None,
         ));
         let (client_io, server_io) = tokio::io::duplex(64 * 1024);
-        let server_task = tokio::task::spawn_local(serve_managed_transport(session, server_io));
+        let server_task =
+            tokio::task::spawn_local(serve_managed_transport(session, repo_root(), server_io));
         let mut client = McpClient::new(client_io);
         client.initialize().await;
 

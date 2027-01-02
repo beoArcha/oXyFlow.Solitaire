@@ -7,6 +7,7 @@ The `oxysol-mst` crate (`crates/mst`) parses `.mst` text, formats it canonically
 
 ## Contents
 
+- [How to read a sheet](#how-to-read-a-sheet)
 - [Grammar](#grammar)
 - [Meaning and parser rules](#meaning-and-parser-rules)
 - [Example](#example)
@@ -16,6 +17,34 @@ The `oxysol-mst` crate (`crates/mst`) parses `.mst` text, formats it canonically
 - [Author guide](#author-guide)
 
 **Versioning:** the format starts with `mst 1`. The version number changes only when an existing sheet would sound different. A `description` changes no sound, so it does not change the version. Unknown versions are rejected.
+
+## How to read a sheet
+
+A sheet has three layers: headers (lines `key value` before the body), sections (`section <name>`), and part lines whose bars sit between `|`. A short example of the lines (not a complete checked piece):
+
+```text
+mst 1
+title "First Light"
+kind music
+tags in-game calm
+tempo 96
+time 4/4
+parts lead bass drums
+order intro outro
+
+section intro
+lead  | C4:4 D4:4 E4:4 R:4 | C4:2 E4:2 |
+bass  | C2:2 R:2 | C2:2 G2:2 |
+drums | k:4 h:4 h:4 h:4 | k:4 h:4 s:4 h:4 |
+```
+
+- **Headers** say what the piece is: `mst 1` is the format version, then `title`, `kind` (`music`, `win` or `effect`), `tags`, `tempo` in beats per minute, `time`, the `parts` (instruments), and the `order` of the sections to play.
+- **Parts** are the instrument lines named in `parts`; each line starts with the part name and continues with its bars.
+- **A section** is a named block opened by `section intro`; `order` decides which sections play and in what order.
+- **A bar** is everything between two `|` on a part line, padded with spaces when laid out in columns; its durations must add up to one `time` (here 4/4), or a single `%` repeats the previous bar.
+- **A note** is a target and a length: `C4:4` is C4 for a quarter note (`1` whole, `2` half, `4` quarter, `8` eighth, `16` sixteenth, `32` thirty-second; `.` dotted, `t` triplet), `R:4` is a quarter rest, `C4+E4:4` a chord, and on `drums` `k:4` is a kick and `h:4` a hat. `@64` sets the velocity, `~` ties to the next note, `*4` repeats the note, and `pp` to `ff` or `<` and `>` set dynamics.
+
+The sections below give the complete grammar, meaning, MIDI output, formatter and checker rules.
 
 ## Grammar
 

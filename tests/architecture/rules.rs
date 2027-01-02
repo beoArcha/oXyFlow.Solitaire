@@ -302,6 +302,7 @@ pub const MANIFEST_RULES: [ManifestRule; 9] = [
             "tempfile",
             "thiserror",
             "tokio",
+            "toml",
         ]),
         dev_dependencies: SectionRule::Empty,
         build_dependencies: SectionRule::Empty,

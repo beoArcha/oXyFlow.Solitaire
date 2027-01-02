@@ -13,7 +13,7 @@ use tokio::task::LocalSet;
 use crate::build::{BinaryStamp, BuiltGame};
 use crate::managed::{ManagedConfig, ManagedSession};
 use crate::process::ChildGameLauncher;
-use crate::test_support::{BuildStep, FakeBuilder, McpClient};
+use crate::test_support::{BuildStep, FakeBuilder, McpClient, repo_root};
 use crate::transport::serve_managed_transport;
 
 /// Environment variable with the path to a built `oxysol` program.
@@ -69,7 +69,7 @@ async fn start(
         None,
     ));
     let (client_io, server_io) = tokio::io::duplex(64 * 1024);
-    let server = tokio::task::spawn_local(serve_managed_transport(session, server_io));
+    let server = tokio::task::spawn_local(serve_managed_transport(session, repo_root(), server_io));
     let mut client = McpClient::new(client_io);
     client.initialize().await;
     (client, server)

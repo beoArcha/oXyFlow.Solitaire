@@ -39,7 +39,7 @@ pub fn serve_repo_stdio(repo_root: PathBuf) -> Result<(), McpError> {
     let target_dir = repo_root.join(GAME_TARGET_SUBDIR);
     let offered_path = target_dir.join(OFFERED_FILE_NAME);
     let initial_offered = load_initial_offered(&offered_path);
-    let builder: Arc<dyn GameBuilder> = Arc::new(CargoBuilder::new(repo_root, target_dir));
+    let builder: Arc<dyn GameBuilder> = Arc::new(CargoBuilder::new(repo_root.clone(), target_dir));
     let launcher: Box<dyn GameLauncher> = Box::new(ChildGameLauncher::new());
     let session = Rc::new(ManagedSession::new(
         builder,
@@ -56,7 +56,10 @@ pub fn serve_repo_stdio(repo_root: PathBuf) -> Result<(), McpError> {
         .build()
         .map_err(McpError::Runtime)?;
     let local = LocalSet::new();
-    let result = local.block_on(&runtime, serve_managed_transport(session, stdio()));
+    let result = local.block_on(
+        &runtime,
+        serve_managed_transport(session, repo_root, stdio()),
+    );
     runtime.shutdown_background();
     result
 }
@@ -65,6 +68,7 @@ pub fn serve_repo_stdio(repo_root: PathBuf) -> Result<(), McpError> {
 /// names of the session's latest `describe` in the `new_game` schema.
 pub(crate) async fn serve_managed_transport<T, E, A>(
     session: Rc<ManagedSession>,
+    repo_root: PathBuf,
     transport: T,
 ) -> Result<(), McpError>
 where
@@ -78,7 +82,12 @@ where
     );
     let offered = session.shared_offered();
     let shutdown = Rc::new(Notify::new());
-    let server = OxysolServer::new(Rc::clone(&session), Rc::clone(&shutdown), offered)?;
+    let server = OxysolServer::new(
+        Rc::clone(&session),
+        Rc::clone(&shutdown),
+        offered,
+        repo_root,
+    )?;
     let folder = server.shared_screenshot_folder();
     let running = serve_server(server, transport)
         .await

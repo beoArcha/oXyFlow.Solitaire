@@ -1,38 +1,39 @@
 //! `rmcp` server implementation wired to the managed game session.
 
-use std::cell::{Cell, RefCell};
+use std::cell::RefCell;
 use std::collections::VecDeque;
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use base64::Engine;
-use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
 use rmcp::handler::server::router::tool::ToolRouter;
 use rmcp::handler::server::wrapper::Parameters;
 use rmcp::model::{
-    CacheScope, CallToolResult, ContentBlock, Implementation, ListToolsResult,
-    PaginatedRequestParams, ProtocolVersion, ResultType, ServerCapabilities, ServerConfig, Tool,
+    CacheScope, CallToolResult, ErrorData, Implementation, ListResourcesResult, ListToolsResult,
+    PaginatedRequestParams, ProtocolVersion, ReadResourceRequestParams, ReadResourceResponse,
+    ResultType, ServerCapabilities, ServerConfig, Tool,
 };
 use rmcp::service::RequestContext;
-use rmcp::{ErrorData, RoleServer, ServerHandler, tool, tool_handler, tool_router};
+use rmcp::{RoleServer, ServerHandler, tool, tool_handler, tool_router};
 use serde_json::{Value, json};
-use tempfile::TempDir;
 use tokio::sync::Notify;
 
+use crate::answers::{
+    bridge_result, error_response, error_result, response_is_ok, response_quits, structured_result,
+    text_result,
+};
 use crate::error::McpError;
 use crate::managed::ManagedSession;
 use crate::offered::{NEW_GAME_TOOL, OfferedNames, apply_offered, offered_fields};
-use crate::summary::answer_text;
+use crate::resources;
+use crate::screenshots::{PNG_FORMAT, Screenshots};
+use crate::sheets::{FORMAT_RESOURCE_URI, read_format_doc, read_pieces, read_sheet};
 use crate::tools::{
-    CaptureScreenshotArgs, CaptureWinStripArgs, GetLogsArgs, GetStateArgs, ListNamesArgs,
-    MAX_STEP_ACTIONS, NewGameArgs, StepArgs, quit_command, screen_command,
+    CaptureScreenshotArgs, CaptureWinStripArgs, GetLogsArgs, GetSheetArgs, GetStateArgs,
+    ListNamesArgs, MAX_STEP_ACTIONS, NewGameArgs, StepArgs, quit_command, screen_command,
 };
 
 const SERVER_NAME: &str = "oxysol-mcp";
-
-/// Prefix of the random screenshot folder name created by `tempfile`.
-const SCREENSHOT_FOLDER_PREFIX: &str = "oxysol-mcp-";
 
 /// How many bridge responses the `get_logs` ring buffer keeps.
 const LOG_CAPACITY: usize = 200;
@@ -40,20 +41,14 @@ const LOG_CAPACITY: usize = 200;
 /// How many log entries `get_logs` returns when `tail` is not named.
 const DEFAULT_LOG_TAIL: usize = 50;
 
-/// The MIME type of a captured PNG.
-const PNG_MIME_TYPE: &str = "image/png";
-
-/// The only screenshot format the tool supports.
-const PNG_FORMAT: &str = "png";
-
 #[derive(Clone)]
 pub(crate) struct OxysolServer {
     session: Rc<ManagedSession>,
     shutdown: Rc<Notify>,
     offered: Rc<RefCell<Option<OfferedNames>>>,
     logs: Rc<RefCell<VecDeque<Value>>>,
-    screenshots: Rc<Cell<usize>>,
-    screenshot_folder: Rc<RefCell<Option<TempDir>>>,
+    screenshots: Screenshots,
+    repo_root: PathBuf,
     tool_router: ToolRouter<Self>,
 }
 
@@ -63,6 +58,7 @@ impl OxysolServer {
         session: Rc<ManagedSession>,
         shutdown: Rc<Notify>,
         offered: Rc<RefCell<Option<OfferedNames>>>,
+        repo_root: PathBuf,
     ) -> Result<Self, McpError> {
         let tool_router = Self::tool_router();
         let route = tool_router
@@ -80,14 +76,14 @@ impl OxysolServer {
             shutdown,
             offered,
             logs: Rc::new(RefCell::new(VecDeque::new())),
-            screenshots: Rc::new(Cell::new(0)),
-            screenshot_folder: Rc::new(RefCell::new(None)),
+            screenshots: Screenshots::new(),
+            repo_root,
             tool_router,
         })
     }
 
-    pub(crate) fn shared_screenshot_folder(&self) -> Rc<RefCell<Option<TempDir>>> {
-        Rc::clone(&self.screenshot_folder)
+    pub(crate) fn shared_screenshot_folder(&self) -> Rc<RefCell<Option<tempfile::TempDir>>> {
+        self.screenshots.folder()
     }
 
     fn decorate_tool(&self, mut tool: Tool) -> Tool {
@@ -147,6 +143,67 @@ impl OxysolServer {
         response.insert("warnings".to_owned(), json!([]));
         response.extend(fields);
         structured_result(Value::Object(response), false)
+    }
+
+    #[tool(
+        name = "list_pieces",
+        description = "List every entry of assets/audio/manifest.toml in manifest order: music pieces, win cues and sound effects, each with id, kind (music, win or effect), title, tags and, for effects, style. Works before new_game and reads the manifest as text, with no game build. Pass one of the ids to get_sheet."
+    )]
+    fn list_pieces(&self) -> CallToolResult {
+        match read_pieces(&self.repo_root) {
+            Ok(pieces) => structured_result(
+                json!({
+                    "ok": true,
+                    "frame_id": Value::Null,
+                    "events": [],
+                    "warnings": [],
+                    "pieces": pieces,
+                }),
+                false,
+            ),
+            Err(err) => error_result(error_response(&err.to_string())),
+        }
+    }
+
+    #[tool(
+        name = "get_sheet",
+        description = "Return the .mst music sheet source text of one piece by its id from list_pieces, read from the file beside the .mid named in assets/audio/manifest.toml. Only manifest ids are accepted, never a path; an unknown id, a path, an unknown style or an entry without a sheet is answered with a clear error. Music and win pieces have one sheet; an effect has one entry per style, and style picks it (omit style for the first entry in the manifest). The sheet text is in content; the piece metadata is in structuredContent. Call get_sheet_format or read the MCP resource oxysol://docs/mst-format for the meaning of the lines."
+    )]
+    fn get_sheet(&self, Parameters(args): Parameters<GetSheetArgs>) -> CallToolResult {
+        match read_sheet(&self.repo_root, &args.id, args.style.as_deref()) {
+            Ok(source) => {
+                let piece = match serde_json::to_value(&source.piece) {
+                    Ok(piece) => piece,
+                    Err(err) => {
+                        return error_result(error_response(&format!(
+                            "cannot serialize the piece metadata: {err}"
+                        )));
+                    }
+                };
+                structured_result_with_text(source.text, piece)
+            }
+            Err(err) => error_result(error_response(&err.to_string())),
+        }
+    }
+
+    #[tool(
+        name = "get_sheet_format",
+        description = "Return the explanation of the .mst music sheet format as text: how to read a sheet (headers, parts, a section, a bar and a note) first, then the whole format reference. The same text is served as the MCP resource oxysol://docs/mst-format; this tool is for clients without resources. It reads docs/tech/architecture/mst.md as text and works before new_game."
+    )]
+    fn get_sheet_format(&self) -> CallToolResult {
+        match read_format_doc(&self.repo_root) {
+            Ok(text) => text_result(
+                json!({
+                    "ok": true,
+                    "frame_id": Value::Null,
+                    "events": [],
+                    "warnings": [],
+                    "resource": FORMAT_RESOURCE_URI,
+                }),
+                text,
+            ),
+            Err(err) => error_result(error_response(&err.to_string())),
+        }
     }
 
     #[tool(
@@ -212,7 +269,7 @@ impl OxysolServer {
                 "capture_screenshot supports only \"{PNG_FORMAT}\", got \"{format}\""
             )));
         }
-        let png_path = match self.next_screenshot_path() {
+        let png_path = match self.screenshots.next_screenshot_path() {
             Ok(path) => path,
             Err(message) => {
                 return error_result(error_response(&message));
@@ -222,7 +279,7 @@ impl OxysolServer {
         let response = self
             .call_bridge_value(args.into_bridge_command(png_path_text))
             .await;
-        self.png_image_result(response, png_path)
+        self.screenshots.png_image_result(response, png_path)
     }
 
     #[tool(
@@ -233,7 +290,7 @@ impl OxysolServer {
         &self,
         Parameters(args): Parameters<CaptureWinStripArgs>,
     ) -> CallToolResult {
-        let (svg_path, png_path) = match self.next_strip_paths() {
+        let (svg_path, png_path) = match self.screenshots.next_strip_paths() {
             Ok(paths) => paths,
             Err(message) => return error_result(error_response(&message)),
         };
@@ -242,41 +299,7 @@ impl OxysolServer {
         let response = self
             .call_bridge_value(args.into_bridge_command(svg_text, png_text))
             .await;
-        self.png_image_result(response, png_path)
-    }
-
-    fn png_image_result(&self, response: Value, fallback_path: PathBuf) -> CallToolResult {
-        if !response_is_ok(&response) {
-            return error_result(response);
-        }
-        let written = response
-            .get("images")
-            .and_then(Value::as_array)
-            .and_then(|images| {
-                images
-                    .iter()
-                    .find(|img| img.get("format").and_then(Value::as_str) == Some(PNG_FORMAT))
-                    .or_else(|| images.first())
-            })
-            .and_then(|image| image.get("path"))
-            .and_then(Value::as_str)
-            .map(PathBuf::from)
-            .unwrap_or(fallback_path);
-        let png_bytes = match std::fs::read(&written) {
-            Ok(bytes) => bytes,
-            Err(err) => {
-                return error_result(error_response(&format!(
-                    "cannot read the captured PNG at {}: {err}",
-                    written.display()
-                )));
-            }
-        };
-        let mut result = bridge_result(response);
-        result.content.push(ContentBlock::image(
-            BASE64_STANDARD.encode(png_bytes),
-            PNG_MIME_TYPE,
-        ));
-        result
+        self.screenshots.png_image_result(response, png_path)
     }
 
     #[tool(
@@ -329,9 +352,7 @@ impl OxysolServer {
         if let Some(object) = structured.as_object_mut() {
             object.remove(field);
         }
-        let mut result = CallToolResult::structured(structured);
-        result.content = vec![ContentBlock::text(text)];
-        result
+        text_result(structured, text)
     }
 
     #[tool(
@@ -380,45 +401,18 @@ impl OxysolServer {
         }
         bridge_result(response)
     }
-
-    fn next_screenshot_path(&self) -> Result<PathBuf, String> {
-        let folder = self.ensure_screenshot_folder()?;
-        let number = self.screenshots.get() + 1;
-        self.screenshots.set(number);
-        Ok(folder.join(format!("screenshot-{number}.png")))
-    }
-
-    fn next_strip_paths(&self) -> Result<(PathBuf, PathBuf), String> {
-        let folder = self.ensure_screenshot_folder()?;
-        let number = self.screenshots.get() + 1;
-        self.screenshots.set(number);
-        Ok((
-            folder.join(format!("win-strip-{number}.svg")),
-            folder.join(format!("win-strip-{number}.png")),
-        ))
-    }
-
-    fn ensure_screenshot_folder(&self) -> Result<PathBuf, String> {
-        let mut slot = self.screenshot_folder.borrow_mut();
-        if slot.is_none() {
-            let created = tempfile::Builder::new()
-                .prefix(SCREENSHOT_FOLDER_PREFIX)
-                .tempdir()
-                .map_err(|err| format!("cannot create a screenshot folder: {err}"))?;
-            *slot = Some(created);
-        }
-        match slot.as_ref() {
-            Some(dir) => Ok(dir.path().to_path_buf()),
-            None => Err("cannot create a screenshot folder in the temp directory".to_owned()),
-        }
-    }
 }
 
 #[tool_handler(router = self.tool_router)]
 impl ServerHandler for OxysolServer {
     fn get_info(&self) -> ServerConfig {
-        ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
-            .with_server_info(Implementation::new(SERVER_NAME, env!("CARGO_PKG_VERSION")))
+        ServerConfig::new(
+            ServerCapabilities::builder()
+                .enable_tools()
+                .enable_resources()
+                .build(),
+        )
+        .with_server_info(Implementation::new(SERVER_NAME, env!("CARGO_PKG_VERSION")))
     }
 
     async fn list_tools(
@@ -452,47 +446,34 @@ impl ServerHandler for OxysolServer {
             .cloned()
             .map(|tool| self.decorate_tool(tool))
     }
+
+    async fn list_resources(
+        &self,
+        request: Option<PaginatedRequestParams>,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<ListResourcesResult, ErrorData> {
+        rmcp::handler::server::common::reject_cursor(request.as_ref())?;
+        Ok(resources::list())
+    }
+
+    async fn read_resource(
+        &self,
+        request: ReadResourceRequestParams,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<ReadResourceResponse, ErrorData> {
+        resources::read(&self.repo_root, &request.uri)
+    }
 }
 
-fn bridge_result(response: Value) -> CallToolResult {
-    let is_error = !response_is_ok(&response);
-    structured_result(response, is_error)
-}
-
-fn error_result(response: Value) -> CallToolResult {
-    structured_result(response, true)
-}
-
-fn structured_result(value: Value, is_error: bool) -> CallToolResult {
-    let content = vec![ContentBlock::text(answer_text(&value))];
-    let mut result = if is_error {
-        CallToolResult::error(content)
-    } else {
-        CallToolResult::success(content)
-    };
-    result.structured_content = Some(value);
-    result
-}
-
-fn response_is_ok(response: &Value) -> bool {
-    response.get("ok").and_then(Value::as_bool).unwrap_or(false)
-}
-
-fn response_quits(response: &Value) -> bool {
-    let Some(events) = response.get("events").and_then(Value::as_array) else {
-        return false;
-    };
-    events
-        .iter()
-        .any(|event| event.get("kind").and_then(Value::as_str) == Some("quit"))
-}
-
-fn error_response(message: &str) -> Value {
-    json!({
+fn structured_result_with_text(text: String, piece: Value) -> CallToolResult {
+    let mut structured = json!({
+        "ok": true,
         "frame_id": Value::Null,
-        "ok": false,
-        "error": message,
         "events": [],
         "warnings": [],
-    })
+    });
+    if let Some(object) = structured.as_object_mut() {
+        object.insert("piece".to_owned(), piece);
+    }
+    text_result(structured, text)
 }
