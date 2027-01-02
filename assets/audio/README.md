@@ -39,6 +39,7 @@ request**; a test of `xtask` fails without it. The titles of the pieces stay in 
 
 - `work` is the name of the original work, in its own language; a better known name stands in brackets. A work whose own name is in
   another script, such as Cyrillic, may have its English name.
+- `arrangement` (optional, not allowed for `origin = "own"`) names the style in which this project arranged a borrowed melody, and must not be empty.
 - `composer` has `name` and, when known, `born` and `died`. `country` is an ISO 3166 code, such as `PL` or `GB-SCT`.
 - `composed`, `first_print` and `first_recording` have a `year` and, when it is not exact, `precision = "about"` or `"by"` (that year
   or earlier). `composed` belongs to a composer, `first_recording` to a tune without one. They name the earliest date that was found.
