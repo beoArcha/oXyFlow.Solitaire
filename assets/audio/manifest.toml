@@ -366,7 +366,7 @@ kind = "music"
 title = "The Water Remembers Us"
 tags = ["in-game", "valentine"]
 file = "music/valentine_5.mid"
-sha512 = "9a14c99e9f5c99c857343f92d5ced2bced66c67a159e3eedac8493b29ec6204857cc8d080d1a1e4b3ef2eb9082cffa8a4d24d9d336d332c51b45b612c80f332b"
+sha512 = "111169636ae46b4faf4500c8730cf8df0ee98e0d838b06e106e00ee13a6938aa8038baa4af747d5a098010f90357f1fc77908077a5b466ddd62e84d0673ad0ca"
 
 [[sound]]
 id = "valentine_6"
