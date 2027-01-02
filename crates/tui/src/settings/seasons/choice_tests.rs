@@ -79,7 +79,6 @@ fn a_season_holds_what_it_changes_until_the_player_changes_it() {
         Part::BackStyle,
         Part::BackColour,
         Part::Genre(MusicGenre::Jazz),
-        Part::Win,
     ];
     let own = Settings::default();
     let on = own.with_season(&KITES, true).with_season(WINTER, true);
@@ -87,6 +86,8 @@ fn a_season_holds_what_it_changes_until_the_player_changes_it() {
         assert_eq!(held(&own, part), None);
         assert_eq!(held(&on, part), Some(WINTER.id), "the one turned on last");
     }
+    assert_eq!(own.seasons.win_holder(TWO).map(|s| s.id), None);
+    assert_eq!(on.seasons.win_holder(TWO).map(|s| s.id), Some(WINTER.id));
     let (shown, look) = lay_over(on.clone(), TWO);
     let next = Settings {
         theme: ThemeId::Nord,
@@ -94,6 +95,9 @@ fn a_season_holds_what_it_changes_until_the_player_changes_it() {
     };
     let changed = follow(&shown, &look.expect("a season is on"), next);
     assert_eq!(held(&changed, Part::Theme), None);
-    assert_eq!(held(&changed, Part::Win), Some(WINTER.id));
+    assert_eq!(
+        changed.seasons.win_holder(TWO).map(|s| s.id),
+        Some(WINTER.id)
+    );
     assert_eq!(held(&on.with_low_vision(true, false), Part::Theme), None);
 }

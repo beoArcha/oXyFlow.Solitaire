@@ -191,7 +191,11 @@ win_music = "Le morceau de célébration de victoire, en pourcentage du volume m
 effects = "Effets du plateau, du menu et de victoire, en pourcentage du volume maximal. Le menu reste plus discret."
 genre = "Si la musique peut jouer ce genre. Au moins un reste actif."
 fades_on_win = "La musique baisse pendant la célébration, puis revient."
-celebration = "Ce qui joue après une victoire. Aléatoire prend une saison seulement si sa musique est active."
+celebration_general = "Joue au hasard des roulements de tambour ou des fanfares après une victoire."
+celebration_drum_roll = "Joue seulement des roulements de tambour après une victoire."
+celebration_trumpets = "Joue seulement des fanfares après une victoire."
+celebration_season = "Joue seulement les célébrations des saisons actives."
+celebration_season_and_general = "Joue les célébrations des saisons actives, ainsi que les roulements et les fanfares."
 
 hint_knowledge = "Ce qu'un indice peut regarder pour choisir un coup."
 stock_memory = "Combien de cartes de la pioche déjà vues un indice peut retenir."
@@ -431,7 +435,9 @@ default = "Doux"
 retro = "Rétro"
 
 [celebration]
-random = "Aléatoire"
+general = "Général"
+season = "Saison"
+season_and_general = "Saison et général"
 drum_roll = "Roulements de tambour"
 trumpets = "Fanfares"
 

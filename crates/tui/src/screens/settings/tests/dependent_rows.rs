@@ -177,7 +177,7 @@ fn active_blocked_and_unavailable_are_distinct_without_color_and_aligned() {
         None,
     );
 
-    assert!(active.ends_with("  Random"), "{active}");
+    assert!(active.ends_with("  General"), "{active}");
     assert!(blocked.ends_with(" (Soft)"), "{blocked}");
     assert!(unavailable.ends_with("  Soft"), "{unavailable}");
     assert!(!unavailable.contains("unavailable"), "{unavailable}");

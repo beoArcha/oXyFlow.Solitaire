@@ -75,7 +75,7 @@ impl SeasonChange {
         }
     }
 
-    fn family(&self) -> Option<CelebrationFamily> {
+    pub(super) fn family(&self) -> Option<CelebrationFamily> {
         if let Self::Win(family) = self {
             Some(*family)
         } else {
@@ -89,7 +89,7 @@ impl SeasonChange {
             Self::Theme { .. } => part == Part::Theme,
             Self::CardBack(_) => matches!(part, Part::BackStyle | Part::BackColour),
             Self::Music(_) => matches!(part, Part::Genre(_)),
-            Self::Win(_) => part == Part::Win,
+            Self::Win(_) => false,
         }
     }
 }

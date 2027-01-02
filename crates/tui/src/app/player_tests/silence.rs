@@ -176,22 +176,27 @@ fn the_row_shows_no_listen_button() {
 
 #[test]
 fn winter_and_classic_win_pieces_are_allowed_when_the_celebration_may_take_them() {
-    let random = music_on();
-    let mut with_genre = random.clone();
+    use crate::settings::SeasonWin;
+    use crate::settings::seasons::SEASONS;
+
+    let general = music_on();
+    let mut with_genre = general.clone();
     with_genre.audio.genres.holiday = true;
-    let mut chosen = random.clone();
-    chosen.celebrations = CelebrationChoice::WinterHolidays.to_families();
-    let mut drums = with_genre.clone();
-    drums.celebrations = CelebrationChoice::DrumRoll.to_families();
+    let season_only = general.clone().with_season(&SEASONS[0], true);
+    let mut season_and_general = season_only.clone();
+    season_and_general.season_win = SeasonWin::SeasonAndGeneral;
+    let mut drums = season_only.clone();
+    drums.season_win = SeasonWin::DrumRoll;
     let pieces: Vec<PieceInfo> = sound_pieces()
         .into_iter()
         .filter(|piece| piece.id.starts_with("trumpets"))
         .chain(winter_win_pieces())
         .collect();
     for (settings, trumpets, winter) in [
-        (random, " Yes ", " No "),
-        (with_genre, " Yes ", " Yes "),
-        (chosen, " No ", " Yes "),
+        (general, " Yes ", " No "),
+        (with_genre, " Yes ", " No "),
+        (season_only, " No ", " Yes "),
+        (season_and_general, " Yes ", " Yes "),
         (drums, " No ", " No "),
     ] {
         let mut player = Player::open_with(settings, AudioStatus::Ready, pieces.clone());

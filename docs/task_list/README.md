@@ -130,7 +130,7 @@ parallel. Each phase ends with its gate; the next phase starts when the gate is 
 10. Phase 10 (0.9.x), in progress. **Done:** the clean-up P8-17 and O-204, and the cards of the architecture review O-193, O-198 to O-202; the seasons as a whole O-210, O-230, O-232 to O-234
    and two of them, Winter Holidays O-235 and Carnival O-242; the games of Monte Carlo O-195, O-275 to O-277 with their solver O-278 and their documents O-279; the look O-213 to O-217, O-219, O-220, O-222, O-223, O-226, O-231; sound O-205 to O-208, O-229; the origin of the music O-295; storage O-224, O-228, O-264; the parts of the games O-194;
    moving P10-01 to P10-03; the icons that start the game O-292; CI and CD O-266; and the small cards O-262, O-293, O-281, O-282, O-285 to O-290, P10-04; fewer keys for a move O-259; the analysis O-203; the MCP server O-294; the developer tools for the wins O-296 to O-298; the bug fix BF-01. O-280 is rejected.
-   **Open, side by side:** the season O-241 (idea and look are merged, two of ten pieces of music are ready on their branch); the ids of the music O-300, the themes of borrowed melodies O-301; the developer tools P11-04 → O-299; windows O-221 and O-261;
+   **Open, side by side:** the season O-241 (idea and look are merged, two of ten pieces of music are ready on their branch); the ids of the music O-300, the themes of borrowed melodies O-301; the win choice O-302; the developer tools P11-04 → O-299; windows O-221 and O-261;
    terminal O-211 → O-212; comfort O-260, O-263.
    **End:** O-265, O-267 to O-269 → O-271 → O-270 → O-272 → O-273 → O-274. The map with every arrow is in `phase-10.md`, "Map of the phase". **Milestone: the stable 0.9 release (T-113).**
 11. Phase 11 (0.10.x): P11-01 first, then the seasons by their first day (T-128): O-251 → O-244 → O-256 → O-246 → O-252 → O-243 → O-254 → O-239 → O-238 → O-258 → O-245 → O-247 → O-255 → O-248 → O-253 → O-257 → O-250 → O-249 → O-225 → O-236 → O-237 → O-240.
@@ -802,6 +802,7 @@ Status: DONE, TODO, IN PROGRESS (some parts of the card are merged; the card say
 | O-299 | Which piece a win plays, and where it is | Medium | O-297, P11-04 | TODO |
 | O-300 | Three digits in the ids of the music | Small | O-295 | TODO |
 | O-301 | The theme of a borrowed melody is in the repository | Small | O-295 | TODO |
+| O-302 | The win choice follows the seasons | Medium | O-230, O-242 | TODO |
 | P11-04 | The MCP server: the music sheets and their explanation | Small | O-294 | TODO |
 | BF-01 | Spider: the solver calls a table that can be won "unwinnable" | Large | O-202 | DONE |
 

@@ -35,16 +35,23 @@ fn only(genre: MusicGenre) -> MusicGenres {
     genres
 }
 
-/// The families of every win celebration a player can choose, and of the random one while every
-/// season is allowed.
+/// The families of every win celebration a player can choose, outside and inside seasons.
 fn every_win_choice() -> impl Iterator<Item = CelebrationFamilies> {
-    let random_in_every_season = CelebrationFamilies {
+    let winter = CelebrationFamilies {
         winter_holidays: true,
+        ..CelebrationFamilies::NONE
+    };
+    let both = CelebrationFamilies {
         carnival: true,
-        ..CelebrationFamilies::CLASSIC
+        ..winter
     };
     let choices = CelebrationChoice::ALL.map(CelebrationChoice::to_families);
-    choices.into_iter().chain([random_in_every_season])
+    choices.into_iter().chain([
+        winter,
+        winter.union(CelebrationFamilies::CLASSIC),
+        both,
+        both.union(CelebrationFamilies::CLASSIC),
+    ])
 }
 
 fn scenes_of(families: CelebrationFamilies) -> impl Iterator<Item = CelebrationId> {
@@ -144,8 +151,7 @@ fn the_sound_and_its_timbre_are_a_card_and_a_short_win_phrase() {
 #[test]
 fn a_win_sample_is_a_piece_of_the_chosen_celebration_for_at_most_five_seconds() {
     let lib = library();
-    for choice in CelebrationChoice::ALL {
-        let families = choice.to_families();
+    for families in every_win_choice() {
         let expected: BTreeSet<&str> = scenes_of(families).map(CelebrationId::id).collect();
         assert_eq!(first_sounds(&lib, SoundSample::Win(families)), expected);
         let chosen = clips(SoundSample::Win(families), &lib, 0);

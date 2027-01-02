@@ -191,7 +191,11 @@ win_music = "A música da celebração de vitória, como porcentagem do volume m
 effects = "Efeitos do tabuleiro, menu e vitória, como porcentagem do volume máximo. Os sons do menu ficam mais baixos."
 genre = "Se a música pode tocar este gênero. Pelo menos um fica ligado."
 fades_on_win = "A música abaixa durante a celebração e depois volta."
-celebration = "O que toca após vencer. Aleatória inclui uma temporada só com a música dela ligada."
+celebration_general = "Toca rufos de tambor ou fanfarras ao acaso após vencer."
+celebration_drum_roll = "Toca apenas rufos de tambor após vencer."
+celebration_trumpets = "Toca apenas fanfarras após vencer."
+celebration_season = "Toca apenas as comemorações das temporadas ativas."
+celebration_season_and_general = "Toca as comemorações das temporadas ativas junto com rufos e fanfarras."
 
 hint_knowledge = "O que uma dica pode olhar ao escolher uma jogada."
 stock_memory = "Quantas cartas do monte já vistas uma dica pode lembrar."
@@ -431,7 +435,9 @@ default = "Suave"
 retro = "Retrô"
 
 [celebration]
-random = "Aleatória"
+general = "Geral"
+season = "Temporada"
+season_and_general = "Temporada e geral"
 drum_roll = "Rufos de tambor"
 trumpets = "Fanfarras"
 

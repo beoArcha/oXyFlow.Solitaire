@@ -3,10 +3,9 @@
 
 use super::options::{Field, SoundField};
 use super::values::{back_style_name, theme_key};
-use crate::celebration::CelebrationFamilies;
 use crate::i18n::{t, tf};
+use crate::settings::Settings;
 use crate::settings::seasons::{Day, Part, SEASONS, Season, SeasonChange, holder};
-use crate::settings::{CelebrationChoice, Settings};
 
 /// Localization keys of the months, as they stand in a date, from January on.
 const MONTH_KEYS: [&str; 12] = [
@@ -78,10 +77,10 @@ fn change_text(change: &SeasonChange) -> String {
             let label = t(MUSIC_KEY);
             return format!("{label}: {}", t(genre.label_key()));
         }
-        SeasonChange::Win(family) => (Field::Sound(SoundField::Celebration), {
-            let choice = CelebrationChoice::from_families(CelebrationFamilies::only(*family));
-            t(choice.label_key()).into_owned()
-        }),
+        SeasonChange::Win(family) => (
+            Field::Sound(SoundField::Celebration),
+            t(family.label_key()).into_owned(),
+        ),
     };
     format!("{}: {value}", t(label.label_key()))
 }
@@ -103,7 +102,6 @@ fn part_of(field: Field) -> Option<Part> {
         (Field::Theme, Part::Theme),
         (Field::BackStyle, Part::BackStyle),
         (Field::CardBack, Part::BackColour),
-        (Field::Sound(SoundField::Celebration), Part::Win),
     ]
     .into_iter()
     .find_map(|(row, part)| (row == field).then_some(part))
@@ -111,7 +109,12 @@ fn part_of(field: Field) -> Option<Part> {
 
 /// Why the row of `field` shows another value than the player chose: the season that holds it now.
 pub(super) fn held_note(field: Option<Field>, settings: &Settings) -> Option<String> {
-    let season = holder(settings, part_of(field?)?, SEASONS)?;
+    let field = field?;
+    let season = if field == Field::Sound(SoundField::Celebration) {
+        settings.seasons.win_holder(SEASONS)?
+    } else {
+        holder(settings, part_of(field)?, SEASONS)?
+    };
     Some(tf(
         "settings.seasons.held",
         &[("season", &t(season.name_key))],
