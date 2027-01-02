@@ -49,6 +49,7 @@ flowchart TD
         O229["✓ O-229<br/>five sliders"] --> O205["✓ O-205<br/>equalizer"]
         O206["✓ O-206<br/>seeking"] --> O207["✓ O-207<br/>speed"]
         O295["✓ O-295<br/>origin of the music"] --> O300["O-300<br/>ids, three digits"]
+        O295 --> O301["O-301<br/>themes of borrowed melodies"]
     end
     subgraph code["Code, solver, terminal"]
         P817["✓ P8-17<br/>clean code"] --> O204["✓ O-204<br/>what was left"]
@@ -91,7 +92,7 @@ What the picture cannot show, such as cards that must not run side by side, is i
 | Leftovers | O-286, O-287, O-288, O-289, O-290 and O-292 on their own; O-288 before the first season card with a back |
 | Comfort | P10-01 → P10-03; O-259, O-260, O-262 on their own; O-210 → O-263 |
 | Settings | P10-02, O-226, O-231 and O-282 on their own; O-281 before O-277; O-280 is rejected |
-| Sound | O-229 → O-205; O-206 → O-207; O-208 on its own; O-295 → O-300, which comes before the menu pieces of O-241; O-219 not beside O-205 to O-207 |
+| Sound | O-229 → O-205; O-206 → O-207; O-208 on its own; O-295 → O-300, which comes before the menu pieces of O-241; O-295 → O-301, not beside O-300; O-219 not beside O-205 to O-207 |
 | Terminal | O-211 → O-212; O-211 while no other card of `oxysol-tui` is open |
 | Code | P8-17 → O-204; O-199 → O-200 → O-203; O-198 and O-201 on their own |
 | Monte Carlo | O-228 → O-195 → O-275 and O-276 → O-277 → O-279; the parts of the solver O-278 follow the game they solve |
@@ -1099,8 +1100,9 @@ melody is taken, never the words or the work of a later editor. Its origin is na
 3. The other half and the pieces for the menu. In a season of one language this is one pull request together with the one before. The pieces of the wins are finished in step 4, with the animation they
    belong to.
 
-The full pieces are made one at a time (owner, 2027-01-02). Opus writes a piece and Neon reviews it, as often as needed until Neon has nothing left; then the owner listens, and only after that the next
-piece begins.
+The full pieces for the game and the menu are made two at a time (owner, 2027-01-02). Opus writes both, one after the other, and a script compares a borrowed melody with its source. Neon reviews the pair, as
+often as needed until Neon has nothing left; then the owner listens to both, and only after that the next pair begins. A piece that the owner accepts stays as it is; only the other one comes back. The four
+pieces of the wins last about 15 seconds each, together less than one piece for the game, so they are written, reviewed and heard all four at once.
 
 A borrowed melody starts from a score that already exists as text, not from reading a picture (owner, 2027-01-02):
 
@@ -1425,6 +1427,29 @@ each with a test and its place in the documents. Nothing of it is in the normal 
 - **Acceptance:** every `.mid` is byte for byte the one from before, under its new name, and its checksum in the manifest is the same; manifest and credits are in the order of the numbers; the order in which the
   player window shows the pieces has not changed; nothing that the game stores for a player holds an old id, or it is still understood, with a test; tests of the check with one, two, three and four digits and
   with the piece of a win.
+
+### O-301 — The theme of a borrowed melody is in the repository
+
+- **Owner:** Small
+- **Priority:** P2. Owner request 2027-01-02.
+- **Depends on:** O-295. Not beside O-300 or another pull request that writes `credits.toml`.
+- **Files:** `assets/audio/themes/**`, `assets/audio/credits.toml`, `assets/audio/README.md`, `xtask/src/mst/**`, `docs/tech/architecture/mst.md`, `docs/tech/architecture/tooling.md`, tests
+- **Problem:** `credits.toml` says where a borrowed melody comes from, but its notes are nowhere in the project. Whether an arrangement still holds the melody can only be checked by ear or with files outside
+  the repository.
+- **Scope:**
+  - `assets/audio/themes/<tune>.abc`: the first 8 to 16 notes of the melody, or a whole short folk tune, as one voice in ABC. The head gives the title, the author or the country, the print with the page or the
+    number, and who wrote the notes down: our own reading, or a score under CC0 or in the public domain. Notes from a score under another license do not go in.
+  - The file has the name of the tune, not the id of a piece, so two arrangements can share it and O-300 does not rename it. A piece names it in `credits.toml` with the new, optional field `theme`.
+  - `cargo xtask mst check` compares the sheet of every piece that has a `theme` with that theme. Key, octave, tempo and repeated notes do not matter, and short extra notes count little. A theme that is not
+    found is a **warning** with the id, the theme and the best place; the check still passes, because an arrangement may change a melody on purpose.
+  - A missing or unreadable theme file, a `theme` on a piece with `origin = "own"`, and a theme file that no piece names are **errors**.
+  - The reader knows only the ABC that these files need: the head, notes, lengths, accidentals, rests, bar lines and repeats. Any other sign is an error that names the line.
+  - First files: the borrowed melodies that are in the game now, as far as their theme can be read from the print or from a clean score. The pull request lists those that are left. The tunes of Valentine's Day
+    come with their pieces (O-241).
+- **Out of scope:** whole scores and other people's files, reading MusicXML, MIDI or LilyPond, reading notes from pictures, changes to the arrangements. Nothing of it is in the game: the files are for the
+  check only.
+- **Acceptance:** tests with the theme as it is, in another key and octave, with grace notes, with a wrong note, and with another tune; the limit of the warning is a named constant, and the pull request shows the
+  result for every piece that has a theme; no `.mst` and no `.mid` changes; the release build does not hold the themes; `mst.md` and `README.md` explain the files and the field.
 
 ## Leftovers of the first weeks (2026-12-28)
 
