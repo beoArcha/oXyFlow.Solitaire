@@ -293,6 +293,21 @@ id = "pop_4"
 origin = "own"
 
 [[piece]]
+id = "valentine_1"
+origin = "composer"
+work = "Ständchen, D 957 no. 4"
+arrangement = "salsa romántica"
+composer = { name = "Franz Schubert", born = 1797, died = 1828 }
+composed = { year = 1828 }
+first_print = { year = 1829 }
+note = "Words by Ludwig Rellstab (1799–1860); only the melody is used. One bar of 3/4 in the print becomes one bar of 4/4."
+sources = [
+  { use = "melody", title = "Haslinger, Vienna, about 1840, printed pages 28 to 31", url = "https://archive.org/details/schwanengesangin01schu" },
+  { use = "facts", title = "English Wikipedia: Schwanengesang (first print, 1829)", url = "https://en.wikipedia.org/wiki/Schwanengesang" },
+  { use = "facts", title = "Oxford Song: Ludwig Rellstab (1799–1860)", url = "https://oxfordsong.org/poet/rellstab-ludwig" },
+]
+
+[[piece]]
 id = "drum_roll_1"
 origin = "own"
 

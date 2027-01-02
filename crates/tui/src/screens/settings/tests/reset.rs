@@ -95,6 +95,7 @@ fn last_genre_differs_from_default_shows_mark_and_refuses_backspace() {
         calm: false,
         holiday: true,
         carnival: false,
+        valentine: false,
     };
     let holiday = Field::Sound(SoundField::Genre(MusicGenre::Holiday));
     assert!(is_changed(holiday, &only_holiday, &TRUE_COLOR));

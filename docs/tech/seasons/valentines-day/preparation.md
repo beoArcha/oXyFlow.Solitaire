@@ -3,7 +3,7 @@
 ## Abstract
 
 The direction of the season, its dates, every motif with its origin and state, the rule that keeps its heart apart from the suit, and the plan of the work. Every motif is
-accepted or out. Two old prints are [still missing](#what-is-missing) before their sheets are built.
+accepted or out. Both old prints named in [What is missing](#what-is-missing) now exist locally (given by the owner on 2027-01-02); comparing the *Capricho* with the first edition stays open.
 
 ## Contents
 
@@ -37,7 +37,7 @@ and the wins of both are drawn together. Nothing has to change, if the entry sta
 
 ## The motifs
 
-The origin of each melody is in [the next section](#the-origin-of-the-melodies). The titles of our pieces are not chosen yet. The stories of the wins are in the
+The origin of each melody is in [the next section](#the-origin-of-the-melodies). The accepted titles of pieces 1 and 2 are "Third Window from the Left" and "Pulse Before Hello"; the rest are not chosen yet. The stories of the wins are in the
 [sketches](sketches.md).
 
 | Motif | Used for | Why it belongs to the season | Source or origin | State |
@@ -50,7 +50,7 @@ The origin of each melody is in [the next section](#the-origin-of-the-melodies).
 | *Czerwone jabłuszko*, as soft deep house | piece 6 | a red apple is a gift between two who like each other | Poland, Kolberg | accepted |
 | *Arirang*, as lo-fi in its own 3/4 | piece 7 | a farewell to the one who leaves | Korea, the tune of 1896 | accepted |
 | *Greensleeves*, as slow R&B | piece 8 | a plea to a lady who does not answer | England | accepted |
-| *Je te veux*, as city pop | menu piece | a love waltz from the cafés of Paris | Satie | accepted, its print is missing |
+| *Je te veux*, as city pop | menu piece | a love waltz from the cafés of Paris | Satie | accepted, print received on 2027-01-02 |
 | *Liebestraum* no. 3, as smooth jazz | menu piece | "love as long as you can" | Liszt | accepted |
 | Arrow, as bachata | win 1 | the arrow of Cupid; bachata is a flirt | Tárrega, *Capricho árabe*, for two guitars without a piano | accepted |
 | Rose, as rumba flamenca | win 2 | the flower of Rose Day; passion | Tchaikovsky, *Waltz of the Flowers* | accepted |
@@ -82,7 +82,7 @@ made by a composer and a poet together is free in the EU 70 years after the **la
 
 | Piece | Author of the melody | Authors of the words | Opened and read |
 |---|---|---|---|
-| 1 | Franz Schubert, 1797–1828; composed in 1828, [printed in 1829](https://en.wikipedia.org/wiki/Schwanengesang) | Ludwig Rellstab, [1799–1860](https://oxfordsong.org/poet/rellstab-ludwig) | [Haslinger, Vienna, about 1840](https://archive.org/details/schwanengesangin01schu), pages 28 and 29 |
+| 1 | Franz Schubert, 1797–1828; composed in 1828, [printed in 1829](https://en.wikipedia.org/wiki/Schwanengesang) | Ludwig Rellstab, [1799–1860](https://oxfordsong.org/poet/rellstab-ludwig) | [Haslinger, Vienna, about 1840](https://archive.org/details/schwanengesangin01schu), printed pages 28 to 31 |
 | 2 | Frédéric Chopin, 1810–1849; printed in 1855 | none | [Durand, Paris, 1915](https://archive.org/details/jbc.bj.uj.edu.pl.NDIGMUZ031206), plate 9700, bars 5–12 and 43–46; the catalogue names another edition, the pages say Durand |
 | 3 | Georges Bizet, 1838–1875, after Sebastián Yradier, 1809–1865, *El arreglito*, 1863; first played on 3 March 1875 | Bizet himself and Ludovic Halévy, died 1908 ([Opéra-Comique](https://www.opera-comique.com/fr/la-habanera-de-carmen-et-celestine-galli-marie)); the libretto is by Halévy and Henri Meilhac, died 1897 | [vocal score, Paris, Choudens](https://archive.org/details/carmenopraen4act00bize), pages 45–47 |
 | 4 | Pyotr Ilyich Tchaikovsky, 1840–1893; printed in 1871 | none | [four hands, edited by Louis Oesterle, Schirmer, 1909](https://archive.org/details/imslp-and-juliet-overture-fantasia-tchaikovsky-pyotr), page 131; only the melody |
@@ -90,18 +90,17 @@ made by a composer and a poet together is free in the EU 70 years after the **la
 | 6 | traditional, author unknown, PL; printed in 1873 | traditional | Oskar Kolberg, *Lud*, VI, *Krakowskie* II, 1873, no. 724, from Zabierzów, read in the [re-edition of the 20th century](https://archive.org/details/dzieawszystkievo0000unse_j2i4) (*Dzieła wszystkie*, volume 6) |
 | 7 | traditional, author unknown, KR; printed in 1896 | traditional | [Homer Hulbert, *The Korean Repository* III, Seoul, February 1896](https://archive.org/details/thetrilingualpress_thekoreanrepository_v3_1896), page 51 |
 | 8 | traditional, author unknown, GB; named in 1580 | traditional | [William Chappell, *Popular Music of the Olden Time*, 1859](https://archive.org/details/popularmusicofol00chap), page 230, "oldest copy" |
-| menu, Satie | Erik Satie, 1866–1925 | Henry Pacory, born 1873, **year of death unknown** | [scan of an old engraving](https://archive.org/details/imslp-te-veux-satie-erik) **without its title page** |
+| menu, Satie | Erik Satie, 1866–1925 | Henry Pacory, born 1873, **year of death unknown** | [scan of an old engraving](https://archive.org/details/imslp-te-veux-satie-erik) **without its title page**; Bellon, Ponscarme & Cie, Paris, 1903, plate 773 (IMSLP), given by the owner on 2027-01-02 |
 | menu, Liszt | Franz Liszt, 1811–1886; printed in 1850 | Ferdinand Freiligrath, died 1876 | [Kunkel, St. Louis, 1895](https://archive.org/details/b10335377), bars 1–6 and 10–12 |
-| arrow | Francisco Tárrega, [1852–1909](https://en.wikipedia.org/wiki/Francisco_T%C3%A1rrega) | none | [old print, plate 2087](https://archive.org/details/b33384228), page 1, without title page and year |
+| arrow | Francisco Tárrega, [1852–1909](https://en.wikipedia.org/wiki/Francisco_T%C3%A1rrega) | none | [old print, plate 2087](https://archive.org/details/b33384228), page 1, without title page and year; Antich y Tena, Valencia, plate A. y T. 357 (National Library of Spain), given by the owner on 2027-01-02 (comparison stays open) |
 | rose | Pyotr Ilyich Tchaikovsky; 1892 | none | [Schirmer, 1922](https://archive.org/details/nutcrackersuiteo00tcha), page 34; only the melody, since the editor Carl Deis died in [1960](https://imslp.org/wiki/Category:Deis,_Carl) |
 | letter | Wolfgang Amadeus Mozart, 1756–1791; 1786 | Lorenzo Da Ponte, died 1838 | [Peters, about 1910](https://archive.org/details/diehochzeitdesfi00moza), no. 20, the voices from "Che soave zeffiretto" |
 | heart | Giuseppe Verdi, 1813–1901; 1853 | Francesco Maria Piave, [1810–1876](https://en.wikipedia.org/wiki/Francesco_Maria_Piave) | [Escudier, Paris, about 1860](https://archive.org/details/31761034914499), no. 2, pages 21 and 22 |
 
 - ***Je te veux*.** No source gives a year of death of Henry Pacory: not the [French national library](https://data.bnf.fr/en/ark:/12148/cb16405772p), not
   [MusicBrainz](https://musicbrainz.org/artist/6ab43f0d-f8ab-424a-be72-d2219b1924af/relationships); one [message in a forum](https://www.geneanet.org/forum/viewtopic.php?p=2164599) says 1942 without a record. So the
-  freedom of this melody in the EU cannot be proven. The owner knows it and keeps the piece; its entry says "year of death unknown" and names no year. Before the piece is built, an old print with a title page has to be found.
-- ***Capricho árabe*.** The first edition is Antich y Tena, Valencia, plate 357, [1902 by the catalogue of the National Library of Spain](https://bdh.bne.es/bnesearch/detalle/bdh0000109758). It was not opened: the library refuses
-  automated reading. Somebody has to open it in a browser and compare page 1.
+  freedom of this melody in the EU cannot be proven. The owner knows it and keeps the piece; its entry says "year of death unknown" and names no year. On 2027-01-02 the owner provided Bellon, Ponscarme & Cie, Paris, 1903, plate 773 (IMSLP) locally.
+- ***Capricho árabe*.** The first edition is Antich y Tena, Valencia, plate A. y T. 357, [1902 by the catalogue of the National Library of Spain](https://bdh.bne.es/bnesearch/detalle/bdh0000109758). On 2027-01-02 the owner provided it locally; comparing page 1 with the print read earlier stays open.
 - ***Arirang*.** Hulbert wrote down the older form. The one sung today comes from the [film of 1926](https://en.wikipedia.org/wiki/Arirang); title and texts must not promise it.
 - **The red apple.** Kolberg's tune is a *krakowiak* in 2/4. The one most people sing today is a *kujawiak*, and no old print of it was found; the title must not promise it.
 
@@ -117,7 +116,7 @@ composer = { name = "Franz Schubert", born = 1797, died = 1828 }
 composed = { year = 1828 }
 first_print = { year = 1829 }
 sources = [
-  { use = "melody", title = "Haslinger, Vienna, about 1840, pages 28 and 29", url = "https://archive.org/details/schwanengesangin01schu" },
+  { use = "melody", title = "Haslinger, Vienna, about 1840, printed pages 28 to 31", url = "https://archive.org/details/schwanengesangin01schu" },
 ]
 ```
 
@@ -198,12 +197,12 @@ The five steps are those of "Every season" in `docs/task_list/phase-10.md`. Opus
 
 ## What is missing
 
-No question to the owner is open. Two old prints have to be opened in a browser before the sheets are built:
+No question to the owner is open. Both old prints now exist locally, given by the owner on 2027-01-02:
 
-| Print | For | Why |
+| Print | For | State |
 |---|---|---|
-| *Je te veux* with its title page | menu piece, PR 3 | the scan that was read shows neither publisher nor year |
-| *Capricho árabe*, Antich y Tena, Valencia, 1902, plate 357 | arrow, PR 6 | the print that was read has no year; the melody has to be compared with the first edition |
+| *Je te veux*, Bellon, Ponscarme & Cie, Paris, 1903, plate 773 (IMSLP) | menu piece, PR 3 | received locally on 2027-01-02 |
+| *Capricho árabe*, Antich y Tena, Valencia, plate A. y T. 357 (National Library of Spain) | arrow, PR 6 | received locally on 2027-01-02; comparing with the first edition stays open |
 
 ## Decisions of the owner
 

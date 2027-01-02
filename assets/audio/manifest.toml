@@ -329,6 +329,14 @@ file = "music/pop_4.mid"
 sha512 = "fe1282fa76c3e2d94666f9498cd4fd2b970d142a077a3f8ccd92c54c5107f515eca2df706cf330142feb07cf551cae25314924b66b2c1e169087cd72773ff4e6"
 
 [[sound]]
+id = "valentine_1"
+kind = "music"
+title = "Third Window from the Left"
+tags = ["in-game", "valentine"]
+file = "music/valentine_1.mid"
+sha512 = "8076e0026e4840f32e7694d4c4c1a74acf402b65e512334a41a4e579b0e58667f82be12c5aff6915fab0506166542bfb433859bf965d958fb6a8366d7ff33e0a"
+
+[[sound]]
 id = "drum_roll_1"
 kind = "win"
 title = "Full Table"

@@ -181,7 +181,7 @@ fn a_season_piece_allows_the_song_form_and_the_ordinary_form() {
     };
     let song = "intro chorus verse chorus outro";
     let ordinary = "intro chorus verse chorus verse chorus outro";
-    for genre in ["holiday", "carnival"] {
+    for genre in ["holiday", "carnival", "valentine"] {
         assert_eq!(check_text(&of_genre(genre, song)), Vec::new(), "{genre}");
         assert_eq!(
             check_text(&of_genre(genre, ordinary)),
@@ -230,6 +230,7 @@ fn a_main_menu_piece_has_one_genre_or_none() {
         (song, "tags main-menu calm"),
         (carol, "tags main-menu holiday"),
         (carol, "tags main-menu carnival"),
+        (carol, "tags main-menu valentine"),
     ] {
         assert_eq!(check_text(&menu_piece(order, tags)), Vec::new(), "{tags}");
     }

@@ -377,14 +377,14 @@ The reason sound is unavailable is decided once, in this order: remote session (
 **Settings the person needs**
 - Maximum volume (`master`) and Sound style (Soft, Retro); code and files say `style` or timbre.
 - Five rows matching the five channels in the model: Maximum volume (`master`), Game music (`in-game`), Menu music (`main-menu`), Win music (`win`) and Effects (`effect`). Maximum volume is the anchor: every other level is a percentage of it, so lowering it keeps the balance, and muting it silences everything without changing the other switches or levels. All board, menu and win effects share the single effects channel, with menu cues trimmed to 50 % via the `interface` tag so the menu stays quiet beside board cues; the win celebration piece is its own music channel.
-- Under Music: six genres (blocked only when both Game music and Menu music are off), and "Fades on a win" (blocked when Game music is off) (owner, 2026-12-02). Winter holidays (`holiday`) is a
+- Under Music: seven genres (blocked only when both Game music and Menu music are off), and "Fades on a win" (blocked when Game music is off) (owner, 2026-12-02). Winter holidays (`holiday`) is a
   set of public-domain carols in arrangements of this project; it is off by default and in a save that does not name it, and
-  a player turns it on like any other genre (owner, 2026-12-19). Carnival (`carnival`) is another season genre, off by default
-  and in a save that does not name it, and a player turns it on the same way.
+  a player turns it on like any other genre (owner, 2026-12-19). Carnival (`carnival`) and Valentine's Day (`valentine`) are
+  other season genres, off by default and in a save that does not name them, and a player turns them on the same way.
 - Win celebration: Random, Drum roll, Trumpets, Winter holidays or Carnival; Random takes each of the last two in only while the genre of the same name is on.
 - Player, a row that opens the window with every piece ([tui.md](tui.md)); it has no value of its own.
 - The first-start values stand in `crates/tui/src/settings/defaults.rs` (T-112, T-117): while Maximum volume is on, the music, win music and effects are heard. The levels multiply (channel × master), and the soft clipping after the master keeps every sum inside the range.
-- That is 15 rows on the Sound tab (no scrolling at 100 × 30). Per-genre levels, `move` and `notice` stay API-only. Reduced motion sits on the Display tab.
+- That is 16 rows on the Sound tab (no scrolling at 100 × 30). Per-genre levels, `move` and `notice` stay API-only. Reduced motion sits on the Display tab.
 
 ## Roles and how both styles define them
 

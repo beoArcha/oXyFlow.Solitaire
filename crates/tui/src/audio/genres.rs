@@ -12,16 +12,19 @@ pub enum MusicGenre {
     Holiday,
     /// Carnival music; a player turns it on, it is never on by default.
     Carnival,
+    /// Valentine's Day music; a player turns it on, it is never on by default.
+    Valentine,
 }
 
 impl MusicGenre {
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 7] = [
         Self::Jazz,
         Self::Pop,
         Self::Electro,
         Self::Calm,
         Self::Holiday,
         Self::Carnival,
+        Self::Valentine,
     ];
 
     pub const fn id(self) -> &'static str {
@@ -32,6 +35,7 @@ impl MusicGenre {
             Self::Calm => "calm",
             Self::Holiday => "holiday",
             Self::Carnival => "carnival",
+            Self::Valentine => "valentine",
         }
     }
 
@@ -47,6 +51,7 @@ impl MusicGenre {
             Self::Calm => "audio.genre.calm",
             Self::Holiday => "audio.genre.holiday",
             Self::Carnival => "audio.genre.carnival",
+            Self::Valentine => "audio.genre.valentine",
         }
     }
 }
@@ -62,6 +67,7 @@ pub struct MusicGenres {
     pub calm: bool,
     pub holiday: bool,
     pub carnival: bool,
+    pub valentine: bool,
 }
 
 #[derive(Deserialize)]
@@ -73,6 +79,7 @@ struct MusicGenresFile {
     calm: bool,
     holiday: bool,
     carnival: bool,
+    valentine: bool,
 }
 
 impl Default for MusicGenresFile {
@@ -84,6 +91,7 @@ impl Default for MusicGenresFile {
             calm,
             holiday,
             carnival,
+            valentine,
         } = MusicGenres::CLASSIC;
         Self {
             jazz,
@@ -92,6 +100,7 @@ impl Default for MusicGenresFile {
             calm,
             holiday,
             carnival,
+            valentine,
         }
     }
 }
@@ -105,6 +114,7 @@ impl From<MusicGenresFile> for MusicGenres {
             calm: file.calm,
             holiday: file.holiday,
             carnival: file.carnival,
+            valentine: file.valentine,
         };
         if genres.is_empty() {
             Self::CLASSIC
@@ -122,6 +132,7 @@ impl MusicGenres {
         calm: true,
         holiday: true,
         carnival: true,
+        valentine: true,
     };
     pub const NONE: Self = Self {
         jazz: false,
@@ -130,11 +141,13 @@ impl MusicGenres {
         calm: false,
         holiday: false,
         carnival: false,
+        valentine: false,
     };
     /// Every genre except the season genres, which play only when a player asks for them.
     pub const CLASSIC: Self = Self {
         holiday: false,
         carnival: false,
+        valentine: false,
         ..Self::ALL
     };
 
@@ -146,6 +159,7 @@ impl MusicGenres {
             MusicGenre::Calm => self.calm,
             MusicGenre::Holiday => self.holiday,
             MusicGenre::Carnival => self.carnival,
+            MusicGenre::Valentine => self.valentine,
         }
     }
 
@@ -157,11 +171,18 @@ impl MusicGenres {
             MusicGenre::Calm => self.calm = enabled,
             MusicGenre::Holiday => self.holiday = enabled,
             MusicGenre::Carnival => self.carnival = enabled,
+            MusicGenre::Valentine => self.valentine = enabled,
         }
     }
 
     pub const fn is_empty(self) -> bool {
-        !(self.jazz || self.pop || self.electro || self.calm || self.holiday || self.carnival)
+        !(self.jazz
+            || self.pop
+            || self.electro
+            || self.calm
+            || self.holiday
+            || self.carnival
+            || self.valentine)
     }
 
     /// Toggles one genre, unless that would leave no genre enabled.
