@@ -194,6 +194,15 @@ fn deal_empty_positions_round_trip_and_mismatch_is_rejected() {
 }
 
 #[test]
+fn a_position_of_the_other_search_is_refused() {
+    let complete = Position::from_piles(&deal(Variant::Spider(SuitCount::One), 0).piles()).unwrap();
+    let alike = complete.with_columns_alike();
+    assert!(!alike.same(&complete));
+    assert!(Layout::of(&alike).unwrap().encode(&complete).is_none());
+    assert!(Layout::of(&complete).unwrap().encode(&alike).is_none());
+}
+
+#[test]
 fn boundary_values_round_trip_unchanged() {
     let root = dealt(SuitCount::Four, 0);
     let layout = Layout::of(&root).unwrap();
@@ -203,7 +212,7 @@ fn boundary_values_round_trip_unchanged() {
         .map(|i| pile(PileRef::Foundation(i), "", &run_of('S', 1)))
         .collect();
     let won = Position::from_piles(&won_piles).unwrap();
-    assert_comes_back(&layout, &won);
+    assert_comes_back(&layout, &won.with_columns_alike());
 
     let mut all_up = Position {
         deal_empty: false,

@@ -120,8 +120,8 @@ pub(in crate::solver_models) fn run_probe_then_best_first<M: Model, V: BestFirst
 
 /// Depth-first search of the [`QuickPass::quick`] position and, only when that is exhausted without a
 /// win, of `start` itself with the rest of `budget`. An exhausted quick search proves nothing, so
-/// only the second one can answer [`Outcome::Exhausted`]. The visited set of the first is freed
-/// before the second starts.
+/// only the second one can answer [`Outcome::Exhausted`]. The visited set of the first is freed, and
+/// the stop signal asked, before the second reserves its own.
 pub(in crate::solver_models) fn run_quick_then_complete<M: QuickPass>(
     start: &M,
     budget: u64,
@@ -142,6 +142,12 @@ pub(in crate::solver_models) fn run_quick_then_complete<M: QuickPass>(
     if remaining == 0 {
         return Searched {
             outcome: Outcome::OutOfBudget,
+            nodes: first.nodes,
+        };
+    }
+    if (hooks.stop)() {
+        return Searched {
+            outcome: Outcome::Stopped,
             nodes: first.nodes,
         };
     }

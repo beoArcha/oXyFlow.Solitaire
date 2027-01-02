@@ -128,27 +128,39 @@ fn both_searches_share_one_budget() {
     }
 }
 
+/// The budget counts the first position, so a search always has at least that one.
 #[test]
-fn a_stop_in_the_complete_search_ends_it_and_proves_nothing() {
+fn a_budget_of_nothing_leaves_the_position_undecided() {
+    let searched = search(&line(None), 0, &never);
+    assert!(matches!(searched.outcome, Outcome::OutOfBudget));
+    assert_eq!(searched.nodes, 1);
+}
+
+/// Searches a lost line with a signal that says stop at its question `last`, and checks that it is
+/// not asked again; the positions searched until then.
+fn nodes_when_stopped_at(last: u32) -> u64 {
     let asked = Cell::new(0);
-    let at_the_second_question = || {
+    let stop = || {
         asked.set(asked.get() + 1);
-        asked.get() == 2
+        asked.get() >= last
     };
-    let searched = search(&line(None), AMPLE, &at_the_second_question);
+    let searched = search(&line(None), AMPLE, &stop);
     assert!(matches!(searched.outcome, Outcome::Stopped));
-    assert_eq!(searched.nodes, QUICK_POSITIONS + 1);
-    assert_eq!(asked.get(), 2);
+    assert_eq!(asked.get(), last);
+    searched.nodes
 }
 
 #[test]
 fn a_stop_in_the_quick_search_starts_no_second_one() {
-    let asked = Cell::new(0);
-    let always = || {
-        asked.set(asked.get() + 1);
-        true
-    };
-    let searched = search(&line(None), AMPLE, &always);
-    assert!(matches!(searched.outcome, Outcome::Stopped));
-    assert_eq!(asked.get(), 1);
+    assert_eq!(nodes_when_stopped_at(1), 1);
+}
+
+#[test]
+fn a_stop_between_the_two_searches_starts_no_second_one() {
+    assert_eq!(nodes_when_stopped_at(2), QUICK_POSITIONS);
+}
+
+#[test]
+fn a_stop_in_the_complete_search_ends_it_and_proves_nothing() {
+    assert_eq!(nodes_when_stopped_at(3), QUICK_POSITIONS + 1);
 }

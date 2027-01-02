@@ -1490,7 +1490,7 @@ A review reports first; what must be repaired before the release becomes parts o
 - **Depends on:** O-202
 - **Files:** `crates/core/src/solver_models/spider/**`, `crates/core/src/solver_models/recipe.rs`, `crates/core/src/solver_models/search/**`,
   `crates/core/src/solver_models/tests/same_moves.rs`, `crates/core/src/curated/**`, `crates/core/src/solver/tests/api.rs`,
-  `crates/core/tests/{curated_seeds,solver_memory,solver_perf,solver_stop}.rs`, `docs/tech/curated-seeds.md`, `docs/tech/architecture/engine.md`, `docs/task_list/phase-10.md`, tests
+  `crates/core/tests/{curated_seeds,solver_memory,solver_perf,solver_stop}.rs`, `crates/core/tests/support/**`, `docs/tech/curated-seeds.md`, `docs/tech/architecture/engine.md`, `docs/tech/decisions.md`, `docs/task_list/phase-10.md`, tests
 - **What the player notices:** with one suit the game can say that a table cannot be won although it can. With two and four suits the search proves no such thing, except for a table that is dead
   at once, so there it can only miss a win.
 - **Cause:** the model takes all columns for alike while the stock still has cards. The stock deals one particular card onto each column, so their order matters. Three places:

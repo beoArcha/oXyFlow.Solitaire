@@ -133,6 +133,7 @@ impl Position {
 
     pub(super) fn same(&self, other: &Self) -> bool {
         self.deal_empty == other.deal_empty
+            && self.columns_alike == other.columns_alike
             && self.columns.same(&other.columns)
             && self.stock_len == other.stock_len
             && self.removed == other.removed

@@ -4,12 +4,15 @@
 //! Runs with `harness = false` so tests execute sequentially and no other thread pollutes the
 //! global byte counter.
 
+#[path = "support/lost_spider_table.rs"]
+mod lost_spider_table;
 #[path = "support/peak_alloc.rs"]
 mod peak_alloc;
 
+use lost_spider_table::lost_spider_table;
 use oxysol_core::solver::{
     HEAVY_THRESHOLD_BYTES, SolveBudget, Verdict, default_budget_with, has_model, is_heavy_search,
-    solve_report_with,
+    solve_from_piles, solve_report_with,
 };
 use oxysol_core::{
     DrawCount, FreeCellRules, GameOptions, MonteCarloRules, PyramidRules, ScorpionRules,
@@ -492,6 +495,40 @@ fn check_variant(variant: Variant, peaks: &mut LanePeaks, failures: &mut Vec<Str
     check_case(&label, variant, GameOptions::DEFAULT, spec, peaks, failures);
 }
 
+/// Spider with one suit searches twice when its quick search finds no win. Only the second search
+/// answers "unwinnable", so that verdict shows that both ran; together they must stay within the
+/// limit of one.
+fn check_second_search(peaks: &mut LanePeaks, failures: &mut Vec<String>) {
+    let variant = Variant::Spider(SuitCount::One);
+    let options = GameOptions::DEFAULT;
+    let Some(spec) = spec_for(variant) else {
+        failures.push(format!("{variant:?}: missing memory spec"));
+        return;
+    };
+    let budget = SolveBudget::default_for(variant);
+    let calculated = spec.calculated_peak(budget.nodes);
+    let piles = lost_spider_table();
+    let (measured, verdict) =
+        measure_peak(|| solve_from_piles(variant, options, &piles, None, budget));
+    peaks.record(calculated, measured);
+    println!(
+        "{variant:?} (two searches, {}): calc {:.2} MiB, meas {:.2} MiB",
+        verdict_label(&verdict),
+        mib(calculated),
+        mib(measured),
+    );
+    if verdict != Verdict::Unwinnable {
+        failures.push(format!("{variant:?}: the second search did not run"));
+    }
+    if measured > calculated {
+        failures.push(format!(
+            "{variant:?}: two searches measured {:.2} MiB, above the {:.2} MiB of one",
+            mib(measured),
+            mib(calculated),
+        ));
+    }
+}
+
 fn main() -> ExitCode {
     let mut peaks = LanePeaks::new();
     let mut failures = Vec::new();
@@ -501,6 +538,7 @@ fn main() -> ExitCode {
     for (variant, options, spec, label) in KLONDIKE_LIMITED_PASSES_CASES {
         check_case(label, variant, options, spec, &mut peaks, &mut failures);
     }
+    check_second_search(&mut peaks, &mut failures);
     let pair_calc = peaks.heavy_calc + peaks.light_calc;
     let pair_meas = peaks.heavy_meas + peaks.light_meas;
     println!(

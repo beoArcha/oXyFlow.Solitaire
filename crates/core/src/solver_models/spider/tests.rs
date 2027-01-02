@@ -184,3 +184,49 @@ fn position_with_stock_and_under_ten_tableau_cards_is_winnable_with_deal_empty()
         assert!(matches!(via_piles, Verdict::Winnable { .. }), "{suits:?}");
     }
 }
+
+/// A stock that ends in the middle of a row deals onto the first three columns only.
+fn with_three_stock_cards(columns: &[(u8, &str)]) -> Position {
+    let mut piles = vec![pile(PileRef::Stock, "AS 2S 3S", "")];
+    let on_table = columns.iter();
+    piles.extend(on_table.map(|&(column, cards)| pile(PileRef::Tableau(column), "", cards)));
+    Position::from_piles(&piles).unwrap()
+}
+
+#[test]
+fn only_columns_that_get_a_stock_card_keep_their_place_in_the_key() {
+    let key = |columns: &[(u8, &str)]| with_three_stock_cards(columns).key();
+    assert_ne!(key(&[(0, "KS"), (2, "9S")]), key(&[(2, "KS"), (0, "9S")]));
+    assert_ne!(key(&[(2, "KS"), (3, "9S")]), key(&[(3, "KS"), (2, "9S")]));
+    assert_eq!(key(&[(3, "KS"), (9, "9S")]), key(&[(9, "KS"), (3, "9S")]));
+    let quick = |columns: &[(u8, &str)]| with_three_stock_cards(columns).with_columns_alike();
+    assert_eq!(
+        quick(&[(0, "KS"), (2, "9S")]).key(),
+        quick(&[(2, "KS"), (0, "9S")]).key()
+    );
+}
+
+#[test]
+fn every_empty_column_that_gets_a_stock_card_is_a_target_and_one_of_the_others() {
+    let position = with_three_stock_cards(&[(1, "KS"), (4, "9S 5S")]);
+    let repeated = |position: &Position| -> Vec<usize> {
+        let empty = (0..COLUMNS).filter(|&column| position.columns.is_empty(column));
+        empty
+            .filter(|&column| position.repeats_an_empty_column(column))
+            .collect()
+    };
+    assert_eq!(repeated(&position), [5, 6, 7, 8, 9]);
+    assert_eq!(
+        repeated(&position.with_columns_alike()),
+        [2, 3, 5, 6, 7, 8, 9]
+    );
+}
+
+#[test]
+fn a_whole_column_only_swaps_places_beyond_the_columns_that_get_a_stock_card() {
+    let position = with_three_stock_cards(&[(1, "KS"), (4, "9S")]);
+    assert!(position.swaps_alike_columns(4, 3, 1));
+    assert!(!position.swaps_alike_columns(4, 2, 1));
+    assert!(!position.swaps_alike_columns(1, 3, 1));
+    assert!(position.with_columns_alike().swaps_alike_columns(1, 2, 1));
+}

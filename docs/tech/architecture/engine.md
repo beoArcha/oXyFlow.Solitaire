@@ -476,9 +476,9 @@ card onto each column, so the order of the columns matters until the last deal; 
 them for alike is much smaller, but it can miss a win. Spider with 1 suit therefore searches twice
 (`QuickPass`, `search::run_quick_then_complete`, via `SolverRecipe::quick_then_complete`): first
 with the columns alike, and only when that search is exhausted without a win, again with every
-column in its place, in the key and in the steps. The two share one node budget and one stop signal,
-the visited set of the first is freed before the second starts, and only the second can answer
-`Unwinnable`. With an empty stock one search is enough. The pruned search of 2 and 4 suits takes the
+column that still gets a stock card in its place, in the key and in the steps. The two share one node
+budget and one stop signal, which is also asked between them; the visited set of the first is freed
+before the second starts, and only the second can answer `Unwinnable`. With an empty stock one search is enough. The pruned search of 2 and 4 suits takes the
 columns for alike throughout, because it proves no loss. Spider with 1 suit, Pyramid
 Classic, Golf, TriPeaks and the Monte Carlo family use a depth-first search, while Klondike, FreeCell, Pyramid Relaxed,
 the Yukon family, the Scorpion family and Canfield use a best-first search (with a 5,000-node depth-first probe for Klondike

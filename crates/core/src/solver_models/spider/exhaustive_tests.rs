@@ -286,19 +286,25 @@ fn only_the_quick_search_gives_up_the_table_that_needs_a_column_in_its_place() {
     assert_eq!(cut.nodes, both.nodes - 1);
 }
 
+/// The signal is asked once in the short quick search, once after it, and then in the complete one.
 #[test]
 fn a_stop_after_the_quick_search_leaves_the_table_undecided() {
     let position = Position::from_piles(&last_deal_onto_matching_columns()).unwrap();
-    let asked = Cell::new(0);
-    let hooks = Hooks {
-        finish: &|_| None,
-        stop: &|| {
-            asked.set(asked.get() + 1);
-            asked.get() == 2
-        },
-    };
-    let searched = run_quick_then_complete(&position, ONE_SUIT_BUDGET, hooks);
-    assert!(matches!(searched.outcome, Outcome::Stopped));
+    let quick = position.quick().unwrap();
+    let quick_nodes = run(Strategy::DepthFirst, &quick, MODEL_BUDGET, NO_HOOKS).nodes;
+    for (last, nodes) in [(2, quick_nodes), (3, quick_nodes + 1)] {
+        let asked = Cell::new(0);
+        let hooks = Hooks {
+            finish: &|_| None,
+            stop: &|| {
+                asked.set(asked.get() + 1);
+                asked.get() >= last
+            },
+        };
+        let searched = run_quick_then_complete(&position, ONE_SUIT_BUDGET, hooks);
+        assert!(matches!(searched.outcome, Outcome::Stopped), "{last}");
+        assert_eq!((asked.get(), searched.nodes), (last, nodes));
+    }
 }
 
 #[test]

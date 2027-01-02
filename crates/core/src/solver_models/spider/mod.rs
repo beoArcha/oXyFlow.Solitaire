@@ -7,8 +7,8 @@
 //!
 //! One suit is searched depth-first, moves ordered by what they achieve (complete a run, join a
 //! suit, turn a card over): first with all columns alike, and when that finds no win, with every
-//! column in its place. The second search leaves out nothing that a win could need, so only when it
-//! is exhausted too is the loss proved. Two and four suits use the pruned multi-phase search of
+//! column that still gets a stock card in its place. The second search leaves out nothing that a win
+//! could need, so only when it is exhausted too is the loss proved. Two and four suits use the pruned multi-phase search of
 //! `multi`, which can prove a win but never unwinnable except at a dead root; it takes the columns
 //! for alike throughout.
 
