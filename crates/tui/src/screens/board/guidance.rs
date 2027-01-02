@@ -194,11 +194,17 @@ impl BoardScreen {
         })
     }
 
-    fn now_text(&self, variant: Variant, piles: &[PileSnapshot]) -> String {
+    fn now_text(&self, variant: Variant, piles: &[PileSnapshot]) -> (String, Vec<String>) {
         let hint = self.hint.filter(|_| self.hint_note);
         match hint {
-            Some(mv) => now::hint(variant, piles, mv),
-            None => now::browsing(variant, piles, self.cursor.pile, self.cursor.depth),
+            Some(mv) => (
+                now::hint(variant, piles, mv),
+                now::hint_shorter(variant, piles, mv),
+            ),
+            None => (
+                now::browsing(variant, piles, self.cursor.pile, self.cursor.depth),
+                Vec::new(),
+            ),
         }
     }
 
@@ -283,9 +289,10 @@ impl BoardScreen {
         }
         possible.extend(table_part(BoardInput::Nav(Nav::Rules)));
         usable.extend(ALWAYS);
+        let (now, shorter) = self.now_text(variant, piles);
         Guidance {
-            now: self.now_text(variant, piles),
-            shorter: Vec::new(),
+            now,
+            shorter,
             possible,
             tail: tail(true),
             usable,

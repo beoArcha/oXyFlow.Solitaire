@@ -424,15 +424,13 @@ impl BoardScreen {
     }
 
     fn hint(&mut self) -> Effect {
-        if self.drawn.aids.hint_mode == HintMode::Full && self.winnable_available() {
+        if self.hint_cycle.is_empty()
+            && self.drawn.aids.hint_mode == HintMode::Full
+            && self.winnable_available()
+        {
             return Effect::FullHint;
         }
-        let Some(answer) = self.session.as_ref().map(|session| session.hint_answer()) else {
-            self.set_message(status::NO_HINT);
-            self.cue(SoundCue::Illegal);
-            return Effect::None;
-        };
-        self.apply_hint_answer(answer)
+        self.step_hint()
     }
 
     /// Asks before the moves of an unfinished game are thrown away; without any there is nothing to

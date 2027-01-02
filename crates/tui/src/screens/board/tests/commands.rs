@@ -122,8 +122,18 @@ fn the_hint_highlights_its_cards_and_stays_while_repeated() {
     assert_eq!(status(&h), None);
     assert!(h.text().contains("Hint: "));
     h.type_char('h');
+    assert_eq!(board(&h).shown_hint(), Some(Move::Stock));
+    assert_eq!(status(&h), None);
     h.type_char('h');
-    assert_eq!(cues(&h), vec![SoundCue::Hint]);
+    assert_eq!(
+        board(&h).shown_hint(),
+        Some(Move::Transfer { from, to, count: 1 })
+    );
+    assert_eq!(status(&h), Some(status::HINT_WRAPPED));
+    assert_eq!(
+        cues(&h),
+        vec![SoundCue::Hint, SoundCue::Hint, SoundCue::Hint]
+    );
     assert_eq!(board(&h).marks(), marks);
 
     drag(&mut h, from, to);

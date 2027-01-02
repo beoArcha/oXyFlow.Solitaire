@@ -506,3 +506,66 @@ fn hint_answer_matches_hint_for_moves_and_nothing_and_never_reports_no_win_yet()
     assert_eq!(exhausted.hint_answer(), HintAnswer::NoMove);
     assert_ne!(exhausted.hint_answer(), HintAnswer::NoWinPossible);
 }
+
+#[test]
+fn hints_starts_with_hint_has_no_duplicates_and_skips_repeating_moves() {
+    let klondike = Variant::Klondike(DrawCount::One);
+    for seed in 0..8 {
+        let mut session = Session::new(klondike, seed);
+        for _ in 0..10 {
+            let list = session.hints();
+            assert_eq!(list.first().copied(), session.hint());
+            for (i, &mv) in list.iter().enumerate() {
+                assert!(!list[..i].contains(&mv), "duplicate {mv:?}");
+                assert!(session.legal_moves().contains(&mv), "illegal {mv:?}");
+                let mut probe = session.game().fork();
+                assert_eq!(probe.apply(mv), Ok(()));
+                let key = super::position::position_key(&probe.piles());
+                let seen = session
+                    .positions
+                    .get(..=session.cursor)
+                    .unwrap_or_default()
+                    .contains(&key);
+                assert!(!seen, "repeating move {mv:?}");
+            }
+            let Some(&first) = list.first() else {
+                break;
+            };
+            assert_eq!(session.apply(first), Ok(()));
+        }
+    }
+}
+
+#[test]
+fn hints_is_empty_when_hint_is_none() {
+    let klondike = Variant::Klondike(DrawCount::One);
+    let mut exhausted = Session::new(klondike, 2);
+    let draws = exhausted
+        .game()
+        .piles()
+        .iter()
+        .find(|pile| pile.pile == PileRef::Stock)
+        .map_or(0, |pile| pile.cards.len());
+    for _ in 0..=draws {
+        assert_eq!(exhausted.apply(Move::Stock), Ok(()));
+    }
+    assert_eq!(exhausted.hint(), None);
+    assert!(exhausted.hints().is_empty());
+}
+
+#[test]
+fn hints_starting_with_keeps_first_without_duplicates_or_repeating_moves() {
+    let klondike = Variant::Klondike(DrawCount::One);
+    let session = Session::new(klondike, 5);
+    let first = session.hint().unwrap();
+    let list = session.hints_starting_with(first);
+    assert_eq!(list.first().copied(), Some(first));
+    for (i, &mv) in list.iter().enumerate() {
+        assert!(!list[..i].contains(&mv), "duplicate {mv:?}");
+    }
+    let alt = Move::Stock;
+    let alt_list = session.hints_starting_with(alt);
+    assert_eq!(alt_list.first().copied(), Some(alt));
+    assert_eq!(alt_list.iter().filter(|&&mv| mv == alt).count(), 1);
+    assert!(alt_list.contains(&first));
+}

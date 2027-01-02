@@ -44,6 +44,28 @@ impl Session {
         *self.answers.hint.get_or_init(|| self.find_hint())
     }
 
+    /// Ranked good moves for the current position, starting with [`Session::hint`], followed by
+    /// any other [`crate::game::Game::hint_candidates`] that do not return to a position this game
+    /// has already had. Empty when no usable move exists.
+    pub fn hints(&self) -> Vec<Move> {
+        let Some(first) = self.hint() else {
+            return Vec::new();
+        };
+        self.hints_starting_with(first)
+    }
+
+    /// `first` followed by any other [`crate::game::Game::hint_candidates`] that do not return to
+    /// a position this game has already had, without duplicates.
+    pub fn hints_starting_with(&self, first: Move) -> Vec<Move> {
+        let mut list = vec![first];
+        for mv in self.game.hint_candidates(self.knowledge) {
+            if !list.contains(&mv) && self.leads_to_new_position(mv) {
+                list.push(mv);
+            }
+        }
+        list
+    }
+
     /// What the hint says for the current position.
     ///
     /// Relates to [`Session::hint`] as follows: when `hint()` yields `Some(mv)`, this returns

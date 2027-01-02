@@ -117,6 +117,8 @@ pub struct BoardScreen {
     pub(super) cursor: Cursor,
     pub(super) pick: Option<Pick>,
     pub(super) hint: Option<Move>,
+    pub(super) hint_cycle: Vec<Move>,
+    pub(super) hint_index: usize,
     pub(super) no_win: bool,
     pub(super) status: Option<super::status::StatusNote>,
     pub(super) hint_note: bool,
@@ -166,6 +168,8 @@ impl BoardScreen {
             },
             pick: None,
             hint: None,
+            hint_cycle: Vec::new(),
+            hint_index: 0,
             no_win: false,
             status: None,
             hint_note: false,
@@ -278,7 +282,11 @@ impl BoardScreen {
             return;
         }
         match session.set_hint_knowledge(wanted) {
-            Ok(()) => self.hint_sync_failed = None,
+            Ok(()) => {
+                self.hint_sync_failed = None;
+                self.hint_cycle.clear();
+                self.hint_index = 0;
+            }
             Err(error) => {
                 self.hint_sync_failed = Some(wanted);
                 tracing::warn!(
