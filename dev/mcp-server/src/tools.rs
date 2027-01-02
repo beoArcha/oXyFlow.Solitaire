@@ -38,6 +38,8 @@ pub struct NewGameArgs {
     pub colors: Option<String>,
     /// Whether the session has a simulated sound output, so that the sound controls work; nothing is heard (default false: no sound device).
     pub sound: Option<bool>,
+    /// Show animations (such as win celebrations) already finished on their final static picture (default false).
+    pub reduced_motion: Option<bool>,
 }
 
 impl NewGameArgs {
@@ -59,6 +61,7 @@ impl NewGameArgs {
         insert_opt(&mut map, "ascii", self.ascii);
         insert_opt(&mut map, "colors", self.colors);
         insert_opt(&mut map, "sound", self.sound);
+        insert_opt(&mut map, "reduced_motion", self.reduced_motion);
         Value::Object(map)
     }
 }
@@ -73,8 +76,8 @@ pub struct StepArgs {
     pub include_text: Option<bool>,
 }
 
-/// One `step` action, mapped to one bridge command (`key`, `play`, `mouse`, `action`, `resize` or
-/// `tick`).
+/// One `step` action, mapped to one bridge command (`key`, `play`, `win`, `mouse`, `action`, `resize`
+/// or `tick`).
 #[derive(Debug, Clone, Deserialize, schemars::JsonSchema)]
 #[schemars(crate = "rmcp::schemars")]
 #[serde(tag = "kind", rename_all = "snake_case")]
@@ -90,6 +93,11 @@ pub enum StepAction {
     Play {
         /// A move code from the `legal_moves` of `get_state` at this position (for example `S`, `T2-T5x3` or `W-P4.2`). A code holds for the position it was listed for; ask `get_state` again after every move.
         code: String,
+    },
+    /// Open the real win screen for a celebration id over the running game, without winning it.
+    Win {
+        /// Celebration id from `list_names` with `kind: "wins"`. Opens on frame 0 (or the final static picture when `new_game` set `reduced_motion` to true). Advance with `tick`, skip while animating or close once finished with `key: "Esc"`, and capture with `capture_screenshot`. An unknown id is answered with the valid ones.
+        id: String,
     },
     /// A mouse event on a named target or at cell coordinates.
     Mouse {
@@ -152,6 +160,10 @@ impl StepAction {
             Self::Play { code } => {
                 map.insert("cmd".to_owned(), Value::String("play".to_owned()));
                 map.insert("code".to_owned(), Value::String(code));
+            }
+            Self::Win { id } => {
+                map.insert("cmd".to_owned(), Value::String("win".to_owned()));
+                map.insert("id".to_owned(), Value::String(id));
             }
             Self::Mouse {
                 action,
@@ -270,6 +282,14 @@ impl GetStateArgs {
         );
         Value::Object(map)
     }
+}
+
+/// Parameters of the `list_names` MCP tool, read from the host's `describe` response.
+#[derive(Debug, Clone, Default, Deserialize, schemars::JsonSchema)]
+#[schemars(crate = "rmcp::schemars")]
+pub struct ListNamesArgs {
+    /// Return only one list: `"wins"`, `"games"`, `"themes"`, `"langs"` or `"options"`. Omit to return all five.
+    pub kind: Option<String>,
 }
 
 /// Parameters of the `get_logs` MCP tool, read from the server's ring buffer of bridge responses.

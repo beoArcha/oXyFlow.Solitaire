@@ -1136,7 +1136,7 @@ A pull request that gets too large for a review may be split; the card then says
 | 5 | the last look at the whole | entry, texts, site | a day before the season, its first and last day, the day after, and a season that shares its days |
 
 Opus creates and Neon tests (T-131). Neon reads the change and also plays the game through the dev bridge; what it finds goes back to Opus. No model can judge the sound: that is for the ear of the owner.
-The bridge cannot open a chosen win today. The days are tried with `date` at the start, and the day after with `tick` across midnight.
+The days are tried with `date` at the start, and the day after with `tick` across midnight.
 
 - **Acceptance of every season card:** a player who did not turn the season on meets nothing of it; the season is added without a change of the code
   of the switch; `mst check` passes; every motif in the table is accepted or out; the owner has agreed to the pictures and the sound.

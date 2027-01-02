@@ -37,6 +37,11 @@ pub(crate) fn answer_text(answer: &Value) -> String {
         if let Some(text) = answer.pointer(pointer).and_then(shown) {
             lines.push(format!("{label}: {text}"));
         }
+        if label == "overlay"
+            && let Some(win) = win_text(answer)
+        {
+            lines.push(format!("win: {win}"));
+        }
     }
     push_lists(
         &mut lines,
@@ -46,6 +51,7 @@ pub(crate) fn answer_text(answer: &Value) -> String {
             ("warnings", warnings(answer)),
         ],
     );
+    push_offered_names(&mut lines, answer);
     if !is_quit(answer) {
         push_active_hints(&mut lines, answer);
     }
@@ -97,6 +103,59 @@ fn follow_up_hint(answer: &Value, has_text_frame: bool) -> Option<&'static str> 
         }
         (false, true, false) => Some("more: call get_screen for the text frame"),
         _ => None,
+    }
+}
+
+fn win_text(answer: &Value) -> Option<String> {
+    let win = answer.pointer("/state/win")?;
+    let id = win.get("id").and_then(shown)?;
+    let frame = win.get("frame").and_then(shown)?;
+    let frames = win.get("frames").and_then(shown)?;
+    let suffix = if win.get("done").and_then(Value::as_bool) == Some(true) {
+        ", done"
+    } else {
+        ""
+    };
+    Some(format!("{id} (frame {frame}/{frames}{suffix})"))
+}
+
+fn push_offered_names(lines: &mut Vec<String>, answer: &Value) {
+    if let Some(wins) = answer.get("wins").and_then(Value::as_array) {
+        lines.push(format!("wins: {}", wins.len()));
+        lines.extend(wins.iter().filter_map(win_entry_line));
+    }
+    for key in ["games", "themes", "langs"] {
+        if let Some(list) = answer.get(key).and_then(Value::as_array) {
+            let names: Vec<String> = list.iter().filter_map(shown).collect();
+            lines.push(format!("{key}: {}", names.join(", ")));
+        }
+    }
+    if let Some(options) = answer.get("options").and_then(Value::as_array) {
+        let names: Vec<String> = options.iter().filter_map(option_summary).collect();
+        lines.push(format!("options: {}", names.join(", ")));
+    }
+}
+
+fn win_entry_line(entry: &Value) -> Option<String> {
+    let id = named_text(entry, "id")?;
+    let family = named_text(entry, "family").unwrap_or_default();
+    let title = named_text(entry, "title").unwrap_or_default();
+    let frames = entry.get("frames").and_then(shown).unwrap_or_default();
+    let duration = entry.get("duration_ms").and_then(shown).unwrap_or_default();
+    Some(format!(
+        "  {id} ({family}, {frames} frames, {duration} ms): {title}"
+    ))
+}
+
+fn option_summary(option: &Value) -> Option<String> {
+    let name = named_text(option, "name")?;
+    let kind = named_text(option, "type")?;
+    match option.get("choices").and_then(Value::as_array) {
+        Some(choices) => {
+            let list: Vec<String> = choices.iter().filter_map(shown).collect();
+            Some(format!("{name} ({kind}: {})", list.join(", ")))
+        }
+        None => Some(format!("{name} ({kind})")),
     }
 }
 
