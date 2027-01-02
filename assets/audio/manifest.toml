@@ -353,6 +353,14 @@ file = "music/valentine_5.mid"
 sha512 = "9a14c99e9f5c99c857343f92d5ced2bced66c67a159e3eedac8493b29ec6204857cc8d080d1a1e4b3ef2eb9082cffa8a4d24d9d336d332c51b45b612c80f332b"
 
 [[sound]]
+id = "valentine_6"
+kind = "music"
+title = "Half an Apple Each"
+tags = ["in-game", "valentine"]
+file = "music/valentine_6.mid"
+sha512 = "1692a672f1b070298e32d84005d0a74993e5232d76ab179520ac8b66103f5a9f89d562a4ca4b38436e902345ee772b32a1bcd5435d292e6c81107859c27ea379"
+
+[[sound]]
 id = "drum_roll_1"
 kind = "win"
 title = "Full Table"

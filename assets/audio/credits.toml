@@ -332,6 +332,18 @@ sources = [
 ]
 
 [[piece]]
+id = "valentine_6"
+origin = "traditional"
+work = "Czerwone jabłuszko"
+arrangement = "soft deep house"
+country = "PL"
+first_print = { year = 1873 }
+note = "The author is unknown. This is the krakowiak from Zabierzów that Kolberg printed, not the kujawiak that is sung most today. It was read in the re-edition of the 20th century."
+sources = [
+  { use = "melody", title = "Oskar Kolberg, Lud, VI, Krakowskie II, 1873, no. 724, in Dzieła wszystkie, volume 6", url = "https://archive.org/details/dzieawszystkievo0000unse_j2i4" },
+]
+
+[[piece]]
 id = "drum_roll_1"
 origin = "own"
 
