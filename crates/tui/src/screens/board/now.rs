@@ -128,8 +128,28 @@ pub(super) fn carrying_shorter(
     ]
 }
 
-/// The row after a hint: the move it suggests, named in words.
+/// The row after a hint: the move it suggests, named in words with both source and destination.
 pub(super) fn hint(variant: Variant, piles: &[PileSnapshot], mv: Move) -> String {
+    hint_with(variant, piles, mv, pile_name)
+}
+
+/// Compact wording of [`hint`] using short pile names for a narrow `Now:` row.
+pub(super) fn hint_shorter(variant: Variant, piles: &[PileSnapshot], mv: Move) -> Vec<String> {
+    if matches!(
+        mv,
+        Move::Stock | Move::Redeal | Move::Remove { second: None, .. }
+    ) {
+        return Vec::new();
+    }
+    vec![hint_with(variant, piles, mv, short_pile_name)]
+}
+
+fn hint_with(
+    variant: Variant,
+    piles: &[PileSnapshot],
+    mv: Move,
+    name_of: fn(Variant, PileRef) -> String,
+) -> String {
     match mv {
         Move::Stock if variant.spec().stock == StockKind::RefillGrid => {
             t("board.action.hint_close_gaps").into_owned()
@@ -140,7 +160,8 @@ pub(super) fn hint(variant: Variant, piles: &[PileSnapshot], mv: Move) -> String
             HINT_MOVE_KEY,
             &[
                 ("what", &what_of(piles, from, usize::from(count))),
-                ("pile", &pile_name(variant, to)),
+                ("from", &name_of(variant, from)),
+                ("to", &name_of(variant, to)),
             ],
         ),
         Move::Extract { from, index, to } => {
@@ -150,25 +171,30 @@ pub(super) fn hint(variant: Variant, piles: &[PileSnapshot], mv: Move) -> String
                 look_text(snapshot_of(piles, from).map_or(Look::Empty, |s| look_at(s, depth)));
             tf(
                 HINT_MOVE_KEY,
-                &[("what", &card), ("pile", &pile_name(variant, to))],
+                &[
+                    ("what", &card),
+                    ("from", &name_of(variant, from)),
+                    ("to", &name_of(variant, to)),
+                ],
             )
         }
-        Move::Remove {
-            first,
-            second: Some(second),
-        } => tf(
-            "board.action.hint_pair",
-            &[
-                ("what", &what_of(piles, first, 1)),
-                ("other", &what_of(piles, second, 1)),
-            ],
-        ),
-        Move::Remove {
-            first,
-            second: None,
-        } => tf(
-            "board.action.hint_single",
-            &[("what", &what_of(piles, first, 1))],
-        ),
+        Move::Remove { first, second } => {
+            let (first, second) = super::hint::orient_remove(first, second);
+            match second {
+                Some(other) => tf(
+                    "board.action.hint_pair",
+                    &[
+                        ("what", &what_of(piles, first, 1)),
+                        ("from", &name_of(variant, first)),
+                        ("other", &what_of(piles, other, 1)),
+                        ("to", &name_of(variant, other)),
+                    ],
+                ),
+                None => tf(
+                    "board.action.hint_single",
+                    &[("what", &what_of(piles, first, 1))],
+                ),
+            }
+        }
     }
 }

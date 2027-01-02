@@ -143,7 +143,10 @@ fn j_brd_12_the_best_move_waits_for_the_solver_and_marks_its_win() {
         );
         tick(&mut h);
         assert_eq!(hinted(&h), FIRST_MOVE);
-        assert_now(&mut h, "Now: Hint: eight of spades (Tableau 2)");
+        assert_now(
+            &mut h,
+            "Now: Hint: eight of spades (Tableau 5 -> Tableau 2)",
+        );
         assert_now(&mut h, "√ Looks at hidden cards.");
         assert_fact(&mut h, "This deal: √ winnable, hard");
         assert!(!h.app.board().without_help());
@@ -162,7 +165,10 @@ fn j_brd_12_the_win_is_followed_without_asking_until_the_player_leaves_it() {
     play_first_move(&mut h);
     h.type_char('b');
     assert_eq!(desk.asked(), 1);
-    assert_now(&mut h, "Now: Hint: 2 cards from nine of hearts (Tableau 6)");
+    assert_now(
+        &mut h,
+        "Now: Hint: 2 cards from nine of hearts (Tableau 2 -> Tableau 6)",
+    );
 
     h.type_char('s');
     h.type_char('b');

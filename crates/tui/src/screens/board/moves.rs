@@ -362,6 +362,8 @@ impl BoardScreen {
     pub(super) fn settle(&mut self) -> Effect {
         self.pick = None;
         self.hint = None;
+        self.hint_cycle.clear();
+        self.hint_index = 0;
         self.no_win = false;
         self.status = None;
         self.pointer.last = None;

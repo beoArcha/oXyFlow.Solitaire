@@ -25,6 +25,7 @@ mod guide_new_game;
 mod guide_window;
 mod guide_winnable;
 mod header;
+mod hint_flow;
 mod layout;
 mod locale_fit;
 mod low_vision;
