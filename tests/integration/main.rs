@@ -33,6 +33,8 @@ mod dev_bridge_script_strict;
 mod dev_bridge_warnings;
 #[cfg(feature = "dev-bridge")]
 mod dev_bridge_win;
+#[cfg(feature = "dev-bridge")]
+mod dev_bridge_win_strip;
 mod migration;
 mod sqlite_storage;
 mod storage_queries;

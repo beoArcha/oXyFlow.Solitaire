@@ -114,6 +114,39 @@ pub fn write_frame(
     Ok(written)
 }
 
+/// Writes an arbitrary buffer as SVG and/or PNG using `colors` (`(fg, bg)`).
+pub fn write_buffer(
+    buffer: &oxysol_snapshot::Buffer,
+    colors: ([u8; 3], [u8; 3]),
+    svg_path: Option<&str>,
+    png_path: Option<&str>,
+    scale: Option<u32>,
+) -> Result<Vec<ImageInfo>, ProtocolError> {
+    let capture = CaptureArgs {
+        svg_path: svg_path.map(str::to_owned),
+        png_path: png_path.map(str::to_owned),
+        scale,
+        pointer: false,
+    };
+    refuse_shared_file(Some(&capture), None)?;
+    let mut written = Vec::new();
+    let svg = images::svg_of_buffer(buffer, colors.0, colors.1);
+    let (svg_width, svg_height) = images::svg_size_of(buffer);
+    if let Some(path) = svg_path {
+        let path = resolve(path)?;
+        images::write_atomic(&path, svg.as_bytes())?;
+        written.push(info(&path, ImageFormat::Svg, svg_width, svg_height));
+    }
+    if let Some(path) = png_path {
+        let scale = scale.unwrap_or(DEFAULT_SCALE);
+        let png = images::png_of(&svg, scale)?;
+        let path = resolve(path)?;
+        images::write_atomic(&path, &png.bytes)?;
+        written.push(info(&path, ImageFormat::Png, png.width, png.height));
+    }
+    Ok(written)
+}
+
 /// Two outputs in one file would leave only the last of them, so they are refused.
 fn refuse_shared_file(
     capture: Option<&CaptureArgs>,

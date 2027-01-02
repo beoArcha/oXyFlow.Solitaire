@@ -204,6 +204,7 @@ impl BridgeSession {
             Command::Key(args) => self.handle_key(args),
             Command::Play(args) => self.handle_play(args),
             Command::Win(args) => self.handle_win(args),
+            Command::WinStrip(args) => self.handle_win_strip(args),
             Command::Mouse(args) => self.handle_mouse(args),
             Command::Action(args) => self.handle_action(args),
             Command::Resize(args) => self.handle_resize(args),
@@ -260,6 +261,7 @@ pub(super) const CMD_START: &str = "start";
 const CMD_KEY: &str = "key";
 const CMD_PLAY: &str = "play";
 const CMD_WIN: &str = "win";
+const CMD_WIN_STRIP: &str = "win_strip";
 const CMD_MOUSE: &str = "mouse";
 const CMD_ACTION: &str = "action";
 const CMD_RESIZE: &str = "resize";
@@ -277,6 +279,7 @@ fn command_name(cmd: &Command) -> &'static str {
         Command::Key(_) => CMD_KEY,
         Command::Play(_) => CMD_PLAY,
         Command::Win(_) => CMD_WIN,
+        Command::WinStrip(_) => CMD_WIN_STRIP,
         Command::Mouse(_) => CMD_MOUSE,
         Command::Action(_) => CMD_ACTION,
         Command::Resize(_) => CMD_RESIZE,
@@ -296,6 +299,7 @@ pub(super) const COMMANDS: &[&str] = &[
     CMD_KEY,
     CMD_PLAY,
     CMD_WIN,
+    CMD_WIN_STRIP,
     CMD_MOUSE,
     CMD_ACTION,
     CMD_RESIZE,

@@ -17,7 +17,9 @@ use super::log::DevLog;
 use super::manifest::{
     self, ErrorEntry, ExitReason, FrameEntry, MANIFEST_FILE, Manifest, Viewport,
 };
-use super::protocol::{CaptureArgs, DEFAULT_COLS, DEFAULT_ROWS, Response, SnapshotArgs};
+use super::protocol::{
+    CaptureArgs, DEFAULT_COLS, DEFAULT_ROWS, Response, SnapshotArgs, WinStripArgs,
+};
 use super::{BridgeError, BridgeSession, CMD_FIELD, COMMANDS, Outcome, ProtocolError, step_line};
 
 /// Name of the structured log in the output folder.
@@ -184,6 +186,69 @@ impl ScriptRun {
             }
         }
         response
+    }
+
+    /// Plans and writes a `win_strip` image pair inside a script run, recording no JSON export.
+    pub(super) fn write_strip_frame(
+        &mut self,
+        headless: &Headless,
+        buffer: &oxysol_snapshot::Buffer,
+        args: &WinStripArgs,
+        fallback_name: &str,
+    ) -> Result<Response, ProtocolError> {
+        if args.svg_path.is_some() {
+            return Err(ProtocolError::ScriptOutputField("svg_path"));
+        }
+        if args.png_path.is_some() {
+            return Err(ProtocolError::ScriptOutputField("png_path"));
+        }
+        if let Some(name) = &args.name {
+            validate_name(name)?;
+        }
+        capture::validate_scale(args.scale)?;
+        self.snapshots += 1;
+        let name = args.name.as_deref().unwrap_or(fallback_name);
+        let stem = format!("{:0width$}-{name}", self.snapshots, width = FRAME_DIGITS);
+        let frames = self.out_dir.join(FRAMES_DIR);
+        let svg_path = frames
+            .join(format!("{stem}.{EXT_SVG}"))
+            .display()
+            .to_string();
+        let png_path = frames
+            .join(format!("{stem}.{EXT_PNG}"))
+            .display()
+            .to_string();
+        let mut response = Response::ok(Some(headless.frame_id()));
+        match capture::write_buffer(
+            buffer,
+            headless.theme().default_rgb(),
+            Some(&svg_path),
+            Some(&png_path),
+            args.scale,
+        ) {
+            Ok(images) => {
+                if let Some(png) = images.iter().find(|i| i.format == ImageFormat::Png) {
+                    let area = buffer.area;
+                    self.frames.push(FrameEntry {
+                        name: name.to_owned(),
+                        svg: format!("{FRAMES_DIR}/{stem}.{EXT_SVG}"),
+                        png: format!("{FRAMES_DIR}/{stem}.{EXT_PNG}"),
+                        json: None,
+                        frame_id: headless.frame_id(),
+                        cols: area.width,
+                        rows: area.height,
+                        width: png.width,
+                        height: png.height,
+                    });
+                }
+                response.images = images;
+            }
+            Err(err) => {
+                response.ok = false;
+                response.error = Some(frame_failure_message(&err));
+            }
+        }
+        Ok(response)
     }
 
     fn record_frame(

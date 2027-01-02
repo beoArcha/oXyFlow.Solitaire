@@ -95,6 +95,23 @@ fn check_scenario_file(path: &Path) -> Result<(), String> {
                     ));
                 }
             }
+            Command::WinStrip(args) => {
+                let name = args.name.as_deref().ok_or_else(|| {
+                    format!("{}:{line_no}: win_strip missing name", path.display())
+                })?;
+                if !is_valid_frame_name(name) {
+                    return Err(format!(
+                        "{}:{line_no}: invalid frame name `{name}`",
+                        path.display()
+                    ));
+                }
+                if !names.insert(name.to_owned()) {
+                    return Err(format!(
+                        "{}:{line_no}: duplicate frame name `{name}`",
+                        path.display()
+                    ));
+                }
+            }
             _ => {}
         }
     }

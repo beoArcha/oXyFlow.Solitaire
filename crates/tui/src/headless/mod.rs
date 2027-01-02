@@ -5,6 +5,7 @@
 pub mod actions;
 pub mod lint;
 mod play;
+mod strip;
 mod win;
 
 #[cfg(test)]
@@ -28,6 +29,9 @@ use ratatui::layout::Rect;
 
 pub use self::actions::ActionError;
 use self::lint::{LayoutWarning, LintInput};
+pub use self::strip::{
+    DEFAULT_STRIP_FRAMES, RenderedStripFrame, STRIP_COUNTS, StripFrame, strip_frames, strip_label,
+};
 
 use crate::app::snapshot::UiSnapshot;
 use crate::app::{App, Deps, DisplayDeps};

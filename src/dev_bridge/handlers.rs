@@ -2,7 +2,8 @@
 //! builds the response; `capture` writes the frame after the step and is refused before it when
 //! its scale is invalid or when the session is a script, which writes its own frames.
 
-use oxysol_tui::{Headless, Input, LayoutWarning, UiSnapshot};
+use oxysol_snapshot::{Rgb, StripLayout, StripTile, compose_strip};
+use oxysol_tui::{DEFAULT_STRIP_FRAMES, Headless, Input, LayoutWarning, STRIP_COUNTS, UiSnapshot};
 
 use super::BridgeSession;
 use super::ProtocolError;
@@ -17,7 +18,7 @@ use super::offered::offered;
 use super::protocol::SyntheticTraceArgs;
 use super::protocol::{
     ActionArgs, BridgeEvent, CaptureArgs, ExportArgs, KeyArgs, PlayArgs, ResizeArgs, Response,
-    SnapshotArgs, StartArgs, TickArgs, WinArgs,
+    SnapshotArgs, StartArgs, TickArgs, WinArgs, WinStripArgs,
 };
 use super::state::BridgeState;
 
@@ -155,6 +156,55 @@ impl BridgeSession {
             Ok(()) => self.finish(response, args.capture.as_ref(), None),
             Err(error) => Ok(failed(response, &error)),
         }
+    }
+
+    pub(super) fn handle_win_strip(
+        &mut self,
+        args: WinStripArgs,
+    ) -> Result<Response, ProtocolError> {
+        let id = parse_win(&args.id)?;
+        let requested = args.frames.unwrap_or(DEFAULT_STRIP_FRAMES);
+        if !STRIP_COUNTS.contains(&requested) {
+            let valid = STRIP_COUNTS
+                .iter()
+                .map(usize::to_string)
+                .collect::<Vec<_>>()
+                .join(", ");
+            return Err(ProtocolError::InvalidStripFrames {
+                count: requested,
+                valid,
+            });
+        }
+        capture::validate_scale(args.scale)?;
+        if !self.script.is_enabled() {
+            if args.name.is_some() {
+                return Err(ProtocolError::NameOutsideScript);
+            }
+            if args.svg_path.is_none() && args.png_path.is_none() {
+                return Err(ProtocolError::NoStripOutput);
+            }
+        }
+        let headless = self.headless.as_ref().ok_or(ProtocolError::NotStarted)?;
+        let rendered = headless.render_win_strip(id, requested);
+        let (fg, bg) = headless.theme().default_rgb();
+        let buffer = build_strip_buffer(rendered, fg, bg);
+        if self.script.is_enabled() {
+            let fallback = format!("strip-{}-{requested}", id.id());
+            return self
+                .script
+                .write_strip_frame(headless, &buffer, &args, &fallback);
+        }
+        let images = capture::write_buffer(
+            &buffer,
+            (fg, bg),
+            args.svg_path.as_deref(),
+            args.png_path.as_deref(),
+            args.scale,
+        )?;
+        Ok(Response {
+            images,
+            ..Response::ok(Some(headless.frame_id()))
+        })
     }
 
     pub(super) fn handle_resize(&mut self, args: ResizeArgs) -> Result<Response, ProtocolError> {
@@ -376,4 +426,40 @@ fn response_of(
         warnings: headless.warnings().to_vec(),
         ..Response::ok(Some(headless.frame_id()))
     }
+}
+
+const STRIP_GAP_COLS: u16 = 2;
+const STRIP_GAP_ROWS: u16 = 1;
+const STRIP_PAD_COLS: u16 = 2;
+const STRIP_PAD_ROWS: u16 = 1;
+
+fn build_strip_buffer(
+    rendered: Vec<oxysol_tui::RenderedStripFrame>,
+    fg: [u8; 3],
+    bg: [u8; 3],
+) -> oxysol_snapshot::Buffer {
+    let columns = match rendered.len() {
+        0 | 1 => 1,
+        2..=4 => 2,
+        _ => 4,
+    };
+    let tiles: Vec<StripTile> = rendered
+        .into_iter()
+        .map(|item| StripTile {
+            buffer: item.buffer,
+            label: item.label,
+        })
+        .collect();
+    compose_strip(
+        &tiles,
+        StripLayout {
+            columns,
+            gap_cols: STRIP_GAP_COLS,
+            gap_rows: STRIP_GAP_ROWS,
+            pad_cols: STRIP_PAD_COLS,
+            pad_rows: STRIP_PAD_ROWS,
+            fg: Rgb::from(fg),
+            bg: Rgb::from(bg),
+        },
+    )
 }

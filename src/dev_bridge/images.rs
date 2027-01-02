@@ -44,9 +44,20 @@ pub fn svg_of(headless: &Headless, pointer: Option<(u16, u16)>) -> String {
     render(headless.buffer(), &options)
 }
 
+/// SVG of an arbitrary Ratatui buffer using explicit default foreground and background colors.
+pub fn svg_of_buffer(buffer: &oxysol_snapshot::Buffer, fg: [u8; 3], bg: [u8; 3]) -> String {
+    let options = Options::default().with_colors(fg, bg);
+    render(buffer, &options)
+}
+
 /// Pixel size of the SVG of the current frame (its `viewBox`): cell size times grid size.
 pub fn svg_size(headless: &Headless) -> (u32, u32) {
-    let area = headless.buffer().area;
+    svg_size_of(headless.buffer())
+}
+
+/// Pixel size of the SVG of `buffer` (its `viewBox`): cell size times grid size.
+pub fn svg_size_of(buffer: &oxysol_snapshot::Buffer) -> (u32, u32) {
+    let area = buffer.area;
     (
         u32::from(area.width) * CELL_WIDTH,
         u32::from(area.height) * CELL_HEIGHT,
