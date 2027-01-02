@@ -297,6 +297,14 @@ file = "music/menu_009.mid"
 sha512 = "72c73acda335cbf7aed99055a7e89797b0b6828f36735aefd9774f52e9f62103c3ffb0083d94469383d30e43d044ce062f4c19cf2397174f0fa18a3dd8f49317"
 
 [[sound]]
+id = "menu_010"
+kind = "music"
+title = "Last Table on the Terrace"
+tags = ["main-menu", "valentine"]
+file = "music/menu_010.mid"
+sha512 = "9e17d3a8f2e6c5eb2725378810402ec8aabf734787956e527d6eba21f0a1971da0e10e34a9930278a4c350d6a43d22d8a565c269df0b957806687c5432770276"
+
+[[sound]]
 id = "pop_001"
 kind = "music"
 title = "Open Columns"

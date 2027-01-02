@@ -277,6 +277,22 @@ sources = [
 ]
 
 [[piece]]
+id = "menu_010"
+origin = "composer"
+work = "Je te veux"
+composer = { name = "Erik Satie", born = 1866, died = 1925 }
+composed = { year = 1902, precision = "by" }
+first_print = { year = 1903 }
+note = "Registered on 20 November 1902; Alexis Roland-Manuel argued for 1897. The words are by Henry Pacory, born in 1873, year of death unknown; they are not used."
+sources = [
+  { use = "melody", title = "Scan of an old print for piano, without its title page", url = "https://archive.org/details/imslp-te-veux-satie-erik" },
+  { use = "melody", title = "OpenScore Lieder, CC0, score 6986302" },
+  { use = "facts", title = "Print for voice and piano, Paris, Bellon, Ponscarme & Cie, 1903, plate 773" },
+  { use = "facts", title = "English Wikipedia", url = "https://en.wikipedia.org/wiki/Je_te_veux" },
+  { use = "facts", title = "Bibliothèque nationale de France: Henry Pacory", url = "https://data.bnf.fr/en/ark:/12148/cb16405772p" },
+]
+
+[[piece]]
 id = "pop_001"
 origin = "own"
 
