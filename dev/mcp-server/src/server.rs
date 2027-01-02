@@ -30,8 +30,10 @@ use crate::screenshots::{PNG_FORMAT, Screenshots};
 use crate::sheets::{FORMAT_RESOURCE_URI, read_format_doc, read_pieces, read_sheet};
 use crate::tools::{
     CaptureScreenshotArgs, CaptureWinStripArgs, GetLogsArgs, GetSheetArgs, GetStateArgs,
-    ListNamesArgs, MAX_STEP_ACTIONS, NewGameArgs, StepArgs, quit_command, screen_command,
+    GetWinTimelineArgs, ListNamesArgs, MAX_STEP_ACTIONS, NewGameArgs, StepArgs, quit_command,
+    screen_command,
 };
+use crate::win_timeline::{join_win_timeline, run_xtask_timeline};
 
 const SERVER_NAME: &str = "oxysol-mcp";
 
@@ -204,6 +206,50 @@ impl OxysolServer {
             ),
             Err(err) => error_result(error_response(&err.to_string())),
         }
+    }
+
+    #[tool(
+        name = "get_win_timeline",
+        description = "Join one win celebration's animation frames (from the game's describe response) with its music sheet timeline (from cargo xtask mst timeline) on a single millisecond axis. Pass id from list_names with kind \"wins\", and optionally at_ms to ask for the picture frame, section, bar, beat and playing parts at that moment. Runs xtask asynchronously without blocking or changing a running game."
+    )]
+    async fn get_win_timeline(
+        &self,
+        Parameters(args): Parameters<GetWinTimelineArgs>,
+    ) -> CallToolResult {
+        let offered = match self.session.offered_names().await {
+            Ok(offered) => offered,
+            Err(response) => return error_result(response),
+        };
+        let Some(win) = offered.wins.iter().find(|entry| entry.id == args.id) else {
+            let valid = offered
+                .wins
+                .iter()
+                .map(|entry| entry.id.as_str())
+                .collect::<Vec<_>>()
+                .join(", ");
+            return error_result(error_response(&format!(
+                "unknown win `{}`; valid wins are: {valid}",
+                args.id
+            )));
+        };
+        let timeline = match run_xtask_timeline(&self.repo_root, &args.id).await {
+            Ok(timeline) => timeline,
+            Err(message) => return error_result(error_response(&message)),
+        };
+        let joined = match join_win_timeline(win, &timeline, args.at_ms) {
+            Ok(joined) => joined,
+            Err(message) => return error_result(error_response(&message)),
+        };
+        structured_result(
+            json!({
+                "ok": true,
+                "frame_id": Value::Null,
+                "events": [],
+                "warnings": [],
+                "win_timeline": joined,
+            }),
+            false,
+        )
     }
 
     #[tool(

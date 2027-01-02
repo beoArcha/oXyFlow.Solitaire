@@ -16,7 +16,7 @@ use screen::{action_name, modal_focus};
 
 pub use types::{
     CellPos, DockSnapshot, FocusSnapshot, GameStats, LegalAction, OverlayKind, RectSnapshot,
-    ScreenAction, ScreenKind, UiSnapshot, WinSnapshot,
+    ScreenAction, ScreenKind, UiSnapshot, WinPieceSnapshot, WinSnapshot,
 };
 pub(crate) use types::{MENU_AREA, SETTINGS_AREA};
 
@@ -99,6 +99,8 @@ impl App {
             frame: dialog.win.frame,
             frames: dialog.win.frames.len(),
             done: dialog.win.anim_done,
+            sound: dialog.win.audio_status.is_ready(),
+            piece: None,
         })
     }
 

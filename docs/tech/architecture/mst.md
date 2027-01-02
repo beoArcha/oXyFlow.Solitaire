@@ -3,7 +3,7 @@
 ## Abstract
 
 `.mst` (music sheet text) is the text score format for oXySol music pieces, win celebrations and sound-effect cues.
-The `oxysol-mst` crate (`crates/mst`) parses `.mst` text, formats it canonically, enforces sheet rules and compiles it to Standard MIDI Files without file, terminal, clock or network access. `cargo xtask mst` runs the formatter, checker, builder and WAV preview renderer.
+The `oxysol-mst` crate (`crates/mst`) parses `.mst` text, formats it canonically, enforces sheet rules and compiles it to Standard MIDI Files without file, terminal, clock or network access. `cargo xtask mst` runs the formatter, checker, builder, timeline printer and WAV preview renderer.
 
 ## Contents
 
@@ -204,7 +204,8 @@ assets/audio/win/drum_roll_1.mst:18:13: bar 2 of lead has 3.5 beats, 4/4 needs 4
 2. **Format** with `cargo xtask mst fmt` (CI checks formatting with `--check`).
 3. **Check** rules, formatting, and unique descriptions with `cargo xtask mst check`.
 4. **Build** `.mid` files and `assets/audio/manifest.toml` with `cargo xtask mst build`.
-5. **Render** WAV previews with `cargo xtask mst render <file.mst> [--style <id>]` (`--style <id>` may appear before or after `<file.mst>`). Without `--style` it renders every sound style to 16-bit 44100 Hz mono PCM WAVs under `target/audio/` using the engine's `0.5` gain for `music` and `1.0` gain for `win` and `effect`, followed by the soft limiter (`tanh`).
+5. **Timeline** with `cargo xtask mst timeline <id> [--json]` to print every section and bar in playback order with start and end times in milliseconds, beat count and playing parts (including expanded `%` repeats and ties). The end of the last bar equals the piece length computed from the integer MIDI tempo. Free effect sheets without `time` and `order` have no timeline.
+6. **Render** WAV previews with `cargo xtask mst render <file.mst> [--style <id>]` (`--style <id>` may appear before or after `<file.mst>`). Without `--style` it renders every sound style to 16-bit 44100 Hz mono PCM WAVs under `target/audio/` using the engine's `0.5` gain for `music` and `1.0` gain for `win` and `effect`, followed by the soft limiter (`tanh`).
 
 ### Reading the numbers
 

@@ -53,6 +53,7 @@ pub(crate) fn answer_text(answer: &Value) -> String {
     );
     push_offered_names(&mut lines, answer);
     push_piece_lines(&mut lines, answer);
+    push_win_timeline(&mut lines, answer);
     if !is_quit(answer) {
         push_active_hints(&mut lines, answer);
     }
@@ -112,12 +113,78 @@ fn win_text(answer: &Value) -> Option<String> {
     let id = win.get("id").and_then(shown)?;
     let frame = win.get("frame").and_then(shown)?;
     let frames = win.get("frames").and_then(shown)?;
-    let suffix = if win.get("done").and_then(Value::as_bool) == Some(true) {
-        ", done"
-    } else {
-        ""
+    let mut parts = vec![format!("frame {frame}/{frames}")];
+    if win.get("done").and_then(Value::as_bool) == Some(true) {
+        parts.push("done".to_owned());
+    }
+    if win.get("sound").and_then(Value::as_bool) == Some(false) {
+        parts.push("no sound".to_owned());
+    } else if let Some(piece) = win.get("piece").filter(|value| value.is_object()) {
+        let piece_id = named_text(piece, "id").unwrap_or_default();
+        let pos = piece.get("position_ms").and_then(shown).unwrap_or_default();
+        let len = piece.get("length_ms").and_then(shown).unwrap_or_default();
+        let state = if piece.get("playing").and_then(Value::as_bool) == Some(true) {
+            ""
+        } else {
+            ", stopped"
+        };
+        parts.push(format!("piece {piece_id} {pos}/{len} ms{state}"));
+    }
+    Some(format!("{id} ({})", parts.join(", ")))
+}
+
+fn push_win_timeline(lines: &mut Vec<String>, answer: &Value) {
+    let Some(tl) = answer.get("win_timeline").filter(|value| value.is_object()) else {
+        return;
     };
-    Some(format!("{id} (frame {frame}/{frames}{suffix})"))
+    let id = named_text(tl, "id").unwrap_or_default();
+    let title = named_text(tl, "title").unwrap_or_default();
+    let frames = tl.get("frame_count").and_then(shown).unwrap_or_default();
+    let anim_ms = tl
+        .get("animation_duration_ms")
+        .and_then(shown)
+        .unwrap_or_default();
+    let music_ms = tl
+        .get("music_length_ms")
+        .and_then(shown)
+        .unwrap_or_default();
+    let tempo = tl.get("tempo").and_then(shown).unwrap_or_default();
+    let num = tl
+        .pointer("/time/numerator")
+        .and_then(shown)
+        .unwrap_or_default();
+    let den = tl
+        .pointer("/time/denominator")
+        .and_then(shown)
+        .unwrap_or_default();
+    lines.push(format!(
+        "win timeline: {id} ({title}) - {frames} frames / {anim_ms} ms, music {music_ms} ms ({tempo} BPM, {num}/{den})"
+    ));
+    if let Some(last) = tl.get("last_frame").filter(|value| value.is_object()) {
+        lines.push(format!("last frame: {}", moment_line(last)));
+    }
+    if let Some(at) = tl.get("at").filter(|value| value.is_object()) {
+        let ms = at.get("ms").and_then(shown).unwrap_or_default();
+        lines.push(format!("at {ms} ms: {}", moment_line(at)));
+    }
+}
+
+fn moment_line(moment: &Value) -> String {
+    let frame = moment.get("frame").and_then(shown).unwrap_or_default();
+    if moment.get("music_done").and_then(Value::as_bool) == Some(true) {
+        return format!("frame {frame}, music ended");
+    }
+    let section = named_text(moment, "section").unwrap_or_default();
+    let bar = moment.get("bar").and_then(shown).unwrap_or_default();
+    let beat = moment.get("beat").and_then(shown).unwrap_or_default();
+    let parts: Vec<String> = items(moment.get("parts"))
+        .iter()
+        .filter_map(shown)
+        .collect();
+    format!(
+        "frame {frame}, section {section}, bar {bar}, beat {beat}, parts: {}",
+        parts.join(", ")
+    )
 }
 
 fn push_offered_names(lines: &mut Vec<String>, answer: &Value) {

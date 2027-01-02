@@ -80,4 +80,20 @@ pub enum MstError {
         #[source]
         source: oxysol_music::SynthError,
     },
+    #[error("cannot parse audio manifest `{path}`")]
+    Manifest {
+        path: PathBuf,
+        #[source]
+        source: Box<toml::de::Error>,
+    },
+    #[error("unknown piece `{id}` (available: {})", available.join(", "))]
+    UnknownPiece { id: String, available: Vec<String> },
+    #[error("piece `{id}` has no timeline because it has no time signature or sections")]
+    NoTimeline { id: String },
+    #[error("cannot serialize timeline for `{id}`")]
+    TimelineJson {
+        id: String,
+        #[source]
+        source: serde_json::Error,
+    },
 }

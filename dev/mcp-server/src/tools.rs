@@ -325,6 +325,16 @@ pub struct GetSheetArgs {
     pub style: Option<String>,
 }
 
+/// Parameters of the `get_win_timeline` MCP tool: a win celebration id and an optional moment in ms.
+#[derive(Debug, Clone, Default, Deserialize, schemars::JsonSchema)]
+#[schemars(crate = "rmcp::schemars")]
+pub struct GetWinTimelineArgs {
+    /// Win celebration id from `list_names` with `kind: "wins"`.
+    pub id: String,
+    /// Optional moment in milliseconds to inspect for picture frame, section, bar, beat and playing parts.
+    pub at_ms: Option<u64>,
+}
+
 /// Parameters of the `get_logs` MCP tool, read from the server's ring buffer of bridge responses.
 #[derive(Debug, Clone, Default, Deserialize, schemars::JsonSchema)]
 #[schemars(crate = "rmcp::schemars")]

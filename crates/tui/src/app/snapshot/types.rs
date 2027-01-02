@@ -146,6 +146,16 @@ pub struct ScreenAction {
     pub available: bool,
 }
 
+/// Playback state of an open win celebration's music piece in a headless session.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct WinPieceSnapshot {
+    pub id: String,
+    pub title: String,
+    pub length_ms: u64,
+    pub position_ms: u64,
+    pub playing: bool,
+}
+
 /// Playback state of an open win celebration dialog.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct WinSnapshot {
@@ -153,6 +163,8 @@ pub struct WinSnapshot {
     pub frame: usize,
     pub frames: usize,
     pub done: bool,
+    pub sound: bool,
+    pub piece: Option<WinPieceSnapshot>,
 }
 
 /// Complete read-only snapshot of the application's UI state.

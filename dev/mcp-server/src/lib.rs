@@ -33,6 +33,9 @@ mod test_support;
 mod tests;
 mod tools;
 mod transport;
+mod win_timeline;
+#[cfg(test)]
+mod win_timeline_server_tests;
 
 pub use error::{McpError, describe_error};
 pub use transport::serve_repo_stdio;
