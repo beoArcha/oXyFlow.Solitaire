@@ -73,6 +73,7 @@ pub(crate) mod screen {
 pub(crate) mod sound {
     use crate::audio::{ChannelSettings, EqualizerOptions, MusicGenres};
     use crate::celebration::CelebrationFamilies;
+    use crate::settings::SeasonWin;
 
     pub(crate) const SOUND: ChannelSettings = on_at(80);
     pub(crate) const GAME_MUSIC: ChannelSettings = on_at(40);
@@ -85,6 +86,7 @@ pub(crate) mod sound {
     pub(crate) const FADES_ON_WIN: bool = true;
     pub(crate) const EQUALIZER: EqualizerOptions = EqualizerOptions::FLAT;
     pub(crate) const CELEBRATIONS: CelebrationFamilies = CelebrationFamilies::CLASSIC;
+    pub(crate) const SEASON_WIN: SeasonWin = SeasonWin::Season;
 
     const fn on_at(level: u8) -> ChannelSettings {
         ChannelSettings {
@@ -220,6 +222,7 @@ impl Default for Settings {
             audio: AudioOptions::default(),
             sound_style: sound::TIMBRE.to_owned(),
             celebrations: sound::CELEBRATIONS,
+            season_win: sound::SEASON_WIN,
 
             seasons: Seasons::default(),
             seasons_asked: seasons::ASKED,

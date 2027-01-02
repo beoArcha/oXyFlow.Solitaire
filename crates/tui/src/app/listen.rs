@@ -4,7 +4,7 @@
 use super::App;
 use crate::action::Screen;
 use crate::audio::{MusicGenre, PieceInfo, SoundSample};
-use crate::settings::{CelebrationChoice, CelebrationFamilies, CelebrationFamily, SoundField};
+use crate::settings::{CelebrationFamily, SoundField};
 use crate::view::PlayingPiece;
 
 /// What the interface names a piece by. The piece of the main menu without a genre is in none.
@@ -27,9 +27,7 @@ impl PieceGroup {
     pub(super) const fn label_key(self) -> &'static str {
         match self {
             Self::Genre(genre) => genre.label_key(),
-            Self::Win(family) => {
-                CelebrationChoice::from_families(CelebrationFamilies::only(family)).label_key()
-            }
+            Self::Win(family) => family.label_key(),
         }
     }
 }

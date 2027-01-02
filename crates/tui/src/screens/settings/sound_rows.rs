@@ -5,7 +5,8 @@ use super::options::NESTED_INDENT_COLUMNS;
 use crate::audio::{AudioChannel, ChannelSettings, SoundSample, StyleInfo};
 use crate::i18n::t;
 use crate::settings::{
-    CelebrationChoice, Settings, SoundField, SoundSlider, Step, VALUE_OFF_KEY, VALUE_ON_KEY,
+    CelebrationChoice, SeasonWin, Settings, SoundField, SoundSlider, Step, VALUE_OFF_KEY,
+    VALUE_ON_KEY,
 };
 use crate::widgets::slider::TRACK_WIDTH;
 use crate::widgets::sound_row;
@@ -165,8 +166,17 @@ impl SoundField {
             Self::Slider(slider) => slider.description_key(),
             Self::Genre(_) => "settings.desc.genre",
             Self::FadesOnWin => "settings.desc.fades_on_win",
-            Self::Celebration => "settings.desc.celebration",
+            Self::Celebration => "settings.desc.celebration_general",
             Self::Player => "settings.desc.player",
+        }
+    }
+
+    /// Localization key describing the currently selected win celebration choice.
+    pub(super) fn celebration_description_key(settings: &Settings) -> &'static str {
+        if settings.has_win_season() {
+            settings.season_win.description_key()
+        } else {
+            CelebrationChoice::from_families(settings.celebrations).description_key()
         }
     }
 
@@ -178,6 +188,9 @@ impl SoundField {
             Self::Slider(slider) => slider.row_value(settings, TRACK_WIDTH, true, None),
             Self::Genre(genre) => switch_text(audio.genres.contains(genre)),
             Self::FadesOnWin => switch_text(audio.fades_on_win),
+            Self::Celebration if settings.has_win_season() => {
+                t(settings.season_win.label_key()).into_owned()
+            }
             Self::Celebration => {
                 t(CelebrationChoice::from_families(settings.celebrations).label_key()).into_owned()
             }
@@ -203,6 +216,9 @@ impl SoundField {
                 next.audio.genres = settings.audio.genres.toggled(genre);
             }
             Self::FadesOnWin => next.audio.fades_on_win = !settings.audio.fades_on_win,
+            Self::Celebration if settings.has_win_season() => {
+                next.season_win = cycle(&SeasonWin::ALL, settings.season_win, step);
+            }
             Self::Celebration => {
                 let current = CelebrationChoice::from_families(settings.celebrations);
                 next.celebrations = cycle(&CelebrationChoice::ALL, current, step).to_families();

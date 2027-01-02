@@ -191,7 +191,11 @@ win_music = "Il brano della celebrazione di vittoria, in percentuale del volume 
 effects = "Effetti di tavolo, menu e vittoria, in percentuale del volume massimo. I suoni del menu restano più bassi."
 genre = "Se la musica può suonare questo genere. Almeno uno resta attivo."
 fades_on_win = "La musica si abbassa per la celebrazione e poi torna."
-celebration = "Cosa suona dopo una vittoria. Casuale usa una stagione solo se la sua musica è attiva."
+celebration_general = "Suona a caso rulli di tamburo o fanfare dopo una vittoria."
+celebration_drum_roll = "Suona solo rulli di tamburo dopo una vittoria."
+celebration_trumpets = "Suona solo fanfare dopo una vittoria."
+celebration_season = "Suona solo le celebrazioni delle stagioni attive."
+celebration_season_and_general = "Suona le celebrazioni delle stagioni attive insieme a rulli di tamburo e fanfare."
 
 hint_knowledge = "Cosa può guardare un suggerimento quando sceglie una mossa."
 stock_memory = "Quante carte del mazzo già viste può ricordare un suggerimento."
@@ -431,7 +435,9 @@ default = "Dolce"
 retro = "Retro"
 
 [celebration]
-random = "Casuale"
+general = "Generale"
+season = "Stagione"
+season_and_general = "Stagione e generale"
 drum_roll = "Rulli di tamburo"
 trumpets = "Fanfare"
 

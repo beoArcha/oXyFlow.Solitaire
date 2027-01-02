@@ -495,7 +495,7 @@ typed number field receives it as text.
 | Jazz, Pop, Electro, Calm, Winter holidays, Carnival | on / off each | tab Sound, under Music; at least one stays on | `audio/genres.rs` | own setting (sound) |
 | Fades on a win | on / off | tab Sound, under Music | `audio/options.rs` | own setting (sound) |
 | Game effects, Win effects, Menu effects | as Sound, one row each | tab Sound | `audio/options.rs` | own setting (sound) |
-| Win celebration | Random, Drum roll, Trumpets, Winter holidays, Carnival (Random takes the last two in only while their music genre is on) | tab Sound; needs no sound output | `settings/celebration.rs` | own setting (sound) |
+| Win celebration | General, Drum roll, Trumpets (outside a season with wins); Season, Season and general, General, Drum roll, Trumpets (while a season with wins is on) | tab Sound; needs no sound output | `settings/celebration.rs` | own setting outside a season; separate `season_win` inside one |
 | Player window | opens the player window, which also changes Sound style and Sound; the window names `t` on Sound style and its key line names the remaining keys | tab Sound, last row; needs no sound output, the window says why nothing can be heard | `widgets/overlay/player_window.rs` | nothing |
 | Auto-finish | on / off | tabs Popular and Gameplay; a forced win plays out | `settings.rs` | own setting (gameplay) |
 | Guide | on / off | tab Gameplay; beside the board when wide enough | `settings.rs` | own setting (guide panel) |

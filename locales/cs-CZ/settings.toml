@@ -191,7 +191,11 @@ win_music = "Melodie oslavy výhry jako procento maximální hlasitosti."
 effects = "Efekty desky, nabídky a výhry jako procento maximální hlasitosti. Zvuky nabídky zůstávají tišší."
 genre = "Zda smí hudba hrát tento žánr. Alespoň jeden zůstává zapnutý."
 fades_on_win = "Hudba se při oslavě výhry ztiší a potom se vrátí."
-celebration = "Co hraje po výhře. Náhodná bere sezonu, jen když je zapnutá její hudba."
+celebration_general = "Po výhře hraje náhodně víření bubnů nebo trubky."
+celebration_drum_roll = "Po výhře hraje jen víření bubnů."
+celebration_trumpets = "Po výhře hrají jen trubky."
+celebration_season = "Po výhře hrají jen oslavy aktivních sezon."
+celebration_season_and_general = "Po výhře hrají oslavy aktivních sezon i víření bubnů a trubky."
 
 hint_knowledge = "Na co se rada smí dívat, když vybírá tah."
 stock_memory = "Kolik už viděných karet balíčku si rada smí pamatovat."
@@ -431,7 +435,9 @@ default = "Měkký"
 retro = "Retro"
 
 [celebration]
-random = "Náhodná"
+general = "Obecné"
+season = "Sezona"
+season_and_general = "Sezona a obecné"
 drum_roll = "Víření bubnů"
 trumpets = "Trubky"
 

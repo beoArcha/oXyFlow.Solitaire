@@ -191,7 +191,11 @@ win_music = "Melodia celebracji wygranej, jako procent maksymalnej głośności.
 effects = "Efekty planszy, menu i wygranej, jako procent maksymalnej głośności. Dźwięki menu pozostają cichsze."
 genre = "Czy ten gatunek może być grany. Co najmniej jeden pozostaje włączony."
 fades_on_win = "Muzyka cichnie na czas celebracji wygranej, a potem wraca."
-celebration = "Co gra po wygranej. Losowa bierze sezon pod uwagę tylko wtedy, gdy jego muzyka jest włączona."
+celebration_general = "Po wygranej gra losowo werbel lub fanfary."
+celebration_drum_roll = "Po wygranej gra tylko werbel."
+celebration_trumpets = "Po wygranej grają tylko fanfary."
+celebration_season = "Po wygranej grają tylko celebracje aktywnych sezonów."
+celebration_season_and_general = "Po wygranej grają celebracje aktywnych sezonów oraz werbel i fanfary."
 
 hint_knowledge = "Na co może patrzeć podpowiedź, gdy wybiera ruch."
 stock_memory = "Ile już widzianych kart talii może pamiętać podpowiedź."
@@ -431,7 +435,9 @@ default = "Łagodny"
 retro = "Retro"
 
 [celebration]
-random = "Losowa"
+general = "Ogólne"
+season = "Sezon"
+season_and_general = "Sezon i ogólne"
 drum_roll = "Werbel"
 trumpets = "Fanfary"
 

@@ -422,10 +422,13 @@ pub(super) fn draw_description(
     focus: Option<Field>,
     ctx: &ViewCtx<'_>,
 ) {
-    let text = focus.map_or_else(
-        || t(Field::Language.description_key()).into_owned(),
-        |field| field.describe(ctx.font),
-    );
+    let text = match focus {
+        Some(Field::Sound(SoundField::Celebration)) => {
+            t(SoundField::celebration_description_key(ctx.settings)).into_owned()
+        }
+        Some(field) => field.describe(ctx.font),
+        None => t(Field::Language.description_key()).into_owned(),
+    };
     let style = ctx.theme.style(Token::TextMuted, Token::Background);
     frame.render_widget(
         Paragraph::new(Line::styled(text, style))

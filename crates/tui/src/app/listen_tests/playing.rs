@@ -139,46 +139,29 @@ fn a_winter_win_piece_counts_only_among_those_of_the_winter_holidays() {
     let holidays = "audio.genre.holiday";
     let drum_roll = "settings.celebration.drum_roll";
     let trumpets = "settings.celebration.trumpets";
-    for (choice, turn, title, group, total) in [
-        (
-            CelebrationChoice::WinterHolidays,
-            0,
-            "The Old Year Goes",
-            holidays,
-            winter_count,
-        ),
-        (
-            CelebrationChoice::WinterHolidays,
-            1,
-            "Stockings by the Fire",
-            holidays,
-            winter_count,
-        ),
-        (
-            CelebrationChoice::WinterHolidays,
-            2,
-            "March of the Snowmen",
-            holidays,
-            winter_count,
-        ),
-        (
-            CelebrationChoice::WinterHolidays,
-            3,
-            "Skaters on the Ice",
-            holidays,
-            winter_count,
-        ),
-        (CelebrationChoice::DrumRoll, 0, "Full Table", drum_roll, 2),
-        (
-            CelebrationChoice::Trumpets,
-            0,
-            "Kings in Order",
-            trumpets,
-            2,
-        ),
+    for (season_on, choice, turn, title, group, total) in [
+        (true, crate::settings::SeasonWin::Season, 0, "The Old Year Goes", holidays, winter_count),
+        (true, crate::settings::SeasonWin::Season, 1, "Stockings by the Fire", holidays, winter_count),
+        (true, crate::settings::SeasonWin::Season, 2, "March of the Snowmen", holidays, winter_count),
+        (true, crate::settings::SeasonWin::Season, 3, "Skaters on the Ice", holidays, winter_count),
+        (false, crate::settings::SeasonWin::DrumRoll, 0, "Full Table", drum_roll, 2),
+        (false, crate::settings::SeasonWin::Trumpets, 0, "Kings in Order", trumpets, 2),
     ] {
         let mut settings = music_on();
-        settings.celebrations = choice.to_families();
+        if season_on {
+            settings = settings.with_season(&crate::settings::seasons::SEASONS[0], true);
+            settings.season_win = choice;
+        } else {
+            settings.celebrations = match choice {
+                crate::settings::SeasonWin::DrumRoll => {
+                    crate::settings::CelebrationChoice::DrumRoll.to_families()
+                }
+                crate::settings::SeasonWin::Trumpets => {
+                    crate::settings::CelebrationChoice::Trumpets.to_families()
+                }
+                _ => crate::settings::CelebrationChoice::General.to_families(),
+            };
+        }
         let (mut h, spy) = open_sound_tab_with(settings, AudioStatus::Ready, pieces.clone());
         spy.borrow_mut().win_turn = turn;
         focus(&mut h, Field::Sound(SoundField::Celebration));

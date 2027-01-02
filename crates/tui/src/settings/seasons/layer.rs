@@ -4,7 +4,6 @@
 use super::look::{Look, Part};
 use super::{Season, SeasonChange, SeasonState};
 use crate::audio::{MusicGenre, MusicGenres};
-use crate::celebration::CelebrationFamilies;
 use crate::settings::Settings;
 use crate::theme::CardBack;
 
@@ -40,7 +39,6 @@ impl Look {
             look.card_back = CardBack::Theme;
         }
         look.genres = self.genres_under(on);
-        look.celebrations = self.wins_under(on);
         look
     }
 
@@ -59,18 +57,6 @@ impl Look {
         } else {
             genres
         }
-    }
-
-    fn wins_under(&self, on: &SeasonsOn<'_>) -> CelebrationFamilies {
-        let families = values(on, Part::Win, SeasonChange::family);
-        if families.is_empty() {
-            return self.celebrations;
-        }
-        let mut wins = CelebrationFamilies::NONE;
-        for family in families {
-            wins.set(family, true);
-        }
-        wins
     }
 }
 

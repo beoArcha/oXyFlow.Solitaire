@@ -155,25 +155,52 @@ fn app_respects_allowed_families_and_handles_all_off_without_panic() {
 }
 
 #[test]
-fn random_draws_a_season_only_while_its_genre_is_on() {
-    let draws = |genre: Option<MusicGenre>| -> Vec<CelebrationFamily> {
-        let mut settings = Settings::default();
-        if let Some(genre) = genre {
-            settings.audio.genres.set(genre, true);
-        }
+fn no_season_win_plays_outside_a_season_even_with_its_genre_on() {
+    use crate::settings::seasons::SEASONS;
+    use crate::settings::SeasonWin;
+
+    let draws = |settings: Settings| -> Vec<CelebrationFamily> {
         let audio = Box::new(NullAudio::new(AudioStatus::Ready));
         let mut app = app_with(settings, 5_555, audio, Rc::new(Cell::new(0)));
         (0..40).map(|_| trigger_win(&mut app).family()).collect()
     };
-    for season in [
-        CelebrationFamily::WinterHolidays,
-        CelebrationFamily::Carnival,
+
+    let mut genres_on = Settings::default();
+    genres_on.audio.genres.set(MusicGenre::Holiday, true);
+    genres_on.audio.genres.set(MusicGenre::Carnival, true);
+    let outside = draws(genres_on);
+    assert!(outside.contains(&CelebrationFamily::DrumRoll));
+    assert!(outside.contains(&CelebrationFamily::Trumpets));
+    assert!(!outside.contains(&CelebrationFamily::WinterHolidays));
+    assert!(!outside.contains(&CelebrationFamily::Carnival));
+
+    let winter = &SEASONS[0];
+    for (choice, expected) in [
+        (SeasonWin::Season, vec![CelebrationFamily::WinterHolidays]),
+        (
+            SeasonWin::SeasonAndGeneral,
+            vec![
+                CelebrationFamily::DrumRoll,
+                CelebrationFamily::Trumpets,
+                CelebrationFamily::WinterHolidays,
+            ],
+        ),
+        (
+            SeasonWin::General,
+            vec![CelebrationFamily::DrumRoll, CelebrationFamily::Trumpets],
+        ),
+        (SeasonWin::DrumRoll, vec![CelebrationFamily::DrumRoll]),
+        (SeasonWin::Trumpets, vec![CelebrationFamily::Trumpets]),
     ] {
-        assert!(!draws(None).contains(&season), "{season:?}");
+        let mut settings = Settings::default().with_season(winter, true);
+        settings.season_win = choice;
+        let drawn = draws(settings);
         for family in CelebrationFamily::ALL {
-            let expected = family == season || family.genre().is_none();
-            let drawn = draws(season.genre()).contains(&family);
-            assert_eq!(drawn, expected, "{family:?} while {season:?} is on");
+            assert_eq!(
+                drawn.contains(&family),
+                expected.contains(&family),
+                "{choice:?}: {family:?}"
+            );
         }
     }
 }

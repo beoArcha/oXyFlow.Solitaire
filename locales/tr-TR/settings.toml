@@ -191,7 +191,11 @@ win_music = "Kazanma kutlaması parçası, azami ses düzeyinin yüzdesi olarak.
 effects = "Masa, menü ve kazanma efektleri, azami ses düzeyinin yüzdesi olarak. Menü sesleri daha kısık kalır."
 genre = "Müziğin bu türü çalıp çalmayacağı. En az bir tür açık kalır."
 fades_on_win = "Müzik kazanma kutlamasında kısılır, sonra geri gelir."
-celebration = "Kazandıktan sonra ne çalacağı. Rastgele, bir sezonu yalnızca müziği açıkken seçer."
+celebration_general = "Kazandıktan sonra rastgele davul veya trompet çalar."
+celebration_drum_roll = "Kazandıktan sonra yalnızca davul çalar."
+celebration_trumpets = "Kazandıktan sonra yalnızca trompet çalar."
+celebration_season = "Yalnızca etkin sezonların kutlamalarını çalar."
+celebration_season_and_general = "Etkin sezonların kutlamalarıyla birlikte davul ve trompet çalar."
 
 hint_knowledge = "İpucunun hamle seçerken nelere bakabileceği."
 stock_memory = "İpucunun, görülmüş deste kartlarından kaçını hatırlayabileceği."
@@ -431,7 +435,9 @@ default = "Yumuşak"
 retro = "Retro"
 
 [celebration]
-random = "Rastgele"
+general = "Genel"
+season = "Sezon"
+season_and_general = "Sezon ve genel"
 drum_roll = "Davul"
 trumpets = "Trompet"
 

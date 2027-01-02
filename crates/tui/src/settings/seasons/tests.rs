@@ -76,7 +76,7 @@ fn serde_text(settings: &Settings) -> String {
 }
 
 fn switch(shown: &(Settings, Option<Look>), season: &Season, on: bool) -> (Settings, Option<Look>) {
-    change(shown, shown.0.with_season(season, on))
+    change(shown, shown.0.with_season_in(season, on, TWO))
 }
 
 fn without_seasons(settings: &Settings) -> Settings {
@@ -274,7 +274,7 @@ fn two_seasons_share_music_and_wins_and_the_last_one_gives_the_look() {
         assert_eq!(both.0.theme, theme);
         assert_eq!(both.0.back_style, back);
         assert_eq!(genres(&both.0), [MusicGenre::Jazz, MusicGenre::Holiday]);
-        let wins = both.0.win_families();
+        let wins = both.0.seasons.win_families(TWO);
         assert!(wins.contains(CelebrationFamily::DrumRoll));
         assert!(wins.contains(CelebrationFamily::WinterHolidays));
         assert!(!wins.contains(CelebrationFamily::Trumpets));
@@ -350,4 +350,115 @@ fn an_old_save_loads_without_a_season_and_an_unknown_season_is_kept() {
     let on = switch(&(newer, None), WINTER, true);
     assert!(serde_text(&stored(&on)).contains("[seasons.kites]"));
     assert!(on.0.seasons.is_on(WINTER));
+}
+
+#[test]
+fn old_note_that_a_season_leaves_wins_alone_is_dropped_on_load() {
+    let saved = "[seasons.winter_holidays]\non = true\nturn = 2\n[seasons.winter_holidays.changed]\ncelebrations = 2\ntheme = 2\n";
+    let loaded = toml::from_str::<Settings>(saved).expect("old season save loads");
+    assert!(loaded.seasons.is_on(WINTER));
+    assert!(
+        loaded.seasons.0["winter_holidays"].leaves_alone("theme"),
+        "other changed notes remain"
+    );
+    assert!(!loaded.seasons.0["winter_holidays"].leaves_alone("celebrations"));
+    assert_eq!(loaded.season_win, crate::settings::SeasonWin::Season);
+    assert_eq!(
+        loaded.win_families(),
+        CelebrationFamilies::only(CelebrationFamily::WinterHolidays)
+    );
+}
+
+#[test]
+fn a_season_without_wins_does_not_count_and_last_win_season_forgets_the_choice() {
+    let no_wins = Season {
+        id: "no_wins",
+        name_key: "",
+        first: Day { month: 3, day: 1 },
+        last: Day { month: 3, day: 7 },
+        scope: SeasonScope::International,
+        pictures: &[],
+        changes: &[SeasonChange::Theme {
+            light: ThemeId::MiamiDay,
+            dark: ThemeId::Nord,
+        }],
+    };
+    let list = [SEASONS[0], DRUMS, no_wins];
+    let own = player();
+    assert_eq!(
+        own.win_families(),
+        CelebrationFamilies::only(CelebrationFamily::Trumpets)
+    );
+
+    let only_no_wins = own.with_season_in(&no_wins, true, &list);
+    assert!(!only_no_wins.has_win_season());
+    assert_eq!(
+        only_no_wins.win_families(),
+        CelebrationFamilies::only(CelebrationFamily::Trumpets)
+    );
+
+    let mut with_winter = only_no_wins.with_season_in(WINTER, true, &list);
+    assert!(with_winter.has_win_season());
+    with_winter.season_win = crate::settings::SeasonWin::DrumRoll;
+    assert_eq!(
+        with_winter.win_families(),
+        CelebrationFamilies::only(CelebrationFamily::DrumRoll)
+    );
+
+    let still_winter = with_winter.with_season_in(&no_wins, false, &list);
+    assert_eq!(still_winter.season_win, crate::settings::SeasonWin::DrumRoll);
+
+    let winter_off = with_winter.with_season_in(WINTER, false, &list);
+    assert!(!winter_off.has_win_season());
+    assert_eq!(winter_off.season_win, crate::settings::SeasonWin::Season);
+    assert_eq!(
+        winter_off.win_families(),
+        CelebrationFamilies::only(CelebrationFamily::Trumpets)
+    );
+}
+
+#[test]
+fn season_win_survives_switching_between_two_win_seasons_until_the_last_goes_off() {
+    let carnival = &SEASONS[1];
+    let mut one = player().with_season(WINTER, true);
+    one.season_win = crate::settings::SeasonWin::SeasonAndGeneral;
+    let both = one.with_season(carnival, true);
+    assert_eq!(
+        both.season_win,
+        crate::settings::SeasonWin::SeasonAndGeneral
+    );
+    let expected_both = CelebrationFamilies {
+        drum_roll: true,
+        trumpets: true,
+        winter_holidays: true,
+        carnival: true,
+    };
+    assert_eq!(both.win_families(), expected_both);
+
+    let only_carnival = both.with_season(WINTER, false);
+    assert_eq!(
+        only_carnival.season_win,
+        crate::settings::SeasonWin::SeasonAndGeneral
+    );
+    assert_eq!(
+        only_carnival.win_families(),
+        CelebrationFamilies {
+            drum_roll: true,
+            trumpets: true,
+            winter_holidays: false,
+            carnival: true,
+        }
+    );
+
+    let none = only_carnival.with_season(carnival, false);
+    assert_eq!(none.season_win, crate::settings::SeasonWin::Season);
+    assert_eq!(
+        none.win_families(),
+        CelebrationFamilies::only(CelebrationFamily::Trumpets)
+    );
+    let again = none.with_season(WINTER, true);
+    assert_eq!(
+        again.win_families(),
+        CelebrationFamilies::only(CelebrationFamily::WinterHolidays)
+    );
 }

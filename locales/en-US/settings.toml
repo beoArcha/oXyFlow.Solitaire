@@ -191,7 +191,11 @@ win_music = "The win celebration piece, as a percentage of Maximum volume."
 effects = "Board, menu and win effects, as a percentage of Maximum volume. Menu sounds stay quieter."
 genre = "Whether the music may play this genre. At least one stays on."
 fades_on_win = "The music gets quiet for the win celebration and comes back after it."
-celebration = "What plays after a win. Random takes in a season only while its music is on."
+celebration_general = "Plays drum roll or trumpets at random after a win."
+celebration_drum_roll = "Plays only drum roll after a win."
+celebration_trumpets = "Plays only trumpets after a win."
+celebration_season = "Plays only the win celebrations of the active seasons."
+celebration_season_and_general = "Plays the active seasons' celebrations along with drum roll and trumpets."
 
 hint_knowledge = "What a hint may look at when it chooses a move."
 stock_memory = "How many stock cards you have already seen a hint may remember."
@@ -431,7 +435,9 @@ default = "Soft"
 retro = "Retro"
 
 [celebration]
-random = "Random"
+general = "General"
+season = "Season"
+season_and_general = "Season and general"
 drum_roll = "Drum roll"
 trumpets = "Trumpets"
 
