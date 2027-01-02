@@ -1,331 +1,331 @@
 version = 1
 
 [[sound]]
-id = "calm_1"
+id = "calm_001"
 kind = "music"
 title = "Quiet Foundation"
 tags = ["in-game", "calm"]
-file = "music/calm_1.mid"
+file = "music/calm_001.mid"
 sha512 = "101b5fd0c95b393942d3a8b48506c6fc7be0b9f3429bc807a9c5f7a5ff1fc1827704154d56c6a11063e7a1e94814dca7f9cfae0d8c13c41c97850636b64ff56b"
 
 [[sound]]
-id = "calm_2"
+id = "calm_002"
 kind = "music"
 title = "Lifting Mist"
 tags = ["in-game", "calm"]
-file = "music/calm_2.mid"
+file = "music/calm_002.mid"
 sha512 = "43fe84bf45dd4fae74585355a9f7c7c106cc776b8a7b337412792b5e515ce7d376b125601bd80222ae9280a33e6b1d8536d64854bd905ef6250e0d3699d3bdb5"
 
 [[sound]]
-id = "calm_3"
+id = "calm_003"
 kind = "music"
 title = "Green Wave"
 tags = ["in-game", "calm"]
-file = "music/calm_3.mid"
+file = "music/calm_003.mid"
 sha512 = "80653127c566cd7a7d62b17ab1a01053632295fe7c6f03791ceea5134dafb61c569e8ced1f9a0a63092b9b3527554e58dcbcd3088aa678e97e69fe0af77eebd1"
 
 [[sound]]
-id = "calm_4"
+id = "calm_004"
 kind = "music"
 title = "Field of Stars"
 tags = ["in-game", "calm"]
-file = "music/calm_4.mid"
+file = "music/calm_004.mid"
 sha512 = "5144584c7638b0426162ad134eb51b0afa10da7e5a3624b1361c32f26756b0161ac35604f0a529ab5a06df0a366bf289fa796b47295fb974a53e116f55b755aa"
 
 [[sound]]
-id = "carnival_1"
+id = "carnival_001"
 kind = "music"
 title = "Jackfruit Samba"
 tags = ["in-game", "carnival"]
-file = "music/carnival_1.mid"
+file = "music/carnival_001.mid"
 sha512 = "efdbe7168aa9c5d39d16207045a9df323e0b3a7a3bc788883200e6133feed09af14454bf671a3ae08e89afd048c0154ae0d05cd3baad3d6855cb2fb3c7c98f41"
 
 [[sound]]
-id = "carnival_2"
+id = "carnival_002"
 kind = "music"
 title = "Saltwind Promenade"
 tags = ["in-game", "carnival"]
-file = "music/carnival_2.mid"
+file = "music/carnival_002.mid"
 sha512 = "2da0a500a8ea6fce3dc358687e157b1f6941413e5b517dfe34c1c7a597c720b54c04c969893360e7b4f343806f89c23d4aa172302b6098e2830f973dcf0c0372"
 
 [[sound]]
-id = "carnival_3"
+id = "carnival_003"
 kind = "music"
 title = "The Lagoon Holds Its Breath"
 tags = ["in-game", "carnival"]
-file = "music/carnival_3.mid"
+file = "music/carnival_003.mid"
 sha512 = "cb8d376dc49bd1c84c89a589f81a9cdb91e62cd99278ccd73401a23ec4f20abd0ec37b3c327224729cb5fbdeaf198c41df4eb2fe76990ff33efdedd006a9a140"
 
 [[sound]]
-id = "carnival_4"
+id = "carnival_004"
 kind = "music"
 title = "Crowns Made of Confetti"
 tags = ["in-game", "carnival"]
-file = "music/carnival_4.mid"
+file = "music/carnival_004.mid"
 sha512 = "e20e595d5bf834a08a1cc8509aa411c33c05bda2a7a7cfa7d297655c0d2f8db6fd0af62b4f92b2f1990479f0782a9f609a24c745f04fdc09647d8f43a601ee2b"
 
 [[sound]]
-id = "carnival_5"
+id = "carnival_005"
 kind = "music"
 title = "The Duke's Gondola"
 tags = ["in-game", "carnival"]
-file = "music/carnival_5.mid"
+file = "music/carnival_005.mid"
 sha512 = "88b9cd893fb0953ce2cc49ee409abe4c862e5da8c29e4fe3d2b1081a1389543de4f5b1f7613f7cd1c0b6a76eba80a3e1552525a30ddcda50b0204bf5602b0b73"
 
 [[sound]]
-id = "carnival_6"
+id = "carnival_006"
 kind = "music"
 title = "Harlequin in Ultraviolet"
 tags = ["in-game", "carnival"]
-file = "music/carnival_6.mid"
+file = "music/carnival_006.mid"
 sha512 = "9f748e652c108f2a20ef81f7b5007ef470bc4edb57bbc96c7b16abac8713c255f951cda80968d8e3e151ea7161d774e7e885e6648d260e833b8e958fea91eeb4"
 
 [[sound]]
-id = "carnival_7"
+id = "carnival_007"
 kind = "music"
 title = "Nine Trumpets, One Tarantella"
 tags = ["in-game", "carnival"]
-file = "music/carnival_7.mid"
+file = "music/carnival_007.mid"
 sha512 = "f1434615b05cf4b7e7195f42de69b183d11082b49c13db7ff6a6eeb7b5a6728911709cac89b4505864c03ab62816e7935995cee98cbf79d12fae914486eafe5c"
 
 [[sound]]
-id = "carnival_8"
+id = "carnival_008"
 kind = "music"
 title = "The Fourth Table by the Window"
 tags = ["in-game", "carnival"]
-file = "music/carnival_8.mid"
+file = "music/carnival_008.mid"
 sha512 = "a30b77c9a3fd8602cf2cdd4bbc461e5690b87a4f1c54556fe44a155aa7a6645caf8353c4dbdd1d4c54b1d3aee142c4bd506163ba4b00283d31db7c1c06ef9270"
 
 [[sound]]
-id = "electro_1"
+id = "electro_001"
 kind = "music"
 title = "Stock Pulse"
 tags = ["in-game", "electro"]
-file = "music/electro_1.mid"
+file = "music/electro_001.mid"
 sha512 = "4ca03e11ad4b9c5ff14987a8ddf68625d6ea2e9a14be4918d69e91f06701671cef53603215401ccbdebf986342a89dc50733da7c9e4fdb37caf82b756b1b80ef"
 
 [[sound]]
-id = "electro_2"
+id = "electro_002"
 kind = "music"
 title = "Raise the Floor"
 tags = ["in-game", "electro"]
-file = "music/electro_2.mid"
+file = "music/electro_002.mid"
 sha512 = "5d561a2884bc5367fa3cc82440d04ab97fb78386175557140320223c4a9c9fcd0c73d15b208bcb368406a0368b84670d5724af493cf83352bbb41ab596559202"
 
 [[sound]]
-id = "electro_3"
+id = "electro_003"
 kind = "music"
 title = "Orbital Drift"
 tags = ["in-game", "electro"]
-file = "music/electro_3.mid"
+file = "music/electro_003.mid"
 sha512 = "84526c86cffde529ca1fe17bd16ed6b4261d8eeffd4a96265b876d03c2565f7020d245d413d1079903e8e7c92be0fa3a55650252dfade6aa0727043bd92f71de"
 
 [[sound]]
-id = "electro_4"
+id = "electro_004"
 kind = "music"
 title = "Last Coin"
 tags = ["in-game", "electro"]
-file = "music/electro_4.mid"
+file = "music/electro_004.mid"
 sha512 = "994bcdb576cf884d4b69f813a310fd348e6942269fc69430dbc81d2085139177e4cc588f06eaeb329654708fee5a8b696d73dc793ac317c21c40c122c4b5ef19"
 
 [[sound]]
-id = "holiday_1"
+id = "holiday_001"
 kind = "music"
 title = "Wśród nocnej ciszy"
 tags = ["in-game", "holiday"]
-file = "music/holiday_1.mid"
+file = "music/holiday_001.mid"
 sha512 = "2937be3278cfb68fad6888887fc10eb148aef249d4cb5bc37521bf89286740d19a51732236f6c3b19b8c700eacfe9e902ae063a0f3bcd34482fe31fb44e21ac0"
 
 [[sound]]
-id = "holiday_2"
+id = "holiday_002"
 kind = "music"
 title = "O Tannenbaum"
 tags = ["in-game", "holiday"]
-file = "music/holiday_2.mid"
+file = "music/holiday_002.mid"
 sha512 = "35246cf3d8efd07d972b62b3dc4371f2916dff7c8b1d3268d0e6e4fc89b2cbbf0f1e44ac208abc8e6a6829ddb1be3d5aae9060f30b06da77bc6160fd4a8d85b5"
 
 [[sound]]
-id = "holiday_3"
+id = "holiday_003"
 kind = "music"
 title = "Stille Nacht"
 tags = ["in-game", "holiday"]
-file = "music/holiday_3.mid"
+file = "music/holiday_003.mid"
 sha512 = "d7a1b3662d2a01849f465c529b4e48e7e2283f714199957630c4972502bd18452e5bbce03bb069dacec9a23100b1cf8e5933b340d95dc7bb68a096348ccff0e6"
 
 [[sound]]
-id = "holiday_4"
+id = "holiday_004"
 kind = "music"
 title = "Cantique de Noël"
 tags = ["in-game", "holiday"]
-file = "music/holiday_4.mid"
+file = "music/holiday_004.mid"
 sha512 = "2b2b6091768653ae75c756f3c6938ec13442dbac114ba1e7a992c4797849d68026b22369bc2d38e1483b4d9041a7dbd2f781e840377beaf937e67fb87a3d57f0"
 
 [[sound]]
-id = "holiday_5"
+id = "holiday_005"
 kind = "music"
 title = "Jingle Bells"
 tags = ["in-game", "holiday"]
-file = "music/holiday_5.mid"
+file = "music/holiday_005.mid"
 sha512 = "30fbc53a870d7255060bbf86f4534d2df7be454ccac7b6250347d7d1c80cb2fd34f8a8f532779acc69869914f3eed071d61cb6dffd00336955639b30c25c04d3"
 
 [[sound]]
-id = "holiday_6"
+id = "holiday_006"
 kind = "music"
 title = "Up on the Housetop"
 tags = ["in-game", "holiday"]
-file = "music/holiday_6.mid"
+file = "music/holiday_006.mid"
 sha512 = "4a842f394dbe2b6eabb1e51cef604fb65a794e9d8b0c613d911bdb01ff0146d9a42a8f7b8aced76a1a40c220ffcb55497719df1fff4928c10c13d1416a1ddf1b"
 
 [[sound]]
-id = "holiday_7"
+id = "holiday_007"
 kind = "music"
 title = "Tu scendi dalle stelle"
 tags = ["in-game", "holiday"]
-file = "music/holiday_7.mid"
+file = "music/holiday_007.mid"
 sha512 = "5641a648234a82433f0398ec9c41188950f93e5f1e90769283be5d15c4835daba278a84d6d9e8c66d3f0b2980a6f05bffa38ddcc5335d6235ec5fae7e4551bbc"
 
 [[sound]]
-id = "holiday_8"
+id = "holiday_008"
 kind = "music"
 title = "Los peces en el río"
 tags = ["in-game", "holiday"]
-file = "music/holiday_8.mid"
+file = "music/holiday_008.mid"
 sha512 = "12c8e2f3ea26c86169f01cdb3d8cc9c9efcf88e188339ea40a7acb8de52bbcc71679674a5f453fbfff07c0745b99161b35e1de03438f105a71e72d8e7a3eb592"
 
 [[sound]]
-id = "jazz_1"
+id = "jazz_001"
 kind = "music"
 title = "Blue Tableau"
 tags = ["in-game", "jazz"]
-file = "music/jazz_1.mid"
+file = "music/jazz_001.mid"
 sha512 = "edd057f1c20bfb042e2fcc5246915446853018a208ed8d43b9946b77bbda82c9e84b3891792aa0cebfd9ba49edd87e55a71376bea4b0d7ec036c0252e85356c9"
 
 [[sound]]
-id = "jazz_2"
+id = "jazz_002"
 kind = "music"
 title = "Two Sugars"
 tags = ["in-game", "jazz"]
-file = "music/jazz_2.mid"
+file = "music/jazz_002.mid"
 sha512 = "9493edbf8a1413d0a84bf22513f3dd2cb0c8d72b6d3024bf1731bb4061fb653c8d6e3fa3737b2331098dc4acef27bb0043575878a1d45d931b09a5a13c15b0b8"
 
 [[sound]]
-id = "jazz_3"
+id = "jazz_003"
 kind = "music"
 title = "Compartment Four"
 tags = ["in-game", "jazz"]
-file = "music/jazz_3.mid"
+file = "music/jazz_003.mid"
 sha512 = "67974d918a4d00358d4dcc0cd997778b63d215990dd387e9a82e33dde332ab0589f7bac82b5ee265d0938bb5d87d11f3e201420556e06991802ce19be1e234b3"
 
 [[sound]]
-id = "jazz_4"
+id = "jazz_004"
 kind = "music"
 title = "Library Rain"
 tags = ["in-game", "jazz"]
-file = "music/jazz_4.mid"
+file = "music/jazz_004.mid"
 sha512 = "55b64e582e0e3678ee482ddc78156185f74a446b0f4bb57c4a8a72341f535ea1f8707951e6e4a97a8e3240b4501592d1120e8e13b48580c5323fe6fbd641b70f"
 
 [[sound]]
-id = "menu_1"
+id = "menu_001"
 kind = "music"
 title = "First Deal"
 tags = ["main-menu"]
-file = "music/menu_1.mid"
+file = "music/menu_001.mid"
 sha512 = "c283dfcd36131be07fcb264d5675e440c432703d53d20190e1c9f705d0ea3c48c8652a4d7a66fd322ce2a9f6bd9a0024fabf6ac06b739e5921911b47839258a9"
 
 [[sound]]
-id = "menu_2"
+id = "menu_002"
 kind = "music"
 title = "Przybieżeli do Betlejem"
 tags = ["main-menu", "holiday"]
-file = "music/menu_2.mid"
+file = "music/menu_002.mid"
 sha512 = "2043412f543cc2950d36263decbca2f171e2e62583ff2ef798c656fa952a61dcb06f559454ce0ce5cd28582a20db3566c698948c73981fb08a0bf0d7b99a8121"
 
 [[sound]]
-id = "menu_3"
+id = "menu_003"
 kind = "music"
 title = "Deck the Halls"
 tags = ["main-menu", "holiday"]
-file = "music/menu_3.mid"
+file = "music/menu_003.mid"
 sha512 = "89bc9e34da985093453e6381600e27f9215fa628f4448cf536c1c27cea1af4e22ffa84593dfefa3bb801421b5109aee8eb1e2515077154d28a88a1d5f47ca612"
 
 [[sound]]
-id = "menu_4"
+id = "menu_004"
 kind = "music"
 title = "Pull Up a Chair"
 tags = ["main-menu", "pop"]
-file = "music/menu_4.mid"
+file = "music/menu_004.mid"
 sha512 = "c1361d80296bab32f0b03e6c8725ad4d552217dfc2cce8515b0a3ed542ec54bec541423b7a35c786a5df16eeef7f38baf070e0eac80c9ebef0d26b98914f7eb2"
 
 [[sound]]
-id = "menu_5"
+id = "menu_005"
 kind = "music"
 title = "Before the Doors Open"
 tags = ["main-menu", "jazz"]
-file = "music/menu_5.mid"
+file = "music/menu_005.mid"
 sha512 = "da9de48bdd6d77fd480664ca363bd84be64e3efe3a610a5547ec6c1d0238c69b92b50622079d0892baa7d065d5ad1784df561b8facfb37ec3c70104a08114a2e"
 
 [[sound]]
-id = "menu_6"
+id = "menu_006"
 kind = "music"
 title = "Standby"
 tags = ["main-menu", "electro"]
-file = "music/menu_6.mid"
+file = "music/menu_006.mid"
 sha512 = "965e329cb3e107bc847cc03ac928bde7ef862b239503e7c0f8ed797cc17a256fa40a90f513fb99552e0d130ab2513b87545b070ad6b57821f185b6758a35928f"
 
 [[sound]]
-id = "menu_7"
+id = "menu_007"
 kind = "music"
 title = "Still in the Box"
 tags = ["main-menu", "calm"]
-file = "music/menu_7.mid"
+file = "music/menu_007.mid"
 sha512 = "63794d2478a52d810853f97315a2139c20c133e4f6f4dea7dd83fe1e84ea85fff89503b96a31b10a7987721347a9ab92a4f9a959045dc05ee7af3892084093d1"
 
 [[sound]]
-id = "menu_8"
+id = "menu_008"
 kind = "music"
 title = "Hammock Weather at Four"
 tags = ["main-menu", "carnival"]
-file = "music/menu_8.mid"
+file = "music/menu_008.mid"
 sha512 = "d46d330d9443ff0e956d9402fa3caa6e81fc27ec5d0b4617620e4243bc66ba188f78e2a6abaff20b5bb3d0d7a30d5e051f0955e50cbe35a6c0160f7284c5437a"
 
 [[sound]]
-id = "menu_9"
+id = "menu_009"
 kind = "music"
 title = "When the Water Goes Out"
 tags = ["main-menu", "carnival"]
-file = "music/menu_9.mid"
+file = "music/menu_009.mid"
 sha512 = "72c73acda335cbf7aed99055a7e89797b0b6828f36735aefd9774f52e9f62103c3ffb0083d94469383d30e43d044ce062f4c19cf2397174f0fa18a3dd8f49317"
 
 [[sound]]
-id = "pop_1"
+id = "pop_001"
 kind = "music"
 title = "Open Columns"
 tags = ["in-game", "pop"]
-file = "music/pop_1.mid"
+file = "music/pop_001.mid"
 sha512 = "893364e19afaf922c783a2db210f94bf4491bf8c94d216da41b540c7ae1b184996e969f12e9ebcca6a25c6aa940344d7c0c47da7f430a9dce53808d43998687e"
 
 [[sound]]
-id = "pop_2"
+id = "pop_002"
 kind = "music"
 title = "Windows Down"
 tags = ["in-game", "pop"]
-file = "music/pop_2.mid"
+file = "music/pop_002.mid"
 sha512 = "33ae2166896870966e94b94fdab8cfb10c7df0a11f6b2a690213efc88a89f3cfc219d51670161399543b401fdeee3d6bb204e0b204efa1e0fb8adad151327038"
 
 [[sound]]
-id = "pop_3"
+id = "pop_003"
 kind = "music"
 title = "Rooftop Dusk"
 tags = ["in-game", "pop"]
-file = "music/pop_3.mid"
+file = "music/pop_003.mid"
 sha512 = "726a7edf61796291b1b0b75c5366e496e22221b76ada05778a8491ca57d3cf240b54c7b4e6cd8698dbdb78094b159bf31743dc3a28827f31b464abde0a6bdaef"
 
 [[sound]]
-id = "pop_4"
+id = "pop_004"
 kind = "music"
 title = "One More Grin"
 tags = ["in-game", "pop"]
-file = "music/pop_4.mid"
+file = "music/pop_004.mid"
 sha512 = "fe1282fa76c3e2d94666f9498cd4fd2b970d142a077a3f8ccd92c54c5107f515eca2df706cf330142feb07cf551cae25314924b66b2c1e169087cd72773ff4e6"
 
 [[sound]]

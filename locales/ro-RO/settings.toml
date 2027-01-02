@@ -42,6 +42,7 @@ auto_finish = "Terminare automată"
 quick_move = "Mutare rapidă"
 waste_key = "Cartea din grămada de aruncat (e)"
 wrong_drop = "Lăsare greșită"
+carry_navigation = "Cu o carte în mână"
 no_moves_dialog = "Mesaj când nu mai sunt mutări"
 winnable_only = "Doar mâini câștigabile"
 export_view = "Conținut"
@@ -165,6 +166,7 @@ auto_finish = "Când victoria e sigură, ultimele cărți merg singure la locul 
 quick_move = "O tastă sau un dublu clic trimite o carte la locul ei cel mai bun."
 waste_key = "Unde trimite tasta e cartea de deasupra grămezii de aruncat."
 wrong_drop = "O carte trasă și lăsată unde nu poate sta se întoarce pe grămada ei sau rămâne în mână, gata pentru un clic pe altă grămadă."
+carry_navigation = "Cu o carte în mână, Stânga, Dreapta, Tab și Shift+Tab trec doar între țintele valide sau prin toate teancurile."
 no_moves_dialog = "Deschide o fereastră când nu mai sunt mutări. Oprit: doar tabla o spune."
 winnable_only = "Fiecare mână nouă poate fi câștigată. Căutarea poate dura câteva secunde."
 winnable_only_except = "{desc} Nu în: {games}."
@@ -441,6 +443,10 @@ automatic = "Pe cea mai bună grămadă"
 [wrong_drop]
 back = "Se întoarce"
 stay_in_hand = "Rămâne în mână"
+
+[carry_navigation]
+targets_only = "Doar ținte valide"
+every_pile = "Toate teancurile"
 
 [hint_knowledge]
 player = "Ce vezi"

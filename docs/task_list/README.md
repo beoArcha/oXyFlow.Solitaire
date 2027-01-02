@@ -23,8 +23,8 @@ DRAFT and IN PROGRESS; a REJECTED card counts in neither). Micro cards in `micro
 | 7 | 0.6.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | done | 108 | 0 |
 | 8 | 0.7.x | Faster checks, better hints, Russian cards | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian and Portuguese suits, two themes, the first part of five languages, code review | done | 109 | 0 |
 | 9 | 0.8.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.8 release with the new player site | done | 90 | 0 |
-| 10 | 0.9.x | Seasons, comfort and clean-up | Clean-up, small fixes and better tests after the stable release (T-84), the cards of the architecture review of 2026-12-18, four features: equalizer, seeking, speed, menu music (T-109), three cards that make the code ready for another terminal, the look of the board, the settings and the windows (O-213 to O-223, O-226), the Monte Carlo family with its solver (O-195, O-275 to O-279), comfort of playing (O-259 to O-264, P10-01 to P10-03), the seasons as a whole and three of them (O-230, O-232 to O-235, O-241, O-242), a block mouse pointer (O-231), the MCP server (O-294, P11-04), the tools that open a win (O-296 to O-299), the origin of the music (O-295), five sound sliders (O-229), the storage (O-224, O-228), and at the end six reviews, a new site in sixteen languages, the plan of phase 11 and the stable 0.9 release, about the beginning of January 2027 (O-265 to O-274, T-113, T-129) | in progress (now) | 62 | 21 |
-| 11 | 0.10.x | Repairs and most of the seasons | What the reviews of phase 10 and the players find, with cards written by O-273, bug fixes, optimisation and clean-up; days of a season that the player sets (P11-01), then six international seasons and the sixteen of one language (T-119, T-128); the MCP server for agents (P11-02, P11-03, P11-05); the credits window (P11-06); O-291, a small repair of the menu. Release about the beginning of February 2027 (T-129) | planned in part | 0 | 28 |
+| 10 | 0.9.x | Seasons, comfort and clean-up | Clean-up, small fixes and better tests after the stable release (T-84), the cards of the architecture review of 2026-12-18, four features: equalizer, seeking, speed, menu music (T-109), three cards that make the code ready for another terminal, the look of the board, the settings and the windows (O-213 to O-223, O-226), the Monte Carlo family with its solver (O-195, O-275 to O-279), comfort of playing (O-259 to O-264, P10-01 to P10-03), the seasons as a whole and three of them (O-230, O-232 to O-235, O-241, O-242), a block mouse pointer (O-231), the MCP server (O-294, P11-04), the tools that open a win (O-296 to O-299), the origin of the music, the numbers in its ids and the themes of borrowed melodies (O-295, O-300, O-301), five sound sliders (O-229), the storage (O-224, O-228), and at the end six reviews, a new site in sixteen languages, the plan of phase 11 and the stable 0.9 release, about the beginning of January 2027 (O-265 to O-274, T-113, T-129) | in progress (now) | 65 | 20 |
+| 11 | 0.10.x | Repairs and most of the seasons | What the reviews of phase 10 and the players find, with cards written by O-273, bug fixes, optimisation and clean-up; days of a season that the player sets (P11-01), then six international seasons and the sixteen of one language (T-119, T-128); the MCP server for agents (P11-02, P11-03, P11-05); the credits window (P11-06); instruments and new signs for the music sheets (P11-07, P11-08); O-291, a small repair of the menu. Release about the beginning of February 2027 (T-129) | planned in part | 0 | 30 |
 | 12 | 0.11.x | The game in a browser | A WebAssembly version as a separate build, about March 2027: a library that simulates a terminal in the browser for Ratatui, two entry points, `app-web` and `app-tui`, and new crates with separate concerns (T-129) | no cards yet | 0 | 0 |
 | 13 | 1.0.x | From 1.0.0 on | Starts with the release of version 1.0.0 (T-129) | no cards yet | 0 | 0 |
 
@@ -129,12 +129,12 @@ parallel. Each phase ends with its gate; the next phase starts when the gate is 
    P8-03 (Small + User). **Milestone: the stable 0.8 release, with the new player site (T-111).**
 10. Phase 10 (0.9.x), in progress. **Done:** the clean-up P8-17 and O-204, and the cards of the architecture review O-193, O-198 to O-202; the seasons as a whole O-210, O-230, O-232 to O-234
    and two of them, Winter Holidays O-235 and Carnival O-242; the games of Monte Carlo O-195, O-275 to O-277 with their solver O-278 and their documents O-279; the look O-213 to O-217, O-219, O-220, O-222, O-223, O-226, O-231; sound O-205 to O-208, O-229; the origin of the music O-295; storage O-224, O-228, O-264; the parts of the games O-194;
-   moving P10-01 to P10-03; the icons that start the game O-292; CI and CD O-266; and the small cards O-262, O-293, O-281, O-282, O-285 to O-290, P10-04; fewer keys for a move O-259; the analysis O-203; the MCP server O-294; the bug fix BF-01. O-280 is rejected.
-   **Open, side by side:** seasons O-241 (the date of a new game that it needs from O-294 is there); the developer tools for the wins O-296 → O-297 → O-298, then P11-04 → O-299; windows O-221 and O-261;
+   moving P10-01 to P10-03; the icons that start the game O-292; CI and CD O-266; and the small cards O-262, O-293, O-281, O-282, O-285 to O-290, P10-04; fewer keys for a move O-259; the analysis O-203; the MCP server O-294; the developer tools for the wins O-296 to O-298; the bug fix BF-01. O-280 is rejected.
+   **Open, side by side:** the season O-241 (idea and look are merged, two of ten pieces of music are ready on their branch); the ids of the music O-300, the themes of borrowed melodies O-301; the developer tools P11-04 → O-299; windows O-221 and O-261;
    terminal O-211 → O-212; comfort O-260, O-263.
    **End:** O-265, O-267 to O-269 → O-271 → O-270 → O-272 → O-273 → O-274. The map with every arrow is in `phase-10.md`, "Map of the phase". **Milestone: the stable 0.9 release (T-113).**
 11. Phase 11 (0.10.x): P11-01 first, then the seasons by their first day (T-128): O-251 → O-244 → O-256 → O-246 → O-252 → O-243 → O-254 → O-239 → O-238 → O-258 → O-245 → O-247 → O-255 → O-248 → O-253 → O-257 → O-250 → O-249 → O-225 → O-236 → O-237 → O-240.
-   Beside them the MCP server after O-294, P11-02 → P11-03 → P11-05, the credits window P11-06 after O-295, the repairs after the release, planned by O-273, and O-291. **Milestone: 0.10, about the beginning of February 2027 (T-129).**
+   Beside them the MCP server after O-294, P11-02 → P11-03 → P11-05, the credits window P11-06 after O-295, the music sheets P11-07 and P11-08 one after the other, the repairs after the release, planned by O-273, and O-291. **Milestone: 0.10, about the beginning of February 2027 (T-129).**
 
 Micro tasks run alongside; `micro.md` lists what each one waits for. Fifteen of them need only P0-01.
 
@@ -796,10 +796,12 @@ Status: DONE, TODO, IN PROGRESS (some parts of the card are merged; the card say
 | O-293 | A new window taken over by Windows Terminal | Medium | — | DONE |
 | O-294 | The MCP server: date, sound and colors of a new game, and shorter answers | Small | — | DONE |
 | O-295 | Where the melody of every piece comes from | Medium | — | DONE |
-| O-296 | The dev bridge: any win screen by its id | Medium | — | IN PROGRESS |
-| O-297 | The MCP server: any win screen, and the list of names | Small | O-296 | TODO |
-| O-298 | The film strip of a win: several frames in one picture | Medium | O-296, O-297 | TODO |
+| O-296 | The dev bridge: any win screen by its id | Medium | — | DONE |
+| O-297 | The MCP server: any win screen, and the list of names | Small | O-296 | DONE |
+| O-298 | The film strip of a win: several frames in one picture | Medium | O-296, O-297 | DONE |
 | O-299 | Which piece a win plays, and where it is | Medium | O-297, P11-04 | TODO |
+| O-300 | Three digits in the ids of the music | Small | O-295 | TODO |
+| O-301 | The theme of a borrowed melody is in the repository | Small | O-295 | TODO |
 | P11-04 | The MCP server: the music sheets and their explanation | Small | O-294 | TODO |
 | BF-01 | Spider: the solver calls a table that can be won "unwinnable" | Large | O-202 | DONE |
 
@@ -812,6 +814,8 @@ Status: DONE, TODO, IN PROGRESS (some parts of the card are merged; the card say
 | P11-03 | The dev bridge and the MCP server: what the game plays | Medium | O-294 | TODO |
 | P11-05 | The MCP server: what was missing in use | Medium | O-294 | TODO |
 | P11-06 | The credits window | Medium | O-295 | TODO |
+| P11-07 | The instruments of a piece | Medium | O-241 | TODO |
+| P11-08 | What the sheets cannot write yet | Medium | O-241 | TODO |
 | O-291 | The description of every game fits the menu | Small | O-276 | TODO |
 | O-251 | Season: Mărțișor | Medium | O-230, O-232, P11-01 | TODO |
 | O-244 | Season: Easter | Medium | O-230, O-232, P11-01 | TODO |

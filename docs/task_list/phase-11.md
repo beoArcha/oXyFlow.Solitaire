@@ -2,13 +2,14 @@
 
 Goal: finish the seasons, repair what the reviews of phase 10 and the players find after the stable 0.9 release, make the game faster and clean up the code
 (decisions T-113, T-119, T-128 and T-129). The release is planned for about the beginning of February 2027. The cards of the repairs are written by O-273 at the end of
-phase 10; the cards of the seasons, of the MCP server, of the credits window and one small repair are below.
+phase 10; the cards of the seasons, of the MCP server, of the credits window, of the music sheets and one small repair are below.
 
 ## Contents
 
 - [The days of a season](#the-days-of-a-season)
 - [The MCP server](#the-mcp-server)
 - [Credits](#credits)
+- [The music sheets](#the-music-sheets)
 - [Small repairs known before the release](#small-repairs-known-before-the-release)
 - [The seasons, by their first day](#the-seasons-by-their-first-day)
 
@@ -132,6 +133,48 @@ project and knows no game types; that stays so.
   page of the site, optional.
 - **Acceptance:** the window is opened, scrolled to its end and closed with the keyboard alone and with the mouse alone at 100 × 30, in Unicode and ASCII; no line is cut off in any language; every old
   melody of `credits.toml` is in the window; the main menu fits in every language, season and state named above; the size change of the release program is in the pull request.
+
+## The music sheets
+
+The `.mst` sheet is the text from which our MIDI files are built. It is for our own arrangements; an old original stays in the file in which it was found, and is not kept as a sheet. Both cards add only
+what can be heard, and only as an option: **a sheet that does not use it builds the same `.mid`, byte for byte, and sounds the same.** So the sheets stay `mst 1`.
+
+### P11-07 — The instruments of a piece
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2027-01-02.
+- **Depends on:** O-241; not beside P11-08
+- **Files:** `crates/{mst,music,audio}/src/**`, `assets/audio/*/style.toml` or a new file beside them, `xtask/src/mst/**`, `docs/tech/architecture/{mst,audio}.md`, tests
+- **Problem:** a part of a sheet has a role, such as `lead` or `pluck`, and the style gives each role one sound for all pieces. Two guitars sound the same, bongos are a tom with one pitch, and a lead is never a
+  trumpet or a saxophone.
+- **Scope:**
+  - **A description in the sheet:** an optional header line names the instrument of a part, for example `sound lead trumpet`. The role stays: it says what the part does, and the rules of `mst check` are about
+    roles. A part without a description sounds as it does now.
+  - **The first instruments:** guitar, in two kinds that are told apart when they play together; bass; güira; bongos, high and low; piano; trumpet; saxophone. Each has a sound in every style, also in retro.
+  - **First a sample, then the code.** Step one is a sample of each instrument alone and of one piece with all of them, for the owner to listen to. An instrument that does not sound like itself is left out.
+    Güira, bongos, bass and guitar are expected to work well; piano, trumpet and saxophone are harder for a small synthesizer without recordings and may need more than one wave for a voice.
+  - **On the way through MIDI:** the card decides how the file carries the instrument. Today the program number of MIDI says the role, and `brass` has the number of the trumpet already, so the number alone is not enough.
+    An ordinary MIDI player should still choose a similar instrument.
+  - **No recorded sounds** and no new dependency. The synthesizer stays real-time safe.
+- **Out of scope:** new sounds for the pieces that exist. A piece gets a description only when the owner asks for it and has heard it.
+- **Pull requests (estimate):** the samples, which are not a pull request; **a** the sounds in the synthesizer and the styles; **b** the description in the sheet, the check and the way through MIDI; **c** the first piece that uses it.
+- **Acceptance:** every `.mid` that exists is byte for byte the same and its render too; an unknown instrument, and one given to a part that cannot play it, are refused with the valid names; both styles have every
+  instrument; the cost of a voice is measured and is in the pull request; the owner has heard and accepted each instrument.
+
+### P11-08 — What the sheets cannot write yet
+
+- **Owner:** Medium
+- **Priority:** P3. Agreed with the owner 2027-01-02.
+- **Depends on:** O-241
+- **Files:** `crates/mst/src/**`, `crates/{music,audio}/src/**` only where a feature needs it, `xtask/src/mst/**`, `docs/tech/architecture/mst.md`, tests
+- **Problem:** some things that old melodies and dance styles live by have to be worked around in a sheet.
+- **Scope,** one pull request for each feature, in this order; a feature that the pieces of O-241 did not miss is struck out with one line:
+  - **Grace notes and trills:** short notes before the main note. Today they are written as ordinary short notes.
+  - **A change of tempo:** a slower end, or a slower section. The length of a piece, the rules about it, moving inside a piece and the playback speed count with one tempo today; the card checks each of them.
+  - **A pickup:** notes before the first full bar. Today the bar is filled with rests.
+  - **Swing** and **slides** between two notes, as on a guitar: examined first, with a sample.
+- **Out of scope:** a change of the time signature inside a piece, until a piece needs it; source and license, which are in `credits.toml`; words; anything that only matters for printed notes.
+- **Acceptance:** every `.mid` that exists is byte for byte the same; `mst fmt` and `mst check` know each feature, with tests for its errors; `mst.md` explains it with an example.
 
 ## Small repairs known before the release
 

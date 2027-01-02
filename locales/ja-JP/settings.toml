@@ -42,6 +42,7 @@ auto_finish = "自動仕上げ"
 quick_move = "クイック移動"
 waste_key = "捨て札のカード (e)"
 wrong_drop = "間違ったドロップ"
+carry_navigation = "カード移動中"
 no_moves_dialog = "手がないときのメッセージ"
 winnable_only = "勝てるディールのみ"
 export_view = "内容"
@@ -165,6 +166,7 @@ auto_finish = "勝利が確実になると、残りのカードが自動で片�
 quick_move = "キー1つかダブルクリックで、カードを最適な場所へ送ります。"
 waste_key = "eキーが捨て札の一番上のカードを送る場所です。"
 wrong_drop = "ドラッグしたカードを置けない場所で離したとき、元の山に戻すか、手元に残して別の山をクリックできるようにします。"
+carry_navigation = "カードを持っている間、左右キー・Tab・Shift+Tab で置ける場所だけを移動するか、すべての山を移動するかを選びます。"
 no_moves_dialog = "手がなくなるとウィンドウを開きます。オフではボードだけが知らせます。"
 winnable_only = "新しいディールは必ず勝てます。検索に数秒かかることがあります。"
 winnable_only_except = "{desc} 非対応: {games}。"
@@ -441,6 +443,10 @@ automatic = "最適な山へ"
 [wrong_drop]
 back = "元の山に戻す"
 stay_in_hand = "手元に残す"
+
+[carry_navigation]
+targets_only = "置ける場所のみ"
+every_pile = "すべての山"
 
 [hint_knowledge]
 player = "見えるもの"

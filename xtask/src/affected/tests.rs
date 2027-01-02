@@ -105,7 +105,7 @@ fn audio_assets_select_root_and_xtask_only() {
     let cases = [
         "assets/audio/default/style.toml",
         "assets/audio/manifest.toml",
-        "assets/audio/music/calm_1.mid",
+        "assets/audio/music/calm_001.mid",
         "assets/audio/win/drum_roll_1.mid",
     ];
 

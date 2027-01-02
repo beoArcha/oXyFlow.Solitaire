@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 
 mod aids;
 mod card_size;
+mod carry_navigation;
 mod celebration;
 mod console_face;
 pub(crate) mod defaults;
@@ -33,6 +34,7 @@ pub use crate::theme::table_feel::TableFeel;
 pub(crate) use aids::{Aid, AidBlocker, Aids};
 pub use card_size::CardSizeSetting;
 pub(crate) use card_size::{Zoom, Zoomed, step as zoom_step};
+pub use carry_navigation::CarryNavigation;
 pub use celebration::CelebrationChoice;
 pub(crate) use console_face::{CONSOLE_FONT_SIZES, ConsoleFace};
 pub use dock::DockSide;
@@ -133,6 +135,8 @@ pub struct Settings {
     pub waste_key: WasteKey,
     /// Where a dragged card goes when it is let go where it may not lie.
     pub wrong_drop: WrongDrop,
+    /// How `Left`, `Right`, `Tab` and `Shift+Tab` move while a card or pair is carried.
+    pub carry_navigation: CarryNavigation,
     /// Whether the no-moves-left dialog opens by itself when a game has no legal moves.
     pub no_moves_dialog: bool,
     /// What a hint in play may know: the whole deal, the player's knowledge, or the rules alone.

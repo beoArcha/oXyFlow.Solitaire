@@ -223,7 +223,7 @@ fn section_starts_come_from_the_drawn_tabs() {
         (Tab::Cards, vec![0, 4, 6, 8]),
         (Tab::Sound, vec![0, 2, 12, 14]),
         (Tab::Popular, vec![0, 3, 5, 7]),
-        (Tab::Gameplay, vec![0, 4, 8]),
+        (Tab::Gameplay, vec![0, 5, 9]),
         (Tab::Rules, vec![0, 1, 3, 4, 5, 7, 8, 10, 11]),
         (Tab::Seasons, vec![0, 2]),
         (Tab::System, vec![0, 2, 3]),

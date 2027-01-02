@@ -20,7 +20,7 @@ use crate::caps::ColorDepth;
 use crate::clock::{GameClock, Instant};
 use crate::game_ui::family_ui;
 use crate::layout::{self, BoardGeometry};
-use crate::settings::{Aids, CardSizeSetting, InterfaceSize, Settings};
+use crate::settings::{Aids, CardSizeSetting, CarryNavigation, InterfaceSize, Settings};
 use crate::solver::{DealCheck, Win};
 use crate::storage::GameId;
 use crate::theme::Theme;
@@ -57,6 +57,7 @@ pub(super) struct Drawn {
     /// The aids as they were drawn, with the waste key as it works now
     /// (see [`Settings::effective_waste_key`]).
     pub(super) aids: Aids,
+    pub(super) carry_navigation: CarryNavigation,
     pub(super) card_size: CardSizeSetting,
     pub(super) interface_size: InterfaceSize,
     pub(super) low_vision: bool,
@@ -86,6 +87,7 @@ impl Default for Drawn {
         aids.waste_key = settings.effective_waste_key();
         Self {
             aids,
+            carry_navigation: settings.carry_navigation,
             card_size: settings.card_size,
             interface_size: settings.interface_size,
             low_vision: settings.low_vision,
@@ -395,6 +397,7 @@ impl BoardScreen {
         });
         Drawn {
             aids,
+            carry_navigation: settings.carry_navigation,
             card_size: settings.card_size,
             interface_size: settings.interface_size,
             low_vision: settings.low_vision,

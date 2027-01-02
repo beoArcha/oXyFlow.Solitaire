@@ -10,8 +10,8 @@ use crate::console::FontFacts;
 use crate::game_ui::option_ui::stepped;
 use crate::i18n::Locale;
 use crate::settings::{
-    CardFaceTint, CardSizeSetting, ColorVision, InterfaceSize, ProcessPriority, Settings,
-    TableColour, TableFeel, TerminalKind, WrongDrop,
+    CardFaceTint, CardSizeSetting, CarryNavigation, ColorVision, InterfaceSize, ProcessPriority,
+    Settings, TableColour, TableFeel, TerminalKind, WrongDrop,
 };
 
 pub(super) fn cycle<T: Copy + PartialEq>(options: &[T], current: T, step: Step) -> T {
@@ -129,6 +129,9 @@ pub fn changed_for_facts(
         Field::AuraSize => next.aura_size = cycle(&AURA_SIZES, settings.aura_size, step),
         Field::WinnableOnly => next.winnable_only = !settings.winnable_only,
         Field::WrongDrop => next.wrong_drop = cycle(&WrongDrop::ALL, settings.wrong_drop, step),
+        Field::CarryNavigation => {
+            next.carry_navigation = cycle(&CarryNavigation::ALL, settings.carry_navigation, step);
+        }
         Field::ExportView => {
             next.export_view = cycle(&EXPORT_VIEWS, settings.export_view, step);
         }

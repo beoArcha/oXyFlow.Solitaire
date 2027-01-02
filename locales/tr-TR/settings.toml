@@ -42,6 +42,7 @@ auto_finish = "Otomatik bitir"
 quick_move = "Hızlı taşıma"
 waste_key = "Iskarta kartı (e)"
 wrong_drop = "Yanlış bırakma"
+carry_navigation = "Kart taşırken"
 no_moves_dialog = "Hamle kalmayınca mesaj"
 winnable_only = "Yalnızca kazanılabilir eller"
 export_view = "İçerik"
@@ -165,6 +166,7 @@ auto_finish = "Kazanç kesinleşince son kartlar yerlerine kendiliğinden gider.
 quick_move = "Bir tuş veya çift tıklama kartı en iyi yerine gönderir."
 waste_key = "e tuşunun ıskartanın üst kartını nereye gönderdiği."
 wrong_drop = "Sürüklenip konamayacağı bir yere bırakılan kart kendi destesine döner ya da başka bir desteye tıklamak üzere elde kalır."
+carry_navigation = "Bir kart taşırken Sol, Sağ, Tab ve Shift+Tab yalnızca geçerli hedefler arasında ya da tüm destelerde gezinir."
 no_moves_dialog = "Hamle kalmayınca bir pencere açar. Kapalı: bunu yalnızca tahta söyler."
 winnable_only = "Her yeni el kazanılabilir. Arama birkaç saniye sürebilir."
 winnable_only_except = "{desc} Hariç: {games}."
@@ -441,6 +443,10 @@ automatic = "En iyi yığına"
 [wrong_drop]
 back = "Geri döner"
 stay_in_hand = "Elde kalır"
+
+[carry_navigation]
+targets_only = "Yalnızca geçerli hedefler"
+every_pile = "Tüm desteler"
 
 [hint_knowledge]
 player = "Gördüğünüzü"

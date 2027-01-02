@@ -4,9 +4,11 @@
 
 mod entries;
 
+use oxysol_core::PileRef;
+
 use self::entries::satisfied_in_panel;
 use super::BoardScreen;
-use super::cursor::{Cursor, cycle_edge, end_pile};
+use super::cursor::{Cursor, cycle_edge, end_pile, step_target, target_piles};
 use super::moves_reasons::reason_key;
 use super::status;
 use crate::action::{BoardInput, Nav};
@@ -16,7 +18,7 @@ use crate::dialog::DialogRequest;
 use crate::effect::Effect;
 use crate::i18n::t;
 use crate::input::primary_key;
-use crate::settings::Aid;
+use crate::settings::{Aid, CarryNavigation};
 use crate::view::ViewCtx;
 use crate::widgets::focus::step;
 use crate::widgets::moves::MoveEntry;
@@ -92,8 +94,32 @@ impl BoardScreen {
         self.panel_focus = None;
     }
 
-    /// Tab and Shift+Tab: the piles in reading order, then the entries of the panel, then round
-    /// again. Without the panel on screen the ring is the piles only.
+    pub(super) fn no_targets(&mut self) {
+        self.set_message(status::NO_TARGETS);
+        self.cue(SoundCue::Illegal);
+    }
+
+    fn next_board_focus(&mut self, forward: bool) -> Option<(PileRef, bool)> {
+        if let Some(pick) = self
+            .pick
+            .as_ref()
+            .filter(|_| self.drawn.carry_navigation == CarryNavigation::TargetsOnly)
+        {
+            let targets = target_piles(&pick.choices, pick.source, self.placed());
+            let next = step_target(&targets, self.cursor.pile, self.placed(), forward);
+            if next.is_none() {
+                self.no_targets();
+            }
+            return next;
+        }
+        let variant = self.session.as_ref()?.variant();
+        let piles = self.piles();
+        cycle_edge(variant, &piles, self.cursor.pile, forward)
+    }
+
+    /// Tab and Shift+Tab: the piles in reading order (or only the legal targets while carrying),
+    /// then the entries of the panel, then round again. Without the panel on screen the ring is
+    /// the board piles or legal targets only.
     pub(super) fn cycle_focus(&mut self, forward: bool) {
         let entries = self.move_entries().len();
         if let Some(index) = self.panel_focus.filter(|_| self.moves_shown()) {
@@ -112,11 +138,7 @@ impl BoardScreen {
             return;
         }
         self.panel_focus = None;
-        let Some(variant) = self.session.as_ref().map(|session| session.variant()) else {
-            return;
-        };
-        let piles = self.piles();
-        let Some((pile, wrapped)) = cycle_edge(variant, &piles, self.cursor.pile, forward) else {
+        let Some((pile, wrapped)) = self.next_board_focus(forward) else {
             return;
         };
         if wrapped && self.moves_shown() && entries > 0 {
@@ -127,6 +149,23 @@ impl BoardScreen {
     }
 
     fn enter_piles(&mut self, forward: bool) {
+        if let Some(pick) = self
+            .pick
+            .as_ref()
+            .filter(|_| self.drawn.carry_navigation == CarryNavigation::TargetsOnly)
+        {
+            let targets = target_piles(&pick.choices, pick.source, self.placed());
+            let target = if forward {
+                targets.first()
+            } else {
+                targets.last()
+            };
+            match target {
+                Some(&pile) => self.cursor = Cursor { pile, depth: 1 },
+                None => self.no_targets(),
+            }
+            return;
+        }
         let Some(variant) = self.session.as_ref().map(|session| session.variant()) else {
             return;
         };

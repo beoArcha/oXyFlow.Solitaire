@@ -199,12 +199,15 @@ fn scenes_switch_between_in_game_main_menu_and_silent() {
     engine.apply(Command::Scene(Some(in_game)));
     assert!(matches!(
         engine.current_music(),
-        Some("jazz_1" | "calm_1" | "pop_1" | "electro_1")
+        Some("jazz_001" | "calm_001" | "pop_001" | "electro_001")
     ));
     assert!(peak(&render(&mut engine, SECOND / 4)) > 0.01);
 
     engine.apply(Command::Scene(Some(main_menu)));
-    assert!(matches!(engine.current_music(), Some("menu_1" | "menu_2")));
+    assert!(matches!(
+        engine.current_music(),
+        Some("menu_001" | "menu_002")
+    ));
     assert!(peak(&render(&mut engine, SECOND / 4)) > 0.01);
 
     engine.apply(Command::Scene(None));
@@ -260,7 +263,7 @@ fn style_change_keeps_piece_and_exact_sample_position() {
     switched.apply(Command::Scene(Some(in_game)));
     let part1 = render(&mut switched, SECOND / 2);
     switched.apply(Command::Configure(identical_lib.mix(&set_b)));
-    assert_eq!(switched.current_music(), Some("jazz_1"));
+    assert_eq!(switched.current_music(), Some("jazz_001"));
     let part2 = render(&mut switched, SECOND - SECOND / 2);
     assert_eq!(part1, &ref_all[..SECOND / 2]);
     assert_eq!(part2, &ref_all[SECOND / 2..]);
@@ -279,7 +282,7 @@ fn style_change_keeps_piece_and_exact_sample_position() {
     timbre_sw.apply(Command::Scene(Some(lib.tag("in-game").unwrap())));
     let _ = render(&mut timbre_sw, SECOND / 4);
     timbre_sw.apply(Command::Configure(lib.mix(&ret)));
-    assert_eq!(timbre_sw.current_music(), Some("jazz_1"));
+    assert_eq!(timbre_sw.current_music(), Some("jazz_001"));
     let ret_next = render(&mut timbre_sw, SECOND / 2);
     assert_ne!(ref_next, ret_next);
 }

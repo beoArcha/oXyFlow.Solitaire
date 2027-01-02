@@ -1263,7 +1263,14 @@ inside a column and leaves it upwards at the deepest card; Down lifts it and, fr
 below; with no pile below it jumps to the deepest card and so takes the whole run, the
 quickest way to pick one up. This is wanted (T-115), not a fault. A *row* is the piles whose slots start at the same height (`screens/board/rows.rs`), so it follows
 the drawn table also in Pyramid and TriPeaks; empty Pyramid positions belong to no row. `Left` on the first pile of a row goes to the
-last one, and `Right` on the last one to the first. The board has four keys of its own in the key table, with their own words in the help:
+last one, and `Right` on the last one to the first. While a card or pair is carried, `Settings::carry_navigation` (`CarryNavigation`,
+Gameplay tab, T-133) decides what `Left`, `Right`, `Tab` and `Shift+Tab` do, taking effect at once in a running game: `TargetsOnly` (the
+default) steps from legal target to legal target (the destinations of `pick.choices`, excluding the source, ordered row by row from top to
+bottom and left to right, wrapping round; from a pile that is not a target, forward moves to the next target after it and backward to the one
+before it; when the possible moves panel is open, `Tab` and `Shift+Tab` continue through the panel after wrapping past the targets while
+`Left` and `Right` stay on the targets; with no target available, the board reports `board.status.no_targets` with the illegal-move cue),
+and `EveryPile` keeps the earlier movement over every pile for all four keys. `Up`, `Down`, row keys, `Home`, `End`, `Esc`, `Enter`, digits
+and the mouse keep their behaviour while carrying. The board has four keys of its own in the key table, with their own words in the help:
 `Shift+Up` or `PgUp` (`BoardCommand::RowUp`) and `Shift+Down` or `PgDn` (`RowDown`) go straight to the row above or below from any depth,
 to the pile closest to the column where the walk began, so the way back ends on the same pile; at the outer row nothing moves and no run is
 taken. `Home` (`RowStart`) and `End` (`RowEnd`) go to the ends of the row. All of them work with a card in hand and leave the possible moves panel for

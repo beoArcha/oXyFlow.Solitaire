@@ -94,7 +94,7 @@ length   = 1 2 4 8 16 32, with "." (dotted) or "t" (triplet)
 
 [assets/audio/win/drum_roll_1.mst](../../../assets/audio/win/drum_roll_1.mst) is a complete win sheet: solo drums in the intro and outro around two main sections, in 2/4 at 132 BPM, with the parts lead, answer, brass, keys, bass, drums and fireworks. Every bar adds up to the time signature.
 
-A tie with explicit velocities, from `assets/audio/music/calm_2.mst`:
+A tie with explicit velocities, from `assets/audio/music/calm_002.mst`:
 
 ```text
 keys | p G3:4t@26 B3:4t@28 D4:4t~@30 D4:2 | A3:4t@26 C4:4t@28 E4:4t~@30 E4:2 |
@@ -156,6 +156,7 @@ assets/audio/win/drum_roll_1.mst:18:13: bar 2 of lead has 3.5 beats, 4/4 needs 4
 - **Section suffix rule (`music`):** `verse` or `verse_<n>` (`n >= 1`, no leading zeros) counts as `verse`, and `chorus` or `chorus_<n>` (`n >= 1`, no leading zeros) counts as `chorus`, both in `order` and when checking `chorus` and `verse` bars; `intro` and `outro` match literally.
 - **At least 4 parts sounding:** counts distinct `Role`s (excluding `fireworks`) that have at least one note overlapping the bar's tick range `[bar_start, bar_end)`, including notes held (tied) from an earlier bar. Multiple parts of the same role (such as `lead` and `lead_2`) count as one role; `drums` counts as one instrument; `fireworks` counts as none.
 - **`win` solo and fireworks:** `intro` and `outro` may contain only parts of the solo role matching the tag (`drums` → `drums`, `trumpets` → `brass`), never `fireworks` or other roles, and each must have at least one sounding note of that role; `main_1` and `main_2` must each include a sounding `fireworks` part.
+- **Piece ids (`cargo xtask mst check`):** the id of a sheet is its file stem. A `music` piece in a numbered series has the id `<series>_<number>`, in lower case, with a three-digit number from `001` (`menu_001`, `jazz_004`), so the manifest order matches the numbers. A number stays with its piece and a removed number is not given again. The piece of a `win` keeps the id of its win (`snowman_bow`, `trumpets_1`) and an `effect` keeps its id.
 
 ### Tags
 

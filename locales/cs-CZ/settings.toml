@@ -42,6 +42,7 @@ auto_finish = "Automatické dokončení"
 quick_move = "Rychlý tah"
 waste_key = "Karta z odkládací hromádky (e)"
 wrong_drop = "Špatné puštění"
+carry_navigation = "Při držení karty"
 no_moves_dialog = "Zpráva, když není žádný tah"
 winnable_only = "Jen vyhratelná rozdání"
 export_view = "Obsah"
@@ -165,6 +166,7 @@ auto_finish = "Když je výhra jistá, poslední karty odejdou domů samy."
 quick_move = "Jedna klávesa nebo dvojklik pošle kartu na nejlepší místo."
 waste_key = "Kam klávesa e pošle horní kartu odkládací hromádky."
 wrong_drop = "Karta tažená myší a puštěná tam, kde nemůže ležet, se vrátí na svou hromádku, nebo zůstane v ruce a čeká na kliknutí na jinou hromádku."
+carry_navigation = "Když držíte kartu, Vlevo, Vpravo, Tab a Shift+Tab přeskakují jen mezi platnými cíli, nebo po všech hromádkách."
 no_moves_dialog = "Otevře okno, když nezbývá žádný tah. Vypnuto: řekne to jen hrací plocha."
 winnable_only = "Každé nové rozdání lze vyhrát. Hledání může trvat pár sekund."
 winnable_only_except = "{desc} Ne v: {games}."
@@ -441,6 +443,10 @@ automatic = "Na nejlepší hromádku"
 [wrong_drop]
 back = "Vrátí se"
 stay_in_hand = "Zůstane v ruce"
+
+[carry_navigation]
+targets_only = "Jen platné cíle"
+every_pile = "Všechny hromádky"
 
 [hint_knowledge]
 player = "Co vidíte"
