@@ -1,8 +1,10 @@
 //! The commands of the board: what each [`BoardInput`] does to the controller.
 
-use oxysol_core::{MerciState, Move, PileSnapshot, RestoreError};
+use oxysol_core::{MerciState, Move, PileRef, PileSnapshot, PyramidKind, RestoreError};
 
-use super::cursor::{Cursor, Dir, closest, focusable, max_depth};
+use super::cursor::{
+    Cursor, Dir, closest, focusable, free_pyramid_target, max_depth, needs_free_pyramid_focus,
+};
 use super::rows::beside;
 use super::{BoardScreen, status};
 use crate::action::{BoardCommand, BoardInput, Nav, Screen};
@@ -11,6 +13,10 @@ use crate::dialog::DialogRequest;
 use crate::effect::Effect;
 use crate::layout::{self, BoardGeometry};
 use crate::settings::HintMode;
+
+fn is_pyramid_game(variant: oxysol_core::Variant) -> bool {
+    variant.rules().facts().pyramid == PyramidKind::Pyramid
+}
 
 impl BoardScreen {
     pub(super) fn dispatch(&mut self, action: BoardInput) -> Effect {
@@ -195,6 +201,10 @@ impl BoardScreen {
         let Some(variant) = self.session.as_ref().map(|session| session.variant()) else {
             return;
         };
+        if matches!(dir, Dir::Up | Dir::Down) && is_pyramid_game(variant) {
+            self.step_row(dir == Dir::Down);
+            return;
+        }
         let target = self
             .placed()
             .and_then(|geometry| beside(variant, &piles, geometry, self.cursor.pile, dir));
@@ -230,11 +240,74 @@ impl BoardScreen {
             self.cursor.depth = self.cursor.depth.min(max_depth(snapshot));
             return;
         }
-        let moved = self
-            .placed()
-            .and_then(|geometry| closest(variant, &piles, geometry, self.cursor.pile));
+        let moved = self.placed().and_then(|geometry| {
+            let session = self.session.as_ref()?;
+            if is_pyramid_game(variant) {
+                free_pyramid_target(session, &piles, geometry, self.cursor.pile)
+            } else {
+                closest(variant, &piles, geometry, self.cursor.pile)
+            }
+        });
         if let Some(pile) = moved {
             self.cursor = Cursor { pile, depth: 1 };
+            self.pointer.row_walk = None;
+        }
+    }
+
+    pub(super) fn focus_after_pyramid_removal(&mut self, mv: Move) {
+        let Some(session) = self.session.as_ref() else {
+            return;
+        };
+        if !is_pyramid_game(session.variant()) {
+            return;
+        }
+        let piles = self.piles();
+        if self.cursor.pile.is_pyramid()
+            && !needs_free_pyramid_focus(session, &piles, self.cursor.pile)
+        {
+            return;
+        }
+        let origin = match mv {
+            Move::Remove {
+                first: pile @ PileRef::Pyramid { .. },
+                ..
+            }
+            | Move::Remove {
+                second: Some(pile @ PileRef::Pyramid { .. }),
+                ..
+            } => pile,
+            Move::Stock
+            | Move::Redeal
+            | Move::Transfer { .. }
+            | Move::Extract { .. }
+            | Move::Remove { .. } => self.cursor.pile,
+        };
+        let moved = self
+            .placed()
+            .and_then(|geometry| free_pyramid_target(session, &piles, geometry, origin));
+        if let Some(pile) = moved {
+            self.cursor = Cursor { pile, depth: 1 };
+            self.pointer.row_walk = None;
+        }
+    }
+
+    pub(super) fn focus_valid_pyramid(&mut self) {
+        let Some(session) = self.session.as_ref() else {
+            return;
+        };
+        if !is_pyramid_game(session.variant()) {
+            return;
+        }
+        let piles = self.piles();
+        if !needs_free_pyramid_focus(session, &piles, self.cursor.pile) {
+            return;
+        }
+        let moved = self
+            .placed()
+            .and_then(|geometry| free_pyramid_target(session, &piles, geometry, self.cursor.pile));
+        if let Some(pile) = moved {
+            self.cursor = Cursor { pile, depth: 1 };
+            self.pointer.row_walk = None;
         }
     }
 
@@ -297,6 +370,7 @@ impl BoardScreen {
             Ok(true) => {
                 self.cue(SoundCue::Undo);
                 let effect = self.settle();
+                self.focus_valid_pyramid();
                 self.announce_change(&effect, success);
                 effect
             }
