@@ -353,19 +353,19 @@ fn removing_the_last_card_of_a_row_moves_focus_to_a_free_card_in_another_row() {
 }
 
 #[test]
-fn tripeaks_up_and_down_walk_the_same_piles_as_before() {
+fn tripeaks_up_and_down_step_row_by_row() {
     let mut h = start(Variant::TriPeaks, 5);
     let peak = |row, index| PileRef::Pyramid { row, index };
     let cases = [
-        (peak(3, 1), KeyCode::Up, peak(1, 0)),
-        (peak(3, 2), KeyCode::Up, peak(1, 1)),
-        (peak(3, 4), KeyCode::Up, peak(1, 2)),
-        (peak(2, 1), KeyCode::Up, peak(0, 0)),
-        (peak(2, 4), KeyCode::Up, peak(0, 1)),
-        (peak(1, 0), KeyCode::Down, peak(3, 1)),
-        (peak(1, 2), KeyCode::Down, peak(3, 4)),
-        (peak(0, 0), KeyCode::Down, peak(2, 1)),
-        (peak(0, 1), KeyCode::Down, peak(2, 4)),
+        (peak(3, 1), KeyCode::Up, peak(2, 1)),
+        (peak(3, 2), KeyCode::Up, peak(2, 2)),
+        (peak(3, 4), KeyCode::Up, peak(2, 4)),
+        (peak(2, 1), KeyCode::Up, peak(1, 0)),
+        (peak(2, 4), KeyCode::Up, peak(1, 2)),
+        (peak(1, 0), KeyCode::Down, peak(2, 1)),
+        (peak(1, 2), KeyCode::Down, peak(2, 4)),
+        (peak(0, 0), KeyCode::Down, peak(1, 0)),
+        (peak(0, 1), KeyCode::Down, peak(1, 2)),
     ];
     for (from, key, expected) in cases {
         h.app.board_mut().pointer = Default::default();

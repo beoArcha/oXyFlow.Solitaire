@@ -1255,9 +1255,9 @@ Carlo family is picked from either card.
 The cursor is a pile plus a depth (cards from the top; only a
 column has more than one). Left/Right/Up/Down go to the nearest pile in that direction by
 `BoardGeometry` (a row counts twice a column, off-axis piles are penalized). In Pyramid (Classic and
-Relaxed), `Up` and `Down` instead step row by row through `RowWalk` (`step_row`), passing over
+Relaxed) and TriPeaks, `Up` and `Down` instead step row by row through `RowWalk` (`step_row`), passing over
 empty rows and returning to the starting column where possible; after a removal, undo or redo in
-Pyramid, focus moves to the nearest free (uncovered, non-empty) pyramid card, or to the waste or
+Pyramid (Classic and Relaxed only), focus moves to the nearest free (uncovered, non-empty) pyramid card, or to the waste or
 stock when usable if the pyramid has no free card. Up deepens the focus
 inside a column and leaves it upwards at the deepest card; Down lifts it and, from the top card, goes to the pile
 below; with no pile below it jumps to the deepest card and so takes the whole run, the

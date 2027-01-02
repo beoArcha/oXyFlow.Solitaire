@@ -18,6 +18,10 @@ fn is_pyramid_game(variant: oxysol_core::Variant) -> bool {
     variant.rules().facts().pyramid == PyramidKind::Pyramid
 }
 
+fn uses_row_arrows(variant: oxysol_core::Variant) -> bool {
+    variant.rules().facts().pyramid != PyramidKind::None
+}
+
 impl BoardScreen {
     pub(super) fn dispatch(&mut self, action: BoardInput) -> Effect {
         if self.session.is_none() {
@@ -213,7 +217,7 @@ impl BoardScreen {
         let Some(variant) = self.session.as_ref().map(|session| session.variant()) else {
             return;
         };
-        if matches!(dir, Dir::Up | Dir::Down) && is_pyramid_game(variant) {
+        if matches!(dir, Dir::Up | Dir::Down) && uses_row_arrows(variant) {
             self.step_row(dir == Dir::Down);
             return;
         }
