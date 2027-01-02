@@ -1,0 +1,198 @@
+//! The short text beside the structured result of a tool.
+//!
+//! Some clients give their model only `content`, others read `structuredContent`. The structured
+//! result therefore stays complete, and the text keeps what a `content`-only reader needs to go on
+//! (errors, warnings, game counters, screen state, and the ids `step` can name) while pointing to
+//! `get_screen` and `get_state` for the rest.
+
+use serde_json::Value;
+
+/// Single values shown at the top of the text, in order, by label and JSON pointer.
+const VALUES: [(&str, &str); 10] = [
+    ("error", "/error"),
+    ("failed action index", "/failed_action_index"),
+    ("frame", "/frame_id"),
+    ("build", "/build"),
+    ("screen", "/state/screen"),
+    ("mode", "/state/mode"),
+    ("overlay", "/state/active_overlay"),
+    ("status", "/state/status_line"),
+    ("last error", "/state/last_error"),
+    ("game", "/state/game_stats"),
+];
+
+/// Where to read a text frame that only the structured result carries.
+const TEXT_FRAME_NOTE: &str =
+    "text frame: in the structured result; get_screen returns it as text content";
+
+/// The short text of `answer`, one labelled line per present field.
+pub(crate) fn answer_text(answer: &Value) -> String {
+    let mut lines: Vec<String> = Vec::new();
+    for (label, pointer) in VALUES {
+        if label == "status"
+            && let Some(focus) = focus_text(answer)
+        {
+            lines.push(format!("focus: {focus}"));
+        }
+        if let Some(text) = answer.pointer(pointer).and_then(shown) {
+            lines.push(format!("{label}: {text}"));
+        }
+    }
+    push_lists(
+        &mut lines,
+        [
+            ("images", image_files(answer)),
+            ("events", named(answer.get("events"), "kind")),
+            ("warnings", warnings(answer)),
+        ],
+    );
+    if !is_quit(answer) {
+        push_active_hints(&mut lines, answer);
+    }
+    if answer.get("logs").is_some() {
+        let entries = items(answer.get("logs"));
+        lines.push(format!("logs: {}", entries.len()));
+        lines.extend(entries.iter().map(log_line));
+    }
+    if lines.is_empty() {
+        lines.push("ok".to_owned());
+    }
+    lines.join("\n")
+}
+
+fn push_lists<const N: usize>(lines: &mut Vec<String>, lists: [(&str, Vec<String>); N]) {
+    for (label, entries) in lists {
+        if !entries.is_empty() {
+            lines.push(format!("{label}: {}", entries.join(", ")));
+        }
+    }
+}
+
+fn push_active_hints(lines: &mut Vec<String>, answer: &Value) {
+    push_lists(
+        lines,
+        [
+            ("actions", available_actions(answer)),
+            ("targets", named(answer.pointer("/state/targets"), "id")),
+        ],
+    );
+    let has_text_frame = answer.get("text_frame").is_some_and(Value::is_string);
+    if has_text_frame {
+        lines.push(TEXT_FRAME_NOTE.to_owned());
+    }
+    if let Some(hint) = follow_up_hint(answer, has_text_frame) {
+        lines.push(hint.to_owned());
+    }
+}
+
+fn follow_up_hint(answer: &Value, has_text_frame: bool) -> Option<&'static str> {
+    let has_state = answer.get("state").is_some_and(Value::is_object);
+    let has_game = answer
+        .pointer("/state/game_stats")
+        .is_some_and(|stats| !stats.is_null());
+    match (has_text_frame, has_state, has_game) {
+        (true, _, true) => Some("more: call get_state for piles, legal_moves and counters"),
+        (false, true, true) => {
+            Some("more: call get_screen for the text frame, get_state for piles and legal_moves")
+        }
+        (false, true, false) => Some("more: call get_screen for the text frame"),
+        _ => None,
+    }
+}
+
+fn focus_text(answer: &Value) -> Option<String> {
+    [
+        "/state/focus/label",
+        "/state/focus/target",
+        "/state/focus/area",
+    ]
+    .into_iter()
+    .find_map(|pointer| answer.pointer(pointer).and_then(shown))
+}
+
+fn is_quit(answer: &Value) -> bool {
+    items(answer.get("events"))
+        .iter()
+        .any(|event| event.get("kind").and_then(Value::as_str) == Some("quit"))
+}
+
+fn log_line(entry: &Value) -> String {
+    let frame = entry
+        .get("frame_id")
+        .and_then(shown)
+        .unwrap_or_else(|| "none".to_owned());
+    let mut parts: Vec<String> = entry
+        .get("error")
+        .and_then(shown)
+        .map(|message| format!("error: {message}"))
+        .into_iter()
+        .collect();
+    parts.extend(named(entry.get("events"), "kind"));
+    parts.extend(
+        warnings(entry)
+            .into_iter()
+            .map(|warning| format!("warning: {warning}")),
+    );
+    if parts.is_empty() {
+        parts.push("ok".to_owned());
+    }
+    format!("frame {frame}: {}", parts.join(", "))
+}
+
+/// A string as it is, anything else as compact JSON; `None` for null and empty strings.
+fn shown(value: &Value) -> Option<String> {
+    match value {
+        Value::Null => None,
+        Value::String(text) => (!text.is_empty()).then(|| text.clone()),
+        other => Some(other.to_string()),
+    }
+}
+
+fn items(list: Option<&Value>) -> &[Value] {
+    list.and_then(Value::as_array).map_or(&[], Vec::as_slice)
+}
+
+fn named(list: Option<&Value>, field: &str) -> Vec<String> {
+    items(list)
+        .iter()
+        .filter_map(|item| shown(item.get(field)?))
+        .collect()
+}
+
+fn available_actions(answer: &Value) -> Vec<String> {
+    items(answer.pointer("/state/actions"))
+        .iter()
+        .filter(|action| action.get("available").and_then(Value::as_bool) != Some(false))
+        .filter_map(|action| shown(action.get("id")?))
+        .collect()
+}
+
+fn image_files(answer: &Value) -> Vec<String> {
+    items(answer.get("images"))
+        .iter()
+        .filter_map(|image| {
+            let path = shown(image.get("path")?)?;
+            Some(format!(
+                "{path} ({} x {})",
+                image.get("width")?,
+                image.get("height")?
+            ))
+        })
+        .collect()
+}
+
+/// Linter findings as `code: message`, and plain-string warnings from the server itself.
+fn warnings(answer: &Value) -> Vec<String> {
+    items(answer.get("warnings"))
+        .iter()
+        .filter_map(|warning| {
+            let parts = [named_text(warning, "code"), named_text(warning, "message")];
+            let text = parts.into_iter().flatten().collect::<Vec<_>>().join(": ");
+            shown(&Value::String(text)).or_else(|| shown(warning))
+        })
+        .collect()
+}
+
+fn named_text(value: &Value, field: &str) -> Option<String> {
+    value.get(field).and_then(shown)
+}

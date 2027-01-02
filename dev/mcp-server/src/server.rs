@@ -23,6 +23,7 @@ use tokio::sync::Notify;
 use crate::error::McpError;
 use crate::managed::ManagedSession;
 use crate::offered::{NEW_GAME_TOOL, OfferedNames, apply_offered};
+use crate::summary::answer_text;
 use crate::tools::{
     CaptureScreenshotArgs, GetLogsArgs, GetStateArgs, MAX_STEP_ACTIONS, NewGameArgs, StepArgs,
     quit_command, screen_command,
@@ -140,12 +141,10 @@ impl OxysolServer {
     )]
     async fn step(&self, Parameters(args): Parameters<StepArgs>) -> CallToolResult {
         if args.actions.is_empty() {
-            return CallToolResult::structured_error(error_response(
-                "step requires at least one action",
-            ));
+            return error_result(error_response("step requires at least one action"));
         }
         if args.actions.len() > MAX_STEP_ACTIONS {
-            return CallToolResult::structured_error(error_response(&format!(
+            return error_result(error_response(&format!(
                 "step accepts at most {MAX_STEP_ACTIONS} actions, got {}",
                 args.actions.len()
             )));
@@ -170,7 +169,7 @@ impl OxysolServer {
                 if let Some(object) = failed.as_object_mut() {
                     object.insert("failed_action_index".to_owned(), Value::from(index));
                 }
-                return CallToolResult::structured_error(failed);
+                return error_result(failed);
             }
             latest = response;
         }
@@ -187,14 +186,14 @@ impl OxysolServer {
     ) -> CallToolResult {
         let format = args.format.as_deref().unwrap_or(PNG_FORMAT);
         if !format.eq_ignore_ascii_case(PNG_FORMAT) {
-            return CallToolResult::structured_error(error_response(&format!(
+            return error_result(error_response(&format!(
                 "capture_screenshot supports only \"{PNG_FORMAT}\", got \"{format}\""
             )));
         }
         let png_path = match self.next_screenshot_path() {
             Ok(path) => path,
             Err(message) => {
-                return CallToolResult::structured_error(error_response(&message));
+                return error_result(error_response(&message));
             }
         };
         let png_path_text = png_path.to_string_lossy().into_owned();
@@ -202,7 +201,7 @@ impl OxysolServer {
             .call_bridge_value(args.into_bridge_command(png_path_text))
             .await;
         if !response_is_ok(&response) {
-            return CallToolResult::structured_error(response);
+            return error_result(response);
         }
         let written = response
             .get("images")
@@ -215,13 +214,13 @@ impl OxysolServer {
         let png_bytes = match std::fs::read(&written) {
             Ok(bytes) => bytes,
             Err(err) => {
-                return CallToolResult::structured_error(error_response(&format!(
+                return error_result(error_response(&format!(
                     "cannot read the captured PNG at {}: {err}",
                     written.display()
                 )));
             }
         };
-        let mut result = CallToolResult::structured(response);
+        let mut result = bridge_result(response);
         result.content.push(ContentBlock::image(
             BASE64_STANDARD.encode(png_bytes),
             PNG_MIME_TYPE,
@@ -235,7 +234,7 @@ impl OxysolServer {
     )]
     async fn get_state(&self, Parameters(args): Parameters<GetStateArgs>) -> CallToolResult {
         if let Err(message) = args.validate() {
-            return CallToolResult::structured_error(error_response(&message));
+            return error_result(error_response(&message));
         }
         self.bridge_text_result(
             args.into_bridge_command(),
@@ -266,14 +265,14 @@ impl OxysolServer {
     ) -> CallToolResult {
         let response = self.call_bridge_value(command).await;
         if !response_is_ok(&response) {
-            return CallToolResult::structured_error(response);
+            return error_result(response);
         }
         let Some(text) = response
             .get(field)
             .and_then(Value::as_str)
             .map(str::to_owned)
         else {
-            return CallToolResult::structured_error(error_response(missing_message));
+            return error_result(error_response(missing_message));
         };
         let mut structured = response;
         if let Some(object) = structured.as_object_mut() {
@@ -306,14 +305,17 @@ impl OxysolServer {
         let skip = entries.len().saturating_sub(tail);
         entries.drain(..skip);
         let count = entries.len();
-        CallToolResult::structured(json!({
-            "ok": true,
-            "frame_id": entries.last().and_then(|e| e.get("frame_id")).cloned().unwrap_or(Value::Null),
-            "count": count,
-            "logs": entries,
-            "events": [],
-            "warnings": [],
-        }))
+        structured_result(
+            json!({
+                "ok": true,
+                "frame_id": entries.last().and_then(|e| e.get("frame_id")).cloned().unwrap_or(Value::Null),
+                "count": count,
+                "logs": entries,
+                "events": [],
+                "warnings": [],
+            }),
+            false,
+        )
     }
 
     #[tool(
@@ -392,11 +394,23 @@ impl ServerHandler for OxysolServer {
 }
 
 fn bridge_result(response: Value) -> CallToolResult {
-    if response_is_ok(&response) {
-        CallToolResult::structured(response)
+    let is_error = !response_is_ok(&response);
+    structured_result(response, is_error)
+}
+
+fn error_result(response: Value) -> CallToolResult {
+    structured_result(response, true)
+}
+
+fn structured_result(value: Value, is_error: bool) -> CallToolResult {
+    let content = vec![ContentBlock::text(answer_text(&value))];
+    let mut result = if is_error {
+        CallToolResult::error(content)
     } else {
-        CallToolResult::structured_error(response)
-    }
+        CallToolResult::success(content)
+    };
+    result.structured_content = Some(value);
+    result
 }
 
 fn response_is_ok(response: &Value) -> bool {

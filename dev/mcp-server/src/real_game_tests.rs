@@ -120,6 +120,12 @@ fn one_session_starts_plays_reads_the_screen_and_quits() {
         let state = &started["result"]["structuredContent"];
         assert_eq!(state["state"]["screen"], "board", "{started}");
         assert_eq!(state["state"]["game_stats"]["seed"], 7, "{started}");
+        let started_text = started["result"]["content"][0]["text"].as_str().unwrap();
+        assert!(!started_text.starts_with('{'), "{started_text}");
+        assert!(started_text.contains("screen: board"), "{started_text}");
+        assert!(started_text.contains("targets:"), "{started_text}");
+        assert!(started_text.contains("get_screen"), "{started_text}");
+        assert!(started_text.contains("get_state"), "{started_text}");
 
         let export = client.call_tool("get_state", json!({})).await;
         assert_eq!(export["result"]["isError"], false, "{export}");
@@ -149,6 +155,11 @@ fn one_session_starts_plays_reads_the_screen_and_quits() {
             played["result"]["structuredContent"]["state"]["game_stats"]["moves"], 1,
             "the play counts one move: {played}"
         );
+        let played_text = played["result"]["content"][0]["text"].as_str().unwrap();
+        assert!(!played_text.starts_with('{'), "{played_text}");
+        assert!(played_text.contains("targets:"), "{played_text}");
+        assert!(played_text.contains("get_screen"), "{played_text}");
+        assert!(played_text.contains("get_state"), "{played_text}");
 
         let screen = client.call_tool("get_screen", json!({})).await;
         assert_eq!(screen["result"]["isError"], false, "{screen}");
@@ -163,6 +174,9 @@ fn one_session_starts_plays_reads_the_screen_and_quits() {
             .call_tool("capture_screenshot", json!({ "format": "png" }))
             .await;
         assert_eq!(shot["result"]["isError"], false, "{shot}");
+        let shot_text = shot["result"]["content"][0]["text"].as_str().unwrap();
+        assert!(!shot_text.starts_with('{'), "{shot_text}");
+        assert!(shot_text.contains("images:"), "{shot_text}");
         let image = shot["result"]["content"]
             .as_array()
             .and_then(|content| content.iter().find(|block| block["type"] == "image"))
@@ -182,6 +196,10 @@ fn one_session_starts_plays_reads_the_screen_and_quits() {
             quit["result"]["structuredContent"]["state"]["screen"], "board",
             "quit returns the final state: {quit}"
         );
+        let quit_text = quit["result"]["content"][0]["text"].as_str().unwrap();
+        assert!(!quit_text.starts_with('{'), "{quit_text}");
+        assert!(quit_text.contains("events: quit"), "{quit_text}");
+        assert!(!quit_text.contains("targets:"), "{quit_text}");
         server.await.unwrap().unwrap();
     });
 }

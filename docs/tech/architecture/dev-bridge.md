@@ -270,6 +270,12 @@ The server learns the values a `start` accepts from the bridge's `describe` (see
 
 The `mouse` action of the tool `step` takes `target`, `from` and `to` as the bridge does, and the `state` of every tool lists the `targets`.
 
+### Tool answer format
+
+The MCP specification recommends (`SHOULD`) repeating `structuredContent` as serialized JSON inside `content` for backwards compatibility. `oxysol-mcp` intentionally departs from that recommendation to avoid sending every response twice: `structuredContent` stays complete, while `content` carries a short labelled text summary for `new_game`, `step`, `capture_screenshot`, `get_logs`, `quit` and all error responses. The summary keeps what a client that reads only `content` needs to continue — full `error`, `failed_action_index`, `frame_id`, `build`, `screen`, `mode`, `overlay`, `focus`, `status`, `last_error`, `game_stats`, `images` paths and sizes, event kinds, warnings, available `actions` ids, `targets` ids, and one line per entry for `get_logs` — and points to `get_screen` (for the text frame) and `get_state` (when a game is running, for piles and `legal_moves`). `quit` omits `targets`, `actions` and follow-up hints because the session ends. `get_state` and `get_screen` still return only their export or screen text in `content` (and omit that field from `structuredContent`), and `capture_screenshot` still delivers the PNG as MCP image content alongside the summary text.
+
+A client that reads only `content` loses: target `(x, y)` coordinates and `kind`, `legal_actions` details (`key`, `label`, `active`, `reason`), unavailable `actions` and labels, `dock_mode`, `hover`, `tooltip_visible`, `overlay_rect`, full event payloads, warning `rect`/`severity`/`frame_id`, image `format`, and inline `text_frame` (recoverable via `get_screen`).
+
 ## Running a script
 
 `--dev-script <file> --dev-out <dir>` runs a scenario file through the same session and log as `--dev-bridge` (`src/dev_bridge/script.rs`), with no `stdin`, no terminal and nothing on `stdout`. It is built only with the feature `dev-bridge`.
