@@ -4,14 +4,13 @@ Analysis for card O-203 (commit `945c88a64`, 2027-01-02). No `cargo` command was
 
 ## Abstract
 
-`oxysol-tui` has grown from about 110 000 lines (51 000 outside tests) on 2026-12-18 to **161 586 physical lines** (**69 463** outside tests, **58 584** non-blank/non-comment production lines) — more than twice `oxysol-core` and half of the entire repository. That size is not primarily caused by hidden application logic: `screens/` (58 315 lines), `widgets/` (31 847), `celebration/` ASCII/Unicode animation frames (~6 600), `theme/` palettes (~5 600), `layout/` (~4 100), `headless/` (3 568), and UI test suites (4 489) account for roughly **72 % of the crate** and are genuinely interface and Ratatui code. Meanwhile, `app/` (24 036 total / 7 632 production) is deeply coupled to concrete Ratatui screens and modals: **6 993 of its 7 632 production lines (91.6 %)** touch `Screens`, `Modal`/`overlay`, `Theme`, `Glyphs`, `ratatui`, or `crossterm`.
+`oxysol-tui` grew from **108 491–111 720 physical lines** on 2026-12-18 (`e2c034281`–`02ea9abcf`) to **161 586** on 2027-01-02 (`945c88a64`) — like-for-like outside test files, from **50 552–51 917** to **74 120** (or **46 944–48 102** to **69 463** when inline `#[cfg(test)]` modules are excluded too). Most of that code is interface and rendering logic (`screens/`, `widgets/`, `celebration/` frame art, `theme/`, `layout/`, `headless/`, and UI test suites), not hidden application logic. Inside `app/` (7 632 production lines), **39 of 45 production files (holding 91.6 % of the lines)** refer to the UI at least once; at function granularity, **3 456 of 5 343 function lines (64.7 %)** belong to functions that name a UI type or field, and **874 lines** name one directly.
 
-Because `screens/` and `widgets/` depend on `settings`, `storage`, `solver`, `events`, `audio`, `effect`, and `view`, while `app/` depends on `screens/` and `widgets/`, a single `oxysol-app` crate cannot hold both `App` and the service contracts without either creating a cycle, inventing a speculative 30+-method trait layer over all screens and modals, or undoing O-199 by exposing the crate's internal screen surface. Furthermore, Phase 12 (T-129) plans to compile to WebAssembly using a browser terminal backend for Ratatui (`app-web` and `app-tui`), which means **O-210 (done), O-211, and O-212 already unblock sharing `oxysol-tui` between native and browser builds without moving `App`**.
-
-**Recommendation:** Do **not** split `App` out of `oxysol-tui` now. Complete O-211 and O-212 first, run the incremental build measurements in [section 3](#3-build-time-impact-and-measurement-protocol), and keep `oxysol-tui` unsplit for the 0.9 release. Only if Phase 12 later needs Ratatui-free adapter crates (in particular a Web Worker solver module) should the small Ratatui-free contracts and settings layer (~10 000 production lines) be extracted **below** `oxysol-tui`; and only if measurements show that UI compilation itself is the real bottleneck should an internal UI split (`widgets`/`theme`/`layout` vs `screens`/`app`) be evaluated.
+Because `screens/` and `widgets/` depend on `settings`, `storage`, `solver`, `events`, `audio`, `effect`, and `view`, while `app/` depends on `screens/` and `widgets/`, a single `oxysol-app` crate cannot hold both `App` and the service contracts without a cycle, a speculative trait layer over all screens and modals, or undoing O-199. Meanwhile, Phase 12 (T-129) plans to keep Ratatui in the browser (`app-web` and `app-tui`), so **O-210 (done), O-211, and O-212 already unblock sharing `oxysol-tui` across native and browser builds without moving `App`**.
 
 ## Contents
 
+- [Recommendation](#recommendation)
 - [1. Top-level modules of `oxysol-tui`](#1-top-level-modules-of-oxysol-tui)
   - [Counting method and workspace context](#counting-method-and-workspace-context)
   - [Module inventory](#module-inventory)
@@ -21,21 +20,35 @@ Because `screens/` and `widgets/` depend on `settings`, `storage`, `solver`, `ev
   - [Option 2: `oxysol-app` below `oxysol-tui` holding `App`](#option-2-oxysol-app-below-oxysol-tui-holding-app)
   - [Option 3: Small Ratatui-free contracts crate below `oxysol-tui`](#option-3-small-ratatui-free-contracts-crate-below-oxysol-tui)
   - [Option 4: Do nothing beyond O-211 and O-212](#option-4-do-nothing-beyond-o-211-and-o-212)
+  - [Cheaper and horizontal alternatives](#cheaper-and-horizontal-alternatives)
   - [Comparison of options](#comparison-of-options)
   - [What makes a split fail: cycles, Ratatui and Crossterm leaks, and coupled tests](#what-makes-a-split-fail-cycles-ratatui-and-crossterm-leaks-and-coupled-tests)
   - [How each option serves Phase 12](#how-each-option-serves-phase-12)
 - [3. Build-time impact and measurement protocol](#3-build-time-impact-and-measurement-protocol)
   - [Exact edits and commands to measure today's state](#exact-edits-and-commands-to-measure-todays-state)
   - [Measurement table (to be measured)](#measurement-table-to-be-measured)
-  - [Reasoned expectation (estimate only)](#reasoned-expectation-estimate-only)
+  - [Reasoned expectation (qualitative direction only)](#reasoned-expectation-qualitative-direction-only)
+  - [Decision threshold for build speed](#decision-threshold-for-build-speed)
 - [4. Pull request sequence and ordering with O-211 and O-212](#4-pull-request-sequence-and-ordering-with-o-211-and-o-212)
   - [Where O-211 and O-212 belong](#where-o-211-and-o-212-belong)
   - [Pull requests if Option 3 is chosen later](#pull-requests-if-option-3-is-chosen-later)
-  - [Note on alternative split sequences](#note-on-alternative-split-sequences)
-- [5. Recommendation, uncertainties, and open questions](#5-recommendation-uncertainties-and-open-questions)
-  - [Recommendation](#recommendation)
+  - [Note on other split sequences](#note-on-other-split-sequences)
+- [5. What is uncertain and open questions for the owner](#5-what-is-uncertain-and-open-questions-for-the-owner)
   - [What is uncertain](#what-is-uncertain)
   - [Open questions for the owner](#open-questions-for-the-owner)
+
+---
+
+## Recommendation
+
+**Do not split `App` out of `oxysol-tui` now.** Keep `oxysol-tui` whole for the 0.9 release, finish O-211 and O-212 first, and only split a crate when a concrete measured or Phase 12 trigger fires:
+
+| Reason / trigger | What to do | When |
+|---|---|---|
+| Default path (Phase 10 / 0.9 release) | **Option 4:** keep `oxysol-tui` unsplit; land O-211 and O-212, then run the [section 3](#3-build-time-impact-and-measurement-protocol) timing protocol. | Now (Phase 10) |
+| Phase 12 needs a standalone browser Web Worker solver without `ratatui` or embedded UI assets | Extract **only `solver.rs`** (285 prod lines; depends only on `oxysol-core` and `serde`) into a small solver-query crate (or into `oxysol-core`). | Phase 12, if `app-web` uses a separate solver worker |
+| Phase 12 splits platform adapters (`storage`, `audio`, `clipboard`, `exporter`) into separate Ratatui-free crates | **Option 3:** extract the Ratatui-free contracts/settings crate below `oxysol-tui` (5 PRs after O-212), keeping `App`, `screens`, and `widgets` in `oxysol-tui`. | Phase 12, only if separate adapter crates are actually created |
+| Post-O-212 measurements meet the [build-speed threshold](#decision-threshold-for-build-speed) on screen or `app/` edits | Prototype the **horizontal UI split** (`widgets` + transitive deps below vs `screens` + `app` + `terminal` + `headless` above) and measure before committing to it. | After O-212 timing run, only if the threshold is crossed |
 
 ---
 
@@ -43,34 +56,33 @@ Because `screens/` and `widgets/` depend on `settings`, `storage`, `solver`, `ev
 
 ### Counting method and workspace context
 
-All counts below were collected on commit `945c88a64` (2027-01-02) using a static Python scan of every `.rs` file in the workspace:
+All counts were collected on commit `945c88a64` (2027-01-02) with a static Python scan of every `.rs` file:
 
-- **Physical lines** count newline-delimited lines (`str.splitlines()`) in every `.rs` file, matching `wc -l` (the same convention behind O-203's 2026-12-18 estimate of ~110 000 total / ~51 000 outside tests).
-- **Test vs production split** follows the exact path rule of `xtask/src/lint/mod.rs::is_test_path` (`tests.rs`, `*_tests.rs`, or any file under `tests/`, `*_tests/`, or `test_support/`), **plus** brace-matched extraction of inline `#[cfg(test)] mod <name> { ... }` blocks inside production files (68 inline test modules totalling 4 619 lines inside `crates/tui/src/`). Small `#[cfg(test)]` helper methods, imports, and fields inside production structs (122 short items across `crates/tui/src/`, e.g. `App::apply_calls` and `#[cfg(test)] pub(crate) fn` accessors in `app.rs`) stay in the production column.
-- **Code LOC** (`xtask/src/lint/loc.rs` definition: non-blank, non-comment lines) is reported in the workspace summary for cross-checking against `xtask lint`.
-- **`#[cfg(feature = "dev")]` modules** (`click_targets`, `headless`, `trace`, and `test_doubles` which is `#[cfg(any(test, feature = "dev"))]`) are counted as production lines inside their module row and grouped under **Dev / Test** or **Terminal** according to their role.
+- **Physical lines** count newline-delimited lines (`str.splitlines()`), matching `wc -l`.
+- **Excluding test files only** removes paths matched by `xtask/src/lint/mod.rs::is_test_path` (`tests.rs`, `*_tests.rs`, or files under `tests/`, `*_tests/`, or `test_support/`). On `945c88a64`, `crates/tui/` has **74 120** lines outside test files (up from **50 552** at `e2c034281` to **51 917** at `02ea9abcf` on 2026-12-18 — matching O-203's "51 000 outside the tests").
+- **Excluding test files and inline `#[cfg(test)]` modules** also strips brace-matched inline `#[cfg(test)] mod <name> { ... }` blocks (68 blocks, 4 619 lines in `crates/tui/src/`, plus 38 lines in `build_support.rs`). On that stricter basis, `crates/tui/` grew from **46 944–48 102** (2026-12-18) to **69 463** (`945c88a64`). Small `#[cfg(test)]` helper items and fields inside production structs (122 short items in `crates/tui/src/`) stay in the production column.
+- **Code LOC** (`xtask/src/lint/loc.rs`: non-blank, non-comment lines) is included in the workspace table below.
+- **`#[cfg(feature = "dev")]` modules** (`click_targets`, `headless`, `trace`, and `test_doubles` under `any(test, feature = "dev")`) are counted as production lines in their module rows.
 
-Workspace size comparison on commit `945c88a64`:
+Workspace size on commit `945c88a64`:
 
-| Package / area | Total physical lines | Production physical | Test physical | Production code LOC | Share of workspace total |
-|---|---:|---:|---:|---:|---:|
-| `oxysol-tui` (`crates/tui/`) | **161 586** | **69 463** | **92 123** | **58 584** | **51.3 %** |
-| `oxysol-core` (`crates/core/`) | 60 527 | 26 910 | 33 617 | 21 725 | 19.2 % |
-| Workspace `tests/` | 24 774 | 0 | 24 774 | 0 | 7.9 % |
-| `xtask` (`xtask/`) | 22 085 | 12 164 | 9 921 | 10 649 | 7.0 % |
-| `oxysol` (`src/`) | 20 069 | 10 693 | 9 376 | 8 877 | 6.4 % |
-| `oxysol-audio` (`crates/audio/`) | 10 082 | 4 082 | 6 000 | 3 521 | 3.2 % |
-| `oxysol-mst` (`crates/mst/`) | 5 939 | 3 810 | 2 129 | 3 437 | 1.9 % |
-| `oxysol-mcp` (`dev/mcp-server/`) | 4 909 | 2 638 | 2 271 | 2 223 | 1.6 % |
-| `oxysol-music` (`crates/music/`) | 3 534 | 1 718 | 1 816 | 1 434 | 1.1 % |
-| `oxysol-snapshot` (`dev/snapshot/`) | 1 190 | 822 | 368 | 694 | 0.4 % |
-| **Workspace total** | **314 695** | **132 300** | **182 395** | **111 144** | **100.0 %** |
-
-`oxysol-tui` is larger than all other product crates combined (`oxysol-core` + `oxysol` + `oxysol-audio` + `oxysol-music` = 94 212 total / 43 403 production).
+| Package / area | Total physical lines | Excl. test files only | Excl. test files & inline tests | Test physical (incl. inline) | Production code LOC | Share of workspace |
+|---|---:|---:|---:|---:|---:|---:|
+| `oxysol-tui` (`crates/tui/`) | **161 586** | **74 120** | **69 463** | **92 123** | **58 584** | **51.3 %** |
+| `oxysol-core` (`crates/core/`) | 60 527 | 28 621 | 26 910 | 33 617 | 21 725 | 19.2 % |
+| Workspace `tests/` | 24 774 | 0 | 0 | 24 774 | 0 | 7.9 % |
+| `xtask` (`xtask/`) | 22 085 | 12 801 | 12 164 | 9 921 | 10 649 | 7.0 % |
+| `oxysol` (`src/`) | 20 069 | 11 677 | 10 693 | 9 376 | 8 877 | 6.4 % |
+| `oxysol-audio` (`crates/audio/`) | 10 082 | 4 273 | 4 082 | 6 000 | 3 521 | 3.2 % |
+| `oxysol-mst` (`crates/mst/`) | 5 939 | 3 810 | 3 810 | 2 129 | 3 437 | 1.9 % |
+| `oxysol-mcp` (`dev/mcp-server/`) | 4 909 | 2 723 | 2 638 | 2 271 | 2 223 | 1.6 % |
+| `oxysol-music` (`crates/music/`) | 3 534 | 1 806 | 1 718 | 1 816 | 1 434 | 1.1 % |
+| `oxysol-snapshot` (`dev/snapshot/`) | 1 190 | 822 | 822 | 368 | 694 | 0.4 % |
+| **Workspace total** | **314 695** | **140 653** | **132 300** | **182 395** | **111 144** | **100.0 %** |
 
 ### Module inventory
 
-Every top-level module declared in `crates/tui/src/lib.rs` (39 `mod` declarations plus `lib.rs` itself, followed by the build script files outside `src/`). Dependencies reflect **production code only** (`crate::` intra-crate imports and external/std crates). Abbreviations: `core` = `oxysol_core`, `ct` = `ratatui::crossterm`, `rat` = `ratatui` (non-crossterm), `embed` = `include_str!` / `include!(OUT_DIR)`.
+Every top-level module declared in `crates/tui/src/lib.rs` (39 `mod` declarations plus `lib.rs`), followed by the build script files outside `src/`. Production lines exclude both test files and inline `#[cfg(test)]` modules; dependencies reflect **production code only**. Abbreviations: `core` = `oxysol_core`, `ct` = `ratatui::crossterm`, `rat` = `ratatui` (non-crossterm), `embed` = `include_str!` / `include!(OUT_DIR)`.
 
 | Module (`crates/tui/src/`) | Visibility / cfg | Total lines | Prod lines | Test lines | External / std deps (prod) | Intra-crate deps (prod) | Belongs to |
 |---|---|---:|---:|---:|---|---|---|
@@ -110,7 +122,7 @@ Every top-level module declared in `crates/tui/src/lib.rs` (39 `mod` declaration
 | `trace` | `dev` | 182 | 182 | 0 | `rat`, `serde` | `text` | Terminal |
 | `view` | private | 70 | 70 | 0 | `core`, `std::time` | `audio`, `caps`, `clock`, `console`, `events`, `glyphs`, `settings`, `theme` | Mixed |
 | `wgl4` | private | 416 | 100 | 316 | — | — | Terminal |
-| `widgets` | private | 31 847 | 16 357 | 15 490 | `core`, `ct`, `rat`, `std::time` | 22 modules (everything below `screens`) | Terminal |
+| `widgets` | private | 31 847 | 16 357 | 15 490 | `core`, `ct`, `rat`, `std::time` | 22 modules (everything below `screens`) | Mixed |
 | `accessibility_tests` | `test` | 2 466 | 0 | 2 466 | (tests: `rat`, `ct`, `core`) | (tests: `app`, `headless`, `screens`, `widgets`, …) | Dev / Test |
 | `test_support` | `test` | 1 311 | 0 | 1 311 | (tests: `rat`, `ct`, `core`) | (tests: `app`, `screens`, `widgets`, …) | Dev / Test |
 | `wide_locale_tests` | `test` | 712 | 0 | 712 | (tests: `rat`, `ct`, `core`) | (tests: `app`, `headless`, `i18n`, …) | Dev / Test |
@@ -123,89 +135,74 @@ Grouped summary of `crates/tui/src/`:
 | Category | Modules | Total lines | % of total | Prod lines | % of prod | Test lines |
 |---|---:|---:|---:|---:|---:|---:|
 | Pure Application | 14 | 7 177 | 4.4 % | 5 088 | 7.3 % | 2 089 |
-| Pure Terminal | 8 | 35 362 | 21.9 % | 18 154 | 26.2 % | 17 208 |
-| Mixed (line runs through module) | 13 | 110 510 | 68.5 % | 44 509 | 64.2 % | 66 001 |
+| Pure Terminal | 7 | 3 515 | 2.2 % | 1 797 | 2.6 % | 1 718 |
+| Mixed (line runs through module) | 14 | 142 357 | 88.2 % | 60 866 | 87.8 % | 81 491 |
 | Dev / Test harnesses | 5 | 8 382 | 5.2 % | 1 597 | 2.3 % | 6 785 |
 | **Total `crates/tui/src/`** | **40** | **161 431** | **100.0 %** | **69 348** | **100.0 %** | **92 083** |
 
-Notice how `widgets` is classified as Pure Terminal, though two small items inside it are read by application logic: `widgets/too_small.rs::{MIN_WIDTH, MIN_HEIGHT}` (used by `app/font.rs::fitted_font_size`) and `widgets/overlay` (`Modal`, `TextDialog`, `DockState`, `FooterMap`, owned by `App::overlays`). Similarly, `i18n/flags.rs` (222 prod lines) stores 4 × 4 `[u8; 3]` RGB pixel arrays for the language picker; it has zero `ratatui` dependency and stays pure data, though its only consumer is `widgets/language_picker/draw.rs`.
+Note on `i18n/flags.rs` (222 prod lines): it stores 4 × 4 `[u8; 3]` RGB pixel arrays with zero `ratatui` dependency (hence Application), though its only consumer is `widgets/language_picker/draw.rs`.
 
 ### The mixed modules and where the line runs through them
 
-Thirteen top-level entries sit across the application/terminal line. Here is the exact cut inside each one:
+Fourteen top-level entries sit across the application/terminal line:
 
-1. **`app/` (7 632 prod / 24 036 total) — the core entanglement.**
-   - *Pure application state and service orchestration (639 prod lines in decoupled files, plus parts of `deals`, `winnable`, `best_move`, `search`, `persist`, `records`, `seasons`, `effects/lifecycle`, `effects/settings`, `display`, `font`, `deps`):*
-     - Decoupled files: `app/services.rs` (111L), `app/saves.rs` (280L), `app/events_state.rs` (72L), `app/priority.rs` (89L), `app/ascii_run.rs` (21L), `app/menu_cues/changes.rs` (66L).
-     - Service traits defined here: `ConsoleDisplay`, `DisplayFacts`, `DisplayDeps`, `WindowFit` (`app/display.rs`), `ConsoleFont`, `FontStep`, `NullConsoleFont`, `fitted_font_size` (`app/font.rs`), `PriorityControl`, `PriorityDeps` (`app/priority.rs`), and `Deps` (`app/deps.rs`).
-     - Solver orchestration (`app/solver_state.rs`, `app/deals.rs`, `app/search.rs`, `app/winnable.rs`, `app/best_move.rs`, `app/work.rs`), game lifecycle & persistence (`app/effects/lifecycle.rs`, `app/persist.rs`, `app/records.rs`), season calendar & layering (`app/seasons.rs`), and audio sample/player coordination (`app/listen.rs`, `app/player.rs`).
-   - *Terminal / Ratatui / screen-and-modal orchestration (6 993 prod lines touch `Screens`, `Modal`/`overlay`, `Theme`, `Glyphs`, `ratatui`, or `crossterm`):*
-     - `app.rs` (`App` struct directly owns `screens: Screens`, `overlays: Overlays`, `view: View`).
-     - `app/screen.rs` (`Screens`, `Active`, `ActiveMut` wrapping all 6 concrete screen structs and calling `Frame`/`Rect`/`KeyEvent`/`MouseEvent`).
-     - `app/draw.rs` (`App::draw(&mut self, frame: &mut Frame)`, `Block`, `glyphs::make_signs_plain(frame.buffer_mut())`, `block_pointer::draw`).
-     - `app/overlays.rs`, `app/modal.rs`, `app/dock.rs` (`Modal`, `TextDialog`, `DockState`, `FooterMap`, `Rect`, `overlay::dock::split_for`, `overlay::guide_window::{line_count, text_rows_in}`).
-     - `app/event.rs`, `app/quit.rs`, `app/menu_cues.rs`, `app/font.rs::font_step_for_key`, `app/view.rs::hover_cell` (Crossterm `KeyEvent`/`MouseEvent`, plus `Rect` and `BoardScreen::chrome_at` in `after_resize`).
-     - `app/snapshot/` (674 prod lines under `dev`: reads every screen and modal to build `UiSnapshot` and `targets`).
+1. **`app/` (7 632 prod / 24 036 total) — core entanglement.**
+   - **39 of 45 production files, holding 6 993 of 7 632 lines (91.6 %), refer to the UI at least once.** Counting more finely inside function bodies, functions that name a UI type or field (`Screens`, `Modal`, `overlay`, `Theme`, `Glyphs`, `ViewCtx`, `ratatui`, `crossterm`, `self.screens`/`overlays`/`view`) hold **3 456 of 5 343 function lines (64.7 %)**, and **874 non-comment lines** name one directly.
+   - *Pure application code (6 decoupled files, 639 prod lines, plus pure logic interleaved in `deals`, `winnable`, `best_move`, `search`, `persist`, `records`, `seasons`, `effects/{lifecycle,settings}`, `display`, `font`, `deps`):* `app/services.rs` (111L), `app/saves.rs` (280L), `app/events_state.rs` (72L), `app/priority.rs` (89L), `app/ascii_run.rs` (21L), `app/menu_cues/changes.rs` (66L); service traits `ConsoleDisplay`, `DisplayFacts`, `DisplayDeps`, `WindowFit` (`app/display.rs`), `ConsoleFont`, `FontStep`, `NullConsoleFont`, `fitted_font_size` (`app/font.rs`), `PriorityControl`, `PriorityDeps` (`app/priority.rs`), `Deps` (`app/deps.rs`).
+   - *Terminal / Ratatui / screen-and-modal orchestration:* `app.rs` (owns `Screens`, `Overlays`, `View`), `app/screen.rs` (`Screens`/`Active`/`ActiveMut`, `Frame`/`Rect`/`KeyEvent`/`MouseEvent`), `app/draw.rs` (`Frame`, `Block`, `glyphs::make_signs_plain`, `block_pointer::draw`), `app/overlays.rs`, `app/modal.rs`, `app/dock.rs` (`Modal`, `TextDialog`, `DockState`, `FooterMap`, `Rect`, `overlay::dock::split_for`, `overlay::guide_window::{line_count, text_rows_in}`), `app/event.rs` (`after_resize` calls `BoardScreen::chrome_at`), `app/quit.rs`, `app/menu_cues.rs`, `app/font.rs::font_step_for_key`, `app/view.rs::hover_cell`, and `app/snapshot/` (674 prod lines under `dev`).
 
-2. **`screens/` (19 892 prod / 58 315 total) — UI screens, with board game controller mixed in.**
-   - All six screens mix state/input handling with Ratatui `draw(frame, area, ctx)` (41 of 119 production files import `ratatui`, 18 import `crossterm`).
-   - The sharpest application/terminal seam is inside **`screens/board/`** (6 769 prod / 22 609 total):
-     - *Application/session state & rules interaction (no `ratatui`, ~4 100 prod lines across 22 files):* `BoardScreen` owns `session: Option<Session>`, `game_id`, `clock: GameClock`, `undo_allowed`, `restarts`, `assist: AssistTally`, `deal`/`here` (`DealCheck`), `finish: Finishing`; pure controller logic lives in `commands.rs`, `moves.rs`, `hint.rs`, `finish.rs`, `assist.rs`, `choices.rs`, `counters.rs`, `guidance.rs`, `guidance_parts.rs`, `marks.rs`, `moves_reasons.rs`, `moves_panel/entries.rs`, `now.rs`, `play_code.rs`, `rows.rs`, `status.rs`, `targets.rs`, `win_told.rs`, `window_views.rs`, `winnable.rs`.
-     - *Terminal rendering & hit-testing (`ratatui`/`crossterm`, 12 files):* `state.rs` stores `drawn: Drawn { screen: Rect, chrome: Chrome, geometry: Option<BoardGeometry>, felt: Theme }` and `work_hits: WorkHits { deal: Option<Rect>, here: Option<Rect> }`; `view.rs`, `header.rs`, `controls.rs`, `cursor.rs`, `mouse.rs`, `moves_panel.rs`, `close_gaps_slot.rs`, `redeal_slot.rs`, `latest.rs`, `guide_view.rs`, `mod.rs` draw frames and map cells.
-   - The other five screens (`main_menu` 3 449 prod, `game_select` 2 092, `settings` 5 705, `stats` 1 835, `achievements` 641) are overwhelmingly presentation, focus, scrolling, and widget composition, with small pure helpers (e.g. `stats::summary` aggregation, `main_menu::seed` parsing, `settings::listen::listen_decision`).
+2. **`screens/` (19 892 prod / 58 315 total) — UI screens plus board session controller.**
+   - All six screens mix state/input handling with Ratatui `draw(frame, area, ctx)` (41 of 119 prod files import `ratatui`, 18 import `crossterm`).
+   - The sharpest seam is inside **`screens/board/`** (6 769 prod / 22 609 total): 22 files (~4 100 prod lines) have zero `ratatui` and run game interaction over `Session`, `GameClock`, `AssistTally`, `DealCheck`, and `Finishing` (`commands.rs`, `moves.rs`, `hint.rs`, `finish.rs`, `assist.rs`, `choices.rs`, `counters.rs`, `guidance.rs`, `guidance_parts.rs`, `marks.rs`, `moves_reasons.rs`, `moves_panel/entries.rs`, `now.rs`, `play_code.rs`, `rows.rs`, `status.rs`, `targets.rs`, `win_told.rs`, `window_views.rs`, `winnable.rs`); 12 files (`state.rs::Drawn`, `WorkHits`, `view.rs`, `header.rs`, `controls.rs`, `cursor.rs`, `mouse.rs`, `moves_panel.rs`, `close_gaps_slot.rs`, `redeal_slot.rs`, `latest.rs`, `guide_view.rs`, `mod.rs`) render frames and map cells.
 
-3. **`settings/` (2 860 prod / 5 712 total) — 98 % Application, with 3 small visual-type edges.**
-   - Zero direct `ratatui` or `crossterm` imports.
-   - The line runs through the types `Settings` stores and re-exports:
-     - From `theme`: `ThemeId`, `CardBack`, `CardFaceTint`, `ColorVision`, `TableColour`, `TableFeel` (`settings.rs`), and `Token` (`settings/interface.rs::AuraColour::token`).
-     - From `layout`: `InterfaceSize` (`settings/interface.rs`, `settings/aids.rs`, `settings/defaults.rs`) and `CardSize` / `SIZES` (`settings/card_size.rs`).
-     - From `celebration`: `CelebrationFamily` and `CelebrationFamilies` (`settings.rs`, `settings/celebration.rs`, `settings/seasons/`).
+3. **`widgets/` (16 357 prod / 31 847 total) — rendering widgets plus modal dialog state and flow.**
+   - Most widgets (`card/`, `controls/`, `aura.rs`, `block_pointer.rs`, `edge.rs`, `footer.rs`, `guide/`, `language_picker/`, `logo.rs`, `menu_list.rs`, `moves/`, `pile.rs`, `scrollbar.rs`, `slider.rs`, `sound_row.rs`, `too_small.rs`) are terminal rendering and hit-testing.
+   - However, **`widgets/overlay/`** (10 728 prod / 8 777 test lines) owns modal dialog state and interaction flow (`Modal`, `TextDialog`, `WinDialog`, `QuickOptions`, `PlayerWindow`, `HelpWindow`, `GuideWindow`, `MovesWindow`, `DockState`), and **17 production files** under `widgets/overlay/` return or construct `Effect` (`command_line.rs`, `dock.rs`, `graphics_check.rs`, `guide_window.rs`, `help_keys.rs`, `how_to_play/mod.rs`, `mod.rs`, `modal.rs`, `moves_window.rs`, `nav.rs`, `no_moves.rs`, `player_window.rs`, `player_window/input.rs`, `quick_buttons.rs`, `quick_options.rs`, `text_dialog.rs`, `win.rs`). In addition, `widgets/too_small.rs::{MIN_WIDTH, MIN_HEIGHT}` is read by `app/font.rs::fitted_font_size`, and `widgets/solver_work.rs` (180L) has zero `ratatui`.
 
-4. **`celebration/` (5 281 prod / 7 073 total) — tiny Application ID/picker, huge Terminal art.**
-   - *Application (~360 prod lines):* `CelebrationId` (`celebration.rs:45-128`), `CelebrationFamily` / `CelebrationFamilies` (`celebration/family.rs`, 147L), `CelebrationPicker` (`celebration/picker.rs`, 89L), and `playback.rs` (31L, pure `Duration` frame index).
-   - *Terminal (~4 920 prod lines):* `CelebrationFrame`, `CelebrationSpec`, `REGISTRY` (`celebration.rs:130-293`), `SceneArea { cells: Rect, token: Token }` (`celebration/scene.rs`, 41L), and 20 ASCII/Unicode animation frame files (`drums.rs`, `trumpets.rs`, `fireworks.rs`, plus 8 seasonal scenes, of which 8 import `ratatui::layout::Rect` and `theme::Token`).
+4. **`settings/` (2 860 prod / 5 712 total) — Application settings with 3 visual-type edges.**
+   - Zero direct `ratatui` or `crossterm` imports, but `Settings` stores and re-exports types from `theme` (`ThemeId`, `CardBack`, `CardFaceTint`, `ColorVision`, `TableColour`, `TableFeel`, `Token`), `layout` (`InterfaceSize`, `CardSize`, `SIZES`), and `celebration` (`CelebrationFamily`, `CelebrationFamilies`).
 
-5. **`theme/` (3 755 prod / 6 058 total) — mostly Terminal, with pure value enums at the top.**
-   - *Application-owned setting values (~200 prod lines, zero `ratatui`):* `ThemeId` (`theme/mod.rs:51-145`), `Token` (`theme/palette.rs:9-62`), `CardBack` (`theme/card_back.rs`, 26L), `CardFaceTint` (`theme/card_face.rs`, 38L), `ColorVision` (`theme/color_vision.rs`, 37L), `TableColour` enum (`theme/table.rs`), and `TableFeel` enum (`theme/table_feel.rs`).
-   - *Terminal palette resolution & Ratatui styling (~3 555 prod lines):* `Theme`, `Swatch { rgb, ansi16: Color }`, `Palette`, `UserTheme` TOML loading (`theme/manifest.rs`), ANSI-16/256 quantization (`ansi.rs`, `resolve.rs`, `candidates.rs`), color-vision and low-vision remaps (`vision.rs`, `low_vision.rs`), felt texture rendering (`table_feel.rs`, imports `Buffer`, `Rect`, `Color`, `Style`).
+5. **`celebration/` (5 281 prod / 7 073 total) — small Application ID/picker, large Terminal art.**
+   - *Application (~360 prod lines):* `CelebrationId` (`celebration.rs:45-128`), `CelebrationFamily` / `CelebrationFamilies` (`celebration/family.rs`, 147L), `CelebrationPicker` (`celebration/picker.rs`, 89L), and `playback.rs` (31L).
+   - *Terminal (~4 920 prod lines):* `CelebrationFrame`, `CelebrationSpec`, `REGISTRY` (`celebration.rs:130-293`), `SceneArea { cells: Rect, token: Token }` (`celebration/scene.rs`, 41L), and 20 ASCII/Unicode animation frame files.
 
-6. **`layout/` (2 418 prod / 4 712 total) — mostly Terminal, with 2 pure setting/scale types.**
-   - *Pure geometry/scale types (no `ratatui`, 822 prod lines across 4 files):* `layout/scale.rs` (`InterfaceSize`, 270L), `layout/scale_table.rs` (240L), `layout/size.rs` (`CardSize`, `SIZES`, 122L), `layout/fan.rs` (189L). Note that `layout/grid.rs::GRID_COLS` (5) is a pure constant inside a `Rect`-using file.
-   - *Terminal cell layout (`ratatui::layout::{Constraint, Layout, Margin, Position, Rect}`, 1 596 prod lines across 7 files):* `mod.rs`, `chrome.rs`, `columns.rs`, `fans.rs`, `grid.rs`, `pyramid.rs`, `tripeaks.rs`.
+6. **`theme/` (3 755 prod / 6 058 total) — Terminal palettes with setting-value enums at the top.**
+   - *Pure setting enums (~200 prod lines):* `ThemeId` (`theme/mod.rs:51-145`, **except** `ThemeId::palette(self) -> Palette` at line 110, which returns `Palette` containing `ratatui::style::Color`, and `ThemeId::contrast_target(self)` at line 130, which reads `theme/contrast.rs`), `Token` (`theme/palette.rs:9-62`), `CardBack` (`card_back.rs`), `CardFaceTint` (`card_face.rs`), `ColorVision` (`color_vision.rs`), `TableColour` (`table.rs`), and `TableFeel` (`table_feel.rs`).
+   - *Terminal palette resolution & styling (~3 555 prod lines):* `Theme`, `Palette`, `Swatch { rgb, ansi16: Color }`, `UserTheme` (`manifest.rs`), ANSI/vision/low-vision remaps, and `table_feel.rs` (`Buffer`, `Rect`, `Color`, `Style`).
 
-7. **`events/` (542 prod / 1 028 total) — Application, with one Terminal method.**
-   - `AppEvent`, `Outbox`, `Observer`, `Dispatcher`, `LogObserver`, `CounterObserver`, `AchievementObserver`, `Notice`, `NoticeQueue`, `Icon` are 100 % application logic with zero `ratatui` or `crossterm`.
-   - The single leak into Terminal is **`events/achievements.rs:48-56`**: `LatestAchievement::text(&self, glyphs: &Glyphs) -> String`, which imports `crate::glyphs::Glyphs` solely to check `glyphs.unicode` (`glyphs.achievement_icon(...)`). Passing `unicode: bool` (or moving `text` to `screens/latest.rs`) removes the edge completely.
+7. **`layout/` (2 418 prod / 4 712 total) — Terminal geometry with pure scale/size tables.**
+   - *Pure scale and card-size data (zero `ratatui`, 822 prod lines):* `layout/scale.rs` (`InterfaceSize`, `Scale`, 270L), `layout/scale_table.rs` (`SCALES`, 240L — required by `InterfaceSize::scale()` at `scale.rs:27`), `layout/size.rs` (`CardSize`, `SIZES`, 122L), `layout/fan.rs` (189L).
+   - *Terminal cell layout (`ratatui::layout::*`, 1 596 prod lines):* `mod.rs`, `chrome.rs`, `columns.rs`, `fans.rs`, `grid.rs`, `pyramid.rs`, `tripeaks.rs`.
 
-8. **`input/` (515 prod / 1 270 total) — Application semantics wrapped in Crossterm types (until O-211).**
-   - `Input`, `KEY_TABLE`, `KeySpec`, `action_for_key_in`, `action_for_overlay_key`, `without_caps_lock` have zero non-Crossterm Ratatui dependencies.
-   - Today all four production files import `ratatui::crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseEvent}`. Once **O-211** introduces project-owned key and mouse types, `input/` becomes 100 % independent of both Crossterm and Ratatui.
+8. **`events/` (542 prod / 1 028 total) — Application, with one Terminal method.**
+   - Everything is pure application logic except **`events/achievements.rs:48-56`**: `LatestAchievement::text(&self, glyphs: &Glyphs)` imports `crate::glyphs::Glyphs` only to check `glyphs.unicode`.
 
-9. **`terminal.rs` (231 prod / 480 total) — generic loop vs real Crossterm terminal (addressed by O-212).**
-   - *Generic driver (36 lines):* `step` and `drive` (`terminal.rs:169-203`) depend only on `App`, `Clock`, `Input`, and `io::Result`.
-   - *Real terminal (~195 lines):* `GameMode`, `TerminalGuard`, `enter_game_mode`, `restore_terminal`, `translate`, `read_input`, `run`, `TuiError`, `RestoreFailure` (`ratatui::Terminal`, `CrosstermBackend`, `ratatui::crossterm::*`, `cfg!(windows)`). **O-212** already splits these behind Cargo feature `terminal`.
+9. **`input/` (515 prod / 1 270 total) — Application key map over Crossterm types (until O-211).**
+   - Zero non-Crossterm `ratatui` imports; once **O-211** replaces `ratatui::crossterm::event::*` with project-owned types, `input/` has no terminal library dependency.
 
-10. **`game_ui/` (1 101 prod / 1 522 total) — pure localization/rules tables + one `BoardLayout` field.**
-    - `variant_ui.rs` (169L), `option_ui.rs` (213L), `pages/` (582L), and the key functions in `game_ui.rs` have zero `ratatui` dependency.
-    - The single terminal edge is **`game_ui.rs:42-46`**: `FamilyUi { popular: bool, board: &'static dyn BoardLayout, page: &'static Page }`, which references `crate::layout::{BoardLayout, ColumnsLayout, FansLayout, GridLayout, PeaksLayout, PyramidLayout}`.
+10. **`terminal.rs` (231 prod / 480 total) — generic loop vs real terminal (split by O-212).**
+    - `step` and `drive` (36L, lines 169–203) are backend-agnostic; `GameMode`, `TerminalGuard`, `enter_game_mode`, `restore_terminal`, `translate`, `read_input`, `run` (~195L) use `CrosstermBackend`, `ratatui::crossterm`, and `cfg!(windows)`.
 
-11. **`announce.rs` (103 prod / 125 total) — Application text builder + one layout constant.**
-    - Pure localization of pile and card names; its only terminal edge is `use crate::layout::grid::GRID_COLS;` (`announce.rs:8`, value `5` for Monte Carlo 5 × 5 grid naming).
+11. **`game_ui/` (1 101 prod / 1 522 total) — pure localization/rules tables + one `BoardLayout` field.**
+    - Only `FamilyUi::board: &'static dyn BoardLayout` (`game_ui.rs:42-46`) pulls in `layout`.
 
-12. **`view.rs` (70 prod / 70 total) — the Application-to-Terminal bridge struct.**
-    - `SavedSummary`, `PlayingSample`, `PlayingPiece` are pure application data; `ViewCtx<'a>` deliberately bundles application state (`settings`, `caps`, `audio_status`, `sound_styles`, `saved`, `waiting_games`, `now`, `font`, `notice`, `latest_achievement`, `playing_sample`) together with terminal state (`theme: &'a Theme`, `glyphs: &'a Glyphs`, `pointer: Option<(u16, u16)>`, `keys_covered: bool`).
+12. **`announce.rs` (103 prod / 125 total) — Application text builder + one constant.**
+    - Only `use crate::layout::grid::GRID_COLS;` (`announce.rs:8`, value `5`) touches `layout`.
 
-13. **`lib.rs` (109 prod / 109 total) — crate root.**
-    - Re-exports both application contracts (`Storage`, `Audio`, `Solver`, `Clipboard`, `Exporter`, `Settings`, `i18n`, `caps`, `Clock`, `Zone`, `Deps`) and terminal entry points (`run`, `restore_terminal`, `TuiError`, `theme`, `Modal`, `HelpWindow`, `crossterm`, `Headless`).
+13. **`view.rs` (70 prod / 70 total) — Application-to-Terminal bridge struct.**
+    - `SavedSummary`, `PlayingSample`, `PlayingPiece` are pure application data; `ViewCtx<'a>` bundles them with `theme: &'a Theme`, `glyphs: &'a Glyphs`, `pointer`, and `keys_covered`.
+
+14. **`lib.rs` (109 prod / 109 total) — crate root.**
+    - Re-exports both application contracts and terminal entry points.
 
 ---
 
 ## 2. Architectural options for `oxysol-app`
 
-In `crates/tui/src/`, the module dependency graph (already acyclic and enforced by `tests/architecture/cycles.rs` under T-97) forms a three-band stack:
+The intra-crate module graph (acyclic and enforced by `tests/architecture/cycles.rs` under T-97) forms three bands:
 
 ```text
-  Top band:     terminal (0.2k) ──▶ app (7.6k prod) ──▶ headless (1.3k, dev)
+  Top band:     terminal (0.2k) ──▶ app (7.6k prod) ◀── headless (1.3k, dev)
                                        │
   Middle band:                         ▼
                         screens (19.9k) ──▶ widgets (16.4k)
@@ -217,15 +214,13 @@ In `crates/tui/src/`, the module dependency graph (already acyclic and enforced 
   Bottom band:             ▼                   ▼
                  effect, dialog, events, storage, solver, settings,
                  audio, clipboard, export, console, clock, i18n,
-                 caps, action, board_entries, glyph_mode (~5–10k prod)
+                 caps, action, board_entries, glyph_mode (~5–10.8k prod)
                                        │
                                        ▼
                                   oxysol-core
 ```
 
-This shape immediately explains why "split `oxysol-app` between `oxysol` and `oxysol-tui`" is ambiguous: **the application concerns live at two opposite ends of the stack** — the contracts, settings, events, solver types, and `i18n` sit at the **bottom** (depended on by `screens` and `widgets`), while `App` sits at the **top** (depending on `screens` and `widgets`).
-
-Below are the four concrete options, checked against the real code.
+Application concerns sit at **opposite ends** of this stack: contracts, settings, events, solver queries, and `i18n` live at the **bottom** (imported by `screens` and `widgets`), while `App` sits at the **top** (importing `screens` and `widgets`).
 
 ### Option 1: `oxysol-app` above `oxysol-tui`
 
@@ -240,19 +235,16 @@ flowchart TD
     bin --> tui
 ```
 
-- **Where things go:**
-  - `App` (`app.rs` + `app/*`) moves to `oxysol-app`, along with `headless/` (under `dev`) and optionally `terminal.rs` (under `terminal`).
-  - `Settings`, `Storage`, `Audio`, `Clipboard`, `Exporter`, `Solver` (`Query`/`Answer`/`Lane`/`Proof`), `events/` (`AppEvent`, `Notice`, `LatestAchievement`), `Effect`, `ViewCtx`, `Action`, and `i18n` **must stay in `oxysol-tui`**, because `screens/` and `widgets/` import all of them. Moving any of them up into `oxysol-app` creates a crate cycle.
-- **Why this fails O-203's goals:**
-  1. **It moves only ~13 % of production lines (~17 % of total lines)** out of `oxysol-tui`, leaving `oxysol-tui` at ~60k production / ~133k total lines.
-  2. **It leaves every contract (`Settings`, `Storage`, `Audio`, `Solver`, `Events`) inside `oxysol-tui`**, directly missing the problem statement of O-203.
-  3. **It undoes O-199:** `oxysol-app` needs access to `MainMenu`, `GameSelect`, `BoardScreen` (dozens of methods: `begin`, `resize`, `chrome_at`, `guide_content`, `quick_view`, `window_entries`, `win_summary`, `scale_at`, `take_cues`, `resume_clock`, `pause_clock`, `forget_drag`, `carrying`, `announce_full_screen_hint`, `set_deal`, `set_here`, `play_code`, ...), `SettingsScreen`, `StatsScreen`, `AchievementsScreen`, `Modal`, `overlay::*`, `DockState`, `FooterMap`, `too_small`, `block_pointer`, `glyphs::make_signs_plain`, `ViewCtx`, and `Effect`. Almost the entire private surface that O-199 (#1018) closed down would have to become `pub` again.
-  4. **`oxysol-app` still depends on `ratatui`:** `app/draw.rs` (`Frame`, `Block`), `app/dock.rs` (`Rect`), `app/overlays.rs` (`Rect`), `app/event.rs` (`Rect`), `app/screen.rs` (`Frame`, `Rect`), `app/view.rs` (`Rect`), `app/player.rs` (`Rect`), `app/snapshot/types.rs` (`Rect`), and `headless/` (`Terminal<TestBackend>`, `Buffer`).
-  5. **Widget and screen edits get no faster (likely slightly slower for `oxysol`):** editing a widget rebuilds 133k lines of `oxysol-tui`, then `oxysol-app`, then `oxysol`. Only edits inside `app/` itself skip rebuilding `oxysol-tui`.
+- **Placement:** `App` (`app.rs` + `app/*`), `headless/` (under `dev`), and optionally `terminal.rs` move to `oxysol-app`. `Settings`, `Storage`, `Audio`, `Clipboard`, `Exporter`, `Solver`, `events/`, `Effect`, `ViewCtx`, `Action`, and `i18n` **must stay in `oxysol-tui`** because `screens/` and `widgets/` import them (moving them up creates a cycle).
+- **Why it fails:**
+  1. Moves only ~9.1k production lines (~28.1k total), leaving ~60.2k production / ~133k total lines — and **every application contract** — inside `oxysol-tui`.
+  2. **Undoes O-199:** `oxysol-tui` must re-expose `pub` APIs for all 6 screens (`BoardScreen` alone exposes `begin`, `resize`, `chrome_at`, `guide_content`, `quick_view`, `window_entries`, `win_summary`, `scale_at`, `take_cues`, `resume_clock`, `pause_clock`, `forget_drag`, `carrying`, `announce_full_screen_hint`, `set_deal`, `set_here`, `play_code`, ...), `Modal`, `overlay::*`, `DockState`, `FooterMap`, `too_small`, `block_pointer`, `glyphs::make_signs_plain`, `ViewCtx`, and `Effect`.
+  3. **`oxysol-app` still depends on `ratatui`:** `app/draw.rs` (`Frame`, `Block`), `app/{dock,overlays,event,screen,view,player,snapshot/types}.rs` (`Rect`, `Frame`), and `headless/` (`Terminal<TestBackend>`, `Buffer`).
+  4. Widget and screen edits still rebuild `oxysol-tui`, then `oxysol-app`, then `oxysol`.
 
 ### Option 2: `oxysol-app` below `oxysol-tui` holding `App`
 
-Placing both `App` and all application contracts (`Settings`, `Storage`, `Events`, `Solver`, `Audio`, `i18n`) in a Ratatui-free `oxysol-app` below `oxysol-tui` (`oxysol` → `oxysol-tui` → `oxysol-app` → `oxysol-core`):
+Placing both `App` and all contracts in a Ratatui-free `oxysol-app` below `oxysol-tui` (`oxysol` → `oxysol-tui` → `oxysol-app` → `oxysol-core`):
 
 ```mermaid
 flowchart TD
@@ -263,18 +255,14 @@ flowchart TD
     bin --> core
 ```
 
-- **What would have to become generic:**
-  - Because `App` currently owns `Screens` (`app/screen.rs:40`) and `Overlays` (`app/overlays.rs:16`), moving `App` below `oxysol-tui` requires parameterizing `App<V: UiHost>` (or injecting trait objects for all 6 screens and all 7 modal types).
-  - Every `App` subsystem that currently calls `self.screens.board.*`, `self.screens.settings.*`, `self.screens.stats.*`, `self.screens.achievements.*`, `self.screens.menu.*`, `self.overlays.modal`, `overlay::guide_window::line_count`, or `overlay::dock::split_for` would have to cross that trait boundary.
-  - Worse, **`BoardScreen` (`screens/board/state.rs:106`) owns `Session` and `GameClock`**. Either `Session` moves out of `BoardScreen` into `App` (rewriting `screens/board/*` — 6 769 prod + 15 840 test lines), or `App` keeps talking to `BoardScreen` through a giant trait mirroring every board query (`session()`, `win_summary()`, `assist()`, `take_cues()`, `interrupt_finish()`, `advance_finish()`, `set_deal()`, `set_here()`, `set_best_move()`, `play_code()`, `chrome_at()`, ...).
-- **Why this fails:**
-  1. **Speculative abstraction:** There is **no second non-Ratatui renderer**. T-129 states that Phase 12's browser build uses a browser terminal backend for Ratatui. Building a 30+-method `UiHost` trait and splitting `BoardScreen` solely to invert `App → Screens` violates `AGENTS.md` ("Choose the simplest solution that satisfies the card. No speculative abstractions") and `architecture/README.md` ("No layer, framework, crate, abstraction, process or document is added unless it solves a concrete problem").
-  2. **Does not shrink `oxysol-tui` enough to justify the rewrite:** `screens` (rendering + screen controllers), `widgets`, `theme`, `layout`, `glyphs`, `card_style`, `celebration` art, `headless`, and UI tests remain ~120k+ lines inside `oxysol-tui`.
-  3. **Tests break across the seam:** 34 of 53 `app/*_tests.rs` files construct `App` with real screens and assert on `Modal`, `BoardScreen`, `SettingsScreen`, or rendered text. Either those 16 404 lines of tests move back up into `oxysol-tui` (leaving `oxysol-app` untested against real flows) or they get rewritten against fake `UiHost` mocks that test the mock instead of the game.
+- **What would have to become generic:** `App` would become `App<V: UiHost>` (or inject trait objects for all 6 screens and all 7 modal types). Because `BoardScreen` (`screens/board/state.rs:106`) owns `Option<Session>` and `GameClock`, either `Session` moves out of `BoardScreen` (rewriting `screens/board/*` — 6 769 prod + 15 840 test lines) or `UiHost` mirrors dozens of board methods.
+- **Why it fails:**
+  1. **Speculative abstraction:** There is no non-Ratatui renderer planned (T-129 keeps Ratatui in the browser). Inventing a 30+-method `UiHost` trait solely to invert `App → Screens` violates `AGENTS.md` and `architecture/README.md`.
+  2. **Breaks tests across the seam:** 34 of 53 `app/*_tests.rs` files assert on `Modal`, `screens`, or `widgets`; moving `App` below `oxysol-tui` forces either leaving those tests in `oxysol-tui` or rewriting them against `UiHost` mocks.
 
 ### Option 3: Small Ratatui-free contracts crate below `oxysol-tui`
 
-This is the **smaller, clean alternative** (`oxysol` → `oxysol-tui` → `oxysol-app` → `oxysol-core`, keeping `App` in `oxysol-tui`) that matches the actual DAG of the codebase without a single speculative trait:
+Extracting only the Ratatui-free foundation below `oxysol-tui` (`oxysol` → `oxysol-tui` → `oxysol-app` → `oxysol-core`), keeping `App`, `screens`, and `widgets` concrete inside `oxysol-tui`:
 
 ```mermaid
 flowchart TD
@@ -287,157 +275,158 @@ flowchart TD
     xtask["xtask (locale-diff)"] -.-> model
 ```
 
-Exact placement and real code boundaries for Option 3:
+- **Size moved out of `oxysol-tui`:** **~10 800 production lines (~17 000 total lines)** — 18 whole modules (9 330 prod / 15 512 total), plus `layout/{scale,scale_table,size}.rs`, `theme/{card_back,card_face,color_vision}.rs`, and `celebration/{family,picker}.rs` (969 prod), plus extracted enums and service traits (~475 prod). `oxysol-tui` shrinks from 69 463 prod / 161 586 total to **~58 700 prod / ~144 600 total** (~84.5 % of prod / ~89.5 % of total).
+
+Exact boundary placement for Option 3:
 
 | Concern | Target crate | Exact files, types, and boundary adjustments |
 |---|---|---|
-| **`App` shell** | `oxysol-tui` (stays) | `app.rs`, `app/{build,deals,dock,draw,effects,event,events_state,finish,listen,menu_cues,modal,overlays,persist,play,player,quick,quit,records,saves,screen,search,seasons,services,snapshot,solver_state,view,winnable,work}.rs` stay concrete over `Screens` and `Overlays`. `App` is **not** made generic. |
-| **Service contracts** | `oxysol-app` | `storage.rs` (`Storage`, `StorageError`, `SavedGame`, `StoredGame`, `GameRecord`, `GameId`, `Outcome`, `GameCounters`, `AssistCounters`, `EarnedAchievement`, `MemoryStorage`), `audio.rs` (`Audio`, `AudioSettings`, `AudioOptions`, `AudioStatus`, `AudioChannel`, `MusicGenre`, `SoundCue`, `SoundSample`, `StyleInfo`, `PieceInfo`, `NullAudio`, `SimulatedAudio`), `clipboard.rs` (`Clipboard`, `ClipboardError`, `NullClipboard`, `format_deal`), `export.rs` (`Exporter`, `ExportRequest`, `ExportView`, `ExportFormat`, `ExportError`, `NullExporter`), `console.rs` (`CardFontState`, `PriorityOutcome`, `FontFacts`), and the pure service traits moved out of `app/{display,font,priority}.rs`: `ConsoleDisplay`, `NullConsoleDisplay`, `DisplayFacts`, `WindowFit`, `ConsoleFont`, `FontStep`, `NullConsoleFont`, `PriorityControl`, `NullPriority`, `PriorityDeps`, `fitted_font_size` (using `MIN_WIDTH`/`MIN_HEIGHT` constants moved out of `widgets/too_small.rs`). |
-| **`Settings`** | `oxysol-app` | `settings.rs` and all 23 submodules under `settings/`. Requires moving 3 small Ratatui-free type groups into `oxysol-app`: (a) value enums from `theme/` (`ThemeId`, `Token`, `CardBack`, `CardFaceTint`, `ColorVision`, `TableColour`, `TableFeel` — leaving `Palette`, `Swatch`, `Theme`, `UserTheme`, and `assets/themes/*.toml` in `oxysol-tui`), (b) `InterfaceSize`, `CardSize`, and `SIZES` from `layout/{scale,size}.rs` (already zero `ratatui`), and (c) `CelebrationId`, `CelebrationFamily`, `CelebrationFamilies`, `CelebrationPicker` from `celebration/{mod,family,picker}.rs` (leaving `CelebrationFrame`, `CelebrationSpec`, `SceneArea`, and all 4 920 lines of animation frames in `oxysol-tui`). |
-| **Events & observers** | `oxysol-app` | `events/{mod,achievements,counters,log,notice}.rs`: `AppEvent`, `Outbox`, `Observer`, `Dispatcher`, `LogObserver`, `CounterObserver`, `AchievementObserver`, `Notice`, `NoticeQueue`, `Icon`, `LatestAchievement`, `latest_earned`, `SharedStorage`. **One boundary fix:** change `LatestAchievement::text(&self, glyphs: &Glyphs)` (`events/achievements.rs:48`) to take `unicode: bool` (or move the `Glyphs` wrapper into `oxysol-tui`'s `screens/latest.rs`), removing `events → glyphs`. |
-| **Solver queries** | `oxysol-app` (contracts) + `oxysol-tui` (UI orchestration) | `solver.rs` (`Query`, `Answer`, `Lane`, `Proof`, `DealCheck`, `Win`, `Solver`, `NullSolver`, `SyncSolver`, `solve_query`, `prove`, `solver_covers`, `slow_to_prove`) moves to `oxysol-app` with zero changes. `App`'s stateful queue/dialog orchestration (`app/solver_state.rs`, `app/deals.rs`, `app/search.rs`, `app/winnable.rs`, `app/best_move.rs`, `app/work.rs`) stays in `oxysol-tui` beside `BoardScreen` and `TextDialog::Search`. |
-| **Actions, dialogs, effects, `i18n`, `clock`, `caps`, `input`** | `oxysol-app` | `action/`, `dialog.rs` (`DialogRequest<E>` stays generic over `E`), `effect.rs` (`Effect`, `CheckTarget`), `i18n/` (including embedded `locales/*/*.toml`), `clock.rs` (`Instant`, `Clock`, `SystemClock`, `VirtualClock`, `Zone`, `Date`, `GameClock`, `INTERFACE_TICK`, `format_elapsed`), `caps.rs`, `glyph_mode.rs`, `board_entries/`, `test_doubles.rs` (under `dev`), and — **after O-211** — `input/` (`KeyCode`, `KeyEvent`, `MouseEvent`, `Input`, `KEY_TABLE`, `without_caps_lock`). |
-| **What stays generic** | Both | Service boundaries stay trait objects (`Box<dyn Storage>`, `Box<dyn Audio>`, `Box<dyn Solver>`, `Box<dyn Clipboard>`, `Box<dyn Exporter>`, `Box<dyn ConsoleDisplay>`, `Box<dyn ConsoleFont>`, `Box<dyn PriorityControl>`, `Box<dyn Observer>`), `Clock` stays a static-dispatch trait, and `DialogRequest<E>` stays generic over the effect type. **Nothing new is made generic.** |
-| **One honest loose end (`UserTheme`)** | `oxysol-tui` (or minor refactor) | `src/theme.rs` loads user `theme.toml` into `UserTheme`, which holds `Palette` → `Swatch { rgb: [u8; 3], ansi16: ratatui::style::Color }` (`theme/palette.rs:67-71`). Under Option 3, `UserTheme` stays in `oxysol-tui` (and `Deps` stays in `oxysol-tui`), which is completely clean because `oxysol` still depends on `oxysol-tui` to build `Deps`. Only if `UserTheme` were ever needed without `ratatui` would `Ansi16` need a 16-variant local enum mapped to `ratatui::style::Color` in `oxysol-tui`. |
+| **`App` shell** | `oxysol-tui` (stays) | `app.rs` and `app/*` stay concrete over `Screens` and `Overlays`; nothing is made artificially generic. |
+| **Service contracts** | `oxysol-app` | `storage.rs`, `audio.rs`, `clipboard.rs`, `export.rs`, `console.rs`, and the pure traits moved out of `app/{display,font,priority}.rs` (`ConsoleDisplay`, `NullConsoleDisplay`, `DisplayFacts`, `WindowFit`, `ConsoleFont`, `FontStep`, `NullConsoleFont`, `PriorityControl`, `NullPriority`, `PriorityDeps`, `fitted_font_size`, using `MIN_WIDTH`/`MIN_HEIGHT` moved out of `widgets/too_small.rs`). |
+| **`Settings` & its value enums** | `oxysol-app` | `settings.rs` and all 23 submodules; `layout/{scale,scale_table,size}.rs` (`InterfaceSize`, `Scale`, `SCALES`, `CardSize`, `SIZES` — `InterfaceSize::scale()` pulls in `scale_table.rs`); `celebration/{family,picker}.rs` and `CelebrationId`; `theme/{card_back,card_face,color_vision}.rs`, `ThemeId`, `Token`, `TableColour`, `TableFeel`. **Required decoupling:** `ThemeId::palette(self) -> Palette` (`theme/mod.rs:110`, which returns `ratatui::style::Color` via `Swatch::ansi16`) must become a free function `theme::palette_of(id)` in `oxysol-tui`, and `ThemeId::contrast_target(self)` (`theme/mod.rs:130`) either becomes a free function too or takes `MIN_TEXT_CONTRAST`/`MIN_HIGH_CONTRAST` with it. |
+| **Events & observers** | `oxysol-app` | `events/{mod,achievements,counters,log,notice}.rs`. **Required decoupling:** `LatestAchievement::text(&self, glyphs: &Glyphs)` (`events/achievements.rs:48`) must take `unicode: bool` (or move to `screens/latest.rs`). |
+| **Solver queries** | `oxysol-app` (types) + `oxysol-tui` (UI) | `solver.rs` (`Query`, `Answer`, `Lane`, `Proof`, `DealCheck`, `Win`, `Solver`, `NullSolver`, `SyncSolver`, `solve_query`, `prove`, `solver_covers`, `slow_to_prove`) moves with zero changes; `app/{solver_state,deals,search,winnable,best_move,work}.rs` stay in `oxysol-tui`. |
+| **Actions, dialogs, effects, `i18n`, `clock`, `caps`, `input`** | `oxysol-app` | `action/`, `dialog.rs` (`DialogRequest<E>` stays generic over `E`), `effect.rs`, `i18n/` (with embedded `locales/*/*.toml`), `clock.rs`, `caps.rs`, `glyph_mode.rs`, `board_entries/`, `test_doubles.rs` (under `dev`), and — after O-211 — `input/`. |
+| **What stays generic** | Both | Existing `Box<dyn ...>` service traits (`Storage`, `Audio`, `Solver`, `Clipboard`, `Exporter`, `ConsoleDisplay`, `ConsoleFont`, `PriorityControl`, `Observer`), `Clock`, and `DialogRequest<E>`. |
+| **Loose end (`UserTheme`)** | `oxysol-tui` | `UserTheme` (`src/theme.rs` / `theme/manifest.rs`) carries `Palette` → `Swatch { ansi16: ratatui::style::Color }` and stays in `oxysol-tui` alongside `Deps` unless `ansi16` becomes a local 16-variant enum. |
 
-- **Size moved out of `oxysol-tui`:** roughly **~10 000 production lines / ~18 000 total lines** (~14 % of production, ~11 % of total). `oxysol-tui` drops from 69 463 prod / 161 586 total to **~59 500 prod / ~143 600 total**.
-- **Strengths:** Zero `ratatui` and zero `crossterm` in `oxysol-app` enforced by Cargo and `tests/architecture/rules.rs`; zero speculative traits; zero risk of undoing O-199; every service implementation in `src/` (`storage/`, `audio/`, `solver.rs`, `clipboard.rs`, `snapshot/`, `priority.rs`, `console/`, `cli.rs`, `about.rs`, `startup_locale.rs`) and `xtask/src/locale_diff.rs` depends only on `oxysol-app` + `oxysol-core` (not `ratatui`).
-- **Weaknesses:** Does **not** move `App` itself; shrinks `oxysol-tui` by only ~11–14 %; adds one more workspace crate to maintain (`Cargo.toml`, `tests/architecture/rules.rs`, `xtask/src/affected.rs`, `docs/tech/architecture/`).
+- **Strengths:** Cargo and `tests/architecture/rules.rs` enforce zero `ratatui`/zero `crossterm` on all contracts and settings; zero speculative traits; `src/` service modules and `xtask/src/locale_diff.rs` depend only on `oxysol-app` + `oxysol-core`.
+- **Real costs (often understated):**
+  1. **Public-surface trade-off against O-199:** While `oxysol-tui`'s own external API stays narrow, **165 distinct currently crate-private `(module, item)` pairs** (from private modules `action`, `board_entries`, `clock`, `console`, `dialog`, `effect`, `events`, `glyph_mode`, `input`, `solver`, `storage`, plus `pub(crate)` items in `settings`, `i18n`, and `audio`) must become `pub` on `oxysol-app` so `oxysol-tui` can import them. That weakens dead-code detection across the boundary in the same way O-199 sought to eliminate, just on `oxysol-app` instead of `oxysol-tui`.
+  2. **Tests that cannot simply move:** `events/tests.rs:9` and `events/achievements_tests.rs:11` call `crate::test_support::capture_logs` (which stays in `oxysol-tui`); `settings/seasons/tests.rs:3,8` imports `crate::card_style::CardStyles` and `crate::theme::Theme`; `i18n/tests.rs:7` imports `crate::announce::{card_name, pile_name}`; and `i18n.rs:135` defines `#[cfg(test)] pub(crate) struct TestCatalogGuard`, which is used by `wide_locale_tests.rs` in `oxysol-tui` and becomes invisible across a crate boundary unless gated behind a `dev` feature. Each of these tests must either stay in `oxysol-tui` (as cross-crate integration tests) or have its helper duplicated/feature-gated.
+  3. **Leaves `App` and ~85 % of production lines in `oxysol-tui`.**
 
 ### Option 4: Do nothing beyond O-211 and O-212
 
-Keep `oxysol-tui` as a single crate, execute the already-scheduled **O-211** (own key/mouse types) and **O-212** (`terminal` Cargo feature + `ratatui` with `default-features = false`), and keep enforcing module boundaries through `tests/architecture/cycles.rs` (T-97) and `TUI_PUBLIC_MODULES` (O-199).
+Keep `oxysol-tui` as one crate, execute **O-211** (own key/mouse types) and **O-212** (`terminal` feature + `ratatui` with `default-features = false`), and continue enforcing intra-crate boundaries via `tests/architecture/cycles.rs` (T-97) and `TUI_PUBLIC_MODULES` (O-199). Zero churn beyond planned Phase 10 work, zero new `pub` surface, and full compatibility with Phase 12's Ratatui-in-the-browser plan.
 
-- **Strengths:** Zero churn beyond already-planned Phase 10 work; zero risk of breaking O-199's clean public surface; `oxysol-tui` compiles without Crossterm once O-212 lands; leaves Phase 12 free to design crate boundaries when `app-web`'s real requirements (browser Ratatui crate, Web Worker solver, Web Audio, browser storage) are concrete rather than guessed.
-- **Weaknesses:** `oxysol-tui` remains 161.6k lines; `src/` adapters and `xtask locale-diff` keep pulling in `oxysol-tui` (and therefore `ratatui`, though without Crossterm after O-212); the boundary between application contracts and Ratatui stays enforced by review and module layering rather than Cargo.
+### Cheaper and horizontal alternatives
+
+Two targeted splits solve specific problems better than Options 1–3:
+
+1. **Tiny solver-query crate (for a Phase 12 Web Worker only):** `crates/tui/src/solver.rs` (285 prod / 470 total lines) depends **only** on `oxysol-core` and `serde` — zero intra-crate dependencies. If Phase 12 runs the solver in a separate Web Worker wasm bundle, extracting only `solver.rs` (or moving `Query`/`Answer`/`Lane`/`Proof`/`solve_query` into `oxysol-core`) gives the worker everything it needs without moving `settings`, `storage`, `events`, `i18n`, or opening 165 `pub` items. A Web Worker solver is therefore **not** a reason to adopt all of Option 3.
+2. **Horizontal UI split without traits (for build speed only):** Taking the exact transitive closure of `widgets/` gives a clean, cycle-free cut with **zero new traits**:
+   - *Lower crate (`widgets` + all 28 modules it transitively depends on: `action`, `audio`, `board_entries`, `caps`, `card_style`, `celebration`, `click_targets`, `clock`, `console`, `dialog`, `effect`, `events`, `export`, `game_ui`, `glyph_mode`, `glyphs`, `i18n`, `input`, `layout`, `mouse`, `settings`, `solver`, `storage`, `text`, `theme`, `trace`, `view`, `wgl4`):* **39 652 production lines** (**69 774** total).
+   - *Upper crate (`screens`, `app`, `terminal`, `headless` = 29 027 prod lines; plus `announce`, `clipboard`, `test_doubles` = **29 587 production lines** / **87 059** total, plus 4 489 lines of `accessibility_tests`/`test_support`/`wide_locale_tests`):* edits to `screens/` or `app/` skip rebuilding the ~40k-prod-line lower crate.
+   - *Trade-off:* still exposes `widgets/` and all lower modules as `pub` across the crate boundary (wider `pub` surface than Option 3), and edits to `widgets/` rebuild both crates. Worth prototyping **only** if post-O-212 measurements cross the build-speed threshold in [section 3](#decision-threshold-for-build-speed).
 
 ### Comparison of options
 
-| Criterion | Option 1 (`app` above `tui`) | Option 2 (`app` + contracts below `tui`) | Option 3 (contracts only below `tui`) | Option 4 (O-211 + O-212 only) |
-|---|---|---|---|---|
-| Dependency direction | `oxysol → oxysol-app → oxysol-tui → core` | `oxysol → oxysol-tui → oxysol-app → core` | `oxysol → oxysol-tui → oxysol-app → core` | `oxysol → oxysol-tui → core` |
-| `oxysol-app` free of `ratatui`? | No (`Frame`, `Rect`, `Block`, `TestBackend`) | Yes, only via giant `UiHost` trait | **Yes** (enforced by Cargo) | N/A |
-| `oxysol-tui` remaining size (total / prod) | ~133k / ~60k (83 %) | ~120k / ~52k (74 %) | ~144k / ~59.5k (89 %) | 161.6k / 69.5k (100 %) |
-| Preserves O-199 narrow public API? | **No** (exposes all screens & modals) | No (huge trait surface) | **Yes** | **Yes** |
-| Speculative abstractions needed? | None | **Large** (`UiHost` / `BoardScreen` split) | **None** | **None** |
-| Moves `Settings`, `Storage`, `Solver`, `Events`? | **No** (cycles with `screens`/`widgets`) | Yes | **Yes** | No |
-| Moves `App` orchestration? | Yes | Yes (at high rewrite cost) | No (`App` stays in `oxysol-tui`) | No |
-| Expected build-time win on widget edit | None (slightly worse for `oxysol`) | Small–moderate | Small (~10–15 % est.) | None (except dropping Crossterm in O-212) |
-| Expected build-time win on `app/` edit | **Large** (skips ~133k of `oxysol-tui`) | None (rebuilds `oxysol-tui` too) | None (`app/` stays in `oxysol-tui`) | None |
-| Risk & effort (PRs) | Medium–high (6–8 PRs) | Very high (15+ PRs, rewrites tests) | Low–medium (5–6 PRs after O-212) | Zero beyond O-211 + O-212 |
-
-*Note on a horizontal UI split:* If measurements later prove that incremental compilation of `oxysol-tui` is genuinely slow when editing screens or widgets, the numbers in [section 1](#1-top-level-modules-of-oxysol-tui) show why **none** of Options 1–3 cut `oxysol-tui` in half: `screens` (58.3k) + `widgets` (31.8k) + `theme`/`layout`/`celebration`/`glyphs` (20.1k) are 110k lines of UI. Only splitting **within the UI** (for instance a lower UI-primitives crate `widgets` + `theme` + `layout` + `glyphs` + `card_style` + `celebration` art ≈ 29k prod / 52k total, below `screens` + `app` ≈ 27.5k prod / 82k total) would meaningfully shrink rebuilds on screen edits — and that is a different architecture question from extracting the application, best left until build times are actually measured.
+| Criterion | Option 1 (`app` above `tui`) | Option 2 (`app` + contracts below `tui`) | Option 3 (contracts below `tui`) | Option 4 (O-211 + O-212 only) | Horizontal UI split (`widgets` below `screens`/`app`) |
+|---|---|---|---|---|---|
+| Dependency direction | `oxysol → app → tui → core` | `oxysol → tui → app → core` | `oxysol → tui → app → core` | `oxysol → tui → core` | `oxysol → upper → lower → core` |
+| Lower / extracted crate free of `ratatui`? | No | Only via `UiHost` trait | **Yes** (enforced by Cargo) | N/A | No |
+| Largest remaining crate (prod / total) | ~60.2k / ~133k | ~52k / ~120k | ~58.7k / ~144.6k | 69.5k / 161.6k | ~39.7k / ~87k |
+| New internal `pub` surface vs O-199 | Wide (all screens & modals) | Wide (30+-method `UiHost`) | Moderate–wide (**165** imported pairs) | **None** | Wide (`widgets` + all lower layers) |
+| Speculative abstractions needed? | None | **Large** (`UiHost` + `BoardScreen` split) | **None** | **None** | **None** |
+| Moves `Settings`, `Storage`, `Solver`, `Events`? | **No** (cycles) | Yes | **Yes** | No | Stays in lower crate |
+| Cross-crate test friction | Medium | High (34 `app` test files) | Low–medium (4 test files + `TestCatalogGuard`) | **None** | Low–medium (`test_support`) |
+| Build-time direction on widget edit | Unchanged / slower (`oxysol`) | Faster (UI crate smaller) | Slightly faster | Baseline (post-O-212) | Unchanged / slower (both crates rebuild) |
+| Build-time direction on screen / `app/` edit | Faster for `app/`, unchanged for `screens/` | Unchanged (both rebuild) | Slightly faster | Baseline (post-O-212) | **Faster** (skips 39.7k lower crate) |
+| Effort (PRs after O-212) | 6–8 PRs | 15+ PRs | 5 PRs | 0 PRs | 4–6 PRs |
 
 ### What makes a split fail: cycles, Ratatui and Crossterm leaks, and coupled tests
 
-Active audit of the codebase turned up five concrete failure modes any split must handle:
-
-1. **Crate cycles if `App` and the contracts share one crate:**
-   - `screens/` and `widgets/` import `settings`, `storage`, `solver`, `events`, `audio`, `effect`, `view`, `dialog`, `action`, `console`, `clock`, `caps`, `i18n`, `board_entries`.
-   - `app/` imports `screens/` and `widgets/`.
-   - Therefore `App` cannot sit in the same crate as `Settings`/`Storage`/`Events`/`Solver` unless either (a) `screens/` and `widgets/` also stay in that crate (no split), or (b) `app/` stops depending on `screens/` and `widgets/` (Option 2's speculative trait layer).
-   - Smaller intra-module cycles to watch under Option 3:
-     - `card_style.rs:14` imports `crate::settings::defaults::cards::{BACK_STYLE, FRONT_STYLE}` and `crate::theme::Token` — that direction (`oxysol-tui::card_style` → `oxysol-app::settings`) works cleanly **only** because `card_style` stays in `oxysol-tui` and `Token` + `settings::defaults::cards` move to `oxysol-app`.
-     - `app/font.rs:10` imports `crate::widgets::too_small::{MIN_HEIGHT, MIN_WIDTH}` (constants `30` and `100`, T-11). Moving `fitted_font_size` to `oxysol-app` requires moving those two `u16` constants to `oxysol-app` (re-exported by `widgets::too_small`).
-     - `announce.rs:8` imports `crate::layout::grid::GRID_COLS` (`5`). Moving `announce` (if desired) requires moving `GRID_COLS` or reading the grid width from `oxysol-core`.
-     - `events/achievements.rs:10` imports `crate::glyphs::Glyphs` for `LatestAchievement::text`, which pulls `glyphs` → `card_style` + `ratatui::buffer::Buffer` + `BorderType`. Must be decoupled before moving `events`.
-
-2. **Ratatui types embedded inside application state and contracts:**
-   - `ratatui::Frame` and `ratatui::widgets::Block`: `app/draw.rs`, `app/screen.rs`.
-   - `ratatui::layout::Rect`: `app/view.rs` (`View::screen_rect`, `too_small`), `app/event.rs` (`after_resize`), `app/overlays.rs` (`dock_split`, `modal_takes_keys`), `app/dock.rs`, `app/player.rs`, `app/snapshot/types.rs` (`RectSnapshot::from(Rect)`), `screens/board/state.rs` (`Drawn::screen`, `WorkHits`), `celebration/scene.rs` (`SceneArea::cells`).
-   - `ratatui::style::Color`: `theme/palette.rs` (`Swatch::ansi16`) — transitively carried by `UserTheme` (`Deps::user_theme`, loaded by `src/theme.rs`).
-   - `ratatui::buffer::Buffer` and `ratatui::widgets::BorderType`: `glyphs.rs` (`Glyphs::border`, `make_signs_plain`), transitively referenced by `ViewCtx::glyphs` and `events/achievements.rs`.
-   - `ratatui::text::Span`: `text.rs::width` (delegates cell-width calculation to Ratatui's Unicode width rules, T-62).
-
-3. **Crossterm types permeating `oxysol-tui` today (until O-211):**
-   - Verified count on `945c88a64`: **60 production files** and **205 test files** in `crates/tui/src/` mention `crossterm`, plus `src/dev_bridge/` (7 files), `xtask/src/{screenshots,site_pages}/` (5 files), and `tests/` (40+ files) via `pub use ratatui::crossterm;` in `crates/tui/src/lib.rs:84`.
-   - Attempting any crate split **before O-211** forces either duplicating Crossterm across the new crate boundary or touching all 265+ files twice.
-
-4. **Tests that require both sides together:**
-   - Inside `crates/tui/src/app/`: **53 test files** (16 404 lines). Of these, **34** reference `screens`, `widgets`, or `Modal`; **39** construct Crossterm key/mouse events; **11** import non-Crossterm `ratatui` types; **3** render onto `TestBackend`.
-   - `crates/tui/src/headless/` (3 568 lines, behind `dev`), `accessibility_tests/` (2 466 lines), `wide_locale_tests/` (712 lines), `test_support/` (1 311 lines), `tests/e2e/` (36 files), and `tests/integration/` (14 files) all drive `App` with real screens, real widgets, and `TestBackend` (T-12).
-   - Under Option 3, all 53 `app/*_tests.rs` files stay with `App` in `oxysol-tui`, while unit tests of `settings`, `storage`, `solver`, `events`, `audio`, `clipboard`, `export`, `clock`, `i18n`, `caps`, `effect`, `action`, and `input` move cleanly with their modules into `oxysol-app` — **zero tests need to be rewritten or mocked**.
-
-5. **Build scripts, embedded assets, and workspace tooling:**
-   - `crates/tui/build.rs` embeds `assets/cards/{fronts,backs}/*/style.toml`, `codepoints.toml`, and `seasons/plain.toml` for `card_style.rs` (Terminal — stays in `oxysol-tui`).
-   - `i18n/` uses `include_str!` on `locales/*/*.toml`, and `theme/` uses `include_str!` on `assets/themes/*.toml`. Under Option 3, `locales/` embeds into `oxysol-app` and `assets/themes/` + `assets/cards/` stay in `oxysol-tui`; relative `include_str!` paths must be updated if files move directories.
-   - `xtask/src/affected.rs` (`DEPENDENTS`, `owners`, `SITE_PAGE_SOURCES`), `tests/architecture/rules.rs` (`PROJECT_PACKAGES`, `PROJECT_EDGES`, `MANIFEST_RULES`, `SOURCE_RULES`, `TUI_PUBLIC_MODULES`), `Cargo.toml` (`[workspace]`), and `docs/tech/architecture/packages.md` all hardcode the workspace package list and must be updated together in any crate-adding PR.
+1. **Structural cycle between `App` and the contracts:** `screens/` and `widgets/` import `settings`, `storage`, `solver`, `events`, `audio`, `effect`, `view`, `dialog`, `action`, `console`, `clock`, `caps`, `i18n`, `board_entries`; `app/` imports `screens/` and `widgets/`. Thus `App` and the contracts cannot share one crate without either keeping `screens/` + `widgets/` with them or inventing Option 2's `UiHost` trait.
+2. **Smaller cycle traps under Option 3:**
+   - `settings` → `layout::{InterfaceSize, CardSize, SIZES}` → `layout/scale_table.rs::SCALES` (must move before `settings`).
+   - `settings` → `theme::ThemeId` → `ThemeId::palette()` → `Palette` / `ratatui::style::Color` (`theme/mod.rs:110`, must become a free function in `oxysol-tui`).
+   - `events/achievements.rs:10` → `glyphs::Glyphs` → `card_style` + `ratatui::buffer::Buffer` + `BorderType`.
+   - `app/font.rs:10` → `widgets/too_small.rs::{MIN_HEIGHT, MIN_WIDTH}` (constants `30`, `100`, T-11).
+   - `card_style.rs:14` → `settings::defaults::cards::{BACK_STYLE, FRONT_STYLE}` and `theme::Token` (acyclic only when `card_style` stays above `oxysol-app`).
+   - `announce.rs:8` → `layout::grid::GRID_COLS` (`5`).
+3. **Ratatui types inside application state:** `Frame` and `Block` (`app/draw.rs`, `app/screen.rs`); `Rect` (`app/{view,event,overlays,dock,player,snapshot/types}.rs`, `screens/board/state.rs`, `celebration/scene.rs`); `Color` (`theme/palette.rs::Swatch::ansi16` → `UserTheme`); `Buffer` and `BorderType` (`glyphs.rs`); `Span` (`text.rs::width`, T-62).
+4. **Crossterm types everywhere (until O-211):** **60 production files** and **205 test files** in `crates/tui/src/`, plus `src/dev_bridge/`, `xtask/src/{screenshots,site_pages}/`, and `tests/` via `pub use ratatui::crossterm;` (`lib.rs:84`).
+5. **Coupled tests:** 34 of 53 `app/*_tests.rs` files touch `screens`, `widgets`, or `Modal` (39 use `crossterm`, 11 use `ratatui`, 3 render on `TestBackend`); `headless/`, `accessibility_tests/`, `wide_locale_tests/`, `test_support/`, `tests/e2e/`, and `tests/integration/` drive `App` + `TestBackend` together (T-12). Under Option 3, `events/{tests,achievements_tests}.rs`, `settings/seasons/tests.rs`, `i18n/tests.rs`, and `wide_locale_tests.rs` (`TestCatalogGuard`) also cross the split seam.
+6. **Build scripts, embedded assets, and workspace checks:** `crates/tui/build.rs` embeds `assets/cards/**` for `card_style` (stays in `oxysol-tui`); `i18n` embeds `locales/*/*.toml` and `theme` embeds `assets/themes/*.toml`; any new crate must also update `Cargo.toml`, `tests/architecture/rules.rs`, `xtask/src/affected.rs` (`DEPENDENTS`, `owners`, `SITE_PAGE_SOURCES`), and `docs/tech/architecture/packages.md`.
 
 ### How each option serves Phase 12
 
-Decision T-129 (2026-12-31) defines Phase 12 (`app-web` and `app-tui`) as:
+Decision T-129 plans a Phase 12 WebAssembly build using a browser terminal library for Ratatui with two entry points, `app-web` and `app-tui`. Inspecting `crates/tui/src/` shows only three native-only obstacles today:
 
-> "a WebAssembly version as a separate build, with a library that simulates a terminal in the browser for Ratatui, two entry points, `app-web` and `app-tui`, and new crates that separate the concerns."
+1. `ratatui::crossterm` — removed from default `oxysol-tui` by **O-211 + O-212**.
+2. `std::time::Instant` — already isolated to `crates/tui/src/clock.rs:6` by **O-210** (one-line target swap for `wasm32`).
+3. `terminal.rs` (`std::io::stdout()`, `cfg!(windows)`) — gated behind feature `terminal` by **O-212**.
 
-Checking what currently blocks `crates/tui/src/` from compiling for `wasm32-unknown-unknown`:
+Production code in `crates/tui/src/` already forbids `std::fs`, `std::env`, `std::net`, `std::process`, and `std::thread` (`tests/architecture/rules.rs::SOURCE_RULES`). Therefore:
 
-1. **`ratatui::crossterm`** (OS terminal I/O) — **removed from default `oxysol-tui` by O-211 + O-212**.
-2. **`std::time::Instant`** (panics on `wasm32-unknown-unknown`) — **already isolated to `crates/tui/src/clock.rs:6` by O-210** (swappable in one line to a wasm-safe instant type behind `#[cfg(target_arch = "wasm32")]`).
-3. **`terminal.rs` (`std::io::stdout()`, `cfg!(windows)`)** — **gated behind Cargo feature `terminal` by O-212**.
-4. **Everything else in `crates/tui/src/`** (`oxysol-core`, `ratatui` without default features, `serde`, `toml`, `thiserror`, `tracing`, `std::io::Error` in error enums, embedded `locales/`, `assets/themes/`, `assets/cards/`) has **no** `std::fs`, `std::env`, `std::net`, `std::process`, or `std::thread` in production code (already enforced by `tests/architecture/rules.rs::SOURCE_RULES`).
-
-Consequences for the split question:
-
-- **Because `app-web` still renders with Ratatui**, splitting `App` away from Ratatui (Option 2) is **unnecessary** for Phase 12. Once O-211, O-212, and the 1-line `clock.rs` wasm target swap are in place, **both `app-tui` and `app-web` can share `oxysol-tui` directly** (`app-tui` enables `oxysol-tui/terminal` and wires SQLite, `cpal`, `ThreadSolver`, `arboard`, classic Windows console; `app-web` uses default `oxysol-tui` and wires browser storage, Web Audio over `oxysol-audio` without `device`, a browser solver, Web Clipboard, and the browser Ratatui backend).
-- **Where Option 3 genuinely helps Phase 12:**
-  1. **Web Worker solver:** In a browser, running `solve_query` on the main UI thread would freeze the tab for seconds (T-100 allows up to 10 s worst-case). A separate Web Worker wasm bundle needs `oxysol-core` plus `Query`, `Answer`, `Lane`, `Proof`, and `solve_query` (`crates/tui/src/solver.rs`) — it should **not** have to pull in `ratatui`, 16 locales, 13 themes, and 12 celebration animations. With Option 3, the worker depends only on `oxysol-app` (or even just `oxysol-core` + `solver` types) and `oxysol-core`.
-  2. **Separate platform adapter crates:** If Phase 12 splits `src/` into platform crates (e.g. `storage-sqlite` vs `storage-web`, `audio-native` vs `audio-web`), Option 3 lets every adapter crate implement `Storage`, `Audio`, `Solver`, `Clipboard`, and `Exporter` against a small, Ratatui-free `oxysol-app` crate instead of depending on `oxysol-tui`.
-
-This observation is enough to judge O-203; designing the Phase 12 crates themselves belongs to Phase 12 cards once the owner sets the details.
+- **Option 4 (O-211 + O-212 + a 1-line `clock.rs` wasm swap) already lets `app-tui` and `app-web` share the whole `oxysol-tui` crate.** Because `app-web` still renders through Ratatui, Option 2 is unnecessary.
+- **If `app-web` runs the solver in a Web Worker** (avoiding main-thread stalls of up to 10 s, T-100), extracting **only `solver.rs`** (285 prod lines) avoids pulling `ratatui`, 16 locales, 13 themes, and 12 celebration animations into the worker bundle.
+- **Option 3** only adds value in Phase 12 if `app-tui` and `app-web` split platform adapters (`storage`, `audio`, `clipboard`, `exporter`) into separate workspace crates that should not depend on `oxysol-tui`.
 
 ---
 
 ## 3. Build-time impact and measurement protocol
 
-No `cargo` command was run during this analysis, so **no build time has been measured**. No numbers are invented below.
+No `cargo` command was run during this analysis, so **zero build times were measured**.
 
 ### Exact edits and commands to measure today's state
 
-Run on an idle machine (no other builds running), on a clean checkout of `main` (and repeated after O-212 lands), with three timed iterations per scenario (taking the median after one warm-up build).
+Run on an idle machine with `sccache` / compiler wrappers **disabled** (`$env:RUSTC_WRAPPER = ""` in PowerShell, or `RUSTC_WRAPPER=` on POSIX; record the host CPU, OS, and `rustc -V`).
 
-**Warm-up (once before timing):**
+**Warm-up (once before timing, populating check, test, and binary artifacts):**
 
 ```powershell
-# PowerShell (Windows) — run once to populate target/
-cargo test -p oxysol-tui --features dev --no-run
+$env:RUSTC_WRAPPER = ""
+cargo check -p oxysol-tui --features dev --all-targets
+cargo test -p oxysol-tui --features dev --tests --no-run
 cargo build -p oxysol
 cargo test --workspace --features xtask/art --no-run
 ```
 
-**Four 1-line non-semantic benchmark edits** (apply one edit, measure, then `git checkout -- <file>` before the next; toggle a trivial expression so `rustc` cannot skip codegen via identical MIR, while keeping all tests green):
+**Four benchmark locations, each with three distinct rustfmt- and clippy-clean 1-line edits** (one fresh edit per timed iteration `i = 1, 2, 3`, so neither `rustc` incremental caching nor `sccache` turns iteration 2 or 3 into a no-op; `std::hint::black_box` consumes its value so `let_underscore_must_use` and `clippy::identity_op` stay clean while changing MIR/codegen):
 
-1. **Widget body edit (`W`)** — `crates/tui/src/widgets/slider.rs`, line 24 (`track_text`):
-   Change `let track_width = track_width.max(1);` to `let track_width = track_width.max(1).saturating_add(0);` (or in `crates/tui/src/widgets/card/paint.rs`, line 29: `let mut at = x;` → `let mut at = x.saturating_add(0);`).
-2. **Screen body edit (`S`)** — `crates/tui/src/screens/board/header.rs`, line 29 (`work_wrap`):
-   Change `let mut tokens: Vec<String> = Vec::new();` to `let mut tokens: Vec<String> = Vec::with_capacity(0);`.
-3. **Application-shell edit (`A`)** — `crates/tui/src/app/deals.rs`, line 89 (`begin_search`):
-   Change `self.solver.clear_check();` to `{ self.solver.clear_check(); }` (or add a local `let _ = options;` before line 89).
-4. **Settings / contract edit (`C`)** — `crates/tui/src/settings.rs`, line 234 (`Settings::audio`):
-   Change `audio.master = SILENT;` to `audio.master = SILENT.saturating_add(0);`.
+1. **Widget (`W`)** — `crates/tui/src/widgets/slider.rs`, line 24 (`track_text`, currently `let track_width = track_width.max(1);`):
+   - Iter 1: `let track_width = std::hint::black_box(track_width).max(1);`
+   - Iter 2: `let track_width = std::hint::black_box(track_width.max(1));`
+   - Iter 3: `let track_width = track_width.max(std::hint::black_box(1));`
+2. **Screen (`S`)** — `crates/tui/src/screens/board/header.rs`, line 29 (`work_wrap`, currently `let mut tokens: Vec<String> = Vec::new();`):
+   - Iter 1: `let mut tokens: Vec<String> = Vec::with_capacity(std::hint::black_box(0));`
+   - Iter 2: `let mut tokens: Vec<String> = Vec::with_capacity(std::hint::black_box(1).saturating_sub(1));`
+   - Iter 3: `let mut tokens: Vec<String> = std::hint::black_box(Vec::new());`
+3. **App shell (`A`)** — `crates/tui/src/app/deals.rs`, line 64 (`submit_batch`, currently `let first_id = self.solver.next_query();`):
+   - Iter 1: `let first_id = std::hint::black_box(self.solver.next_query());`
+   - Iter 2: `let first_id = self.solver.next_query().wrapping_add(std::hint::black_box(0));`
+   - Iter 3: `let first_id = self.solver.next_query().saturating_sub(std::hint::black_box(0));`
+4. **Settings / contract (`C`)** — `crates/tui/src/settings/card_size.rs`, line 92 (`step`, currently `Zoom::Out => Some(at + 1),`; chosen instead of `crates/tui/src/settings.rs` because `settings.rs` is in `xtask/src/affected.rs::SITE_PAGE_SOURCES` and would additionally trigger `xtask` tests):
+   - Iter 1: `Zoom::Out => Some(std::hint::black_box(at) + 1),`
+   - Iter 2: `Zoom::Out => Some(at + std::hint::black_box(1)),`
+   - Iter 3: `Zoom::Out => Some(std::hint::black_box(at + 1)),`
 
-**Exact timing commands** (run for each edit `W`, `S`, `A`, `C`; pass `--timings` once per edit to capture Cargo's per-crate compile/link breakdown in `target/cargo-timings/`. For command 4, commit the edit on a scratch branch first, because `xtask/src/affected.rs::changed_paths` runs `git diff --name-only origin/main...HEAD` and ignores uncommitted edits):
+**Per-sample procedure (for each scenario `W`, `S`, `A`, `C` and each iteration `i = 1, 2, 3`):**
+
+1. Restore the clean baseline (`git checkout -- .`) and **rebuild the baseline untimed** for the command being measured so the revert is never timed together with the next edit.
+2. Apply iteration `i`'s edit (for command 4, commit it on a scratch branch from `origin/main` because `xtask/src/affected.rs::changed_paths` diffs `origin/main...HEAD`; reset back to `origin/main` in step 1).
+3. Time the command and **abort if exit code is non-zero** (`Measure-Command` alone swallows `$LASTEXITCODE`):
 
 ```powershell
-# 1. Incremental check (typecheck only, no codegen/link) of oxysol-tui
-(Measure-Command { cargo check -p oxysol-tui --features dev --all-targets }).TotalSeconds
+function Measure-Cargo {
+    param([string[]]$CargoArgs)
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    & cargo @CargoArgs
+    $code = $LASTEXITCODE
+    $sw.Stop()
+    if ($code -ne 0) { throw "cargo $($CargoArgs -join ' ') failed with exit code $code" }
+    [math]::Round($sw.Elapsed.TotalSeconds, 2)
+}
 
-# 2. Incremental test build (compile + link test binary, no test execution) of oxysol-tui
-(Measure-Command { cargo test -p oxysol-tui --features dev --tests --no-run }).TotalSeconds
-
-# 3. Incremental binary build of oxysol (rebuilds oxysol-tui + oxysol)
-(Measure-Command { cargo build -p oxysol --timings }).TotalSeconds
-
-# 4. Incremental PR check wall time (fmt, mst, clippy, tui-check, lint, affected tests, dev-bridge)
-(Measure-Command { cargo xtask check --pr origin/main }).TotalSeconds
+# 1. Incremental check (typecheck only)
+Measure-Cargo @('check', '-p', 'oxysol-tui', '--features', 'dev', '--all-targets')
+# 2. Incremental test build (compile + link test binary, no execution)
+Measure-Cargo @('test', '-p', 'oxysol-tui', '--features', 'dev', '--tests', '--no-run')
+# 3. Incremental binary build (pass --timings once per scenario for per-crate breakdown)
+Measure-Cargo @('build', '-p', 'oxysol', '--timings')
+# 4. Incremental PR check wall time (on scratch commit from origin/main)
+Measure-Cargo @('xtask', 'check', '--pr', 'origin/main')
 ```
 
-On Linux / macOS, wrap the same `cargo` invocations with `/usr/bin/time -p ...`. Record the per-crate durations from Cargo's `--timings` HTML report (`oxysol-tui` lib, `oxysol-tui` test binary, `oxysol` lib, `oxysol` bin) alongside wall-clock seconds.
+On Linux / macOS, use `/usr/bin/time -p cargo ...` with `set -e`. Take the median of the three iterations and record the per-crate compile/link breakdown from `target/cargo-timings/`.
 
 ### Measurement table (to be measured)
 
-All timing cells are intentionally empty until measured on a quiet machine.
+The `Today` and `After O-212` columns can be measured on `main` (and after O-212 lands). The `Option 3` and `Option 1` columns **cannot be measured without a prototype branch** implementing each split.
 
-| Scenario (1-line edit) | Metric | Today (`main`) | After O-212 (`terminal` feature) | Option 3 (contracts crate below `tui`) | Option 1 (`app` above `tui`) |
+| Scenario (1-line edit) | Metric | Today (`main`) | After O-212 | Option 3 (needs prototype) | Option 1 (needs prototype) |
 |---|---|---:|---:|---:|---:|
 | **W:** Widget (`widgets/slider.rs`) | `cargo check -p oxysol-tui --features dev --all-targets` | to be measured | to be measured | to be measured | to be measured |
 | **W:** Widget (`widgets/slider.rs`) | `cargo test -p oxysol-tui --features dev --tests --no-run` | to be measured | to be measured | to be measured | to be measured |
@@ -447,26 +436,35 @@ All timing cells are intentionally empty until measured on a quiet machine.
 | **S:** Screen (`screens/board/header.rs`) | `cargo build -p oxysol` | to be measured | to be measured | to be measured | to be measured |
 | **A:** App shell (`app/deals.rs`) | `cargo test -p <owning crate> --tests --no-run` | to be measured | to be measured | to be measured | to be measured |
 | **A:** App shell (`app/deals.rs`) | `cargo build -p oxysol` | to be measured | to be measured | to be measured | to be measured |
-| **C:** Settings / contract (`settings.rs`) | `cargo test -p <owning crate> --tests --no-run` | to be measured | to be measured | to be measured | to be measured |
-| **C:** Settings / contract (`settings.rs`) | `cargo build -p oxysol` | to be measured | to be measured | to be measured | to be measured |
+| **C:** Settings (`settings/card_size.rs`) | `cargo test -p <owning crate> --tests --no-run` | to be measured | to be measured | to be measured | to be measured |
+| **C:** Settings (`settings/card_size.rs`) | `cargo build -p oxysol` | to be measured | to be measured | to be measured | to be measured |
 | **Clean build** (`cargo build -p oxysol`) | Full workspace from empty `target/` | to be measured | to be measured | to be measured | to be measured |
 
-### Reasoned expectation (estimate only)
+### Reasoned expectation (qualitative direction only)
 
-The following is an **estimate** derived from crate line counts, `Cargo.toml` profiles (`[profile.dev] debug = "line-tables-only"`, `oxysol-core` and `oxysol-music` at `opt-level = 2`), and `xtask/src/affected.rs` / `xtask/src/check.rs` — **not** measured data:
+Without measured data, only the **direction** of each effect can be stated from crate sizes, `Cargo.toml` (`debug = "line-tables-only"`, `oxysol-core` and `oxysol-music` at `opt-level = 2`), and `xtask/src/affected.rs`:
 
-1. **Incremental single-file rebuilds in Rust depend less on total crate LOC than clean builds do**, because `rustc` caches incremental query results (MIR, CGUs) per module. However, linking the single large `oxysol-tui` test binary (92 083 test lines + 69 463 prod lines = 161 586 lines in one crate) and re-running `clippy` / `check` across the crate do scale with crate size, especially on Windows MSVC (`link.exe`).
-2. **Option 3 (contracts crate below `oxysol-tui`, ~18k lines moved out):**
-   - *Widget (`W`) and Screen (`S`) edits:* **Estimate: ~5–15 % faster** for `oxysol-tui` check/test-compile, because ~89 % of `oxysol-tui` (144k lines) still sits in `oxysol-tui`, and `oxysol` still relinks. Unlikely to feel transformative on its own.
-   - *App shell (`A`) edits:* **Estimate: ~0 % change** (`app/` stays in `oxysol-tui`).
-   - *Settings / contract (`C`) edits:* **Estimate: noticeably faster (~70–85 % faster) for running `oxysol-app`'s own unit tests alone** (`cargo test -p oxysol-app`), **but ~0 % to slightly slower (+1–3 s)** for `cargo build -p oxysol` and `cargo xtask check --pr`, because `oxysol-tui` and `oxysol` still depend on `oxysol-app` and must rebuild and re-test (in `xtask/src/affected.rs`, `oxysol-app` would list `oxysol-tui` and `oxysol` as reverse dependents).
-   - *`src/` adapter edits (`src/storage/`, `src/audio/`, `src/solver.rs`) and `xtask locale-diff`:* Clean builds of `xtask` for `locale-diff` avoid compiling `oxysol-tui` and `ratatui`; incremental edits to `src/` already do not rebuild `oxysol-tui`.
-3. **Option 1 (`app/` above `oxysol-tui`, ~28k lines moved out):**
-   - *App shell (`A`) edits:* **Estimate: large reduction (~50–75 %)** on `cargo test -p oxysol-app` and `cargo build -p oxysol`, because ~133k lines of `oxysol-tui` are untouched.
-   - *Widget (`W`) and Screen (`S`) edits:* **Estimate: slightly slower (~+5–15 %)** for `cargo build -p oxysol` and `cargo xtask check --pr`, because `oxysol-tui` (133k lines) rebuilds AND triggers a downstream rebuild/relink of `oxysol-app` (28k lines) AND `oxysol`.
-4. **Effect of `cargo xtask check --quick` and `--pr`:**
-   - In `xtask/src/check.rs`, every PR touching `oxysol-tui` runs `fmt`, `mst check`, `clippy --workspace --all-targets --features xtask/art`, `cargo check -p oxysol-tui --all-targets`, `xtask lint`, `architecture` + `e2e`, `oxysol-tui` tests (with `dev`), `oxysol` tests, and `dev-bridge` + `oxysol-mcp` live tests.
-   - When `dev-bridge` builds the `oxysol` binary and runs 116 bridge tests + 20 MCP tests + 3 live MCP tests, **test execution and multi-crate linking likely dominate wall-clock time more than `oxysol-tui` single-crate compilation** — another reason to measure with `--timings` before splitting crates for speed.
+- **Option 3 (contracts crate below `oxysol-tui`):**
+  - *Widget (`W`) and Screen (`S`) edits:* **slightly faster** for `oxysol-tui` check and test linking (the crate is modestly smaller), while `oxysol` still relinks.
+  - *App shell (`A`) edits:* **unchanged** (`app/` stays in `oxysol-tui`).
+  - *Settings / contract (`C`) edits:* **faster** when running `oxysol-app`'s unit tests in isolation (`cargo test -p oxysol-app`), **unchanged to slightly slower** for `cargo build -p oxysol` and `cargo xtask check --pr` (both `oxysol-tui` and `oxysol` remain reverse dependents and must rebuild and re-test).
+  - *Clean `xtask` builds for `locale-diff`:* **faster** (no longer compiles `oxysol-tui` or `ratatui`).
+- **Option 1 (`app/` above `oxysol-tui`):**
+  - *App shell (`A`) edits:* **faster** for both `oxysol-app` tests and `oxysol` builds (skips rebuilding `oxysol-tui`).
+  - *Widget (`W`) and Screen (`S`) edits:* **unchanged to slightly slower** for `oxysol` and `xtask check --pr` (rebuilds `oxysol-tui`, then `oxysol-app`, then `oxysol`).
+- **Horizontal UI split (`widgets` + lower deps below `screens` + `app`):**
+  - *Screen (`S`) and App (`A`) edits:* **faster** (skips the ~40k-prod-line lower crate).
+  - *Widget (`W`) edits:* **unchanged to slightly slower** (rebuilds both UI crates).
+- **Whole `cargo xtask check --pr`:** Because every PR touching `oxysol-tui` also runs `clippy --workspace`, `xtask lint`, `architecture` + `e2e`, `oxysol-tui` + `oxysol` tests, and `dev-bridge` + `oxysol-mcp` live tests, test execution and linking may outweigh single-crate compilation; `--timings` will show which term dominates.
+
+### Decision threshold for build speed
+
+Splitting a crate solely for compile speed is justified only if post-O-212 measurements show **both** of the following:
+
+1. Incremental `cargo test -p oxysol-tui --features dev --tests --no-run` (or `cargo build -p oxysol`) on edits `W` / `S` / `A` is slow enough to hurt everyday iteration (e.g. **above 10 seconds** on the development machine), **and**
+2. Cargo `--timings` shows that **`oxysol-tui` itself** (not `oxysol` linking, `clippy` over other crates, or test execution) accounts for **more than half** of that incremental rebuild time.
+
+If both hold, prototype the **horizontal UI split** (the only option that removes a large fraction of `oxysol-tui` from `S` and `A` rebuilds) rather than Option 3. If they do not hold, do not split for speed.
 
 ---
 
@@ -476,55 +474,44 @@ No new cards are written and no card or decision IDs are assigned here; the owne
 
 ### Where O-211 and O-212 belong
 
-**O-211 and O-212 MUST come before any crate split**, in their existing order (`O-211 → O-212`):
+**O-211 and O-212 must land before any crate split**, in their existing order (`O-211 → O-212`):
 
-1. **O-211 (own key and mouse types)** touches 60 production files and 205 test files across `crates/tui/src/`, plus `src/dev_bridge/`, `xtask/`, and `tests/`. Card O-211 already specifies that it runs while no other `oxysol-tui` card is open. Splitting crates before O-211 would force moving Crossterm imports into a new crate only to strip them out immediately afterward.
-2. **O-212 (`terminal` Cargo feature and `ratatui` with `default-features = false`)** immediately decouples `oxysol-tui` from Crossterm for headless, snapshot, `xtask`, and future WebAssembly builds, in a single small PR.
-3. **Measurement checkpoint (after O-212):** Run the [section 3](#3-build-time-impact-and-measurement-protocol) timing protocol on the post-O-212 tree. The real numbers decide whether any crate split is worth pursuing for build speed, or whether crate extraction waits for Phase 12.
+1. **O-211** touches 60 production files and 205 test files in `crates/tui/src/` plus `src/dev_bridge/`, `xtask/`, and `tests/`, and already requires no other `oxysol-tui` card to be open. Splitting first would move Crossterm imports into a new crate only to replace them immediately after.
+2. **O-212** removes Crossterm from default `oxysol-tui` behind feature `terminal` and puts `ratatui` on `default-features = false`, giving the clean post-O-212 baseline to measure with [section 3](#3-build-time-impact-and-measurement-protocol).
 
 ### Pull requests if Option 3 is chosen later
 
-If the owner decides (after measuring, or at the start of Phase 12) to extract the small Ratatui-free contracts crate (`oxysol-app`, below `oxysol-tui`), it can land in **6 small, reversible PRs**, each compiling and passing every test without breaking `oxysol`:
+If the owner later adopts Option 3 (for example in Phase 12 for standalone adapter crates), it takes **5 PRs after O-212**, each compiling and leaving a working program:
 
 | Order | Scope | Rough size | Risk |
 |---:|---|---|---|
-| **0a** | **O-211** — Own key and mouse types (existing card, several PRs) | Large (~265+ files, mechanical) | Medium (real-terminal verification on Windows required by card) |
-| **0b** | **O-212** — Real terminal behind Cargo feature `terminal`, `ratatui` without default features (existing card) | Small (~10 files) | Low |
-| **1** | **Pre-split decoupling inside `oxysol-tui`** (no new crate yet): (a) decouple `LatestAchievement::text` in `events/achievements.rs` from `Glyphs` (take `unicode: bool`, move the `Glyphs` helper to `screens/latest.rs`); (b) move `MIN_WIDTH`/`MIN_HEIGHT` constants to a leaf (re-exported by `widgets/too_small.rs`); (c) split pure value enums (`ThemeId`, `Token`, `CardBack`, `CardFaceTint`, `ColorVision`, `TableColour`, `TableFeel`) and `CelebrationId`/`CelebrationFamily`/`CelebrationFamilies`/`CelebrationPicker` into clean submodules free of `ratatui`. | Small–medium (~15 files, ~300–500 lines moved) | Low — pure internal refactor, behavior unchanged |
-| **2** | **Create `crates/app` (`oxysol-app`) with pure leaf/domain modules:** add `crates/app/Cargo.toml` (`oxysol-core`, `serde`, `toml`, `thiserror`, `tracing` — zero `ratatui`, zero `crossterm`), move `action`, `caps`, `clipboard`, `clock`, `dialog`, `export`, `glyph_mode`, `i18n`, `input`, `solver`, `board_entries`, and the pure value enums from PR 1. Re-export them inside `oxysol-tui` so `src/`, `xtask/`, and `tests/` need **zero** import changes yet. Update `Cargo.toml`, `tests/architecture/rules.rs`, `xtask/src/affected.rs`, and `docs/tech/architecture/packages.md`. | Medium (~40 files moved + 5 workspace/arch files) | Low–medium (careful with `include_str!` paths in `i18n` and `xtask/src/affected.rs::SITE_PAGE_SOURCES`) |
-| **3** | **Move `audio`, `settings`, `console`, `storage`, `events`, `effect`, `test_doubles`, and the pure console/priority service traits** (`ConsoleDisplay`, `ConsoleFont`, `PriorityControl`, `DisplayFacts`, `FontStep`, `WindowFit`, `PriorityDeps`, `fitted_font_size`) into `oxysol-app`, re-exported through `oxysol-tui` to keep downstream callers compiling. | Medium (~45 files moved, ~6 000 prod lines) | Low–medium (verify `settings` serde compatibility tests and `storage` tests pass unchanged) |
-| **4** | **Point `src/` service modules and `xtask/src/locale_diff.rs` directly at `oxysol-app`:** update `src/{about,audio,cli,clipboard,console,priority,snapshot,solver,startup_locale,storage}/**` and `xtask/src/locale_diff.rs` to import contracts from `oxysol-app` instead of `oxysol-tui`, and remove `oxysol-tui` from `xtask`'s `locale-diff` path if desired (check whether `xtask`'s `art` feature still needs `oxysol-tui` for `screenshots`/`site-pages` — it does). | Medium (~45 files, mechanical import updates) | Low |
-| **5** | **Narrow `oxysol-tui`'s re-exports and update architecture contract:** drop redundant re-exports in `crates/tui/src/lib.rs` that callers now read from `oxysol-app` (preserving O-199's discipline), update `tests/architecture/rules.rs` (`TUI_PUBLIC_MODULES`, `SOURCE_RULES` forbidding `ratatui`/`crossterm` in `crates/app/src`), and update `docs/tech/architecture/{README,packages,tui,application}.md`. | Small (~10–15 files) | Low |
+| **0a** | **O-211** — Own key and mouse types (existing card, several PRs) | Large (~265+ files, mechanical) | Medium (real-terminal check on Windows) |
+| **0b** | **O-212** — Real terminal behind feature `terminal`, `ratatui` without default features (existing card) | Small (~10 files) | Low |
+| **1** | **Pre-split decoupling inside `oxysol-tui`** (no new crate yet): (a) turn `ThemeId::palette(self)` (`theme/mod.rs:110`, returning Ratatui `Palette`) into a free function `theme::palette_of(id)` and decouple `ThemeId::contrast_target()` (`theme/mod.rs:130`); (b) decouple `LatestAchievement::text` (`events/achievements.rs:48`) from `Glyphs` (take `unicode: bool`, move the `Glyphs` helper to `screens/latest.rs`); (c) move `MIN_WIDTH`/`MIN_HEIGHT` constants out of `widgets/too_small.rs` to a leaf; (d) isolate pure value enums (`ThemeId`, `Token`, `CardBack`, `CardFaceTint`, `ColorVision`, `TableColour`, `TableFeel`) and `CelebrationId`/`CelebrationFamily`/`CelebrationFamilies`/`CelebrationPicker` in submodules free of `ratatui`; (e) move cross-layer assertions out of `events/{tests,achievements_tests}.rs` (`capture_logs`), `settings/seasons/tests.rs` (`Theme`, `CardStyles`), and `i18n/tests.rs` (`announce`), and gate `i18n::TestCatalogGuard` for `wide_locale_tests.rs`. | Medium (~20–25 files) | Low — internal refactor, behavior unchanged |
+| **2** | **Create `crates/app` (`oxysol-app`) with pure leaves, layout scales, and enums:** add `crates/app/Cargo.toml` (`oxysol-core`, `serde`, `toml`, `thiserror`, `tracing` — zero `ratatui`, zero `crossterm`), move `action`, `caps`, `clipboard`, `clock`, `dialog`, `export`, `glyph_mode`, `i18n`, `input`, `solver`, `board_entries`, `layout/{scale,scale_table,size}.rs` (`InterfaceSize`, `Scale`, `SCALES`, `CardSize`, `SIZES` — required before `settings` to prevent a cycle), and the pure `theme`/`celebration` enums from PR 1. Re-export them in `oxysol-tui` so downstream callers compile unchanged. Update `Cargo.toml`, `tests/architecture/rules.rs`, `xtask/src/affected.rs`, and `docs/tech/architecture/packages.md`. | Medium (~45 files moved + 5 workspace/arch files) | Low–medium (`include_str!` paths in `i18n`; `SITE_PAGE_SOURCES` in `xtask/src/affected.rs`) |
+| **3** | **Move `audio`, `settings`, `console`, `storage`, `events`, `effect`, `test_doubles`, and the pure console/priority service traits** (`ConsoleDisplay`, `ConsoleFont`, `PriorityControl`, `DisplayFacts`, `FontStep`, `WindowFit`, `PriorityDeps`, `fitted_font_size`) into `oxysol-app`, re-exported through `oxysol-tui`. | Medium (~45 files moved) | Low–medium (verify `settings` serde compatibility and `storage` tests unchanged) |
+| **4** | **Point `src/` service modules and `xtask/src/locale_diff.rs` directly at `oxysol-app`:** update `src/{about,audio,cli,clipboard,console,priority,snapshot,solver,startup_locale,storage}/**` and `xtask/src/locale_diff.rs` to import from `oxysol-app`. | Medium (~45 files, mechanical) | Low |
+| **5** | **Narrow `oxysol-tui` re-exports and finalize architecture contract:** remove redundant re-exports in `crates/tui/src/lib.rs`, enforce no `ratatui`/`crossterm` in `crates/app/src` via `tests/architecture/rules.rs`, and update `docs/tech/architecture/{README,packages,tui,application}.md`. | Small (~10–15 files) | Low |
 
-### Note on alternative split sequences
+### Note on other split sequences
 
-- **Option 1 (`app/` above `oxysol-tui`)** would still wait for O-211 and O-212, then require 2–3 PRs to widen `oxysol-tui`'s public API for all 6 screens and `Modal` (reversing O-199), 1–2 PRs to move `app/`, `terminal`, and `headless`, and 1–2 PRs to rewire `src/`, `xtask/`, and `tests/`. Because it leaves `Settings`, `Storage`, `Solver`, and `Events` in `oxysol-tui` and makes widget edits no faster, it is not sequenced in detail.
-- **Option 2 (`App` below `oxysol-tui`)** is not sequenced because it requires a speculative `UiHost` trait and a deep rewrite of `BoardScreen` and 34 `app/*_tests.rs` files with no product requirement behind it.
+- **Solver-only crate (Phase 12 Web Worker):** 1–2 small PRs after O-212 — move `crates/tui/src/solver.rs` (285 prod lines, zero intra-crate deps) into a small crate (or `oxysol-core`) and re-export from `oxysol-tui`.
+- **Horizontal UI split:** 4–6 PRs after O-212 if measurements justify it (no trait inversion; move the 29 lower modules into one crate, keep `screens` + `app` + `terminal` + `headless` above).
+- **Options 1 and 2** are not sequenced because Option 1 leaves every contract in `oxysol-tui` while reversing O-199, and Option 2 requires a speculative `UiHost` trait rewrite.
 
 ---
 
-## 5. Recommendation, uncertainties, and open questions
-
-### Recommendation
-
-**Do not split `App` out of `oxysol-tui` right now.**
-
-1. **Finish O-211 and O-212 first.** Together with O-210 (already merged), they remove Crossterm from default `oxysol-tui`, put `ratatui` on `default-features = false`, and make the entire `oxysol-tui` crate ready for Phase 12's browser Ratatui backend (`app-web`) without a single speculative trait or public-API regression.
-2. **Measure before splitting.** Run the exact edits and commands in [section 3](#3-build-time-impact-and-measurement-protocol) on a quiet machine after O-212 lands. Do not create a crate on an unmeasured speed assumption.
-3. **Keep `oxysol-tui` unsplit for the 0.9 release, and let Phase 12 or measured timings decide the next step:**
-   - **If Phase 12 needs Ratatui-free adapter crates** (most concretely, a Web Worker solver crate that runs `solve_query` without compiling `ratatui` and embedded UI assets, or standalone `storage-sqlite`/`storage-web` crates), adopt **Option 3** (the ~10k-prod-line Ratatui-free contracts crate below `oxysol-tui`, keeping `App`, `screens`, and `widgets` together in `oxysol-tui`).
-   - **If measurements instead show that UI compilation time inside `oxysol-tui` is the dominant bottleneck** (and not linking or test execution), Option 3 will only shave off ~10–15 %. In that case, evaluate a **UI-internal split** (separating `widgets`/`theme`/`layout`/`glyphs`/`card_style`/`celebration` art from `screens`/`app`) rather than splitting `App` out of the TUI.
+## 5. What is uncertain and open questions for the owner
 
 ### What is uncertain
 
-- **Actual build and link timings:** Because `cargo` could not be run, we do not know how much of an incremental rebuild of `oxysol-tui` is `rustc` front-end/codegen vs Windows MSVC `link.exe` vs `clippy` vs running the test suite. If linking the 161k-line test binary dominates, a small Option 3 split (~11 % fewer lines) will barely move the needle, whereas if `xtask`/adapter builds dominate, Option 3 helps more than estimated.
-- **Exact post-O-212 baseline:** Dropping `ratatui`'s default features (especially `crossterm`) may itself reduce compile times for non-`terminal` builds (`xtask`, `oxysol-tui` without `terminal`); that effect cannot be known without measuring O-212.
-- **Phase 12 browser architecture details (T-129):** T-129 names a browser Ratatui library and two entry points (`app-web`, `app-tui`), but has no cards yet. In particular, it is not yet decided whether `app-web` will run the solver in a separate Web Worker wasm bundle (strong case for Option 3) or share one wasm bundle with `oxysol-tui` (weak case for Option 3), or whether `src/` will be split into separate storage/audio adapter crates.
-- **`UserTheme` in `app-web`:** Whether `app-web` will support loading a custom `theme.toml` (which today depends on `ratatui::style::Color` via `Swatch::ansi16`) is undecided.
+- **Actual build and link timings:** Without running `cargo` / `--timings`, we do not know how much of an incremental rebuild is `rustc` compile time vs Windows MSVC linking vs `clippy` vs test execution.
+- **Post-O-212 baseline:** Dropping `ratatui`'s default features (and Crossterm) in O-212 may already noticeably shorten non-`terminal` builds (`xtask`, headless tests).
+- **Phase 12 structure (T-129):** No cards exist yet for Phase 12 — specifically, whether `app-web` will run the solver in a separate Web Worker wasm bundle, whether `src/` adapters (`storage`, `audio`, `clipboard`) will become standalone workspace crates, and whether `app-web` will support custom `theme.toml` (`UserTheme`).
 
 ### Open questions for the owner
 
-1. **Primary motivation:** Is the main reason to revisit `oxysol-tui`'s size **incremental build/check speed during development**, or **clean crate boundaries for Phase 12 (`app-web` / `app-tui`)**? Those two goals lead to different splits (a UI-internal split for build speed vs Option 3's Ratatui-free contracts crate for Phase 12 adapters/Web Worker).
-2. **Timing run:** Once O-211 and O-212 land, do you want an agent to execute the [section 3](#3-build-time-impact-and-measurement-protocol) measurements on a quiet machine and fill in the table before deciding on Option 3 or a UI split?
-3. **Phase 12 solver worker:** Will `app-web` run the solver in a separate Web Worker wasm module that should avoid compiling `ratatui`, or inside the same wasm artifact as the UI? (A separate solver worker is the strongest concrete reason to extract at least `solver` + contracts into Option 3's crate.)
-4. **Naming if Option 3 is ever adopted:** If a bottom Ratatui-free crate is extracted while `App` stays in `oxysol-tui`, calling that crate `oxysol-app` could mislead readers into looking for `App` there; would you prefer a name that reflects its actual contents (such as `oxysol-model` or `oxysol-contracts`), or keep `oxysol-app` and rename `App`?
+1. **Primary motivation:** Is the main reason to revisit `oxysol-tui` **incremental build speed** during UI work, or **clean Ratatui-free boundaries for Phase 12 (`app-web` / `app-tui`)**? Build speed points to a horizontal UI split (only if measured); Phase 12 points to O-211 + O-212 plus either a tiny solver-query crate (if a Web Worker is used) or Option 3 (if adapter crates are split out).
+2. **Timing run:** Once O-211 and O-212 land, do you want an agent to run the [section 3](#3-build-time-impact-and-measurement-protocol) measurements on a quiet machine before deciding on any split?
+3. **Phase 12 solver worker and adapters:** Will `app-web` compile a separate Web Worker wasm module for the solver, and will `storage`/`audio` live in separate crates?
+4. **Crate naming if Option 3 is ever adopted:** Since `App` stays in `oxysol-tui`, would you prefer naming the bottom Ratatui-free crate after its contents (e.g. `oxysol-model` or `oxysol-contracts`) rather than `oxysol-app`?
