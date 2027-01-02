@@ -2,8 +2,8 @@
 
 ## Abstract
 
-The direction of the season, its dates, every motif with its origin and state, the rule that keeps its heart apart from the suit, and the plan of the work. One motif is still open: the tune of the
-arrow. One old print has still to be found, that of *Je te veux*.
+The direction of the season, its dates, every motif with its origin and state, the rule that keeps its heart apart from the suit, and the plan of the work. Every motif is
+accepted or out. Two old prints are [still missing](#what-is-missing) before their sheets are built.
 
 ## Contents
 
@@ -12,10 +12,11 @@ arrow. One old print has still to be found, that of *Je te veux*.
 - [The motifs](#the-motifs)
 - [The origin of the melodies](#the-origin-of-the-melodies)
 - [What the full pieces must follow](#what-the-full-pieces-must-follow)
+- [The sketches of the four wins](sketches.md)
 - [The heart and the suit](#the-heart-and-the-suit)
 - [The themes and the card back](#the-themes-and-the-card-back)
 - [The plan](#the-plan)
-- [Open questions](#open-questions)
+- [What is missing](#what-is-missing)
 - [Decisions of the owner](#decisions-of-the-owner)
 
 ## The direction
@@ -36,7 +37,8 @@ and the wins of both are drawn together. Nothing has to change, if the entry sta
 
 ## The motifs
 
-The origin of each melody is in [the next section](#the-origin-of-the-melodies). The titles of our pieces are not chosen yet.
+The origin of each melody is in [the next section](#the-origin-of-the-melodies). The titles of our pieces are not chosen yet. The stories of the wins are in the
+[sketches](sketches.md).
 
 | Motif | Used for | Why it belongs to the season | Source or origin | State |
 |---|---|---|---|---|
@@ -50,12 +52,12 @@ The origin of each melody is in [the next section](#the-origin-of-the-melodies).
 | *Greensleeves*, as slow R&B | piece 8 | a plea to a lady who does not answer | England | accepted |
 | *Je te veux*, as city pop | menu piece | a love waltz from the cafés of Paris | Satie | accepted, its print is missing |
 | *Liebestraum* no. 3, as smooth jazz | menu piece | "love as long as you can" | Liszt | accepted |
-| Arrow, as bachata | win 1 | the arrow of Cupid; bachata is a flirt | *Für Elise* or *Capricho árabe* | style accepted, **tune and piano open** |
+| Arrow, as bachata | win 1 | the arrow of Cupid; bachata is a flirt | Tárrega, *Capricho árabe*, for two guitars without a piano | accepted |
 | Rose, as rumba flamenca | win 2 | the flower of Rose Day; passion | Tchaikovsky, *Waltz of the Flowers* | accepted |
 | Letter, as Irish jig | win 3 | [valentines were written by hand](https://www.history.com/articles/history-of-valentines-day) long before there were printed cards | Mozart, *Canzonetta sull'aria*, a duet about writing a letter | accepted |
 | Heart, as fast Caribbean zouk | win 4 | the sign of the day; the big finale | Verdi, *Libiamo* | accepted |
-| Rose garden | light theme | roses, the gift of the day | own | look accepted, name open |
-| Box of chocolates | dark theme | chocolates, the other gift of the day | own | look accepted, name open |
+| Rose Garden | light theme | roses, the gift of the day | own | accepted |
+| Chocolate Box | dark theme | chocolates, the other gift of the day | own | accepted |
 | Letters with a small heart | card back | the love letter | own | accepted |
 | Heart, arrow, rose, letter | pictures | the four signs of the day | drawn with O-232 | font accepted, Unicode changes |
 
@@ -67,6 +69,8 @@ The origin of each melody is in [the next section](#the-origin-of-the-melodies).
 | Ravel, *Pavane* | piece | "boring" (owner) |
 | *Greensleeves* as UK garage | piece | a tune in three has to walk in four; slow R&B was chosen |
 | Mozart, *Voi che sapete* | arrow | "is not a bachata" (owner) |
+| Beethoven, *Für Elise* | arrow | the owner chose the guitar piece |
+| A piano behind the two guitars | arrow | the owner chose the guitars alone |
 | Mendelssohn, *Wedding March* | heart | does not fit its arrangement (owner) |
 | Card back with upright hearts | card back | close to the sign of the suit |
 | Letters without hearts | card back | blurs at the size of a cell |
@@ -88,8 +92,7 @@ made by a composer and a poet together is free in the EU 70 years after the **la
 | 8 | traditional, author unknown, GB; named in 1580 | traditional | [William Chappell, *Popular Music of the Olden Time*, 1859](https://archive.org/details/popularmusicofol00chap), page 230, "oldest copy" |
 | menu, Satie | Erik Satie, 1866–1925 | Henry Pacory, born 1873, **year of death unknown** | [scan of an old engraving](https://archive.org/details/imslp-te-veux-satie-erik) **without its title page** |
 | menu, Liszt | Franz Liszt, 1811–1886; printed in 1850 | Ferdinand Freiligrath, died 1876 | [Kunkel, St. Louis, 1895](https://archive.org/details/b10335377), bars 1–6 and 10–12 |
-| arrow, *Für Elise* | Ludwig van Beethoven, 1770–1827; printed in 1867 | none | [first print: Ludwig Nohl, *Neue Briefe Beethovens*, 1867](https://archive.org/details/neuebriefebeeth00beetgoog), page 28, bars 1–13 |
-| arrow, *Capricho árabe* | Francisco Tárrega, [1852–1909](https://en.wikipedia.org/wiki/Francisco_T%C3%A1rrega) | none | [old print, plate 2087](https://archive.org/details/b33384228), page 1, without title page and year |
+| arrow | Francisco Tárrega, [1852–1909](https://en.wikipedia.org/wiki/Francisco_T%C3%A1rrega) | none | [old print, plate 2087](https://archive.org/details/b33384228), page 1, without title page and year |
 | rose | Pyotr Ilyich Tchaikovsky; 1892 | none | [Schirmer, 1922](https://archive.org/details/nutcrackersuiteo00tcha), page 34; only the melody, since the editor Carl Deis died in [1960](https://imslp.org/wiki/Category:Deis,_Carl) |
 | letter | Wolfgang Amadeus Mozart, 1756–1791; 1786 | Lorenzo Da Ponte, died 1838 | [Peters, about 1910](https://archive.org/details/diehochzeitdesfi00moza), no. 20, the voices from "Che soave zeffiretto" |
 | heart | Giuseppe Verdi, 1813–1901; 1853 | Francesco Maria Piave, [1810–1876](https://en.wikipedia.org/wiki/Francesco_Maria_Piave) | [Escudier, Paris, about 1860](https://archive.org/details/31761034914499), no. 2, pages 21 and 22 |
@@ -98,7 +101,7 @@ made by a composer and a poet together is free in the EU 70 years after the **la
   [MusicBrainz](https://musicbrainz.org/artist/6ab43f0d-f8ab-424a-be72-d2219b1924af/relationships); one [message in a forum](https://www.geneanet.org/forum/viewtopic.php?p=2164599) says 1942 without a record. So the
   freedom of this melody in the EU cannot be proven. The owner knows it and keeps the piece; its entry says "year of death unknown" and names no year. Before the piece is built, an old print with a title page has to be found.
 - ***Capricho árabe*.** The first edition is Antich y Tena, Valencia, plate 357, [1902 by the catalogue of the National Library of Spain](https://bdh.bne.es/bnesearch/detalle/bdh0000109758). It was not opened: the library refuses
-  automated reading. If the tune is chosen, somebody opens it in a browser and compares page 1.
+  automated reading. Somebody has to open it in a browser and compare page 1.
 - ***Arirang*.** Hulbert wrote down the older form. The one sung today comes from the [film of 1926](https://en.wikipedia.org/wiki/Arirang); title and texts must not promise it.
 - **The red apple.** Kolberg's tune is a *krakowiak* in 2/4. The one most people sing today is a *kujawiak*, and no old print of it was found; the title must not promise it.
 
@@ -129,7 +132,7 @@ The accepted samples are the model for tempo, key and instruments. Positions are
   chords under the tune.
 - **Bachata** (130), after the [written pattern of each player](https://latinbeatmachine.ru/bachata): no kick and one chord a bar. The requinto has the tune, off the beat and in double stops. The second guitar plays bass notes on 1, 5 and 7 and
   chords between, struck string by string. The bass plays 1 4 5 7, the bongo all eight with its large drum on 7. The güira plays short eighths in the verse and [long strokes on the beats](https://aprendaguira.com.br/en/blog/guira-in-bachata) in the
-  chorus, and it is the quietest player. The guitars are not `pluck` alone: that role has the spectrum of `keys` and sounds like a piano.
+  chorus, and it is the quietest player, as in the accepted sample. The guitars are not `pluck` alone: that role has the spectrum of `keys` and sounds like a piano.
 - **Neo-soul** and every other singing lead: the sounds have no slide, no vibrato and no breath, so the tune stays in the middle register, with rests between the phrases and a loudness of its own for each note.
 - **All:** no echo, no swing and one tempo; what sounds late or early is written as notes. Rumba flamenca and the jig are living traditions: no caricature in sound, title or drawing.
 
@@ -151,7 +154,7 @@ of the wins**.
 
 ## The themes and the card back
 
-| | Light, working name Rose Garden | Dark, working name Chocolate Box |
+| | Light: Rose Garden | Dark: Chocolate Box |
 |---|---|---|
 | Room | blush | dark chocolate |
 | Table | raspberry | cocoa |
@@ -161,6 +164,9 @@ of the wins**.
 
 - All pairs reach the contrast of the theme rules (text 4.5, graphics 3). 16 and 256 colors and the modes for color vision were not looked at yet; step 3 does that.
 - **The tile** (`tile.svg`) becomes a letter with a small heart under it. **The large drawing** (`mosaic.svg`) is seven hearts today and is drawn again with it; it is shown in the check of the card symbols (`graphics_check.rs`).
+- **The names** were searched for equal titles on 2027-01-02. *Rose Garden* is a [song by Joe South](https://en.wikipedia.org/wiki/Rose_Garden), best known from Lynn Anderson, a band of 1968 and several albums, and there is a game
+  [Solitaire TriPeaks Rose Garden](https://apps.apple.com/us/app/-/id1506019173). *Chocolate Box* is a [song by Prince and one by Bros](https://en.wikipedia.org/wiki/Chocolate_box_(disambiguation)), a story by Agatha Christie is *The Chocolate Box*, and a
+  [theme for the editor Typora](https://github.com/Beanie127/typora-ChocolateBox-theme) has the name. Both are ordinary words, and here they name a theme and not a game or a piece. Trademark registers were not searched.
 - A seal in the shape of a heart does not survive in one cell. In Unicode and ASCII the back is a pattern of dots or of `&`.
 - The pictures and both drawings of the back have their code points already (U+E420 to U+E427, U+E42B to U+E42F). The back still needs its `style.toml`, and the new drawings a run of `cargo xtask fonts`.
 
@@ -174,24 +180,28 @@ The five steps are those of "Every season" in `docs/task_list/phase-10.md`. Opus
 | 2 | 2 music | the genre, off by default, and pieces 1 to 4 | sheets | genre in the code, texts, credits | 1, A |
 | 3 | 2 music | pieces 5 to 8 and the two menu pieces | sheets | credits | 2 |
 | 4 | 3 look | two themes, both drawings of the card back, the Unicode pictures, the test of the suit sign | colors, drawings | lists, tests, texts | 1 |
-| 5 | 4 wins | the family of wins with its tag, rose and letter; the suit test reads the frames of the wins | animations, sheets | texts, settings, tests | 2, sketches |
-| 6 | 4 wins | arrow and heart | animations, sheets | texts, tests | 5, tune of the arrow |
+| 5 | 4 wins | the family of wins with its tag, rose and letter; the suit test reads the frames of the wins | animations, sheets | texts, settings, tests | 3 |
+| 6 | 4 wins | arrow and heart | animations, sheets | texts, tests | 5 |
 | 7 | 5 switching on | the entry after Carnival in `SEASONS`, its case in `season_parts_tests.rs`, the test of the order, texts, site, size | the last look | entry, texts, site | 2 to 6 |
 
 - **A, outside the season:** the field `arrangement` in `credits.toml` is for every borrowed melody of the game, so it is a pull request of its own. It changes `assets/audio/credits.toml`, `assets/audio/README.md` and
   `xtask/src/mst/tests/credits.rs`. The field is required for every origin but `own` and refused there. A piece that stays in its own genre names that genre: a waltz that is still a waltz says "waltz". Card P11-06 (credits window) should
   show it.
+- **The wins follow the music:** PR 5 comes after 3, because both write `manifest.toml` and `credits.toml`. Music (2, 3) and look (4) can run side by side.
 - **Names in the code:** the genre is `valentine`, the tag of its wins `sweetheart`; a win tag must differ from the genre.
-- **Names for the player:** the two theme names are decided before PR 4, the titles of the pieces before PR 2 and 3, those of the wins before PR 5 and 6. Each is searched for equal titles first.
+- **Names for the player:** the themes have theirs. The titles of the pieces are decided before PR 2 and 3, those of the wins before PR 5 and 6. Each is searched for equal titles first.
 - **Shared files:** `assets/audio/{credits,manifest}.toml`, `locales/*/{settings,common,audio}.toml`, `theme/mod.rs`, `audio/genres.rs`, `src/audio/sample.rs`, `crates/mst/src/rules/tags.rs`, `celebration.rs`, `celebration/family.rs`,
   `settings/seasons.rs`, `app/season_parts_tests.rs`, `ui-inventory.md`, `tui.md`, `mst.md`, `ui-test-plan.md`.
 - **Size:** about 300 to 350 KiB more, by the 342 KiB of Carnival.
 
-## Open questions
+## What is missing
 
-1. **The arrow:** *Für Elise*, which everybody knows, or *Capricho árabe*, which is guitar music? With two guitars only, or with a quiet piano behind them? Recommendation: *Capricho árabe* with two guitars.
-2. **The names** of the two themes. Recommendation: Rose Garden and Chocolate Box, if the search finds no equal titles.
-3. **The four wins:** the sketches are with the owner; nothing is animated before the answer.
+No question to the owner is open. Two old prints have to be opened in a browser before the sheets are built:
+
+| Print | For | Why |
+|---|---|---|
+| *Je te veux* with its title page | menu piece, PR 3 | the scan that was read shows neither publisher nor year |
+| *Capricho árabe*, Antich y Tena, Valencia, 1902, plate 357 | arrow, PR 6 | the print that was read has no year; the melody has to be compared with the first edition |
 
 ## Decisions of the owner
 
@@ -200,7 +210,8 @@ All on 2027-01-02:
 1. **Direction:** not a copy of Carnival; romantic classics and folk songs in contemporary styles, a warm and close sound, themes and a card back of its own.
 2. **Pieces:** the ten for the game and the menu as in the table, in these styles. *Arirang* with the tune of 1896, the red apple with Kolberg's tune. Satie stays although the year of death of his poet is unknown.
 3. **Wins:** one for each picture, in the styles of the table. A melody may change if its origin cannot be shown or it does not work in the style; the style does not.
-4. **Arrow:** bachata stays. Its güira must never be in front.
+4. **Arrow:** bachata on *Capricho árabe* with two guitars and no piano. The güira stays as quiet as in the accepted sample.
 5. **Origin:** every entry of `credits.toml` names the original author or the country, and says that the arrangement is ours.
-6. **Look:** both themes as shown; the card back has letters with small hearts, the one exception to the rule of the suit.
+6. **Look:** both themes as shown, with the names Rose Garden and Chocolate Box; the card back has letters with small hearts, the one exception to the rule of the suit.
 7. **Unicode:** `<3` for the heart, `»►` for the arrow, `□•` for the letter.
+8. **Sketches:** all four wins with their stories, as in [sketches.md](sketches.md).
