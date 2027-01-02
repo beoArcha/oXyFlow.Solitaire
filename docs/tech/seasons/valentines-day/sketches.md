@@ -217,8 +217,9 @@ ASCII, last picture:
 +-----------------------------------------+
 ```
 
-**As built** (`celebration/street_light.rs`): the rose is open with the second stroke of the band, at 11.77 s, and the last clap is the petal landing on the sill. The game draws only with the marks of WGL4, so the
-sill is `▀` and the leaves are `\│/`. The pot has a rim, and the lit room keeps its light behind the two people.
+**As built** (`celebration/street_light.rs`): the rose is open with the second stroke of the band, at 11.77 s, and the last clap is the petal landing on the sill. The rings of the sketch looked like a target, so
+the flower is drawn as a rose seen from the side: a pointed bud with sepals, then petals that overlap in a spiral around a heart left of the middle, with shaded folds and an uneven edge. It has a longer green stem,
+two leaves and a low pot. The window is larger, and the two people are heads in profile that look at each other, one with long hair and one in a hat. The game draws only with the marks of WGL4.
 
 ## 3. Letter: "Over the Valley"
 

@@ -74,7 +74,7 @@ last column names what else changes it. Low vision and the Monochrome mode can c
 | `BorderFocus` | Border of the focused element | **Meaning** (focus) | focused card (`Mark::token`), dialogs, docked help, language list, focused banner | color vision |
 | `FocusFg`, `FocusBg` | Text and background of the focused list item | **Meaning** (focus) | lists, settings rows, seed field, sliders of dialogs, focused buttons | color vision |
 | `Error` | Error text | **Meaning** (error) | last event (`event_token` in `screens/board/controls.rs`), seed, statistics, achievements load failure (`screens/achievements.rs`), `widgets/too_small.rs` | color vision |
-| `Success` | Success text | **Meaning** (success) | last event, queued notices (`events/notice.rs`), won games in the statistics (`result_token`), earned achievement icons and dates (`screens/achievements.rs`) | color vision |
+| `Success` | Success text | **Meaning** (success) | last event, queued notices (`events/notice.rs`), won games in the statistics (`result_token`), earned achievement icons and dates (`screens/achievements.rs`), the stem and the leaves of the rose (`celebration/street_light.rs`) | color vision |
 | `Table` | Playing field | **Meaning** (the field) | `screens/board/view.rs`, settings preview, under card marks and auras | table color |
 | `TableText` | Text on Table | Text | the field, aura color Text | — |
 | `Slot` | Outline of an empty pile | **Meaning** (empty slot) | `look` in `widgets/card/mod.rs`, slot placeholders | — |
@@ -601,8 +601,8 @@ font and font size outside the classic Windows console, single aura and frame gl
   their masks. In "Masks Off" (`celebration/masks_off.rs`) a great mask winks at midnight and rises, and four guests throw their masks into the
   air.
   The two celebrations of Valentine's Day have the same size and follow their piece of music. In "A Light Across the Street"
-  (`celebration/street_light.rs`) a rose opens on a window sill, one ring of petals with each bar; a light goes on in the window across the street,
-  two people come to look, and one petal falls onto the sill. In "Postmark Over the Valley" (`celebration/valley_post.rs`) a letter hops to the edge
+  (`celebration/street_light.rs`) a pointed bud in a pot on a window sill opens into a rose, further with each bar; a light goes on in the window across
+  the street, two people, one with long hair and one in a hat, come to look, and one petal falls onto the sill. In "Postmark Over the Valley" (`celebration/valley_post.rs`) a letter hops to the edge
   of a valley, leaps over it to the other house, and in a close picture gets its postmark. No season turns them on yet; the `win` command of the dev
   bridge opens them. Every frame has a Unicode and an ASCII form.
 - **Color.** The picture is `Accent` on `Surface` (`draw_picture`). A scene may give its parts a color of their own, also a part
@@ -614,8 +614,8 @@ font and font size outside the classic Windows console, single aura and frame gl
   the crowd and the ground `TextMuted`, and the bunting and the feathers `Accent`;
   in "Paper Lanterns" the gondola is `Text`, the bridge and the water `TextMuted`, and the lanterns and the moon `Accent`; in "Masks Off" the
   guests are `Text`, the candlesticks and the floor `TextMuted`, and the masks `Accent`;
-  in "A Light Across the Street" the pot, the lit window frame and the people are `Text`, the sill, the leaves and the dark window `TextMuted`, and
-  the rose and the light `Accent`; in "Postmark Over the Valley" the houses and the envelope are `Text`, the valley, the address and the edge of the
+  in "A Light Across the Street" the pot, the lit window frame and the heads of the people are `Text`, the sill, the coats and the dark window
+  `TextMuted`, the stem and the leaves `Success`, and the rose and the light `Accent`; in "Postmark Over the Valley" the houses and the envelope are `Text`, the valley, the address and the edge of the
   stamp `TextMuted`, and the letter, the lit windows, the heart and the postmark `Accent`. The caption under it says the same in
   words, so neither color nor the picture is needed.
 - **Motion.** One frame lasts 200 ms (`FRAME_STEP`) and the whole at most 4 s (`MAX_DURATION`); then the last frame stays. The two

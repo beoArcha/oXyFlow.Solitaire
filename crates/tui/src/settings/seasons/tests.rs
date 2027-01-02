@@ -435,6 +435,7 @@ fn season_win_survives_switching_between_two_win_seasons_until_the_last_goes_off
         trumpets: true,
         winter_holidays: true,
         carnival: true,
+        valentines_day: false,
     };
     assert_eq!(both.win_families(), expected_both);
 
@@ -450,6 +451,7 @@ fn season_win_survives_switching_between_two_win_seasons_until_the_last_goes_off
             trumpets: true,
             winter_holidays: false,
             carnival: true,
+            valentines_day: false,
         }
     );
 

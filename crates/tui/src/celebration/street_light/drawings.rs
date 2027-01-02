@@ -8,212 +8,189 @@ pub(super) const SILL: Drawing = Drawing {
     unicode: &["▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀"],
     ascii: &["========================================="],
 };
-pub(super) const POT: Drawing = Drawing {
-    column: 7,
-    row: 6,
-    unicode: &["█████", " ███ "],
-    ascii: &["[___]", r" \_/ "],
+/// The stem with its two leaves, and the pot.
+pub(super) const PLANT: Drawing = Drawing {
+    column: 2,
+    row: 5,
+    unicode: &["▄██▄  █ ▄███▀", " ▀▀█▄▄█▄█▀▀", "   ▀█████▀"],
+    ascii: &[" .%%, | ,%%.", r"  '%%\|/%%'", r"   \#####/"],
 };
 
+/// The flower on its stem. The petals lie around a heart to the left of the middle, and `▓` is the
+/// shadow between two of them.
 pub(super) mod flower {
     use super::Drawing;
 
-    pub(in super::super) const BUD: Drawing = Drawing {
-        column: 9,
-        row: 3,
-        unicode: &["▄", "█"],
-        ascii: &["_", "@"],
-    };
-    pub(in super::super) const TALL_BUD: Drawing = Drawing {
-        column: 9,
-        row: 2,
-        unicode: &["▄", "█", "│"],
-        ascii: &["_", "@", "|"],
-    };
-    pub(in super::super) const ONE_RING: Drawing = Drawing {
-        column: 8,
-        row: 3,
-        unicode: &["▄█▄", "▀█▀"],
-        ascii: &["(@)", " | "],
-    };
-    pub(in super::super) const ONE_RING_GROWN: Drawing = Drawing {
-        column: 8,
-        row: 2,
-        unicode: &[" ▄ ", "███", "▀█▀"],
-        ascii: &[" _ ", "(@)", " ' "],
-    };
-    pub(in super::super) const TWO_RINGS: Drawing = Drawing {
-        column: 8,
-        row: 2,
-        unicode: &["▄▄▄", "█▀█", "▀█▀"],
-        ascii: &[".-.", "(@)", "'-'"],
-    };
-    pub(in super::super) const TWO_RINGS_GROWN: Drawing = Drawing {
-        column: 8,
-        row: 2,
-        unicode: &["▄▄▄", "█▀█▌", "▀█▀"],
-        ascii: &[".-.", "(@ )", "'-'"],
-    };
-    pub(in super::super) const THREE_RINGS: Drawing = Drawing {
-        column: 7,
-        row: 2,
-        unicode: &[" ▄▄▄ ", "▐█▀█▌", " ▀█▀ "],
-        ascii: &[" .-. ", "( @ )", " '-' "],
-    };
-    pub(in super::super) const SPREADING: Drawing = Drawing {
-        column: 5,
-        row: 1,
-        unicode: &["  ▄███▄  ", "▐█▀▄▄▄▀█▌", "▐█▄▀█▀▄█▌", "  ▀███▀  "],
-        ascii: &["  .---.  ", r" / .-. \ ", r" \ '@' / ", "  '---'  "],
-    };
-    pub(in super::super) const OPEN: Drawing = Drawing {
-        column: 4,
-        row: 0,
-        unicode: &[
-            "  ▄▄███▄▄  ",
-            "▄██▀▄▄▄▀██▄",
-            "███ █▀█ ███",
-            "▀██▄▀▀▀▄██▀",
-            "  ▀▀███▀▀  ",
-        ],
-        ascii: &[
-            "  .-'''-.  ",
-            " .' .-. '. ",
-            "(  ( @ )  )",
-            " '. '-' .' ",
-            "   '---'   ",
-        ],
-    };
-}
+    const SEPALS: &str = "    ▀▄█▄▀";
+    const ASCII_SEPALS: &str = r"    '\|/'";
 
-pub(super) mod leaves {
-    use super::Drawing;
+    const fn flower(unicode: &'static [&'static str], ascii: &'static [&'static str]) -> Drawing {
+        Drawing {
+            column: 2,
+            row: 0,
+            unicode,
+            ascii,
+        }
+    }
 
-    pub(in super::super) const ONE: Drawing = Drawing {
-        column: 9,
-        row: 5,
-        unicode: &["│/"],
-        ascii: &["|/"],
-    };
-    pub(in super::super) const TWO: Drawing = Drawing {
-        column: 8,
-        row: 5,
-        unicode: &[r"\│/"],
-        ascii: &[r"\|/"],
-    };
+    pub(in super::super) const BUD: Drawing = flower(
+        &["", "", "      ▄", "     ▄█▄", "      █"],
+        &["", "", "      .", "     (|)", "      |"],
+    );
+    pub(in super::super) const TALL_BUD: Drawing = flower(
+        &["", "      ▄", "     ▐█▌", "    ▐███▌", "     ▀█▀"],
+        &["", "      .", "     (@)", r"     \|/", "      |"],
+    );
+    pub(in super::super) const CLOSED: Drawing = flower(
+        &["      ▄", "    ▄▀█▄", "    █▄▀██", "    ▀█▄█▀", SEPALS],
+        &["", "      ,", r"     /@\", "    (@|@)", ASCII_SEPALS],
+    );
+    pub(in super::super) const CLOSED_GROWN: Drawing = flower(
+        &["     ▄█▄", "    █▓▄▀█▄", "   ██▓█▄▀█", "   ▀██▄██▀", SEPALS],
+        &[
+            "      ,",
+            r"     /@\",
+            r"    /@/@\",
+            r"    \@|@/",
+            ASCII_SEPALS,
+        ],
+    );
+    pub(in super::super) const LOOSE: Drawing = flower(
+        &[
+            "    ▄▄▀▀▄▄",
+            "   █▓▄▀▄▄▓█",
+            "   █▄▀▀▓█▓█",
+            "   ▀██▄██▀▀",
+            SEPALS,
+        ],
+        &[
+            "     .@.",
+            r"   .@/~\@.",
+            "   @@(@ )@",
+            "    `@@@'",
+            ASCII_SEPALS,
+        ],
+    );
+    pub(in super::super) const LOOSE_GROWN: Drawing = flower(
+        &[
+            "    ▄▄▀▀▄▄",
+            "  ▄▀▓▄▀▀▄▓█▄",
+            "  ██▓█▄█▓▄█▀",
+            "   ▀█▄▄▄██▀",
+            SEPALS,
+        ],
+        &[
+            "     .@@.",
+            r"   @@.-.\@",
+            "  (@( @ )@)",
+            "   `@`-'@'",
+            ASCII_SEPALS,
+        ],
+    );
+    pub(in super::super) const CUP: Drawing = flower(
+        &[
+            "   ▄▄▄▀▀▄▄",
+            " ▄█▓▄▓▀▀▄▓██",
+            " ██▓▀▄▀▀▓██▀",
+            "  ▀▀█▄▄██▀▀",
+            SEPALS,
+        ],
+        &[
+            "    .@@@.",
+            "  @@'.-.`@,",
+            "  @@( @ )@@",
+            "  `@@`-'@@'",
+            ASCII_SEPALS,
+        ],
+    );
+    pub(in super::super) const SPREADING: Drawing = flower(
+        &[
+            "  ▄▄▀▀▀▀▄▄",
+            " █▓▄▀▀█▓▄▀▄█",
+            " █▄▀▄█▄▄▀▄██",
+            "  ▀██▄▄█▀█▀",
+            SEPALS,
+        ],
+        &[
+            "    .@@@@.",
+            " ,@@'.-.'@@",
+            " @@( (@ )@@)",
+            "  @@`.-'@@@'",
+            ASCII_SEPALS,
+        ],
+    );
+    pub(in super::super) const OPEN: Drawing = flower(
+        &[
+            "  ▄▄▀▀▀▀▄▄ ▄",
+            "▄█▓▄▀▀█▓▄▀▓██",
+            "▀█▄▀▄█▄▄▀▓██",
+            " ▀▀██▓▓█▀█▀",
+            SEPALS,
+        ],
+        &[
+            "    .@@@@. ,",
+            r" @@'.--.'@@\",
+            "(@@( (@ )@(@@",
+            " `@@`--'@@@'",
+            ASCII_SEPALS,
+        ],
+    );
 }
 
 pub(super) mod window {
     use super::Drawing;
 
-    pub(in super::super) const DARK: Drawing = Drawing {
-        column: 27,
-        row: 1,
+    pub(in super::super) const FRAME: Drawing = Drawing {
+        column: 23,
+        row: 0,
         unicode: &[
-            "┌─────────┐",
-            "│░░░░│░░░░│",
-            "│░░░░│░░░░│",
-            "│░░░░│░░░░│",
-            "└─────────┘",
+            "┌───────────────┐",
+            WALLS,
+            WALLS,
+            WALLS,
+            WALLS,
+            WALLS,
+            "└───────────────┘",
         ],
         ascii: &[
-            "+---------+",
-            "|::::|::::|",
-            "|::::|::::|",
-            "|::::|::::|",
-            "+---------+",
+            "+---------------+",
+            ASCII_WALLS,
+            ASCII_WALLS,
+            ASCII_WALLS,
+            ASCII_WALLS,
+            ASCII_WALLS,
+            "+---------------+",
         ],
     };
-    pub(in super::super) const ONE_PANE_LIT: Drawing = Drawing {
-        column: 27,
-        row: 1,
-        unicode: &[
-            "┌─────────┐",
-            "│░░░░│▒▒▒▒│",
-            "│░░░░│▒▒▒▒│",
-            "│░░░░│▒▒▒▒│",
-            "└─────────┘",
-        ],
-        ascii: &[
-            "+---------+",
-            "|::::|    |",
-            "|::::|    |",
-            "|::::|    |",
-            "+---------+",
-        ],
-    };
-    pub(in super::super) const BOTH_PANES_LIT: Drawing = Drawing {
-        column: 27,
-        row: 1,
-        unicode: &[
-            "┌─────────┐",
-            "│▒▒▒▒│▒▒▒▒│",
-            "│▒▒▒▒│▒▒▒▒│",
-            "│▒▒▒▒│▒▒▒▒│",
-            "└─────────┘",
-        ],
-        ascii: &[
-            "+---------+",
-            "|    |    |",
-            "|    |    |",
-            "|    |    |",
-            "+---------+",
-        ],
-    };
-    pub(in super::super) const OPEN: Drawing = Drawing {
-        column: 27,
-        row: 1,
-        unicode: &[
-            "┌─────────┐",
-            "│▒▒▒▒▒▒▒▒▒│",
-            "│▒▒▒▒▒▒▒▒▒│",
-            "│▒▒▒▒▒▒▒▒▒│",
-            "└─────────┘",
-        ],
-        ascii: &[
-            "+---------+",
-            "|         |",
-            "|         |",
-            "|         |",
-            "+---------+",
-        ],
-    };
-    pub(in super::super) const ONE_GUEST: Drawing = Drawing {
-        column: 27,
-        row: 1,
-        unicode: &[
-            "┌─────────┐",
-            "│▒▒▒▒▒▒▒▒▒│",
-            "│▒▒▒▒▒ ● ▒│",
-            "│▒▒▒▒▒▄█▄▒│",
-            "└─────────┘",
-        ],
-        ascii: &[
-            "+---------+",
-            "|         |",
-            "|      o  |",
-            r"|     /|\ |",
-            "+---------+",
-        ],
-    };
-    pub(in super::super) const TWO_GUESTS: Drawing = Drawing {
-        column: 27,
-        row: 1,
-        unicode: &[
-            "┌─────────┐",
-            "│▒▒▒▒▒▒▒▒▒│",
-            "│▒ ● ▒ ● ▒│",
-            "│▒▄█▄▒▄█▄▒│",
-            "└─────────┘",
-        ],
-        ascii: &[
-            "+---------+",
-            "|         |",
-            "|  o   o  |",
-            r"| /|\ /|\ |",
-            "+---------+",
-        ],
-    };
+    const WALLS: &str = "│               │";
+    const ASCII_WALLS: &str = "|               |";
+
+    pub(in super::super) const LEFT: usize = 24;
+    pub(in super::super) const RIGHT: usize = 32;
+
+    const fn inside(unicode: &'static [&'static str], ascii: &'static [&'static str]) -> Drawing {
+        Drawing {
+            column: LEFT,
+            row: 1,
+            unicode,
+            ascii,
+        }
+    }
+
+    pub(in super::super) const DARK: Drawing = inside(&["░░░░░░░"; 5], &[":::::::"; 5]);
+    pub(in super::super) const LIT: Drawing = inside(&["▒▒▒▒▒▒▒"; 5], &[""; 5]);
+    pub(in super::super) const BAR: Drawing = inside(&["│"; 5], &["|"; 5]).at(31, 1);
+    pub(in super::super) const NO_BAR: Drawing = inside(&["▒"; 5], &[""; 5]).at(31, 1);
+    /// Somebody with long hair, who looks to the right.
+    pub(in super::super) const LONG_HAIR: Drawing = inside(
+        &["▒▒▒▒▒▒▒", "▒▄███▄▒", "▒██▀•", "▒██   ▒", "▄█████▄"],
+        &["", " .@@@.", " @@ o>", " @@ -)", r"/#####\"],
+    );
+    /// Somebody in a hat, who looks to the left.
+    pub(in super::super) const HAT: Drawing = inside(
+        &["▒▄███▄▒", "▀▀▀▀▀▀▀", "  •▐█▌▒", "▒  ▐█▌▒", "▄█████▄"],
+        &[" .###.", "=======", " <o %)", " (- %", r"/#####\"],
+    );
 }
 
 pub(super) mod petal {

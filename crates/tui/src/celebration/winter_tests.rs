@@ -33,6 +33,7 @@ pub(super) fn assert_colors(id: CelebrationId, map: [&str; 9]) {
                     'A' => Token::Accent,
                     'T' => Token::Text,
                     'M' => Token::TextMuted,
+                    'S' => Token::Success,
                     _ => {
                         assert_eq!(mark, ' ', "row {row}, column {column}");
                         continue;

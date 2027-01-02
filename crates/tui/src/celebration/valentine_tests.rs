@@ -16,6 +16,7 @@ const LETTER_TEMPO: u32 = 168;
 const LETTER_TOP: [&str; 2] = ["┌───┐", "+---+"];
 const LETTER_BOTTOM: [&str; 2] = ["└───┘", "+---+"];
 const ROW_ABOVE_GROUND: usize = 6;
+const PANE_CELLS: usize = 35;
 
 fn score(id: CelebrationId) -> (&'static [Duration], Duration) {
     match spec(id).pace {
@@ -147,7 +148,7 @@ fn the_light_and_then_two_people_come_with_the_bell() {
     let at = |moment| (moment, ROSE_TEMPO);
     let guests = |count| {
         (
-            move |lines: &[&str]| marks(lines, '●') == count,
+            move |lines: &[&str]| marks(lines, '•') == count,
             move |lines: &[&str]| marks(lines, 'o') == count,
         )
     };
@@ -155,7 +156,7 @@ fn the_light_and_then_two_people_come_with_the_bell() {
         CelebrationId::StreetLight,
         at(rose::LIGHT),
         |lines| marks(lines, '▒') > 0,
-        |lines| marks(lines, ':') <= 12,
+        |lines| marks(lines, ':') == PANE_CELLS,
     );
     for (moment, count) in [(rose::FIRST_GUEST, 1), (rose::SECOND_GUEST, 2)] {
         let (unicode, ascii) = guests(count);
@@ -276,28 +277,28 @@ fn the_last_picture_of_the_rose() {
     assert_eq!(
         last.unicode,
         [
-            "      ▄▄███▄▄                            ",
-            "    ▄██▀▄▄▄▀██▄            ┌─────────┐   ",
-            "    ███ █▀█ ███            │▒▒▒▒▒▒▒▒▒│   ",
-            "    ▀██▄▀▀▀▄██▀            │▒ ● ▒ ● ▒│   ",
-            "      ▀▀███▀▀      ·       │▒▄█▄▒▄█▄▒│   ",
-            "        \\│/                └─────────┘   ",
-            "       █████      ·                      ",
-            "        ███         ▄▄                   ",
+            "    ▄▄▀▀▀▀▄▄ ▄         ┌───────────────┐ ",
+            "  ▄█▓▄▀▀█▓▄▀▓██        │▒▒▒▒▒▒▒▒▒▄███▄▒│ ",
+            "  ▀█▄▀▄█▄▄▀▓██         │▒▄███▄▒▒▀▀▀▀▀▀▀│ ",
+            "   ▀▀██▓▓█▀█▀          │▒██▀•  ▒  •▐█▌▒│ ",
+            "      ▀▄█▄▀        ·   │▒██   ▒▒▒  ▐█▌▒│ ",
+            "  ▄██▄  █ ▄███▀        │▄█████▄▒▄█████▄│ ",
+            "   ▀▀█▄▄█▄█▀▀     ·    └───────────────┘ ",
+            "     ▀█████▀        ▄▄                   ",
             "▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀",
         ]
     );
     assert_eq!(
         last.ascii,
         [
-            "      .-'''-.                            ",
-            "     .' .-. '.             +---------+   ",
-            "    (  ( @ )  )            |         |   ",
-            "     '. '-' .'             |  o   o  |   ",
-            "       '---'       .       | /|\\ /|\\ |   ",
-            "        \\|/                +---------+   ",
-            "       [___]      .                      ",
-            "        \\_/         ()                   ",
+            "      .@@@@. ,         +---------------+ ",
+            "   @@'.--.'@@\\         |         .###. | ",
+            "  (@@( (@ )@(@@        | .@@@.  =======| ",
+            "   `@@`--'@@@'         | @@ o>   <o %) | ",
+            "      '\\|/'        .   | @@ -)   (- %  | ",
+            "   .%%, | ,%%.         |/#####\\ /#####\\| ",
+            "    '%%\\|/%%'     .    +---------------+ ",
+            "     \\#####/        ()                   ",
             "=========================================",
         ]
     );
@@ -337,18 +338,18 @@ fn the_last_picture_of_the_letter() {
 }
 
 #[test]
-fn the_rose_and_the_light_have_the_accent_and_the_people_the_color_of_text() {
+fn the_rose_and_the_light_have_the_accent_the_leaves_are_green_and_the_people_stand_out() {
     assert_colors(
         CelebrationId::StreetLight,
         [
-            "      AAAAAAA                            ",
-            "    AAAAAAAAAAA            TTTTTTTTTTT   ",
-            "    AAA AAA AAA            TAAAAAAAAAT   ",
-            "    AAAAAAAAAAA            TA T A T AT   ",
-            "      AAAAAAA      A       TATTTATTTAT   ",
-            "        MMM                TTTTTTTTTTT   ",
-            "       TTTTT      A                      ",
-            "        TTT         AA                   ",
+            "    AAAAAAAA A         TTTTTTTTTTTTTTTTT ",
+            "  AAAAAAAAAAAAA        TAAAAAAAAATTTTTAT ",
+            "  AAAAAAAAAAAA         TATTTTTAATTTTTTTT ",
+            "   AAAAAAAAAA          TATTTT  A  TTTTAT ",
+            "      SSSSS        A   TATT   AAA  TTTAT ",
+            "  SSSS  S SSSSS        TMMMMMMMAMMMMMMMT ",
+            "   SSSSSSSSSS     A    TTTTTTTTTTTTTTTTT ",
+            "     TTTTTTT        AA                   ",
             "MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM",
         ],
     );

@@ -1,6 +1,8 @@
 use std::time::Duration;
 
 use super::*;
+use crate::app::listen::PieceGroup;
+use crate::celebration::CelebrationFamily;
 use crate::i18n::tf;
 
 fn line(title: &str, group: &str, index: usize, count: usize) -> String {
@@ -211,4 +213,23 @@ fn a_winter_win_piece_counts_only_among_those_of_the_winter_holidays() {
         let expected = line(title, &t(group), turn + 1, total);
         assert!(h.text().contains(&expected), "{expected}");
     }
+}
+
+#[test]
+fn a_win_piece_of_valentines_day_has_the_name_of_its_genre() {
+    let win = PieceInfo {
+        id: "street_light".to_owned(),
+        title: "A Light Across the Street".to_owned(),
+        tags: ["win", "drums", "sweetheart"].map(str::to_owned).to_vec(),
+        length: Duration::from_secs(15),
+    };
+    let group = PieceGroup::of(&win);
+    assert_eq!(
+        group,
+        Some(PieceGroup::Win(CelebrationFamily::ValentinesDay))
+    );
+    assert_eq!(
+        group.map(PieceGroup::label_key),
+        Some("audio.genre.valentine")
+    );
 }
