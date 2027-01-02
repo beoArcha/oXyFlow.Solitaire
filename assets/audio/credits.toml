@@ -293,6 +293,17 @@ sources = [
 ]
 
 [[piece]]
+id = "menu_011"
+origin = "composer"
+work = "Liebesträume, S. 541, no. 3"
+composer = { name = "Franz Liszt", born = 1811, died = 1886 }
+first_print = { year = 1850 }
+sources = [
+  { use = "melody", title = "Kunkel Brothers, St. Louis, 1895, pp. 3 and 4", url = "https://archive.org/details/b10335377" },
+  { use = "facts", title = "English Wikipedia", url = "https://en.wikipedia.org/wiki/Liebestr%C3%A4ume" },
+]
+
+[[piece]]
 id = "pop_001"
 origin = "own"
 

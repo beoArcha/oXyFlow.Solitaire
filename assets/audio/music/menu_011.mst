@@ -1,0 +1,322 @@
+mst 1
+# Melody: Franz Liszt, Liebestraum no. 3, 1850, bars 1 to 22. One bar of 6/4 becomes one of 4/4.
+# Ours: the setting. Only the melody is taken, no words.
+title "As Long as the Lamp Burns"
+description "A small lamp on a piano, two cups gone cold and a talk that nobody wants to end."
+kind music
+tags main-menu valentine
+tempo 86
+time 4/4
+parts lead answer keys pad pluck bell bass drums
+order intro chorus verse chorus_2 outro
+
+# The lamp is lit: four notes of the bell.
+section intro
+lead   | R:1 |
+lead   | R:1 |
+lead   | R:2. R:8 Eb4:8@43 |
+keys   | Db3+F3+Ab3:4.@27 R:16 F3+Ab3:16@18 R:8 Db3+F3+Bb3:8~@25 Db3+F3+Bb3:8 R:16 F3+Bb3:16@18 |
+keys   | R:16 Eb3+G3+C4:16~@27 Eb3+G3+C4:4 R:8 Eb3+Bb3+C4:4@24 R:16 Bb3+C4:16@18 R:8 |
+keys   | Db3+F3+Ab3:4.@27 R:16 F3+Ab3:16@18 R:8 Db3+F3+Bb3:8~@25 Db3+F3+Bb3:8 R:16 F3+Bb3:16@18 |
+pad    | F3+Ab3:2@17 Db3+F3:2@17 |
+pad    | Eb3+C4:2@17 Eb3+Bb3:2@17 |
+pad    | F3+Ab3:2@17 Db3+F3:2@17 |
+bell   | C6:8@27 Ab5:8@25 F5:8@23 Eb5:8@22 R:2 |
+bell   | R:1 |
+bell   | C6:8@23 Ab5:8@22 F5:8@20 Eb5:8@19 R:2 |
+bass   | R:1 |
+bass   | Ab2:4@44 R:8 Eb3:8@30 F2:4.@41 F2:8@30 |
+bass   | Db2:4.@44 R:16 Db2:16@28 Eb2:4@41 R:8 Eb2:16@30 R:16 |
+drums  | R:1 |
+drums  | R:4 s:8@17 h:8@11 R:4 s:8@17 h:8@11 |
+drums  | R:4 s:8@17 h:8@11 R:4 s:8@17 h:8@11 |
+
+# The tune.
+section chorus
+lead   | C5:2@64 R:16 C5:16~@64 C5:4. |
+lead   | C5:2.@64 R:8 C5:8@58 |
+lead   | C5:4.@64 C5:8@58 Db5:4.@65 C5:8@58 |
+lead   | C5:4.@64 R:8 F4:4@59 R:8. F4:16@53 |
+lead   | F4:8@57 G4:8@50 Ab4:4@61 R:16 C5:16~@64 C5:8 Bb4:4@62 |
+lead   | Ab4:2.@61 R:8 Eb4:8@51 |
+lead   | C5:2@64 R:8 C5:4.@64 |
+lead   | C5:2.@64 R:8 C5:8@58 |
+lead   | C5:4.@64 C5:8@58 Db5:4.@65 C5:8@58 |
+lead   | F5:2@67 R:4 R:8. F4:16@53 |
+lead   | F4:8@57 G4:8@50 Ab4:4@61 R:16 C5:16~@64 C5:8 Bb4:4@62 |
+lead   | Ab4:2.@61 R:4 |
+keys   | Eb3+G3+C4:4.@31 R:16 G3+C4:16@23 R:8 Eb3+Bb3+C4:8~@30 Eb3+Bb3+C4:8 R:16 Bb3+C4:16@23 |
+keys   | R:16 F3+G3+Bb3:16~@31 F3+G3+Bb3:4 R:8 E3+G3+Bb3:4@29 R:16 G3+Bb3:16@23 R:8 |
+keys   | Eb3+A3+C4:4.@31 R:16 A3+C4:16@23 R:8 A3+Eb4:8~@30 A3+Eb4:8 R:16 Eb4:16@23 |
+keys   | R:16 D3+F3+Ab3:16~@31 D3+F3+Ab3:4 R:8 D3+F3+Ab3:4@29 R:16 F3+Ab3:16@23 R:8 |
+keys   | Db3+F3+Bb3:4.@31 R:16 F3+Bb3:16@23 R:8 Db3+F3+G3:8~@30 Db3+F3+G3:8 R:16 F3+G3:16@23 |
+keys   | R:16 Ab3+C4+F4:16~@31 Ab3+C4+F4:4 R:8 Db3+F3+Bb3:4@29 R:16 F3+Bb3:16@23 R:8 |
+keys   | Eb3+G3+C4:4.@31 R:16 G3+C4:16@23 R:8 Eb3+Bb3+C4:8~@30 Eb3+Bb3+C4:8 R:16 Bb3+C4:16@23 |
+keys   | R:16 F3+G3+Bb3:16~@31 F3+G3+Bb3:4 R:8 E3+G3+Bb3:4@29 R:16 G3+Bb3:16@23 R:8 |
+keys   | Eb3+A3+C4:4.@31 R:16 A3+C4:16@23 R:8 A3+Eb4:8~@30 A3+Eb4:8 R:16 Eb4:16@23 |
+keys   | R:16 D3+F3+Ab3:16~@31 D3+F3+Ab3:4 R:8 E3+Ab3+Bb3:4@29 R:16 Ab3+Bb3:16@23 R:8 |
+keys   | Db3+F3+Bb3:4.@31 R:16 F3+Bb3:16@23 R:8 Db3+F3+G3:8~@30 Db3+F3+G3:8 R:16 F3+G3:16@23 |
+keys   | R:16 Ab3+C4+F4:16~@31 Ab3+C4+F4:4 R:8 Ab3+C4+F4:4@29 R:16 C4+F4:16@23 R:8 |
+pad    | Eb3+C4:2@22 Eb3+Bb3:2@22 |
+pad    | F3+Bb3:2@22 E3+Bb3:2@22 |
+pad    | Eb3+A3:2@22 Eb3+A3:2@22 |
+pad    | D3+Ab3:1@22 |
+pad    | Db3+F3:2@22 Db3+G3:2@22 |
+pad    | Eb3+Ab3:2@22 Db3+F3:2@22 |
+pad    | Eb3+C4:2@22 Eb3+Bb3:2@22 |
+pad    | F3+Bb3:2@22 E3+Bb3:2@22 |
+pad    | Eb3+A3:2@22 Eb3+A3:2@22 |
+pad    | D3+Ab3:2@22 E3+Ab3:2@22 |
+pad    | Db3+F3:2@22 Db3+G3:2@22 |
+pad    | Eb3+Ab3:1@22 |
+pluck  | R:1 |
+pluck  | R:2 R:8 E5:16@20 G5:16@20 Bb5:8@22 R:8 |
+pluck  | R:1 |
+pluck  | R:1 |
+pluck  | R:1 |
+pluck  | R:4 Eb5:16@20 F5:16@20 Ab5:8@22 Bb5:8@20 R:4. |
+pluck  | R:1 |
+pluck  | R:2 R:8 G5:16@20 E5:16@19 R:4 |
+pluck  | R:1 |
+pluck  | R:2 Ab5:16@20 E5:16@19 R:4. |
+pluck  | R:1 |
+pluck  | R:1 |
+bell   | R:1 |
+bell   | R:1 |
+bell   | R:1 |
+bell   | R:1 |
+bell   | R:1 |
+bell   | R:1 |
+bell   | R:1 |
+bell   | R:1 |
+bell   | R:1 |
+bell   | R:1 |
+bell   | R:1 |
+bell   | R:2 C6:8@23 Ab5:8@22 F5:8@20 R:8 |
+bass   | Ab2:4.@55 R:16 Ab2:16@39 F2:4@51 R:8 F2:16@41 R:16 |
+bass   | G2:4@55 R:8 C3:8@41 C2:4.@51 C2:8@41 |
+bass   | F2:4.@55 R:16 F2:16@39 F2:4@51 R:8 F2:16@41 R:16 |
+bass   | Bb1:4@55 R:8 F2:8@41 Bb1:4.@51 F2:8@41 |
+bass   | Eb2:4.@55 R:16 Eb2:16@39 Eb2:4@51 R:8 Eb2:16@41 R:16 |
+bass   | Ab2:4@55 R:8 Eb3:8@41 Eb2:4.@51 Eb2:8@41 |
+bass   | Ab2:4.@55 R:16 Ab2:16@39 F2:4@51 R:8 F2:16@41 R:16 |
+bass   | G2:4@55 R:8 C3:8@41 C2:4.@51 C2:8@41 |
+bass   | F2:4.@55 R:16 F2:16@39 F2:4@51 R:8 F2:16@41 R:16 |
+bass   | Bb1:4@55 R:8 F2:8@41 Db2:4.@51 Db2:8@41 |
+bass   | Eb2:4.@55 R:16 Eb2:16@39 Eb2:4@51 R:8 Eb2:16@41 R:16 |
+bass   | Ab2:4@55 R:8 Eb3:8@41 Ab2:4.@51 Eb3:8@41 |
+drums  | k+h:8@33 h:16@12 h:16@9 s+h:8@23 h:16@14 h:16@9 h:16@16 k:16@27 h:16@12 h:16@9 s+h:8@25 h:16@14 h:16@11 |
+drums  | k+h:8@33 h:16@12 h:16@9 s+h:8@23 h:16@14 s:16@10 h:8@16 k:16@27 h:16@9 s+h:8@25 h:16@14 h:16@11 |
+drums  | k+h:8@33 h:16@12 h:16@9 s+h:8@23 h:16@14 h:16@9 h:16@16 k:16@27 h:16@12 h:16@9 s+h:8@25 h:16@14 h:16@11 |
+drums  | k+h:8@33 h:16@12 h:16@9 s+h:8@23 h:16@14 s:16@10 h:8@16 k:16@27 h:16@9 s+h:8@25 h:16@14 h:16@11 |
+drums  | k+h:8@33 h:16@12 h:16@9 s+h:8@23 h:16@14 h:16@9 h:16@16 k:16@27 h:16@12 h:16@9 s+h:8@25 h:16@14 h:16@11 |
+drums  | k+h:8@33 h:16@12 h:16@9 s+h:8@23 h:16@14 s:16@10 h:8@16 k:16@27 h:16@9 s+h:8@25 h:16@14 h:16@11 |
+drums  | k+h:8@33 h:16@12 h:16@9 s+h:8@23 h:16@14 h:16@9 h:16@16 k:16@27 h:16@12 h:16@9 s+h:8@25 h:16@14 h:16@11 |
+drums  | k+h:8@33 h:16@12 h:16@9 s+h:8@23 h:16@14 s:16@10 h:8@16 k:16@27 h:16@9 s+h:8@25 h:16@14 h:16@11 |
+drums  | k+h:8@33 h:16@12 h:16@9 s+h:8@23 h:16@14 h:16@9 h:16@16 k:16@27 h:16@12 h:16@9 s+h:8@25 h:16@14 h:16@11 |
+drums  | k+h:8@33 h:16@12 h:16@9 s+h:8@23 h:16@14 s:16@10 h:8@16 k:16@27 h:16@9 s+h:8@25 h:16@14 h:16@11 |
+drums  | k+h:8@33 h:16@12 h:16@9 s+h:8@23 h:16@14 h:16@9 h:16@16 k:16@27 h:16@12 h:16@9 s+h:8@25 h:16@14 h:16@11 |
+drums  | k+h:8@33 h:16@12 h:16@9 s+h:8@23 h:16@14 h:16@9 h:16@16 k:16@27 h:8@12 s:16@17 s:16@14 s:16@19 h:16@12 |
+
+# The middle part, away from the key and back.
+section verse
+lead   | Ab4:4.@61 G4:8@54 Ab4:4.@61 Bb4:8@56 |
+lead   | C5:2@64 R:8 C5:4@64 R:8 |
+lead   | C5:4.@64 B4:8@57 C5:4.@64 D5:8@59 |
+lead   | E5:2@67 R:16 E5:16~@67 E5:4 R:8 |
+lead   | E5:2@67 R:8 E5:4@67 R:8 |
+lead   | E5:2@67 B4:4.@63 R:8 |
+lead   | Db5:2.@65 R:8 Ab4:8@55 |
+lead   | Bb4:4.@62 R:8 Db5:4@65 B4:8@57 R:8 |
+lead   | Bb4:8@60 A4:8@51 Bb4:4@62 Db5:4.@65 B4:8@57 |
+lead   | Bb4:2@62 R:4. Eb4:8@51 |
+answer | R:1 |
+answer | R:2 R:4 Eb4:4@25 |
+answer | R:1 |
+answer | R:2. G4:4@25 |
+answer | R:2. C5:4@25 |
+answer | R:2. E4:4@23 |
+answer | R:4 E4:4@25 Ab4:4@25 R:4 |
+answer | R:1 |
+answer | R:1 |
+answer | R:1 |
+keys   | E3+Ab3+Bb3:4.@31 R:16 Ab3+Bb3:16@23 R:8 E3+Ab3+Bb3:8~@30 E3+Ab3+Bb3:8 R:16 Ab3+Bb3:16@23 |
+keys   | R:16 Eb3+G3+C4:16~@31 Eb3+G3+C4:4 R:8 Ab3+C4+F4:4@29 R:16 C4+F4:16@23 R:8 |
+keys   | Eb3+G3+C4:4.@31 R:16 G3+C4:16@23 R:8 C3+Eb3+Ab3:8~@30 C3+Eb3+Ab3:8 R:16 Eb3+Ab3:16@23 |
+keys   | R:16 E3+G3+B3:16~@31 E3+G3+B3:4 R:8 E3+G3+A3:4@29 R:16 G3+A3:16@23 R:8 |
+keys   | E3+G3+C4:4.@31 R:16 G3+C4:16@23 R:8 E3+G3+C4:8~@30 E3+G3+C4:8 R:16 G3+C4:16@23 |
+keys   | R:16 E3+Ab3+B3:16~@31 E3+Ab3+B3:4 R:8 E3+Ab3+B3:4@29 R:16 Ab3+B3:16@23 R:8 |
+keys   | E3+Ab3+B3:4.@31 R:16 Ab3+B3:16@23 R:8 E3+Ab3+B3:8~@30 E3+Ab3+B3:8 R:16 Ab3+B3:16@23 |
+keys   | R:16 Db3+F3+G3:16~@31 Db3+F3+G3:4 R:8 E3+Ab3+B3:4@29 R:16 Ab3+B3:16@23 R:8 |
+keys   | Db3+F3+G3:4.@31 R:16 F3+G3:16@23 R:8 E3+Ab3+B3:8~@30 E3+Ab3+B3:8 R:16 Ab3+B3:16@23 |
+keys   | R:16 Db3+F3+Bb3:16~@31 Db3+F3+Bb3:4 R:8 F3+Bb3+C4:4@29 R:16 Bb3+C4:16@23 R:8 |
+pad    | E3+Ab3:2@23 E3+Ab3:2@23 |
+pad    | Eb3+C4:2@23 Eb3+Ab3:2@23 |
+pad    | Eb3+C4:2@23 Eb3+Ab3:2@23 |
+pad    | E3+G3:2@23 E3+G3:2@23 |
+pad    | E3+G3:1@23 |
+pad    | E3+Ab3:1@23 |
+pad    | E3+Ab3:1@23 |
+pad    | Db3+G3:2@23 E3+Ab3:2@23 |
+pad    | Db3+G3:2@23 E3+Ab3:2@23 |
+pad    | Db3+F3:2@23 F3+Bb3:2@23 |
+pluck  | R:1 |
+pluck  | R:1 |
+pluck  | R:1 |
+pluck  | R:4 G5:16@19 B5:16@19 D6:8@20 R:2 |
+pluck  | R:1 |
+pluck  | R:4 Ab5:16@19 B5:16@19 E6:8@20 R:2 |
+pluck  | R:1 |
+pluck  | R:1 |
+pluck  | R:1 |
+pluck  | R:1 |
+bell   | R:1 |
+bell   | R:1 |
+bell   | R:1 |
+bell   | R:1 |
+bell   | R:1 |
+bell   | R:1 |
+bell   | R:1 |
+bell   | R:1 |
+bell   | R:1 |
+bell   | R:2 C6:8@23 Ab5:8@22 R:4 |
+bass   | E2:4.@55 R:16 E2:16@39 Db2:4@51 R:8 Db2:16@41 R:16 |
+bass   | Ab2:4@55 R:8 Eb3:8@41 Ab2:4.@51 Eb3:8@41 |
+bass   | Ab2:4.@55 R:16 Ab2:16@39 F2:4@51 R:8 F2:16@41 R:16 |
+bass   | C2:4@55 R:8 G2:8@41 C2:4.@51 G2:8@41 |
+bass   | A2:4.@55 R:16 A2:16@39 A2:4@51 R:8 A2:16@41 R:16 |
+bass   | E2:4@55 R:8 B2:8@41 E2:4.@51 B2:8@41 |
+bass   | Db2:4.@55 R:16 Db2:16@39 Db2:4@51 R:8 Db2:16@41 R:16 |
+bass   | Eb2:4@55 R:8 Bb2:8@41 Db2:4.@51 Db2:8@41 |
+bass   | Eb2:4.@55 R:16 Eb2:16@39 Db2:4@51 R:8 Db2:16@41 R:16 |
+bass   | Eb2:4@55 R:8 Bb2:8@41 Eb2:4.@51 Bb2:8@41 |
+drums  | R:4 s:8@17 h:8@11 R:4 s:8@17 h:8@11 |
+drums  | R:4 s:8@17 h:8@11 R:4 s:8@17 h:8@11 |
+drums  | k+h:8@33 h:16@12 h:16@9 s+h:8@23 h:16@14 h:16@9 h:16@16 k:16@27 h:16@12 h:16@9 s+h:8@25 h:16@14 h:16@11 |
+drums  | k+h:8@33 h:16@12 h:16@9 s+h:8@23 h:16@14 s:16@10 h:8@16 k:16@27 h:16@9 s+h:8@25 h:16@14 h:16@11 |
+drums  | k+h:8@33 h:16@12 h:16@9 s+h:8@23 h:16@14 h:16@9 h:16@16 k:16@27 h:16@12 h:16@9 s+h:8@25 h:16@14 h:16@11 |
+drums  | k+h:8@33 h:16@12 h:16@9 s+h:8@23 h:16@14 s:16@10 h:8@16 k:16@27 h:16@9 s+h:8@25 h:16@14 h:16@11 |
+drums  | k+h:8@33 h:16@12 h:16@9 s+h:8@23 h:16@14 h:16@9 h:16@16 k:16@27 h:16@12 h:16@9 s+h:8@25 h:16@14 h:16@11 |
+drums  | k+h:8@33 h:16@12 h:16@9 s+h:8@23 h:16@14 s:16@10 h:8@16 k:16@27 h:16@9 s+h:8@25 h:16@14 h:16@11 |
+drums  | k+h:8@33 h:16@12 h:16@9 s+h:8@23 h:16@14 h:16@9 h:16@16 k:16@27 h:16@12 h:16@9 s+h:8@25 h:16@14 h:16@11 |
+drums  | k+h:8@33 h:16@12 h:16@9 s+h:8@23 h:16@14 h:16@9 h:16@16 k:16@27 h:8@12 s:16@17 s:16@14 s:16@19 h:16@12 |
+
+# The tune with a second voice below.
+section chorus_2
+lead   | C5:2@66 R:16 C5:16~@66 C5:4. |
+lead   | C5:2.@66 R:8 C5:8@59 |
+lead   | C5:4.@66 C5:8@59 Db5:4.@66 C5:8@59 |
+lead   | C5:4.@66 R:8 F4:4@61 R:8. F4:16@55 |
+lead   | F4:8@58 G4:8@51 Ab4:4@62 R:16 C5:16~@66 C5:8 Bb4:4@64 |
+lead   | Ab4:2.@62 R:8 Eb4:8@53 |
+lead   | C5:2@66 R:8 C5:4.@66 |
+lead   | C5:2.@66 R:8 C5:8@59 |
+lead   | C5:4.@66 C5:8@59 Db5:4.@66 C5:8@59 |
+lead   | F5:2@69 R:4 R:8. F4:16@55 |
+lead   | F4:8@58 G4:8@51 Ab4:4@62 R:16 C5:16~@66 C5:8 Bb4:4@64 |
+lead   | Ab4:2.@62 R:4 |
+answer | R:4 Eb4:4@27 F4:2@27 |
+answer | R:4 F4:4@27 E4:4@27 R:4 |
+answer | R:4 Eb4:4@27 F4:4.@27 R:8 |
+answer | R:1 |
+answer | R:1 |
+answer | R:4 C4:4@26 Db4:4@26 R:4 |
+answer | R:4 G4:4@29 F4:2@27 |
+answer | R:4 F4:4@27 G4:4@27 R:4 |
+answer | R:4 A4:4@29 F4:4.@27 R:8 |
+answer | R:4 Ab4:4@29 Bb4:4@29 R:4 |
+answer | R:1 |
+answer | R:1 |
+keys   | Eb3+G3+C4:4.@33 R:16 G3+C4:16@24 R:8 Eb3+Bb3+C4:8~@31 Eb3+Bb3+C4:8 R:16 Bb3+C4:16@24 |
+keys   | R:16 F3+G3+Bb3:16~@33 F3+G3+Bb3:4 R:8 E3+G3+Bb3:4@30 R:16 G3+Bb3:16@24 R:8 |
+keys   | Eb3+A3+C4:4.@33 R:16 A3+C4:16@24 R:8 A3+Eb4:8~@31 A3+Eb4:8 R:16 Eb4:16@24 |
+keys   | R:16 D3+F3+Ab3:16~@33 D3+F3+Ab3:4 R:8 D3+F3+Ab3:4@30 R:16 F3+Ab3:16@24 R:8 |
+keys   | Db3+F3+Bb3:4.@33 R:16 F3+Bb3:16@24 R:8 Db3+F3+G3:8~@31 Db3+F3+G3:8 R:16 F3+G3:16@24 |
+keys   | R:16 Ab3+C4+F4:16~@33 Ab3+C4+F4:4 R:8 Db3+F3+Bb3:4@30 R:16 F3+Bb3:16@24 R:8 |
+keys   | Eb3+G3+C4:4.@33 R:16 G3+C4:16@24 R:8 Eb3+Bb3+C4:8~@31 Eb3+Bb3+C4:8 R:16 Bb3+C4:16@24 |
+keys   | R:16 F3+G3+Bb3:16~@33 F3+G3+Bb3:4 R:8 E3+G3+Bb3:4@30 R:16 G3+Bb3:16@24 R:8 |
+keys   | Eb3+A3+C4:4.@33 R:16 A3+C4:16@24 R:8 A3+Eb4:8~@31 A3+Eb4:8 R:16 Eb4:16@24 |
+keys   | R:16 D3+F3+Ab3:16~@33 D3+F3+Ab3:4 R:8 E3+Ab3+Bb3:4@30 R:16 Ab3+Bb3:16@24 R:8 |
+keys   | Db3+F3+Bb3:4.@33 R:16 F3+Bb3:16@24 R:8 Db3+F3+G3:8~@31 Db3+F3+G3:8 R:16 F3+G3:16@24 |
+keys   | R:16 Ab3+C4+F4:16~@33 Ab3+C4+F4:4 R:8 Ab3+C4+F4:4@30 R:16 C4+F4:16@24 R:8 |
+pad    | Eb3+C4:2@24 Eb3+Bb3:2@24 |
+pad    | F3+Bb3:2@24 E3+Bb3:2@24 |
+pad    | Eb3+A3:2@24 Eb3+A3:2@24 |
+pad    | D3+Ab3:1@24 |
+pad    | Db3+F3:2@24 Db3+G3:2@24 |
+pad    | Eb3+Ab3:2@24 Db3+F3:2@24 |
+pad    | Eb3+C4:2@24 Eb3+Bb3:2@24 |
+pad    | F3+Bb3:2@24 E3+Bb3:2@24 |
+pad    | Eb3+A3:2@24 Eb3+A3:2@24 |
+pad    | D3+Ab3:2@24 E3+Ab3:2@24 |
+pad    | Db3+F3:2@24 Db3+G3:2@24 |
+pad    | Eb3+Ab3:1@24 |
+pluck  | R:1 |
+pluck  | R:1 |
+pluck  | R:1 |
+pluck  | R:2. R:8 Ab5:8@19 |
+pluck  | R:1 |
+pluck  | R:2 Eb5:16@21 F5:16@21 Bb5:8@23 R:4 |
+pluck  | R:1 |
+pluck  | R:1 |
+pluck  | R:1 |
+pluck  | R:1 |
+pluck  | R:1 |
+pluck  | R:1 |
+bell   | R:1 |
+bell   | R:1 |
+bell   | R:1 |
+bell   | R:1 |
+bell   | R:1 |
+bell   | R:1 |
+bell   | R:1 |
+bell   | R:1 |
+bell   | R:1 |
+bell   | R:1 |
+bell   | R:1 |
+bell   | R:2 C6:8@24 R:4. |
+bass   | Ab2:4.@57 R:16 Ab2:16@41 F2:4@54 R:8 F2:16@43 R:16 |
+bass   | G2:4@57 R:8 C3:8@43 C2:4.@54 C2:8@43 |
+bass   | F2:4.@57 R:16 F2:16@41 F2:4@54 R:8 F2:16@43 R:16 |
+bass   | Bb1:4@57 R:8 F2:8@43 Bb1:4.@54 F2:8@43 |
+bass   | Eb2:4.@57 R:16 Eb2:16@41 Eb2:4@54 R:8 Eb2:16@43 R:16 |
+bass   | Ab2:4@57 R:8 Eb3:8@43 Eb2:4.@54 Eb2:8@43 |
+bass   | Ab2:4.@57 R:16 Ab2:16@41 F2:4@54 R:8 F2:16@43 R:16 |
+bass   | G2:4@57 R:8 C3:8@43 C2:4.@54 C2:8@43 |
+bass   | F2:4.@57 R:16 F2:16@41 F2:4@54 R:8 F2:16@43 R:16 |
+bass   | Bb1:4@57 R:8 F2:8@43 Db2:4.@54 Db2:8@43 |
+bass   | Eb2:4.@57 R:16 Eb2:16@41 Eb2:4@54 R:8 Eb2:16@43 R:16 |
+bass   | Ab2:4@57 R:8 Eb3:8@43 Ab2:4.@54 Eb3:8@43 |
+drums  | k+h:8@34 h:16@12 h:16@9 s+h:8@24 h:16@14 h:16@9 h:16@16 k:16@27 h:16@12 h:16@9 s+h:8@26 h:16@14 h:16@11 |
+drums  | k+h:8@34 h:16@12 h:16@9 s+h:8@24 h:16@14 s:16@10 h:8@16 k:16@27 h:16@9 s+h:8@26 h:16@14 h:16@11 |
+drums  | k+h:8@34 h:16@12 h:16@9 s+h:8@24 h:16@14 h:16@9 h:16@16 k:16@27 h:16@12 h:16@9 s+h:8@26 h:16@14 h:16@11 |
+drums  | k+h:8@34 h:16@12 h:16@9 s+h:8@24 h:16@14 s:16@10 h:8@16 k:16@27 h:16@9 s+h:8@26 h:16@14 h:16@11 |
+drums  | k+h:8@34 h:16@12 h:16@9 s+h:8@24 h:16@14 h:16@9 h:16@16 k:16@27 h:16@12 h:16@9 s+h:8@26 h:16@14 h:16@11 |
+drums  | k+h:8@34 h:16@12 h:16@9 s+h:8@24 h:16@14 s:16@10 h:8@16 k:16@27 h:16@9 s+h:8@26 h:16@14 h:16@11 |
+drums  | k+h:8@34 h:16@12 h:16@9 s+h:8@24 h:16@14 h:16@9 h:16@16 k:16@27 h:16@12 h:16@9 s+h:8@26 h:16@14 h:16@11 |
+drums  | k+h:8@34 h:16@12 h:16@9 s+h:8@24 h:16@14 s:16@10 h:8@16 k:16@27 h:16@9 s+h:8@26 h:16@14 h:16@11 |
+drums  | k+h:8@34 h:16@12 h:16@9 s+h:8@24 h:16@14 h:16@9 h:16@16 k:16@27 h:16@12 h:16@9 s+h:8@26 h:16@14 h:16@11 |
+drums  | k+h:8@34 h:16@12 h:16@9 s+h:8@24 h:16@14 h:16@9 h:16@16 k:16@27 h:8@12 s:16@17 s:16@14 s:16@19 h:16@12 |
+drums  | k+h:8@34 h:16@12 h:16@9 s+h:8@24 h:16@14 h:16@9 h:16@16 k:16@27 h:16@12 h:16@9 s+h:8@26 h:16@14 h:16@11 |
+drums  | k+h:4@29 s:4@16 h:4@11 R:4 |
+
+# The chords of the start. The lamp has one note left.
+section outro
+answer | R:1 |
+answer | R:8 C5:4.@26 Bb4:4@24 R:4 |
+answer | R:1 |
+keys   | Db3+F3+Ab3:4.@25 R:16 F3+Ab3:16@16 R:8 Db3+F3+Bb3:8~@23 Db3+F3+Bb3:8 R:16 F3+Bb3:16@16 |
+keys   | R:16 Eb3+G3+C4:16~@25 Eb3+G3+C4:4 R:8 Eb3+Bb3+C4:4@23 R:16 Bb3+C4:16@16 R:8 |
+keys   | Ab3+C4+F4:2.@23 R:4 |
+pad    | F3+Ab3:2@16 Db3+F3:2@16 |
+pad    | Eb3+C4:2@16 Eb3+Bb3:2@16 |
+pad    | Eb3+Ab3:2.@13 R:4 |
+bell   | R:1 |
+bell   | R:1 |
+bell   | R:4 C6:4@18 R:2 |
+bass   | Db2:4.@41 R:16 Db2:16@26 Eb2:4@37 R:8 Eb2:16@27 R:16 |
+bass   | Ab2:4@41 R:8 Eb3:8@27 F2:4.@37 F2:8@27 |
+bass   | Ab2:2.@35 R:4 |
+drums  | R:4 s:8@16 h:8@11 R:4 s:8@16 h:8@11 |
+drums  | R:4 s:8@16 h:8@11 R:4 s:8@16 h:8@11 |
+drums  | R:1 |

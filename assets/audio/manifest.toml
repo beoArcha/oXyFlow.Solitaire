@@ -305,6 +305,14 @@ file = "music/menu_010.mid"
 sha512 = "9e17d3a8f2e6c5eb2725378810402ec8aabf734787956e527d6eba21f0a1971da0e10e34a9930278a4c350d6a43d22d8a565c269df0b957806687c5432770276"
 
 [[sound]]
+id = "menu_011"
+kind = "music"
+title = "As Long as the Lamp Burns"
+tags = ["main-menu", "valentine"]
+file = "music/menu_011.mid"
+sha512 = "89e3f144b6a4963e53778696c28ec71fe13203c215bfad4ddbd76703cdedbad2e225815f5a134d0ccb495a9be2024743b066dc545a82da0db246a53ec6e02b6a"
+
+[[sound]]
 id = "pop_001"
 kind = "music"
 title = "Open Columns"
