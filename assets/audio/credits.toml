@@ -359,6 +359,19 @@ sources = [
 ]
 
 [[piece]]
+id = "valentine_8"
+origin = "traditional"
+work = "Greensleeves"
+arrangement = "slow R&B"
+country = "GB-ENG"
+first_print = { year = 1859, precision = "by" }
+note = "The author is unknown. A ballad of this name was registered in London in 1580, and the tune stands in manuscripts of the late 16th century. The year is that of the print that was read, which calls this its oldest copy."
+sources = [
+  { use = "melody", title = "William Chappell, Popular Music of the Olden Time, 1859, p. 230", url = "https://archive.org/details/popularmusicofol00chap" },
+  { use = "facts", title = "English Wikipedia", url = "https://en.wikipedia.org/wiki/Greensleeves" },
+]
+
+[[piece]]
 id = "drum_roll_1"
 origin = "own"
 

@@ -369,6 +369,14 @@ file = "music/valentine_7.mid"
 sha512 = "18f6242b2599a54d3a49d3a81f4e01c50b9de1b7126258d1b6c95a51571fd2ac7a1edcc06feaff193831bffebd6e8f322c3eee1042948f64df7cb6f142039ff0"
 
 [[sound]]
+id = "valentine_8"
+kind = "music"
+title = "No Reply in Green Ink"
+tags = ["in-game", "valentine"]
+file = "music/valentine_8.mid"
+sha512 = "51aba2fc6ef6230db515cd529b6f845eb3e93691e8083c828d850d0a092eeda5ea0bcbf4a4ccf4aa084051bf89ecbfb9a25165ffd5d89a9ffb41d31c5b83ac18"
+
+[[sound]]
 id = "drum_roll_1"
 kind = "win"
 title = "Full Table"
