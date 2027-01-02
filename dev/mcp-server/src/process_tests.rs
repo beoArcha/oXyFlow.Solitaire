@@ -11,7 +11,7 @@ use tokio::task::LocalSet;
 use crate::managed::{ManagedConfig, ManagedSession};
 use crate::test_support::{
     BuildStep, FakeBuilder, FakeLauncher, FakeLauncherState, FakeReply, McpClient, built_game,
-    standard_reply,
+    repo_root, standard_reply,
 };
 use crate::transport::serve_managed_transport;
 
@@ -48,7 +48,8 @@ fn unchanged_program_reuses_game_with_fresh_build_revision_and_changed_program_r
             None,
         ));
         let (client_io, server_io) = tokio::io::duplex(64 * 1024);
-        let server_task = tokio::task::spawn_local(serve_managed_transport(session, server_io));
+        let server_task =
+            tokio::task::spawn_local(serve_managed_transport(session, repo_root(), server_io));
         let mut client = McpClient::new(client_io);
         client.initialize().await;
 
@@ -116,7 +117,8 @@ fn refused_start_on_changed_program_and_failed_rebuild_both_keep_the_old_game_li
             None,
         ));
         let (client_io, server_io) = tokio::io::duplex(64 * 1024);
-        let server_task = tokio::task::spawn_local(serve_managed_transport(session, server_io));
+        let server_task =
+            tokio::task::spawn_local(serve_managed_transport(session, repo_root(), server_io));
         let mut client = McpClient::new(client_io);
         client.initialize().await;
 
@@ -198,7 +200,8 @@ fn hanging_game_answers_ping_times_out_as_dead_and_new_game_replaces_it() {
             None,
         ));
         let (client_io, server_io) = tokio::io::duplex(64 * 1024);
-        let server_task = tokio::task::spawn_local(serve_managed_transport(session, server_io));
+        let server_task =
+            tokio::task::spawn_local(serve_managed_transport(session, repo_root(), server_io));
         let mut client = McpClient::new(client_io);
         client.initialize().await;
 
@@ -277,7 +280,8 @@ fn dead_game_is_reported_and_replaced_and_step_batch_is_not_interleaved() {
             None,
         ));
         let (client_io, server_io) = tokio::io::duplex(64 * 1024);
-        let server_task = tokio::task::spawn_local(serve_managed_transport(session, server_io));
+        let server_task =
+            tokio::task::spawn_local(serve_managed_transport(session, repo_root(), server_io));
         let mut client = McpClient::new(client_io);
         client.initialize().await;
 
@@ -364,7 +368,8 @@ fn get_state_and_quit_work_while_new_game_waits_for_a_slow_rebuild() {
             None,
         ));
         let (client_io, server_io) = tokio::io::duplex(64 * 1024);
-        let server_task = tokio::task::spawn_local(serve_managed_transport(session, server_io));
+        let server_task =
+            tokio::task::spawn_local(serve_managed_transport(session, repo_root(), server_io));
         let mut client = McpClient::new(client_io);
         client.initialize().await;
 

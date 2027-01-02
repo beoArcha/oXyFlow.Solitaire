@@ -13,6 +13,13 @@ use tokio::sync::Notify;
 use crate::build::{BinaryStamp, BuildError, BuildRevision, BuiltGame, GameBuilder};
 use crate::process::{BoxLocalFuture, GameLauncher, ProcessError, RunningGame};
 
+/// The repository root of this checkout, found from the package's compile-time path.
+pub(crate) fn repo_root() -> PathBuf {
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .to_path_buf()
+}
+
 pub(crate) enum BuildStep {
     Ready(BuiltGame),
     Failed(String),

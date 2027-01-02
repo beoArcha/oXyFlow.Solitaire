@@ -4,6 +4,7 @@
 //! game build and child process. It knows no game types and reads the names it offers from the
 //! bridge's `describe` answer.
 
+mod answers;
 mod build;
 #[cfg(test)]
 mod build_tests;
@@ -15,7 +16,14 @@ mod process;
 mod process_tests;
 #[cfg(test)]
 mod real_game_tests;
+mod resources;
+mod screenshots;
 mod server;
+mod sheets;
+#[cfg(test)]
+mod sheets_server_tests;
+#[cfg(test)]
+mod sheets_tests;
 mod summary;
 #[cfg(test)]
 mod summary_tests;

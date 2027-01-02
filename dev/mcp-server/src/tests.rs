@@ -12,7 +12,7 @@ use crate::managed::{ManagedConfig, ManagedSession};
 use crate::offered::{OfferedNames, OfferedOption, OfferedValues, OfferedWin, apply_offered};
 use crate::test_support::{
     BuildStep, FakeBehavior, FakeBuilder, FakeLauncher, FakeLauncherState, FakeReply, McpClient,
-    built_game, standard_reply,
+    built_game, repo_root, standard_reply,
 };
 use crate::tools::{NewGameArgs, StepAction};
 use crate::transport::serve_managed_transport;
@@ -108,7 +108,7 @@ async fn harness(behavior: FakeBehavior, initial: Option<OfferedNames>) -> Harne
         initial,
     ));
     let (client_io, server_io) = tokio::io::duplex(64 * 1024);
-    let server = tokio::task::spawn_local(serve_managed_transport(session, server_io));
+    let server = tokio::task::spawn_local(serve_managed_transport(session, repo_root(), server_io));
     let client = McpClient::new(client_io);
     Harness {
         _dir: dir,
@@ -152,8 +152,11 @@ fn server_lists_tools_starts_a_game_and_quits() {
                 "capture_win_strip",
                 "get_logs",
                 "get_screen",
+                "get_sheet",
+                "get_sheet_format",
                 "get_state",
                 "list_names",
+                "list_pieces",
                 "new_game",
                 "quit",
                 "step"
@@ -897,7 +900,8 @@ fn list_names_reports_while_building_without_cached_offered() {
             None,
         ));
         let (client_io, server_io) = tokio::io::duplex(64 * 1024);
-        let server = tokio::task::spawn_local(serve_managed_transport(session, server_io));
+        let server =
+            tokio::task::spawn_local(serve_managed_transport(session, repo_root(), server_io));
         let mut client = McpClient::new(client_io);
         client.initialize().await;
 

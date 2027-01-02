@@ -315,6 +315,16 @@ pub struct ListNamesArgs {
     pub kind: Option<String>,
 }
 
+/// Parameters of the `get_sheet` MCP tool: a piece id from the audio manifest and an optional style.
+#[derive(Debug, Clone, Default, Deserialize, schemars::JsonSchema)]
+#[schemars(crate = "rmcp::schemars")]
+pub struct GetSheetArgs {
+    /// Piece id from `list_pieces` (for example `calm_001` or `snowman_bow`). Never a path.
+    pub id: String,
+    /// Effect style when `list_pieces` shows more than one entry for the same id (for example `default` or `retro`); omit for music and win pieces and for the first entry of an effect.
+    pub style: Option<String>,
+}
+
 /// Parameters of the `get_logs` MCP tool, read from the server's ring buffer of bridge responses.
 #[derive(Debug, Clone, Default, Deserialize, schemars::JsonSchema)]
 #[schemars(crate = "rmcp::schemars")]

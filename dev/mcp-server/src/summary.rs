@@ -52,6 +52,7 @@ pub(crate) fn answer_text(answer: &Value) -> String {
         ],
     );
     push_offered_names(&mut lines, answer);
+    push_piece_lines(&mut lines, answer);
     if !is_quit(answer) {
         push_active_hints(&mut lines, answer);
     }
@@ -134,6 +135,28 @@ fn push_offered_names(lines: &mut Vec<String>, answer: &Value) {
         let names: Vec<String> = options.iter().filter_map(option_summary).collect();
         lines.push(format!("options: {}", names.join(", ")));
     }
+}
+
+fn push_piece_lines(lines: &mut Vec<String>, answer: &Value) {
+    let Some(pieces) = answer.get("pieces").and_then(Value::as_array) else {
+        return;
+    };
+    lines.push(format!("pieces: {}", pieces.len()));
+    lines.extend(pieces.iter().filter_map(piece_line));
+}
+
+fn piece_line(piece: &Value) -> Option<String> {
+    let id = named_text(piece, "id")?;
+    let kind = named_text(piece, "kind").unwrap_or_default();
+    let title = named_text(piece, "title").unwrap_or_default();
+    let style = named_text(piece, "style")
+        .map(|style| format!(", style: {style}"))
+        .unwrap_or_default();
+    let tags: Vec<String> = items(piece.get("tags")).iter().filter_map(shown).collect();
+    Some(format!(
+        "  {id} ({kind}{style}, tags: {}): {title}",
+        tags.join(", ")
+    ))
 }
 
 fn win_entry_line(entry: &Value) -> Option<String> {
