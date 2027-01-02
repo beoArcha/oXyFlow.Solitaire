@@ -146,6 +146,15 @@ pub struct ScreenAction {
     pub available: bool,
 }
 
+/// Playback state of an open win celebration dialog.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct WinSnapshot {
+    pub id: String,
+    pub frame: usize,
+    pub frames: usize,
+    pub done: bool,
+}
+
 /// Complete read-only snapshot of the application's UI state.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct UiSnapshot {
@@ -162,4 +171,5 @@ pub struct UiSnapshot {
     pub game_stats: Option<GameStats>,
     pub legal_actions: Option<Vec<LegalAction>>,
     pub actions: Option<Vec<ScreenAction>>,
+    pub win: Option<WinSnapshot>,
 }

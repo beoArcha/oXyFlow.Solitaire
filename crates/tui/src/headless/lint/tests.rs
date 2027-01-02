@@ -34,6 +34,7 @@ pub(super) fn base_snapshot() -> UiSnapshot {
         }),
         legal_actions: None,
         actions: None,
+        win: None,
     }
 }
 

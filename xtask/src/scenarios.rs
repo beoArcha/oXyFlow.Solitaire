@@ -162,7 +162,7 @@ pub fn run(root: &Path, options: &Options) -> Result<(), ScenariosError> {
         for viewport in &options.viewports_for(name) {
             if !viewport.is_supported() && opens_entries(root, name)? {
                 println!(
-                    "skipping {name} at {viewport}: it opens entries by id and the game takes no key below {MIN_WIDTH}x{MIN_HEIGHT}"
+                    "skipping {name} at {viewport}: it opens entries or win screens by id and the game takes no key below {MIN_WIDTH}x{MIN_HEIGHT}"
                 );
                 continue;
             }
@@ -188,9 +188,10 @@ pub fn run(root: &Path, options: &Options) -> Result<(), ScenariosError> {
     Ok(())
 }
 
-/// Whether the scenario opens a screen entry by id, which needs the game to take keys: below its
-/// minimum grid it takes none, so such a scenario cannot run there. Every other scenario only
-/// presses keys, which the game accepts at any size, and keeps its frames of the too-small notice.
+/// Whether the scenario opens a screen entry or a win screen by id, which needs the game to take
+/// keys: below its minimum grid it takes none, so such a scenario cannot run there. Every other
+/// scenario only presses keys, which the game accepts at any size, and keeps its frames of the
+/// too-small notice.
 fn opens_entries(root: &Path, name: &str) -> Result<bool, ScenariosError> {
     let path = root.join(SCENARIOS_REL).join(format!("{name}.jsonl"));
     let text = fs::read_to_string(&path).map_err(|source| ScenariosError::Io {
@@ -203,7 +204,10 @@ fn opens_entries(root: &Path, name: &str) -> Result<bool, ScenariosError> {
                 path: path.clone(),
                 source,
             })?;
-        if value.get("cmd").and_then(|cmd| cmd.as_str()) == Some("action") {
+        if matches!(
+            value.get("cmd").and_then(|cmd| cmd.as_str()),
+            Some("action" | "win")
+        ) {
             return Ok(true);
         }
     }

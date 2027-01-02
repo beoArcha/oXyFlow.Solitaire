@@ -66,6 +66,9 @@ pub struct StartArgs {
     /// (default `false`: the session reports that no sound device was found).
     #[serde(default)]
     pub sound: bool,
+    /// Whether animations open on their static final frame (default `false`).
+    #[serde(default)]
+    pub reduced_motion: bool,
     #[serde(default = "default_colors")]
     pub colors: String,
     #[serde(default = "default_lang")]
@@ -98,6 +101,18 @@ pub struct KeyArgs {
 #[serde(deny_unknown_fields)]
 pub struct PlayArgs {
     pub code: String,
+    #[serde(default)]
+    pub include_text: bool,
+    #[serde(default = "default_true")]
+    pub include_state: bool,
+    pub capture: Option<CaptureArgs>,
+}
+
+/// Parameters of the `win` command: opens the win screen for a celebration id without winning.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WinArgs {
+    pub id: String,
     #[serde(default)]
     pub include_text: bool,
     #[serde(default = "default_true")]
@@ -201,6 +216,7 @@ pub enum Command {
     Start(StartArgs),
     Key(KeyArgs),
     Play(PlayArgs),
+    Win(WinArgs),
     Mouse(MouseArgs),
     Action(ActionArgs),
     Resize(ResizeArgs),

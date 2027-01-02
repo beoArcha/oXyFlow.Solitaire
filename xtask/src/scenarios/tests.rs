@@ -413,5 +413,6 @@ fn a_viewport_below_the_minimum_grid_is_not_supported() {
 fn only_a_scenario_that_opens_entries_by_id_needs_the_minimum_grid() {
     let root = workspace_root().expect("the workspace root");
     assert!(opens_entries(&root, "settings").expect("the settings scenario"));
+    assert!(opens_entries(&root, "wins").expect("the wins scenario"));
     assert!(!opens_entries(&root, "help").expect("the help scenario"));
 }

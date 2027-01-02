@@ -49,6 +49,8 @@ pub enum ProtocolError {
     InvalidDimensions { cols: u16, rows: u16 },
     #[error("unknown game `{name}`; valid games are: {valid}")]
     InvalidGame { name: String, valid: String },
+    #[error("unknown win `{name}`; valid wins are: {valid}")]
+    InvalidWin { name: String, valid: String },
     #[error("`options` must be an object of rule options, such as {{\"freecell_cells\": \"two\"}}")]
     OptionsNotAnObject,
     #[error("unknown rule option `{name}`; the options are: {known}")]
