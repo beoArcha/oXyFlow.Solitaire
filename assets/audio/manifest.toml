@@ -374,7 +374,7 @@ kind = "music"
 title = "Half an Apple Each"
 tags = ["in-game", "valentine"]
 file = "music/valentine_6.mid"
-sha512 = "1692a672f1b070298e32d84005d0a74993e5232d76ab179520ac8b66103f5a9f89d562a4ca4b38436e902345ee772b32a1bcd5435d292e6c81107859c27ea379"
+sha512 = "9dc1f3a7fd654189aef341f10ea6c9b1a8c3f080c5de578f423c3486e241192558588cf64825a7067d28b50eb4ced7be84221bf892f6ff4f823c38232eaf8e55"
 
 [[sound]]
 id = "valentine_7"
