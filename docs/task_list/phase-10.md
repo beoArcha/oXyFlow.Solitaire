@@ -781,9 +781,10 @@ From two reviews of the whole game without its settings, by Opus and Neon. The f
 - **Scope:**
   - Golf and TriPeaks: `Enter` or one click plays the card, as a lone king already goes in Pyramid.
   - Pyramid: Up and Down go row by row, and after a removal the focus goes to a free card.
-  - Home and End go to the first and last pile; Tab goes between the groups of piles (columns, cells or stock, foundations).
+  - ~~Home and End go to the first and last pile~~ (already done by P10-01 as the ends of the row); Tab goes between the groups of piles (columns, cells or stock, foundations).
   - La Belle Lucie: `s` deals again, as in every other game; `Shift+D` stays.
-- **Pull requests (estimate):** **a** Golf and TriPeaks; **b** Pyramid; **c** Home, End, Tab and La Belle Lucie.
+  - TriPeaks: Up and Down go row by row, matching Pyramid.
+- **Pull requests (estimate):** **a** Golf and TriPeaks; **b** Pyramid; **c** La Belle Lucie `s` (Tab still open); **d** TriPeaks row by row.
 - **Acceptance:** a test of the number of keys for each case; every pile can still be reached by arrows; the keys page and the guide say the same.
 
 ### O-260 — Carrying a card and the hint lead to the target

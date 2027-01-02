@@ -113,7 +113,7 @@ impl BoardScreen {
                     self.zoom(cmd)
                 }
                 BoardCommand::Menu => Effect::Goto(Screen::MainMenu),
-                BoardCommand::Stock => self.play(Move::Stock),
+                BoardCommand::Stock => self.play(self.stock_or_redeal()),
                 BoardCommand::Redeal => self.play(Move::Redeal),
                 BoardCommand::QuickMove => self.quick_move(),
                 BoardCommand::WasteQuickMove => self.waste_quick_move(),
@@ -137,6 +137,18 @@ impl BoardScreen {
                 BoardCommand::Export => Effect::Export,
                 BoardCommand::Guide | BoardCommand::Moves | BoardCommand::Options => Effect::None,
             },
+        }
+    }
+
+    fn stock_or_redeal(&self) -> Move {
+        let redeals_without_stock = self.session.as_ref().is_some_and(|session| {
+            let spec = session.variant().spec();
+            !spec.stock.is_present() && spec.has_redeal
+        });
+        if redeals_without_stock {
+            Move::Redeal
+        } else {
+            Move::Stock
         }
     }
 

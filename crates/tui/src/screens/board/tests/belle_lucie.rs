@@ -246,3 +246,72 @@ fn picking_a_buried_card_reports_the_engines_merci_refusal() {
     locked.press(KeyCode::Enter);
     assert_eq!(status(&locked), Some("board.error.merci_unavailable"));
 }
+
+#[test]
+fn s_and_shift_d_redeal_identically_undo_identically_and_refuse_when_spent() {
+    let mut by_s = sized(42, (120, 36), GameOptions::DEFAULT);
+    let mut by_d = sized(42, (120, 36), GameOptions::DEFAULT);
+    let initial = session(&by_s).game().piles();
+    by_s.audio.borrow_mut().cues.clear();
+    by_d.audio.borrow_mut().cues.clear();
+
+    by_s.type_char('s');
+    by_d.type_char('D');
+
+    assert_eq!(session(&by_s).game().piles(), session(&by_d).game().piles());
+    assert_ne!(session(&by_s).game().piles(), initial);
+    assert_eq!(moves_made(&by_s), moves_made(&by_d));
+    assert_eq!(moves_made(&by_s), 1);
+    assert_eq!(cues(&by_s), cues(&by_d));
+    assert_eq!(status(&by_s), status(&by_d));
+
+    by_s.type_char('u');
+    by_d.type_char('u');
+    assert_eq!(session(&by_s).game().piles(), initial);
+    assert_eq!(session(&by_d).game().piles(), initial);
+    assert_eq!(moves_made(&by_s), 0);
+    assert_eq!(moves_made(&by_d), 0);
+
+    by_s.type_char('s');
+    by_s.type_char('s');
+    by_d.type_char('D');
+    by_d.type_char('D');
+    let spent = session(&by_s).game().piles();
+    assert_eq!(spent, session(&by_d).game().piles());
+    assert_eq!(
+        session(&by_s).game().redeal_status().unwrap().redeals_left,
+        0
+    );
+    by_s.audio.borrow_mut().cues.clear();
+    by_d.audio.borrow_mut().cues.clear();
+
+    by_s.type_char('s');
+    by_d.type_char('D');
+    assert_eq!(session(&by_s).game().piles(), spent);
+    assert_eq!(session(&by_d).game().piles(), spent);
+    assert_eq!(status(&by_s), Some("board.error.no_redeals_left"));
+    assert_eq!(status(&by_s), status(&by_d));
+    assert_eq!(cues(&by_s), vec![SoundCue::Illegal]);
+    assert_eq!(cues(&by_s), cues(&by_d));
+}
+
+#[test]
+fn s_only_maps_to_redeal_in_games_without_a_stock_that_redeal() {
+    let matches: Vec<Variant> = Variant::DEFINED
+        .into_iter()
+        .filter(|variant| {
+            let spec = variant.spec();
+            !spec.stock.is_present() && spec.has_redeal
+        })
+        .collect();
+    assert_eq!(matches, vec![Variant::BelleLucie]);
+
+    let mut klondike = start(Variant::Klondike(oxysol_core::DrawCount::One), 5);
+    let waste_before = pile_len(&klondike, PileRef::Waste);
+    klondike.type_char('s');
+    assert_eq!(pile_len(&klondike, PileRef::Waste), waste_before + 1);
+
+    let mut freecell = start(Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 5);
+    freecell.type_char('s');
+    assert_eq!(status(&freecell), Some("board.error.unsupported"));
+}
