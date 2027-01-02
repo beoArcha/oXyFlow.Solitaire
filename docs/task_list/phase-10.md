@@ -1100,8 +1100,9 @@ melody is taken, never the words or the work of a later editor. Its origin is na
 3. The other half and the pieces for the menu. In a season of one language this is one pull request together with the one before. The pieces of the wins are finished in step 4, with the animation they
    belong to.
 
-The full pieces are made one at a time (owner, 2027-01-02). Opus writes a piece and Neon reviews it, as often as needed until Neon has nothing left; then the owner listens, and only after that the next
-piece begins.
+The full pieces for the game and the menu are made two at a time (owner, 2027-01-02). Opus writes both, one after the other, and a script compares a borrowed melody with its source. Neon reviews the pair, as
+often as needed until Neon has nothing left; then the owner listens to both, and only after that the next pair begins. A piece that the owner accepts stays as it is; only the other one comes back. The four
+pieces of the wins last about 15 seconds each, together less than one piece for the game, so they are written, reviewed and heard all four at once.
 
 A borrowed melody starts from a score that already exists as text, not from reading a picture (owner, 2027-01-02):
 
