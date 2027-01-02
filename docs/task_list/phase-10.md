@@ -1152,7 +1152,7 @@ The bridge cannot open a chosen win today. The days are tried with `date` at the
 - **Owner:** Medium
 - **Priority:** P4
 - **Depends on:** O-230, O-232, O-294
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `docs/site/**`, `docs/tech/architecture/**`, tests
+- **Files:** `assets/{audio,themes,cards,fonts}/**`, `crates/{audio,mst,tui}/src/**`, `src/audio/**`, `xtask/src/**`, `locales/**`, `docs/site/**`, `docs/tech/{architecture,seasons}/**`, `docs/tech/ui-test-plan.md`, `README.md`, `tests/e2e/**`, tests
 - **Days:** 7 – 14 February, one week as an exception to the 2 weeks of an international season (owner, 2026-12-31, T-128)
 - **Pictures:** heart, arrow, rose, letter
 - **Scope:** steps 1 to 5 of "Every season"; international: 8 pieces for the game, 2 for the menu, 4 wins, 2 themes, 1 card back in both variants.
