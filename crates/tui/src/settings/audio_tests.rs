@@ -133,6 +133,42 @@ fn a_save_without_the_carnival_genre_loads_it_off_and_a_save_with_it_keeps_it() 
 }
 
 #[test]
+fn a_save_without_the_valentine_genre_loads_it_off_and_a_save_with_it_keeps_it() {
+    let before_valentine = toml::from_str::<Settings>(
+        "[audio.genres]\njazz = true\npop = false\nelectro = true\ncalm = true\nholiday = true\ncarnival = true\n",
+    )
+    .expect("a save from before the valentine genre");
+    assert!(
+        !before_valentine
+            .audio
+            .genres
+            .contains(MusicGenre::Valentine)
+    );
+    assert!(before_valentine.audio.genres.contains(MusicGenre::Carnival));
+    assert!(before_valentine.audio.genres.contains(MusicGenre::Holiday));
+    assert!(before_valentine.audio.genres.contains(MusicGenre::Jazz));
+    assert!(!before_valentine.audio.genres.contains(MusicGenre::Pop));
+
+    let valentine_only = toml::from_str::<Settings>(
+        "[audio.genres]\njazz = false\npop = false\nelectro = false\ncalm = false\nholiday = false\ncarnival = false\nvalentine = true\n",
+    )
+    .expect("a save with only the valentine genre");
+    assert_eq!(
+        valentine_only.audio.genres,
+        MusicGenres {
+            valentine: true,
+            ..MusicGenres::NONE
+        }
+    );
+
+    let mut settings = Settings::default();
+    settings.audio.genres.set(MusicGenre::Valentine, true);
+    let saved = toml::to_string(&settings).unwrap_or_default();
+    let reparsed = toml::from_str::<Settings>(&saved).expect("a saved valentine genre parses");
+    assert!(reparsed.audio.genres.contains(MusicGenre::Valentine));
+}
+
+#[test]
 fn genres_and_fade_on_win_round_trip_and_saving_omits_music_place() {
     let mut settings = Settings::default();
     settings.audio.genres.set(MusicGenre::Electro, false);
@@ -173,6 +209,7 @@ fn old_genre_and_fade_saves_migrate_cleanly() {
             calm: false,
             holiday: false,
             carnival: false,
+            valentine: false,
         }
     );
 

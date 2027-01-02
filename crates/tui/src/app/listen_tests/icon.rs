@@ -127,7 +127,7 @@ fn only_the_ten_button_rows_have_an_icon_and_an_off_row_keeps_its_icon() {
     let mut settings = music_on();
     settings.audio.genres.jazz = false;
     let (mut h, _) = open_sound_tab(settings, AudioStatus::Ready);
-    assert_eq!(h.text().matches("[♪]").count(), 10);
+    assert_eq!(h.text().matches("[♪]").count(), 11);
     assert!(line_of(&mut h, Field::Sound(SoundField::Genre(MusicGenre::Jazz))).contains("[♪]"));
     for field in [
         Field::Sound(SoundField::MASTER),

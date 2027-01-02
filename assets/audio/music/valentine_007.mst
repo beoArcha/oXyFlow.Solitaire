@@ -1,0 +1,520 @@
+mst 1
+# Melody: Arirang, traditional, in the form known since the Korean film of 1926. One bar of 9/8 becomes one bar of triplets in 3/4.
+# Ours: everything else. The bass walks up the hill and down again; a waving figure answers from farther and farther away.
+title "One More Hill to Wave From"
+description "Someone walks over a mountain pass and turns round on every hill to wave once more."
+kind music
+tags in-game valentine
+tempo 100
+time 3/4
+parts lead answer keys pad pluck bell bass tick drums
+order intro chorus verse chorus_2 verse_2 chorus_3 outro
+
+# Steps, and the wave, near.
+section intro
+answer | R:2. |
+answer | R:2. |
+answer | R:2. |
+answer | R:4 B4:4t@48 D5:8t@53 B4:4t@43 D5:8t@48 |
+answer | R:2. |
+answer | R:4 B4:4t@44 D5:8t@50 B4:4t@40 D5:8t@44 |
+keys   | R:4t E3+G3+B3:8t@40 E3+G3+B3:4@36 R:4t G3+B3:8t@29 |
+keys   | R:4 E3+A3+D4:4@40 R:4t A3+D4:8t@31 |
+keys   | R:4t E3+G3+B3:8t@40 R:4 E3+G3+B3:4@34 |
+keys   | E3+A3+D4:4@38 R:4t A3+D4:8t@31 A3+D4:4@29 |
+keys   | R:4t E3+G3+B3:8t@40 E3+G3+B3:4@36 R:4t G3+B3:8t@29 |
+keys   | R:4 E3+A3+D4:4@40 R:4t A3+D4:8t@31 |
+pad    | G3+B3:2.@24 |
+pad    | E3+A3:2.@24 |
+pad    | E3+G3:2.@24 |
+pad    | E3+A3:2.@24 |
+pad    | G3+B3:2.@24 |
+pad    | E3+A3:2.@24 |
+bell   | R:4 B5:4t@27 D6:8t@24 B5:4@24 |
+bell   | R:4 A5:4t@27 D6:8t@24 A5:4@24 |
+bell   | R:2. |
+bell   | R:2. |
+bell   | R:2. |
+bell   | R:2. |
+bass   | R:2. |
+bass   | D2:4@72 R:4t D2:8t@55 A2:4@63 |
+bass   | C2:4.@72 G2:8@58 G2:4@61 |
+bass   | D2:4@72 A2:4@59 A2:4t@59 D2:8t@57 |
+bass   | E2:4@72 B2:4@61 E2:4@65 |
+bass   | D2:4@72 R:4t D2:8t@55 A2:4@63 |
+tick   | R:4 A5:4@13 R:4t A5:8t@10 |
+tick   | R:4 A5:4@13 R:4t A5:8t@10 |
+tick   | R:4 A5:4@13 R:4t A5:8t@10 |
+tick   | R:4 A5:4@13 R:4t A5:8t@10 |
+tick   | R:4 A5:4@13 R:4t A5:8t@10 |
+tick   | R:4 A5:4@13 R:4t A5:8t@10 |
+drums  | R:2. |
+drums  | R:2. |
+drums  | h:4t@19 h:8t@12 h:4t@19 h:8t@14 h:4t@21 h:8t@14 |
+drums  | k+h:4t@57 h:8t@15 h:4t@22 k:8t@40 s+h:4t@40 s:8t@24 |
+drums  | k+h:4t@57 h:8t@15 s+h:4t@38 h:8t@17 k+h:4t@46 h:8t@17 |
+drums  | k+h:4t@57 h:8t@15 s+h:4t@40 s:8t@25 s:8t@31 s:8t@25 t:8t@38 |
+
+# Lines 1 and 2. The bass climbs, then goes down.
+section chorus
+lead   | D4:4~@76 D4:4t E4:8t@70 D4:4t@76 E4:8t@70 |
+lead   | G4:4~@79 G4:4t A4:8t@74 G4:4t@79 A4:8t@74 |
+lead   | B4:4@83 A4:8t@74 B4:8t@76 A4:8t@74 G4:4t@79 E4:8t@70 |
+lead   | D4:4~@76 D4:4t E4:8t@70 D4:8t@68 E4:8t@70 R:8t |
+lead   | G4:4~@79 G4:4t A4:8t@74 G4:4t@79 A4:8t@74 |
+lead   | B4:4t@83 A4:8t@74 G4:4t@79 E4:8t@70 D4:4t@76 E4:8t@70 |
+lead   | G4:4~@79 G4:4t A4:8t@74 G4:4@79 |
+lead   | G4:2@79 R:4 |
+answer | R:2. |
+answer | R:2. |
+answer | R:2. |
+answer | R:2 B4:4t@47 D5:8t@52 |
+answer | R:2. |
+answer | R:2. |
+answer | R:2. |
+answer | R:4 B4:4t@50 D5:8t@56 B4:4t@45 D5:8t@50 |
+keys   | R:4t D3+G3+B3:8t@42 D3+G3+B3:4@39 R:4t G3+B3:8t@32 |
+keys   | R:4 E3+G3+C4:4@42 R:4t G3+C4:8t@33 |
+keys   | R:4t D3+G3+B3:8t@42 R:4 D3+G3+B3:4@37 |
+keys   | E3+G3+B3:4@40 R:4t G3+B3:8t@33 G3+B3:4@32 |
+keys   | R:4t E3+A3+D4:8t@42 E3+A3+D4:4@39 R:4t A3+D4:8t@32 |
+keys   | R:4 E3+G3+B3:4@42 R:4t G3+B3:8t@33 |
+keys   | R:4t E3+G3+C4:8t@42 R:4 E3+A3+D4:4@37 |
+keys   | D3+G3+B3:4@40 R:4t G3+B3:8t@33 G3+B3:4@32 |
+pad    | G3+B3:2.@28 |
+pad    | E3+G3:2.@28 |
+pad    | D3+G3:2.@28 |
+pad    | E3+G3:2.@28 |
+pad    | E3+A3:2.@28 |
+pad    | E3+G3:2@28 D3+G3:4@28 |
+pad    | E3+G3:2@28 E3+A3:4@28 |
+pad    | G3+B3:2.@28 |
+pluck  | R:2. |
+pluck  | R:4 R:4t E5:8t@30 G5:4t@32 C6:8t@28 |
+pluck  | R:2. |
+pluck  | R:2. |
+pluck  | R:2. |
+pluck  | R:2. |
+pluck  | R:2. |
+pluck  | R:2. |
+bass   | G1:4@73 D2:4@63 G1:4@67 |
+bass   | A1:4@73 R:4t A1:8t@56 E2:4@65 |
+bass   | B1:4.@73 D2:8@59 D2:4@63 |
+bass   | C2:4@73 G2:4@61 G2:4t@61 C2:8t@58 |
+bass   | D2:4@73 A2:4@63 D2:4@67 |
+bass   | C2:4@73 R:4t C2:8t@56 B1:4@65 |
+bass   | A1:4.@73 E2:8@59 D2:4@63 |
+bass   | G1:4@73 D2:4@61 D2:4t@61 G1:8t@58 |
+drums  | k+h:4t@58 h:8t@15 s+h:4t@39 h:8t@17 k+h:4t@47 h:8t@17 |
+drums  | k+h:4t@58 h:8t@15 h:4t@22 k:8t@40 s+h:4t@40 h:8t@17 |
+drums  | k+h:4t@58 h:8t@15 s+h:4t@39 h:8t@17 h:4t@22 k:8t@42 |
+drums  | k+h:4t@58 h:8t@15 h:4t@22 k:8t@40 s+h:4t@40 s:8t@24 |
+drums  | k+h:4t@58 h:8t@15 s+h:4t@39 h:8t@17 k+h:4t@47 h:8t@17 |
+drums  | k+h:4t@58 h:8t@15 h:4t@22 k:8t@40 s+h:4t@40 h:8t@17 |
+drums  | k+h:4t@58 h:8t@15 s+h:4t@39 h:8t@17 h:4t@22 k:8t@42 |
+drums  | k+h:4t@58 h:8t@15 s+h:4t@40 s:8t@26 s:8t@32 s:8t@26 t:8t@39 |
+
+# Lines 3 and 4, the view from the top. The wave is an octave higher and softer.
+section verse
+lead   | D5:2@87 D5:4@87 |
+lead   | D5:4@87 B4:4@85 A4:4t@83 R:8t |
+lead   | B4:4@85 A4:4t@83 B4:8t@77 G4:4t@81 E4:8t@72 |
+lead   | D4:4~@77 D4:4t E4:8t@72 D4:8t@70 E4:8t@72 R:8t |
+lead   | G4:4~@81 G4:4t A4:8t@76 G4:4t@81 A4:8t@76 |
+lead   | B4:4t@85 A4:8t@76 G4:4t@81 E4:8t@72 D4:4t@77 E4:8t@72 |
+lead   | G4:4~@81 G4:4t A4:8t@76 G4:4@81 |
+lead   | G4:2@81 R:4 |
+keys   | R:4t E3+G3+B3:8t@42 E3+G3+B3:4@39 R:4t G3+B3:8t@32 |
+keys   | R:4 F#3+A3+D4:4@42 R:4t A3+D4:8t@33 |
+keys   | R:4t E3+G3+B3:8t@42 R:4 E3+G3+B3:4@37 |
+keys   | D3+G3+B3:4@40 R:4t G3+B3:8t@33 G3+B3:4@32 |
+keys   | R:4t E3+G3+C4:8t@42 E3+G3+C4:4@39 R:4t G3+C4:8t@32 |
+keys   | R:4 E3+G3+B3:4@42 R:4t G3+B3:8t@33 |
+keys   | R:4t E3+G3+C4:8t@42 R:4 E3+A3+D4:4@37 |
+keys   | D3+G3+B3:4@40 R:4t G3+B3:8t@33 G3+B3:4@32 |
+pad    | G3+B3:2.@30 |
+pad    | F#3+A3:2.@30 |
+pad    | E3+G3:2.@30 |
+pad    | D3+G3:2.@30 |
+pad    | E3+G3:2.@30 |
+pad    | E3+G3:2@30 D3+G3:4@30 |
+pad    | E3+G3:2@30 E3+A3:4@30 |
+pad    | G3+B3:2.@30 |
+pluck  | R:4 R:4t E5:8t@33 G5:4t@35 B5:8t@32 |
+pluck  | R:2. |
+pluck  | R:2. |
+pluck  | R:2 B5:4t@40 D6:8t@46 |
+pluck  | R:2. |
+pluck  | R:2. |
+pluck  | R:2. |
+pluck  | R:4 B5:4t@42 D6:8t@48 B5:4t@37 D6:8t@42 |
+bass   | E2:4@74 B2:4@64 E2:4@67 |
+bass   | B1:4@74 R:4t B1:8t@57 F#2:4@66 |
+bass   | C2:4.@74 G2:8@60 G2:4@64 |
+bass   | B1:4@74 D2:4@62 D2:4t@62 B1:8t@58 |
+bass   | A1:4@74 E2:4@64 A1:4@67 |
+bass   | C2:4@74 R:4t C2:8t@57 B1:4@66 |
+bass   | A1:4.@74 E2:8@60 D2:4@64 |
+bass   | G1:4@74 D2:4@62 D2:4t@62 G1:8t@58 |
+drums  | k+h:4t@58 h:8t@16 s+h:4t@39 h:8t@18 k+h:4t@48 h:8t@18 |
+drums  | k+h:4t@58 h:8t@16 h:4t@22 k:8t@40 s+h:4t@40 h:8t@18 |
+drums  | k+h:4t@58 h:8t@16 s+h:4t@39 h:8t@18 h:4t@22 k:8t@42 |
+drums  | k+h:4t@58 h:8t@16 h:4t@22 k:8t@40 s+h:4t@40 s:8t@24 |
+drums  | k+h:4t@58 h:8t@16 s+h:4t@39 h:8t@18 k+h:4t@48 h:8t@18 |
+drums  | k+h:4t@58 h:8t@16 h:4t@22 k:8t@40 s+h:4t@40 h:8t@18 |
+drums  | k+h:4t@58 h:8t@16 s+h:4t@39 h:8t@18 h:4t@22 k:8t@42 |
+drums  | k+h:4t@58 h:8t@16 s+h:4t@40 s:8t@26 s:8t@32 s:8t@26 t:8t@39 |
+
+# The one who leaves sings lines 1 and 2.
+section chorus_2
+answer | D4:4~@83 D4:4t E4:8t@77 D4:4t@83 E4:8t@77 |
+answer | G4:4~@86 G4:4t A4:8t@81 G4:4t@86 A4:8t@81 |
+answer | B4:4@90 A4:8t@81 B4:8t@83 A4:8t@81 G4:4t@86 E4:8t@77 |
+answer | D4:4~@83 D4:4t E4:8t@77 D4:8t@76 E4:8t@77 R:8t |
+answer | G4:4~@86 G4:4t A4:8t@81 G4:4t@86 A4:8t@81 |
+answer | B4:4t@90 A4:8t@81 G4:4t@86 E4:8t@77 D4:4t@83 E4:8t@77 |
+answer | G4:4~@86 G4:4t A4:8t@81 G4:4@86 |
+answer | G4:2@86 R:4 |
+keys   | R:4t E3+G3+B3:8t@40 E3+G3+B3:4@36 R:4t G3+B3:8t@30 |
+keys   | R:4 E3+A3+D4:4@40 R:4t A3+D4:8t@32 |
+keys   | R:4t E3+G3+B3:8t@40 R:4 E3+G3+B3:4@34 |
+keys   | D3+G3+B3:4@38 R:4t G3+B3:8t@32 G3+B3:4@30 |
+keys   | R:4t E3+G3+C4:8t@40 E3+G3+C4:4@36 R:4t G3+C4:8t@30 |
+keys   | R:4 E3+G3+B3:4@40 R:4t G3+B3:8t@32 |
+keys   | R:4t E3+A3+D4:8t@40 R:4 E3+A3+D4:4@34 |
+keys   | D3+G3+B3:4@38 R:4t G3+B3:8t@32 G3+B3:4@30 |
+pad    | G3+B3:2.@32 |
+pad    | E3+A3:2.@32 |
+pad    | E3+G3:2.@32 |
+pad    | D3+G3:2.@32 |
+pad    | E3+G3:2.@32 |
+pad    | E3+G3:2@32 D3+G3:4@32 |
+pad    | E3+A3:2.@32 |
+pad    | G3+B3:2.@32 |
+pluck  | R:2. |
+pluck  | R:2. |
+pluck  | R:2. |
+pluck  | R:2 B5:4t@34 D6:8t@40 |
+pluck  | R:2. |
+pluck  | R:2. |
+pluck  | R:2. |
+pluck  | R:4 B5:4t@36 D6:8t@41 B5:4t@32 D6:8t@36 |
+bell   | R:4 R:4 B5:4@26 |
+bell   | R:2. |
+bell   | R:2 G5:4@24 |
+bell   | R:2. |
+bell   | R:2. |
+bell   | R:2. |
+bell   | R:2. |
+bell   | R:2. |
+bass   | E2:4@73 B2:4@62 E2:4@66 |
+bass   | D2:4@73 R:4t D2:8t@55 A2:4@64 |
+bass   | C2:4.@73 G2:8@58 G2:4@62 |
+bass   | B1:4@73 D2:4@60 D2:4t@60 B1:8t@57 |
+bass   | A1:4@73 E2:4@62 A1:4@66 |
+bass   | C2:4@73 R:4t C2:8t@55 B1:4@64 |
+bass   | D2:4.@73 A2:8@58 A2:4@62 |
+bass   | G1:4@73 D2:4@60 D2:4t@60 G1:8t@57 |
+tick   | R:4 A5:4@13 R:4t A5:8t@11 |
+tick   | R:4 A5:4@13 R:4t A5:8t@11 |
+tick   | R:4 A5:4@13 R:4t A5:8t@11 |
+tick   | R:4 A5:4@13 R:4t A5:8t@11 |
+tick   | R:4 A5:4@13 R:4t A5:8t@11 |
+tick   | R:4 A5:4@13 R:4t A5:8t@11 |
+tick   | R:4 A5:4@13 R:4t A5:8t@11 |
+tick   | R:4 A5:4@13 R:4t A5:8t@11 |
+drums  | R:2. |
+drums  | R:2. |
+drums  | R:2. |
+drums  | R:2 s:8t@21 s:8t@17 k:8t@43 |
+drums  | k+h:4t@57 h:8t@15 h:4t@22 k:8t@40 s+h:4t@40 h:8t@17 |
+drums  | k+h:4t@57 h:8t@15 s+h:4t@38 h:8t@17 h:4t@22 k:8t@41 |
+drums  | k+h:4t@57 h:8t@15 h:4t@22 k:8t@40 s+h:4t@40 s:8t@24 |
+drums  | k+h:4t@57 h:8t@15 s+h:4t@40 s:8t@26 s:8t@32 s:8t@26 t:8t@38 |
+
+# Line 3 almost alone, line 3 again with the beat, line 4. The wave is only a bell.
+section verse_2
+lead   | D5:2@84 D5:4@84 |
+lead   | D5:4@84 B4:4@81 A4:4t@79 R:8t |
+lead   | B4:4@81 A4:4t@79 B4:8t@74 G4:4t@77 E4:8t@68 |
+lead   | D4:4~@74 D4:4t E4:8t@68 D4:8t@67 E4:8t@68 R:8t |
+lead   | D5:2@87 D5:4@87 |
+lead   | D5:4@87 B4:4@85 A4:4t@83 R:8t |
+lead   | B4:4@85 A4:4t@83 B4:8t@77 G4:4t@81 E4:8t@72 |
+lead   | D4:4~@77 D4:4t E4:8t@72 D4:8t@70 E4:8t@72 R:8t |
+lead   | G4:4~@81 G4:4t A4:8t@76 G4:4t@81 A4:8t@76 |
+lead   | B4:4t@85 A4:8t@76 G4:4t@81 E4:8t@72 D4:4t@77 E4:8t@72 |
+lead   | G4:4~@81 G4:4t A4:8t@76 G4:4@81 |
+lead   | G4:2@81 R:4 |
+answer | R:2. |
+answer | R:2. |
+answer | R:2. |
+answer | R:2. |
+answer | B4:2@42 B4:4@40 |
+answer | F#4:2@42 F#4:4@40 |
+answer | R:2. |
+answer | R:2 B4:4t@39 A4:8t@37 |
+answer | R:2. |
+answer | R:2. |
+answer | R:2. |
+answer | R:2. |
+keys   | E3+G3+B3:2@40 R:4 |
+keys   | D3+G3+B3:2@40 R:4 |
+keys   | E3+G3+B3:2@40 R:4 |
+keys   | E3+G3+C4:2@40 R:4 |
+keys   | R:4t E3+G3+B3:8t@42 E3+G3+B3:4@39 R:4t G3+B3:8t@32 |
+keys   | R:4 F#3+A3+D4:4@42 R:4t A3+D4:8t@33 |
+keys   | R:4t E3+G3+B3:8t@42 R:4 E3+G3+B3:4@37 |
+keys   | E3+A3+D4:4@40 R:4t A3+D4:8t@33 A3+D4:4@32 |
+keys   | R:4t E3+G3+C4:8t@42 E3+G3+C4:4@39 R:4t G3+C4:8t@32 |
+keys   | R:4 E3+G3+B3:4@42 R:4t G3+B3:8t@33 |
+keys   | R:4t E3+G3+C4:8t@42 R:4 E3+A3+D4:4@37 |
+keys   | D3+G3+B3:4@40 R:4t G3+B3:8t@33 G3+B3:4@32 |
+pad    | E3+G3:2.@33 |
+pad    | D3+G3:2.@33 |
+pad    | G3+B3:2.@33 |
+pad    | E3+G3:2.@33 |
+pad    | G3+B3:2.@33 |
+pad    | F#3+A3:2.@33 |
+pad    | E3+G3:2.@33 |
+pad    | E3+A3:2.@33 |
+pad    | E3+G3:2.@33 |
+pad    | E3+G3:2@33 D3+G3:4@33 |
+pad    | E3+G3:2@33 E3+A3:4@33 |
+pad    | G3+B3:2.@33 |
+pluck  | R:2. |
+pluck  | R:2. |
+pluck  | R:2. |
+pluck  | R:2. |
+pluck  | R:4 R:4t E5:8t@35 G5:4t@37 B5:8t@33 |
+pluck  | R:2. |
+pluck  | R:4 R:4t E5:8t@35 G5:4t@37 B5:8t@33 |
+pluck  | R:2. |
+pluck  | R:4 R:4t E5:8t@32 G5:4t@33 C6:8t@30 |
+pluck  | R:2. |
+pluck  | R:2. |
+pluck  | R:2. |
+bell   | R:2. |
+bell   | R:2. |
+bell   | R:2. |
+bell   | R:2 B5:4t@35 D6:8t@40 |
+bell   | R:2. |
+bell   | R:2. |
+bell   | R:2. |
+bell   | R:2 B5:4t@33 D6:8t@39 |
+bell   | R:2. |
+bell   | R:2. |
+bell   | R:2. |
+bell   | R:4 B5:4t@33 D6:8t@39 B5:4t@28 D6:8t@33 |
+bass   | C2:4@74 G2:4@64 C2:4@67 |
+bass   | B1:4@74 R:4t B1:8t@57 D2:4@66 |
+bass   | E2:4.@74 B2:8@60 B2:4@64 |
+bass   | A1:4@74 E2:4@62 E2:4t@62 A1:8t@58 |
+bass   | E2:4@74 B2:4@64 E2:4@67 |
+bass   | B1:4@74 R:4t B1:8t@57 F#2:4@66 |
+bass   | C2:4.@74 G2:8@60 G2:4@64 |
+bass   | D2:4@74 A2:4@62 A2:4t@62 D2:8t@58 |
+bass   | A1:4@74 E2:4@64 A1:4@67 |
+bass   | C2:4@74 R:4t C2:8t@57 B1:4@66 |
+bass   | A1:4.@74 E2:8@60 D2:4@64 |
+bass   | G1:4@74 D2:4@62 D2:4t@62 G1:8t@58 |
+tick   | R:4 A5:4@14 R:4t A5:8t@11 |
+tick   | R:4 A5:4@14 R:4t A5:8t@11 |
+tick   | R:4 A5:4@14 R:4t A5:8t@11 |
+tick   | R:4 A5:4@14 R:4t A5:8t@11 |
+tick   | R:2. |
+tick   | R:2. |
+tick   | R:2. |
+tick   | R:2. |
+tick   | R:2. |
+tick   | R:2. |
+tick   | R:2. |
+tick   | R:2. |
+drums  | R:2. |
+drums  | R:2. |
+drums  | R:2. |
+drums  | R:4 s:4t@22 s:8t@20 s:8t@26 s:8t@30 k:8t@46 |
+drums  | k+h:4t@58 h:8t@16 s+h:4t@39 h:8t@18 k+h:4t@48 h:8t@18 |
+drums  | k+h:4t@58 h:8t@16 h:4t@22 k:8t@40 s+h:4t@40 h:8t@18 |
+drums  | k+h:4t@58 h:8t@16 s+h:4t@39 h:8t@18 h:4t@22 k:8t@42 |
+drums  | k+h:4t@58 h:8t@16 h:4t@22 k:8t@40 s+h:4t@40 s:8t@24 |
+drums  | k+h:4t@58 h:8t@16 s+h:4t@39 h:8t@18 k+h:4t@48 h:8t@18 |
+drums  | k+h:4t@58 h:8t@16 h:4t@22 k:8t@40 s+h:4t@40 h:8t@18 |
+drums  | k+h:4t@58 h:8t@16 s+h:4t@39 h:8t@18 h:4t@22 k:8t@42 |
+drums  | k+h:4t@58 h:8t@16 s+h:4t@40 s:8t@26 s:8t@32 s:8t@26 t:8t@39 |
+
+# The whole tune. The other voice sings it from the next hill, one bar later and an octave higher.
+section chorus_3
+lead   | D4:4~@81 D4:4t E4:8t@76 D4:4t@81 E4:8t@76 |
+lead   | G4:4~@85 G4:4t A4:8t@79 G4:4t@85 A4:8t@79 |
+lead   | B4:4@88 A4:8t@79 B4:8t@81 A4:8t@79 G4:4t@85 E4:8t@76 |
+lead   | D4:4~@81 D4:4t E4:8t@76 D4:8t@74 E4:8t@76 R:8t |
+lead   | G4:4~@85 G4:4t A4:8t@79 G4:4t@85 A4:8t@79 |
+lead   | B4:4t@88 A4:8t@79 G4:4t@85 E4:8t@76 D4:4t@81 E4:8t@76 |
+lead   | G4:4~@85 G4:4t A4:8t@79 G4:4@85 |
+lead   | G4:2@85 R:4 |
+lead   | D5:2@91 D5:4@91 |
+lead   | D5:4@91 B4:4@88 A4:4t@86 R:8t |
+lead   | B4:4@88 A4:4t@86 B4:8t@81 G4:4t@85 E4:8t@76 |
+lead   | D4:4~@81 D4:4t E4:8t@76 D4:8t@74 E4:8t@76 R:8t |
+lead   | G4:4~@85 G4:4t A4:8t@79 G4:4t@85 A4:8t@79 |
+lead   | B4:4t@88 A4:8t@79 G4:4t@85 E4:8t@76 D4:4t@81 E4:8t@76 |
+lead   | G4:4~@85 G4:4t A4:8t@79 G4:4@85 |
+lead   | G4:2@85 R:4 |
+answer | R:2. |
+answer | D5:4~@55 D5:4t E5:8t@49 D5:4t@55 E5:8t@49 |
+answer | G5:4~@59 G5:4t A5:8t@53 G5:4t@59 A5:8t@53 |
+answer | B5:4@63 A5:8t@53 B5:8t@55 A5:8t@53 G5:4t@59 E5:8t@49 |
+answer | D5:4~@55 D5:4t E5:8t@49 D5:8t@48 E5:8t@49 R:8t |
+answer | G5:4~@59 G5:4t A5:8t@53 G5:4t@59 A5:8t@53 |
+answer | B5:4t@63 A5:8t@53 G5:4t@59 E5:8t@49 D5:4t@55 E5:8t@49 |
+answer | G5:4~@59 G5:4t A5:8t@53 G5:4@59 |
+answer | G5:2@59 R:4 |
+answer | D6:2@66 D6:4@66 |
+answer | D6:4@66 B5:4@63 A5:4t@61 R:8t |
+answer | B5:4@63 A5:4t@61 B5:8t@55 G5:4t@59 E5:8t@49 |
+answer | D5:4~@55 D5:4t E5:8t@49 D5:8t@48 E5:8t@49 R:8t |
+answer | G5:4~@59 G5:4t A5:8t@53 G5:4t@59 A5:8t@53 |
+answer | B5:4t@63 A5:8t@53 G5:4t@59 E5:8t@49 D5:4t@55 E5:8t@49 |
+answer | G5:4~@59 G5:4t A5:8t@53 G5:4@59 |
+keys   | R:4t D3+G3+B3:8t@47 D3+G3+B3:4@43 R:4t G3+B3:8t@36 |
+keys   | R:4 E3+G3+C4:4@47 R:4t G3+C4:8t@38 |
+keys   | R:4t D3+G3+B3:8t@47 R:4 D3+G3+B3:4@41 |
+keys   | E3+G3+B3:4@45 R:4t G3+B3:8t@38 G3+B3:4@36 |
+keys   | R:4t E3+A3+D4:8t@47 E3+A3+D4:4@43 R:4t A3+D4:8t@36 |
+keys   | R:4 E3+G3+B3:4@47 R:4t G3+B3:8t@38 |
+keys   | R:4t E3+G3+C4:8t@47 R:4 E3+A3+D4:4@41 |
+keys   | E3+G3+B3:4@45 R:4t G3+B3:8t@38 G3+B3:4@36 |
+keys   | R:4t E3+G3+B3:8t@47 E3+G3+B3:4@43 R:4t G3+B3:8t@36 |
+keys   | R:4 F#3+A3+D4:4@47 R:4t A3+D4:8t@38 |
+keys   | R:4t E3+G3+B3:8t@47 R:4 E3+G3+B3:4@41 |
+keys   | D3+G3+B3:4@45 R:4t G3+B3:8t@38 G3+B3:4@36 |
+keys   | R:4t E3+G3+C4:8t@47 E3+G3+C4:4@43 R:4t G3+C4:8t@36 |
+keys   | R:4 E3+G3+B3:4@47 R:4t G3+B3:8t@38 |
+keys   | R:4t E3+G3+C4:8t@47 R:4 E3+A3+D4:4@41 |
+keys   | D3+G3+B3:4@45 R:4t G3+B3:8t@38 G3+B3:4@36 |
+pad    | G3+B3:2.@36 |
+pad    | E3+G3:2.@36 |
+pad    | D3+G3:2.@36 |
+pad    | E3+G3:2.@36 |
+pad    | E3+A3:2.@36 |
+pad    | E3+G3:2@36 D3+G3:4@36 |
+pad    | E3+G3:2@36 E3+A3:4@36 |
+pad    | G3+B3:2.@36 |
+pad    | G3+B3:2.@36 |
+pad    | F#3+A3:2.@36 |
+pad    | E3+G3:2.@36 |
+pad    | D3+G3:2.@36 |
+pad    | E3+G3:2.@36 |
+pad    | E3+G3:2@36 D3+G3:4@36 |
+pad    | E3+G3:2@36 E3+A3:4@36 |
+pad    | G3+B3:2.@36 |
+pluck  | R:2. |
+pluck  | R:2. |
+pluck  | R:2. |
+pluck  | R:2. |
+pluck  | R:2. |
+pluck  | R:2. |
+pluck  | R:2. |
+pluck  | R:4 R:4t D5:8t@33 G5:4t@36 B5:8t@32 |
+pluck  | R:2. |
+pluck  | R:2. |
+pluck  | R:2. |
+pluck  | R:4 R:4t E5:8t@33 G5:4t@36 B5:8t@32 |
+pluck  | R:2. |
+pluck  | R:2. |
+pluck  | R:2. |
+pluck  | R:2. |
+bell   | R:2. |
+bell   | R:2. |
+bell   | R:2. |
+bell   | R:2. |
+bell   | R:2. |
+bell   | R:2. |
+bell   | R:2. |
+bell   | R:2. |
+bell   | R:2. |
+bell   | R:2. |
+bell   | R:2. |
+bell   | R:2. |
+bell   | R:2. |
+bell   | R:2. |
+bell   | R:2. |
+bell   | R:4 D6:4t@32 G6:8t@28 D6:4@28 |
+bass   | G1:4@85 D2:4@73 G1:4@76 |
+bass   | A1:4@85 R:4t A1:8t@66 E2:4@75 |
+bass   | B1:4.@85 D2:8@69 D2:4@73 |
+bass   | C2:4@85 G2:4@71 G2:4t@71 C2:8t@68 |
+bass   | D2:4@85 A2:4@73 D2:4@76 |
+bass   | C2:4@85 R:4t C2:8t@66 B1:4@75 |
+bass   | A1:4.@85 E2:8@69 D2:4@73 |
+bass   | E2:4@85 B2:4@71 B2:4t@71 E2:8t@68 |
+bass   | E2:4@85 B2:4@73 E2:4@76 |
+bass   | B1:4@85 R:4t B1:8t@66 F#2:4@75 |
+bass   | C2:4.@85 G2:8@69 G2:4@73 |
+bass   | B1:4@85 D2:4@71 D2:4t@71 B1:8t@68 |
+bass   | A1:4@85 E2:4@73 A1:4@76 |
+bass   | C2:4@85 R:4t C2:8t@66 B1:4@75 |
+bass   | A1:4.@85 E2:8@69 D2:4@73 |
+bass   | G1:4@85 D2:4@71 D2:4t@71 G1:8t@68 |
+drums  | k+h:4t@62 h:8t@17 s+h:4t@41 h:8t@19 k+h:4t@50 h:8t@19 |
+drums  | k+h:4t@62 h:8t@17 h:4t@24 k:8t@43 s+h:4t@43 h:8t@19 |
+drums  | k+h:4t@62 h:8t@17 s+h:4t@41 h:8t@19 h:4t@24 k:8t@45 |
+drums  | k+h:4t@62 h:8t@17 h:4t@24 k:8t@43 s+h:4t@43 s:8t@26 |
+drums  | k+h:4t@62 h:8t@17 s+h:4t@41 h:8t@19 k+h:4t@50 h:8t@19 |
+drums  | k+h:4t@62 h:8t@17 h:4t@24 k:8t@43 s+h:4t@43 h:8t@19 |
+drums  | k+h:4t@62 h:8t@17 s+h:4t@41 h:8t@19 h:4t@24 k:8t@45 |
+drums  | k+h:4t@62 h:8t@17 s+h:4t@43 s:8t@28 s:8t@33 s:8t@28 t:8t@41 |
+drums  | k+h:4t@62 h:8t@17 s+h:4t@41 h:8t@19 k+h:4t@50 h:8t@19 |
+drums  | k+h:4t@62 h:8t@17 h:4t@24 k:8t@43 s+h:4t@43 h:8t@19 |
+drums  | k+h:4t@62 h:8t@17 s+h:4t@41 h:8t@19 h:4t@24 k:8t@45 |
+drums  | k+h:4t@62 h:8t@17 h:4t@24 k:8t@43 s+h:4t@43 s:8t@26 |
+drums  | k+h:4t@62 h:8t@17 s+h:4t@41 h:8t@19 k+h:4t@50 h:8t@19 |
+drums  | k+h:4t@62 h:8t@17 h:4t@24 k:8t@43 s+h:4t@43 h:8t@19 |
+drums  | k+h:4t@62 h:8t@17 s+h:4t@41 h:8t@19 h:4t@24 k:8t@45 |
+drums  | k+h:4t@62 h:8t@17 s+h:4t@43 s:8t@28 s:8t@33 s:8t@28 t:8t@41 |
+
+# The one who stays waves too. The last answer is the softest.
+section outro
+lead   | R:2. |
+lead   | R:4 B4:4t@67 D5:8t@72 B4:4t@61 D5:8t@67 |
+lead   | R:2. |
+lead   | R:2 B4:4t@63 D5:8t@68 |
+lead   | R:2. |
+lead   | R:2. |
+keys   | R:4t E3+G3+B3:8t@37 E3+G3+B3:4@34 R:4t G3+B3:8t@27 |
+keys   | R:4 E3+A3+D4:4@37 R:4t A3+D4:8t@29 |
+keys   | R:4t E3+G3+B3:8t@37 R:4 E3+G3+B3:4@32 |
+keys   | E3+A3+D4:4@35 R:4t A3+D4:8t@29 A3+D4:4@27 |
+keys   | E3+G3+B3:2@35 R:4 |
+keys   | D3+G3+A3:2.@35 |
+pad    | G3+B3:2.@25 |
+pad    | E3+A3:2.@25 |
+pad    | E3+G3:2.@25 |
+pad    | E3+A3:2.@25 |
+pad    | G3+B3:2.@25 |
+pad    | D3+G3:2.@25 |
+bell   | R:2. |
+bell   | R:2. |
+bell   | R:4 B5:4t@32 D6:8t@37 B5:4t@27 D6:8t@32 |
+bell   | R:2. |
+bell   | R:2 B5:4t@25 D6:8t@31 |
+bell   | R:4 B5:2@19 |
+bass   | E2:4@68 B2:4@58 E2:4@61 |
+bass   | D2:4@68 R:4t D2:8t@50 A2:4@59 |
+bass   | C2:4.@68 G2:8@54 G2:4@58 |
+bass   | D2:4@68 A2:4@56 A2:4t@56 D2:8t@52 |
+bass   | E2:4@68 B2:4@58 E2:4@61 |
+bass   | G1:2.@63 |
+tick   | R:4 A5:4@13 R:4t A5:8t@10 |
+tick   | R:4 A5:4@13 R:4t A5:8t@10 |
+tick   | R:4 A5:4@13 R:4t A5:8t@10 |
+tick   | R:4 A5:4@13 R:4t A5:8t@10 |
+tick   | R:4 A5:4@13 R:4t A5:8t@10 |
+tick   | R:2. |
+drums  | k+h:4t@56 h:8t@15 s+h:4t@37 h:8t@17 k+h:4t@46 h:8t@17 |
+drums  | k+h:4t@56 h:8t@15 h:4t@22 k:8t@39 s+h:4t@39 h:8t@17 |
+drums  | k+h:4t@56 h:8t@15 s+h:4t@37 h:8t@17 h:4t@22 k:8t@40 |
+drums  | k+h:4t@50 h:8t@14 R:2 |
+drums  | R:2. |
+drums  | k:4@42 R:2 |

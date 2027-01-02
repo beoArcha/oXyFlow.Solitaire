@@ -13,7 +13,7 @@ pub(super) const TAG_DRUMS: &str = "drums";
 pub(super) const TAG_TRUMPETS: &str = "trumpets";
 const ORDINARY_GENRES: [&str; 4] = ["jazz", "pop", "electro", "calm"];
 /// Music genres that belong to a season.
-const SEASON_GENRES: [&str; 2] = ["holiday", "carnival"];
+const SEASON_GENRES: [&str; 3] = ["holiday", "carnival", "valentine"];
 /// Win piece tags that belong to a season, beside [`SEASON_GENRES`].
 const SEASON_WIN_TAGS: [&str; 2] = ["winter", "confetti"];
 const MUSIC_PRIMARY_TAGS: [&str; 2] = [IN_GAME_TAG, "main-menu"];

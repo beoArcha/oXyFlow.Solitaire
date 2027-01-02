@@ -256,13 +256,20 @@ mod tests {
             assert!(genre.label_key().starts_with("audio.genre."));
         }
         assert_eq!(MusicGenre::from_id("carnival"), Some(MusicGenre::Carnival));
+        assert_eq!(
+            MusicGenre::from_id("valentine"),
+            Some(MusicGenre::Valentine)
+        );
         assert_eq!(MusicGenre::from_id("unknown"), None);
         let mut genres = MusicGenres::CLASSIC;
         assert!(!genres.is_empty());
         for genre in MusicGenre::ALL {
             assert_eq!(
                 genres.contains(genre),
-                !matches!(genre, MusicGenre::Holiday | MusicGenre::Carnival)
+                !matches!(
+                    genre,
+                    MusicGenre::Holiday | MusicGenre::Carnival | MusicGenre::Valentine
+                )
             );
             genres.set(genre, false);
             assert!(!genres.contains(genre));

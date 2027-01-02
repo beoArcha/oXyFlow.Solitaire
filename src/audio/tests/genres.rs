@@ -47,7 +47,7 @@ fn a_genre_counts_only_with_an_in_game_music_piece() {
     );
     assert_eq!(
         genres_without_piece(&partial),
-        ["pop", "electro", "calm", "holiday", "carnival"]
+        ["pop", "electro", "calm", "holiday", "carnival", "valentine"]
     );
     assert_eq!(genres_without_piece(&[]), GENRES);
 }
@@ -78,7 +78,11 @@ fn first_pieces(lib: &Arc<Library>, scene: &str, genres: MusicGenres) -> Vec<Str
 fn the_playlist_plays_a_season_piece_only_while_its_genre_is_on() {
     let lib = Arc::new(Library::load(assets::embedded(), RATE).expect("embedded assets load"));
     let by_default = first_pieces(&lib, "in-game", MusicGenres::CLASSIC);
-    for genre in [MusicGenre::Holiday, MusicGenre::Carnival] {
+    for genre in [
+        MusicGenre::Holiday,
+        MusicGenre::Carnival,
+        MusicGenre::Valentine,
+    ] {
         let season = lib.music_with_tag(genre.id());
         assert!(!season.is_empty(), "{genre:?}");
         let is_of_season = |piece: &String| season.contains(&piece.as_str());
