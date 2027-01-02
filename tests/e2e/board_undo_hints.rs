@@ -93,7 +93,10 @@ fn j_brd_11_a_hint_marks_the_card_and_its_target() {
             let mark = h.cue_count();
             hint(&mut h);
             assert_eq!(game_cues(&h, mark), [SoundCue::Hint]);
-            assert_now(&mut h, "Now: Hint: seven of hearts (Tableau 1)");
+            assert_now(
+                &mut h,
+                "Now: Hint: seven of hearts (Tableau 4 -> Tableau 1)",
+            );
             let hinted: Vec<PileRef> = h
                 .app
                 .board()
@@ -104,8 +107,8 @@ fn j_brd_11_a_hint_marks_the_card_and_its_target() {
                 .collect();
             assert_eq!(hinted, [PileRef::Tableau(3), PileRef::Tableau(0)]);
             let text = h.text();
-            assert!(text.contains("7♥─?→"), "{text}");
-            assert!(text.contains("8♠►→?"), "{text}");
+            assert!(text.contains("7♥►?→"), "{text}");
+            assert!(text.contains("8♠─→?"), "{text}");
         }
     }
 }
@@ -115,6 +118,9 @@ fn j_brd_11_a_full_hint_without_an_answer_falls_back_to_the_usual_one() {
     let folder = folder();
     let mut h = klondike_with(&folder, |settings| settings.hint_mode = HintMode::Full);
     h.type_char('h');
-    assert_now(&mut h, "Now: Hint: seven of hearts (Tableau 1)");
+    assert_now(
+        &mut h,
+        "Now: Hint: seven of hearts (Tableau 4 -> Tableau 1)",
+    );
     assert_now(&mut h, "× Not found; showing normal hint.");
 }

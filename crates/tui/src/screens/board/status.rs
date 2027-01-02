@@ -33,6 +33,7 @@ pub(super) const GAPS_CLOSED: &str = "board.status.gaps_closed";
 pub(super) const NOTHING_TO_UNDO: &str = "board.status.nothing_to_undo";
 pub(super) const NOTHING_TO_REDO: &str = "board.status.nothing_to_redo";
 pub(super) const NO_HINT: &str = "board.status.no_hint";
+pub(super) const HINT_WRAPPED: &str = "board.status.hint_wrapped";
 pub(super) const BEST_MOVE_HIDDEN: &str = "board.status.best_move_hidden";
 pub(super) const BEST_MOVE_NOT_FOUND: &str = "board.status.best_move_not_found";
 pub(super) const UNDO_OFF: &str = "board.status.undo_off";

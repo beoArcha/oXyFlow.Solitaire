@@ -80,11 +80,14 @@ fn hints(piles: &[PileSnapshot], hint: Move) -> Vec<CardPos> {
             },
             top(piles, to),
         ],
-        Move::Remove { first, second } => [Some(first), second]
-            .into_iter()
-            .flatten()
-            .map(|pile| top(piles, pile))
-            .collect(),
+        Move::Remove { first, second } => {
+            let (first, second) = super::hint::orient_remove(first, second);
+            [Some(first), second]
+                .into_iter()
+                .flatten()
+                .map(|pile| top(piles, pile))
+                .collect()
+        }
     }
 }
 
