@@ -332,6 +332,19 @@ sources = [
 ]
 
 [[piece]]
+id = "valentine_4"
+origin = "composer"
+work = "Romeo and Juliet, overture-fantasia, love theme"
+composer = { name = "Pyotr Ilyich Tchaikovsky", born = 1840, died = 1893 }
+composed = { year = 1869 }
+first_print = { year = 1871 }
+note = "The first print is that of the second version, Bote & Bock, Berlin. The melody was read in a later arrangement for four hands."
+sources = [
+  { use = "melody", title = "Piano four hands, edited by Louis Oesterle, G. Schirmer, 1909, pp. 117, 131 and 133", url = "https://archive.org/details/imslp-and-juliet-overture-fantasia-tchaikovsky-pyotr" },
+  { use = "facts", title = "Tchaikovsky Research", url = "https://en.tchaikovsky-research.net/pages/Romeo_and_Juliet" },
+]
+
+[[piece]]
 id = "valentine_5"
 origin = "traditional"
 work = "À la claire fontaine"

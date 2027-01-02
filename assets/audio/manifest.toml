@@ -353,6 +353,14 @@ file = "music/valentine_3.mid"
 sha512 = "ebdb160525ff161629564af20e735d7e3aec0e516f147ac7ed5b0dea5f921bc7f47c59c55c5a32d4374e38712c25dfa22939b70041d08bd54efba5b9e36d3637"
 
 [[sound]]
+id = "valentine_4"
+kind = "music"
+title = "Balcony in Neon"
+tags = ["in-game", "valentine"]
+file = "music/valentine_4.mid"
+sha512 = "a17e51f1bf463eafc555b4d1c12e923440b0e78da70c23e160001fd31450a7ae4f5cf908dbe1b7f6ead9559a932dcfd9598e81186a4016c06e9b03ce4aac9419"
+
+[[sound]]
 id = "valentine_5"
 kind = "music"
 title = "The Water Remembers Us"
