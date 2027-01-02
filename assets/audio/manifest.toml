@@ -329,67 +329,67 @@ file = "music/pop_004.mid"
 sha512 = "fe1282fa76c3e2d94666f9498cd4fd2b970d142a077a3f8ccd92c54c5107f515eca2df706cf330142feb07cf551cae25314924b66b2c1e169087cd72773ff4e6"
 
 [[sound]]
-id = "valentine_1"
+id = "valentine_001"
 kind = "music"
 title = "Third Window from the Left"
 tags = ["in-game", "valentine"]
-file = "music/valentine_1.mid"
+file = "music/valentine_001.mid"
 sha512 = "8076e0026e4840f32e7694d4c4c1a74acf402b65e512334a41a4e579b0e58667f82be12c5aff6915fab0506166542bfb433859bf965d958fb6a8366d7ff33e0a"
 
 [[sound]]
-id = "valentine_2"
+id = "valentine_002"
 kind = "music"
 title = "Pulse Before Hello"
 tags = ["in-game", "valentine"]
-file = "music/valentine_2.mid"
+file = "music/valentine_002.mid"
 sha512 = "d03eb12314a32df6c035acbfbe5d32cbb501f9c3e26654ad74fb8f1fdc9211d69c69de6b8cc4e3947dbfcf1903a210aec7ff1a3415ee4981100bb48fd14d85d7"
 
 [[sound]]
-id = "valentine_3"
+id = "valentine_003"
 kind = "music"
 title = "Feathers, Not Promises"
 tags = ["in-game", "valentine"]
-file = "music/valentine_3.mid"
+file = "music/valentine_003.mid"
 sha512 = "ebdb160525ff161629564af20e735d7e3aec0e516f147ac7ed5b0dea5f921bc7f47c59c55c5a32d4374e38712c25dfa22939b70041d08bd54efba5b9e36d3637"
 
 [[sound]]
-id = "valentine_4"
+id = "valentine_004"
 kind = "music"
 title = "Balcony in Neon"
 tags = ["in-game", "valentine"]
-file = "music/valentine_4.mid"
+file = "music/valentine_004.mid"
 sha512 = "a17e51f1bf463eafc555b4d1c12e923440b0e78da70c23e160001fd31450a7ae4f5cf908dbe1b7f6ead9559a932dcfd9598e81186a4016c06e9b03ce4aac9419"
 
 [[sound]]
-id = "valentine_5"
+id = "valentine_005"
 kind = "music"
 title = "The Water Remembers Us"
 tags = ["in-game", "valentine"]
-file = "music/valentine_5.mid"
+file = "music/valentine_005.mid"
 sha512 = "111169636ae46b4faf4500c8730cf8df0ee98e0d838b06e106e00ee13a6938aa8038baa4af747d5a098010f90357f1fc77908077a5b466ddd62e84d0673ad0ca"
 
 [[sound]]
-id = "valentine_6"
+id = "valentine_006"
 kind = "music"
 title = "Half an Apple Each"
 tags = ["in-game", "valentine"]
-file = "music/valentine_6.mid"
+file = "music/valentine_006.mid"
 sha512 = "9dc1f3a7fd654189aef341f10ea6c9b1a8c3f080c5de578f423c3486e241192558588cf64825a7067d28b50eb4ced7be84221bf892f6ff4f823c38232eaf8e55"
 
 [[sound]]
-id = "valentine_7"
+id = "valentine_007"
 kind = "music"
 title = "One More Hill to Wave From"
 tags = ["in-game", "valentine"]
-file = "music/valentine_7.mid"
+file = "music/valentine_007.mid"
 sha512 = "18f6242b2599a54d3a49d3a81f4e01c50b9de1b7126258d1b6c95a51571fd2ac7a1edcc06feaff193831bffebd6e8f322c3eee1042948f64df7cb6f142039ff0"
 
 [[sound]]
-id = "valentine_8"
+id = "valentine_008"
 kind = "music"
 title = "No Reply in Green Ink"
 tags = ["in-game", "valentine"]
-file = "music/valentine_8.mid"
+file = "music/valentine_008.mid"
 sha512 = "51aba2fc6ef6230db515cd529b6f845eb3e93691e8083c828d850d0a092eeda5ea0bcbf4a4ccf4aa084051bf89ecbfb9a25165ffd5d89a9ffb41d31c5b83ac18"
 
 [[sound]]

@@ -134,7 +134,7 @@ An entry of `assets/audio/credits.toml`, with the field `arrangement` of [its ow
 
 ```toml
 [[piece]]
-id = "valentine_1"
+id = "valentine_001"
 origin = "composer"
 arrangement = "salsa romántica"
 work = "Ständchen, D 957 no. 4"

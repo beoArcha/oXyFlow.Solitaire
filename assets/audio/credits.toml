@@ -293,7 +293,7 @@ id = "pop_004"
 origin = "own"
 
 [[piece]]
-id = "valentine_1"
+id = "valentine_001"
 origin = "composer"
 work = "Ständchen, D 957 no. 4"
 arrangement = "salsa romántica"
@@ -308,7 +308,7 @@ sources = [
 ]
 
 [[piece]]
-id = "valentine_2"
+id = "valentine_002"
 origin = "composer"
 work = "Fantaisie-Impromptu, op. 66"
 arrangement = "liquid drum and bass"
@@ -320,7 +320,7 @@ sources = [
 ]
 
 [[piece]]
-id = "valentine_3"
+id = "valentine_003"
 origin = "composer"
 work = "Carmen, Habanera (L'amour est un oiseau rebelle)"
 composer = { name = "Georges Bizet", born = 1838, died = 1875 }
@@ -332,7 +332,7 @@ sources = [
 ]
 
 [[piece]]
-id = "valentine_4"
+id = "valentine_004"
 origin = "composer"
 work = "Romeo and Juliet, overture-fantasia, love theme"
 composer = { name = "Pyotr Ilyich Tchaikovsky", born = 1840, died = 1893 }
@@ -345,7 +345,7 @@ sources = [
 ]
 
 [[piece]]
-id = "valentine_5"
+id = "valentine_005"
 origin = "traditional"
 work = "À la claire fontaine"
 arrangement = "neo-soul"
@@ -357,7 +357,7 @@ sources = [
 ]
 
 [[piece]]
-id = "valentine_6"
+id = "valentine_006"
 origin = "traditional"
 work = "Czerwone jabłuszko"
 arrangement = "soft deep house"
@@ -369,7 +369,7 @@ sources = [
 ]
 
 [[piece]]
-id = "valentine_7"
+id = "valentine_007"
 origin = "traditional"
 work = "아리랑 (Arirang)"
 arrangement = "lo-fi"
@@ -384,7 +384,7 @@ sources = [
 ]
 
 [[piece]]
-id = "valentine_8"
+id = "valentine_008"
 origin = "traditional"
 work = "Greensleeves"
 arrangement = "slow R&B"
