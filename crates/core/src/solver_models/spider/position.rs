@@ -5,7 +5,6 @@ use crate::pile::{PileRef, PileSnapshot};
 use crate::rules::BuildRule;
 use crate::solver_models::board::Columns;
 use crate::solver_models::face::{self, Face, NONE, fill, rank};
-use crate::solver_models::hash::PositionHash;
 use crate::variant::GameOptions;
 
 pub(super) const COLUMNS: usize = 10;
@@ -18,6 +17,9 @@ pub(super) const STOCK_CAPACITY: usize = 50;
 #[derive(Clone)]
 pub(in crate::solver_models) struct Position {
     pub(super) deal_empty: bool,
+    /// Takes every column for like any other, also while the stock still deals onto them. That
+    /// makes the search much smaller, but it can miss a win.
+    pub(super) columns_alike: bool,
     pub(super) columns: Columns<COLUMNS, COLUMN_CAPACITY>,
     pub(super) stock: [Face; STOCK_CAPACITY],
     pub(super) stock_len: usize,
@@ -45,6 +47,7 @@ impl Position {
             .count();
         Some(Self {
             deal_empty: options.spider_deal_empty,
+            columns_alike: false,
             columns: Columns::from_piles(piles)?,
             stock,
             stock_len,
@@ -134,13 +137,5 @@ impl Position {
             && self.stock_len == other.stock_len
             && self.removed == other.removed
             && self.stock[..self.stock_len] == other.stock[..other.stock_len]
-    }
-
-    pub(super) fn key(&self) -> u128 {
-        let mut hash = PositionHash::new();
-        self.columns.feed(&mut hash);
-        hash.feed(u64::try_from(self.stock_len).unwrap_or(0));
-        hash.feed(u64::from(self.removed));
-        hash.key()
     }
 }

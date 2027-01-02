@@ -22,8 +22,10 @@ const PICKS: Picks = Picks {
 const COMPARED_BUDGET: u64 = 20_000;
 const FULL_SEEDS: u64 = 50;
 
+/// The deal as the pruned search takes it, the only one that packs positions.
 fn dealt(suits: SuitCount, seed: u64) -> Position {
-    Position::from_piles(&deal(Variant::Spider(suits), seed).piles()).unwrap()
+    let position = Position::from_piles(&deal(Variant::Spider(suits), seed).piles()).unwrap();
+    position.with_columns_alike()
 }
 
 const CONTRACT: CodecContract<Position, fn(&Position) -> Option<Layout>> = CodecContract {
@@ -205,6 +207,7 @@ fn boundary_values_round_trip_unchanged() {
 
     let mut all_up = Position {
         deal_empty: false,
+        columns_alike: false,
         columns: crate::solver_models::board::Columns::empty(),
         stock: [NONE; STOCK_CAPACITY],
         stock_len: 0,

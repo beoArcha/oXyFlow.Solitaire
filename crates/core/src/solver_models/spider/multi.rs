@@ -38,13 +38,15 @@ fn same_stratum(_: &Position) -> u32 {
     0
 }
 
-/// Runs the four-phase pruned search; the root is settled and alive.
+/// Runs the four-phase pruned search; the root is settled and alive. It takes the columns for alike
+/// even while the stock deals onto them: that can only miss a win, and keeps the search small.
 pub(in crate::solver_models) fn search(
     root: &Position,
     prefix: &[Move],
     budget: u64,
     hooks: Hooks,
 ) -> PrunedSearched {
+    let root = &root.with_columns_alike();
     let layout = Layout::of(root);
     search_with(root, prefix, layout.as_ref(), budget, hooks)
 }

@@ -2,11 +2,15 @@
 //! cards at a time and runs are only safe in one suit, so with two and four suits most deals end as
 //! `Unknown` within the budget.
 //!
-//! One suit is searched complete depth-first, moves ordered by what they achieve (complete a run,
-//! join a suit, turn a card over); nothing is pruned that a win could need, so an exhausted search
-//! is a proof. Two and four suits use the pruned multi-phase search of `multi`, which can prove a
-//! win but never unwinnable except at a dead root. In both, positions that differ only by column
-//! order share one key.
+//! The stock deals another card onto each column, so until the last deal the order of the columns
+//! matters. A search that ignores it is much smaller and finds nearly every win, but proves no loss.
+//!
+//! One suit is searched depth-first, moves ordered by what they achieve (complete a run, join a
+//! suit, turn a card over): first with all columns alike, and when that finds no win, with every
+//! column in its place. The second search leaves out nothing that a win could need, so only when it
+//! is exhausted too is the loss proved. Two and four suits use the pruned multi-phase search of
+//! `multi`, which can prove a win but never unwinnable except at a dead root; it takes the columns
+//! for alike throughout.
 
 #[cfg(test)]
 mod exhaustive_tests;
@@ -16,6 +20,7 @@ mod multi;
 mod multi_moves;
 mod position;
 mod steps;
+mod symmetry;
 #[cfg(test)]
 mod tests;
 
@@ -26,7 +31,7 @@ use crate::moves::Move;
 use crate::solver_models::board::{tableau, transfer};
 use crate::solver_models::recipe::{FromStart, PrunedPlan, SolverRecipe, Start, always_heavy};
 use crate::solver_models::search::{
-    Hooks, Model, MoveSink, NoMoves, PrunedSearched, StepBuf, Strategy,
+    Hooks, Model, MoveSink, NoMoves, PrunedSearched, QuickPass, StepBuf,
 };
 use crate::variant::{GameOptions, SuitCount};
 use multi_moves::collect_pruned_moves;
@@ -117,6 +122,12 @@ impl Model for Position {
     }
 }
 
+impl QuickPass for Position {
+    fn quick(&self) -> Option<Self> {
+        (self.stock_len > 0).then(|| self.with_columns_alike())
+    }
+}
+
 impl FromStart for Position {
     fn from_start(start: &Start<'_>) -> Option<Self> {
         Self::from_piles_with(start.piles, start.options)
@@ -141,11 +152,11 @@ fn covers(options: GameOptions) -> bool {
     .is_default()
 }
 
-/// Search recipe for Spider: complete depth-first for one suit, pruned multi-phase for two and
-/// four suits.
+/// Search recipe for Spider: a quick and then a complete depth-first search for one suit, pruned
+/// multi-phase for two and four suits.
 pub(crate) const fn recipe(suits: SuitCount, budget: u64) -> SolverRecipe {
     match suits {
-        SuitCount::One => SolverRecipe::complete::<Position>(Strategy::DepthFirst, budget),
+        SuitCount::One => SolverRecipe::quick_then_complete::<Position>(budget),
         SuitCount::Two | SuitCount::Four => {
             SolverRecipe::pruned::<MultiPlan>(budget).with_heavy(always_heavy)
         }

@@ -12,7 +12,7 @@ pub(in crate::solver_models) use visited::{BestFirstVisited, HashSetVisited, Tab
 pub(in crate::solver_models) use visited::{run_best_first_whole, run_stored};
 
 use super::visited::VisitedKey;
-use super::{Hooks, Model, Outcome, PrunedSearched, Searched, Strategy, solution};
+use super::{Hooks, Model, Outcome, PrunedSearched, QuickPass, Searched, Strategy, solution};
 use crate::moves::Move;
 
 /// Proof token constructible only inside `search::complete`, so pruned drivers and plans cannot
@@ -116,6 +116,38 @@ pub(in crate::solver_models) fn run_probe_then_best_first<M: Model, V: BestFirst
     let mut best = root.search_best_first(&prefix, remaining, visited, hooks);
     best.nodes += probe.nodes;
     best
+}
+
+/// Depth-first search of the [`QuickPass::quick`] position and, only when that is exhausted without a
+/// win, of `start` itself with the rest of `budget`. An exhausted quick search proves nothing, so
+/// only the second one can answer [`Outcome::Exhausted`]. The visited set of the first is freed
+/// before the second starts.
+pub(in crate::solver_models) fn run_quick_then_complete<M: QuickPass>(
+    start: &M,
+    budget: u64,
+    hooks: Hooks,
+) -> Searched {
+    let (root, prefix) = match settled(start, hooks) {
+        Ok(settled) => settled,
+        Err(done) => return done,
+    };
+    let Some(quick) = root.quick() else {
+        return root.search_depth_first(&prefix, budget, hooks);
+    };
+    let first = quick.search_depth_first(&prefix, budget, hooks);
+    if !matches!(first.outcome, Outcome::Exhausted(_)) {
+        return first;
+    }
+    let remaining = budget.saturating_sub(first.nodes);
+    if remaining == 0 {
+        return Searched {
+            outcome: Outcome::OutOfBudget,
+            nodes: first.nodes,
+        };
+    }
+    let mut complete = root.search_depth_first(&prefix, remaining, hooks);
+    complete.nodes += first.nodes;
+    complete
 }
 
 /// Runs a pruned search plan from `start` after the shared settle, win and dead-root gate. Only

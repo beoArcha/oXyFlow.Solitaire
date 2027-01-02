@@ -1488,8 +1488,9 @@ A review reports first; what must be repaired before the release becomes parts o
 - **Owner:** Large, reviewed by another model
 - **Priority:** P1. Found by O-202 on 2027-01-01. A wrong verdict is repaired before the release (O-268).
 - **Depends on:** O-202
-- **Files:** `crates/core/src/solver_models/spider/**`, `crates/core/src/solver_models/tests/same_moves.rs`, `crates/core/src/curated/**`, `crates/core/src/solver/tests/api.rs`,
-  `crates/core/tests/{curated_seeds,solver_memory,solver_perf,solver_stop}.rs`, `docs/tech/curated-seeds.md`, `docs/tech/architecture/engine.md`, tests
+- **Files:** `crates/core/src/solver_models/spider/**`, `crates/core/src/solver_models/recipe.rs`, `crates/core/src/solver_models/search/**`,
+  `crates/core/src/solver_models/tests/same_moves.rs`, `crates/core/src/curated/**`, `crates/core/src/solver/tests/api.rs`,
+  `crates/core/tests/{curated_seeds,solver_memory,solver_perf,solver_stop}.rs`, `docs/tech/curated-seeds.md`, `docs/tech/architecture/engine.md`, `docs/task_list/phase-10.md`, tests
 - **What the player notices:** with one suit the game can say that a table cannot be won although it can. With two and four suits the search proves no such thing, except for a table that is dead
   at once, so there it can only miss a win.
 - **Cause:** the model takes all columns for alike while the stock still has cards. The stock deals one particular card onto each column, so their order matters. Three places:
@@ -1505,10 +1506,14 @@ A review reports first; what must be repaired before the release becomes parts o
 
   `solve_from_piles` answers `Unwinnable` after 2 nodes. Moving the 7 from T0 to T1 starts a win of 36 moves. A search on the plain table of the Spider tests, without the model, finds a win too. All
   104 cards are there; nobody has traced the table back to a deal yet.
-- **Scope:** while the stock has cards, the columns that still get one keep their place, as `fixed_columns` does in Scorpion: in the key, in the steps and in the pruned search. Without a stock
-  nothing changes. The open difference of Spider in `same_moves.rs` goes, and so do the comments that say that the order of the columns never matters.
-- **Out of scope:** another order of the search, another budget. If the repair costs so many steps that deals of today become `Unknown`, the numbers go to the owner first.
+- **Scope** (changed by the owner on 2027-01-02, after one complete search for everything lost 83 of 185 wins with one suit and 54 of 200 with two): **two passes.** With one suit the fast search,
+  which takes the columns for alike, runs first, and a win it finds stands. When it is exhausted without a win, a complete search runs with the rest of the same budget; there the columns that still
+  get a stock card keep their place, in the key and in the steps, as `fixed_columns` does in Scorpion. Only the complete search may answer `Unwinnable`. With an empty stock one pass is enough.
+  The second pass is a general ability of the recipe, not a case for Spider in the engine; it shares the budget and the stop signal, and the memory of the first pass is freed before it starts.
+  Two and four suits keep their pruned search as it is: it can miss a win, but it never proves a loss. The open difference of Spider in `same_moves.rs` goes, and so do the comments that say that
+  the order of the columns never matters.
+- **Out of scope:** another order of the search, another budget, more wins with two and four suits.
 - **Other games:** only Scorpion and Wasp also deal the stock onto columns, and their model already does it right.
 - **Acceptance:** the table above is a test that fails before the repair, and its win is played on the plain rules; the comparison of O-202 passes without an exception for Spider; verdicts and
-  positions of seeds 0-199 for one, two and four suits, with and without `spider_deal_empty`, before and after, in the pull request; no deal changes from winnable to unwinnable; curated deals and
-  limits of the levels are made again if the numbers of a win change; `solver_memory.rs` passes.
+  positions of seeds 0-199 for one, two and four suits, with and without `spider_deal_empty`, before and after, in the pull request; every deal won before is still won; curated deals and limits of
+  the levels do not change; the second pass runs only after an exhausted first one, a budget that ends in it gives `Unknown`, and a stop in it is obeyed, each with a test; `solver_memory.rs` passes.

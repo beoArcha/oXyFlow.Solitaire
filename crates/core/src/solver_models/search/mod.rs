@@ -6,6 +6,8 @@ mod complete;
 #[cfg(test)]
 mod completeness_tests;
 mod poll;
+#[cfg(test)]
+mod quick_pass_tests;
 mod step_bits;
 mod step_buf;
 mod store;
@@ -20,7 +22,7 @@ pub(super) use beam::BeamConfig;
 pub(super) use beam::search as beam_search;
 pub(in crate::solver_models) use complete::{
     BestFirstVisited, Exhausted, HashSetVisited, run, run_best_first_table, run_depth_first_table,
-    run_probe_then_best_first, run_pruned,
+    run_probe_then_best_first, run_pruned, run_quick_then_complete,
 };
 #[cfg(test)]
 pub(super) use complete::{run_best_first_whole, run_stored};
@@ -145,6 +147,14 @@ pub(super) trait Model: Clone {
     ) -> Searched {
         complete::search_best_first_default(self, prefix, budget, visited, hooks)
     }
+}
+
+/// A model that also has a smaller search, which may miss a win. What the quick search wins is won;
+/// what it does not win must be searched again with the model itself.
+pub(super) trait QuickPass: Model {
+    /// This position as the quick search takes it, or `None` when the complete search is just as
+    /// small.
+    fn quick(&self) -> Option<Self>;
 }
 
 /// How a search ended. [`Outcome::Exhausted`] carries a proof token constructible only inside

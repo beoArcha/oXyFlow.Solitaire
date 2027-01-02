@@ -471,13 +471,22 @@ transition and settle implementation parameterized by `search::MoveSink`, with z
 `NoMoves` on the hot path and `Vec<Move>` on replay). The solver sees the whole deal (face-down cards and stock
 order), so "winnable" means thoroughly solvable. Each game has a compact model of its rules built
 from `piles()`; the search never calls the engine except for the replays and for `forced_finish`,
-which ends the search early when a model predicts a certain win. Spider with 1 suit, Pyramid
+which ends the search early when a model predicts a certain win. The Spider stock deals another
+card onto each column, so the order of the columns matters until the last deal; a search that takes
+them for alike is much smaller, but it can miss a win. Spider with 1 suit therefore searches twice
+(`QuickPass`, `search::run_quick_then_complete`, via `SolverRecipe::quick_then_complete`): first
+with the columns alike, and only when that search is exhausted without a win, again with every
+column in its place, in the key and in the steps. The two share one node budget and one stop signal,
+the visited set of the first is freed before the second starts, and only the second can answer
+`Unwinnable`. With an empty stock one search is enough. The pruned search of 2 and 4 suits takes the
+columns for alike throughout, because it proves no loss. Spider with 1 suit, Pyramid
 Classic, Golf, TriPeaks and the Monte Carlo family use a depth-first search, while Klondike, FreeCell, Pyramid Relaxed,
 the Yukon family, the Scorpion family and Canfield use a best-first search (with a 5,000-node depth-first probe for Klondike
 and for Yukon Classic, Alaska and Moosehide, via `SolverRecipe::probe_then_best_first`); Golf and Nestor keep exact 32-bit keys, Monte Carlo and Thirteens exact 128-bit keys, and TriPeaks and
 Pyramid keep exact 64-bit keys in the visited set (the whole position relative to the root of the
 search, in fixed bit fields), and the other games keep 128-bit canonical keys (column and cell
-order ignored). Best-first, weighted best-first and
+order ignored, except for columns that still get a stock card in Scorpion, Wasp and the complete
+search of Spider). Best-first, weighted best-first and
 beam share one generic node store (`search/store/`: `StateCodec<M>`, `Whole`, `Chunks<T>`,
 `Node<C>`, `NodeArena` and `OpenHeap`; non-`'static` models such as `Position<'a>` are supported):
 each node holds `{ code: C, parent: u32, depth: u16, step: u16 }` with root at index `0` (16 B
