@@ -5,6 +5,7 @@ use oxysol_core::{GameOptions, PileRef, PileSnapshot, Session, StockKind, Varian
 
 use super::super::BoardScreen;
 use super::super::choices::quick;
+use super::super::moves::waste_only;
 use super::super::moves_reasons::{select_reason, stock_reason, waste_reason};
 use crate::board_entries::{LabelRule, Reason, ReasonRule, Requirement, Surface, stock_label_key};
 use crate::settings::{QUICK_MOVES_KEY, WasteKey};
@@ -46,6 +47,8 @@ impl BoardScreen {
             LabelRule::Select if self.cursor.pile == PileRef::Stock => None,
             LabelRule::Select => Some(if pairs {
                 "board.moves.label.pick"
+            } else if waste_only(session.variant()) {
+                "board.moves.label.to_waste"
             } else {
                 "board.moves.label.pick_up"
             }),

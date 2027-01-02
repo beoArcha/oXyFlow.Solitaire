@@ -2,16 +2,17 @@
 //! by mouse.
 
 use oxysol_core::{GameOptions, PileRef};
+use oxysol_tui::crossterm::event::KeyCode;
 
 use crate::support::board::{
-    assert_header, assert_hidden, assert_shown, cards_in, folder, open_deal, returning,
+    assert_header, assert_hidden, assert_now, assert_shown, cards_in, focus_pile, folder,
+    open_deal, returning,
 };
 use crate::support::deals::Deal;
 use crate::support::deals::positions::{TRIPEAKS_STOCK_OUT, TRIPEAKS_WRAP};
 use crate::support::deals::wins::TRIPEAKS_WIN;
 use crate::support::play::{
-    Hand, NOWHERE, assert_refuses, assert_stock_shows, assert_takes, cards_face_up, times_shown,
-    win,
+    Hand, NOWHERE, assert_refuses, assert_stock_shows, cards_face_up, times_shown, win,
 };
 
 /// The rows of the three peaks, from the top.
@@ -55,7 +56,14 @@ fn j_tpk_01_an_ace_and_a_king_meet_unless_the_option_forbids_it() {
         },
         ..TRIPEAKS_WRAP
     };
-    assert_takes(&TRIPEAKS_WRAP, &[("P4.2-W", "Waste: ")]);
+    for hand in Hand::BOTH {
+        let dealt = folder();
+        let mut h = open_deal(dealt.path(), &TRIPEAKS_WRAP, returning(|_| {}), usize::MAX);
+        hand.play(&mut h, &TRIPEAKS_WRAP, "P4.2-W");
+        assert_ne!(focus_pile(&mut h), Some(PileRef::Waste));
+        h.press_until(KeyCode::Tab, |h| focus_pile(h) == Some(PileRef::Waste));
+        assert_now(&mut h, "Now: Waste: ");
+    }
     assert_refuses(&no_wrap, &[("P4.2-W", NOWHERE)]);
     let folders = [folder(), folder()];
     let mut h = open_deal(folders[0].path(), &no_wrap, returning(|_| {}), 0);

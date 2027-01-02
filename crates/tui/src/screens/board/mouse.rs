@@ -42,16 +42,26 @@ struct Spot {
 
 /// The last press that landed on a card, for double-click detection.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct LastPress {
+pub(super) struct LastPress {
     card: CardId,
     at: Instant,
 }
 
+/// A direct play that left its pile on a single press, so the second press of a double click on
+/// the same pile does not play the card uncovered underneath it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) struct PlayedOn {
+    pile: PileRef,
+    at: Instant,
+}
+
 /// The state behind the cursor, forgotten at a press beside the piles and at a new deal: the last
-/// press on a card, the pile a drag started from, and the walk of the keys from row to row.
+/// press on a card, the pile a direct play just left, the pile a drag started from, and the walk
+/// of the keys from row to row.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub(super) struct Pointer {
-    last: Option<LastPress>,
+    pub(super) last: Option<LastPress>,
+    pub(super) played: Option<PlayedOn>,
     drag_from: Option<PileRef>,
     pub(super) row_walk: Option<RowWalk>,
 }
@@ -60,6 +70,12 @@ impl Pointer {
     fn is_double(&self, card: CardId, now: Instant) -> bool {
         self.last.is_some_and(|last| {
             last.card == card && now.saturating_duration_since(last.at) <= DOUBLE_CLICK
+        })
+    }
+
+    fn just_played_on(&self, pile: PileRef, now: Instant) -> bool {
+        self.played.is_some_and(|played| {
+            played.pile == pile && now.saturating_duration_since(played.at) <= DOUBLE_CLICK
         })
     }
 }
@@ -185,17 +201,29 @@ impl BoardScreen {
             self.point_at(spot);
             return self.dispatch(BoardInput::Command(BoardCommand::Stock));
         }
+        if self.pointer.just_played_on(spot.pile, now) {
+            self.pointer = Pointer::default();
+            return Effect::None;
+        }
         let doubled = spot
             .card
             .is_some_and(|card| self.pointer.is_double(card, now));
         self.pointer.last = spot.card.map(|card| LastPress { card, at: now });
+        self.pointer.played = None;
         self.point_at(spot);
         if doubled {
             self.pointer = Pointer::default();
             return self.dispatch(BoardInput::Command(BoardCommand::QuickMove));
         }
         let picking = self.pick.is_none();
+        let moves_before = self.moves_made();
         let effect = self.dispatch(BoardInput::Nav(Nav::Select));
+        if picking && self.pick.is_none() && self.moves_made() > moves_before {
+            self.pointer.played = Some(PlayedOn {
+                pile: spot.pile,
+                at: now,
+            });
+        }
         self.pointer.drag_from = (picking && self.pick.is_some()).then_some(spot.pile);
         effect
     }

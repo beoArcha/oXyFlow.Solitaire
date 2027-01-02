@@ -188,24 +188,23 @@ fn footer_and_guide_labels_match_every_focus_state() {
     put_cursor(&mut h, playable);
     let text = h.text();
     assert!(text.contains("Now: Row 4, card "), "{text}");
-    assert!(text.contains("Enter: pick up"), "{text}");
+    assert!(text.contains("Enter: to waste"), "{text}");
+    assert!(!text.contains("Enter: pick up"), "{text}");
     assert!(text.contains("a: quick move"), "{text}");
     assert!(text.contains("turn stock"), "{text}");
     assert!(!text.contains("waste quick"), "{text}");
     assert!(!text.contains("change run size"), "{text}");
 
+    let waste_before = pile_len(&h, PileRef::Waste);
     h.press(KeyCode::Enter);
-    let carrying = h.text();
-    assert!(carrying.contains("Now: Carrying: "), "{carrying}");
-    assert!(carrying.contains("1 target"), "{carrying}");
-    assert!(carrying.contains("Enter: drop"), "{carrying}");
-    assert!(carrying.contains("Esc: put back"), "{carrying}");
-    h.press(KeyCode::Esc);
+    assert_eq!(moves_made(&h), 1);
+    assert_eq!(pile_len(&h, PileRef::Waste), waste_before + 1);
+    assert!(!board(&h).carrying());
 
     put_cursor(&mut h, unplayable);
     let blocked_do = h.lines().last().cloned().unwrap_or_default();
+    assert!(!blocked_do.contains("Enter: to waste"), "{blocked_do}");
     assert!(!blocked_do.contains("Enter: pick up"), "{blocked_do}");
-    assert!(!blocked_do.contains("a: quick move"), "{blocked_do}");
     assert!(blocked_do.contains("s: turn stock"), "{blocked_do}");
 
     put_cursor(&mut h, peak(0, 0));
@@ -223,6 +222,11 @@ fn footer_and_guide_labels_match_every_focus_state() {
         waste_lines[38].contains("Now: Waste: "),
         "{}",
         waste_lines[38]
+    );
+    assert!(
+        !waste_lines[39].contains("Enter: to waste"),
+        "{}",
+        waste_lines[39]
     );
     assert!(
         !waste_lines[39].contains("Enter: pick up"),

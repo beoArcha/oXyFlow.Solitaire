@@ -18,6 +18,7 @@ mod focus;
 mod focus_resize_pause;
 mod footer;
 mod frame;
+mod golf_tripeaks;
 mod guidance;
 mod guide_new_game;
 mod guide_window;

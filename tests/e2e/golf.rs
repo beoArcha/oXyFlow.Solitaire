@@ -5,12 +5,14 @@ use oxysol_core::{GameOptions, PileRef};
 use oxysol_tui::Modal;
 use oxysol_tui::crossterm::event::KeyCode;
 
-use crate::support::board::{assert_header, assert_hidden, cards_in, folder, open_deal, returning};
+use crate::support::board::{
+    assert_header, assert_hidden, assert_now, cards_in, focus_pile, folder, open_deal, returning,
+};
 use crate::support::deals::Deal;
 use crate::support::deals::positions::{GOLF_NO_MOVES, GOLF_QUEEN_ON_KING, GOLF_WRAP};
 use crate::support::deals::wins::GOLF_WIN;
 use crate::support::play::{
-    Hand, NOWHERE, assert_refuses, assert_stock_shows, assert_takes, cards_face_up, corners, win,
+    Hand, NOWHERE, assert_refuses, assert_stock_shows, cards_face_up, corners, win,
 };
 
 const COLUMNS: [u8; 7] = [0, 1, 2, 3, 4, 5, 6];
@@ -41,6 +43,17 @@ fn j_glf_01_the_stock_is_turned_card_by_card_and_once() {
     }
 }
 
+fn assert_plays_to_waste(deal: &Deal, code: &str, waste_now: &str) {
+    for hand in Hand::BOTH {
+        let dealt = folder();
+        let mut h = open_deal(dealt.path(), deal, returning(|_| {}), usize::MAX);
+        hand.play(&mut h, deal, code);
+        assert_ne!(focus_pile(&mut h), Some(PileRef::Waste));
+        h.press_until(KeyCode::Tab, |h| focus_pile(h) == Some(PileRef::Waste));
+        assert_now(&mut h, &format!("Now: {waste_now}"));
+    }
+}
+
 #[test]
 fn j_glf_01_the_wrap_lets_an_ace_onto_a_king() {
     let badge = "King–Ace adjacent";
@@ -48,7 +61,7 @@ fn j_glf_01_the_wrap_lets_an_ace_onto_a_king() {
         options: GameOptions::DEFAULT,
         ..GOLF_WRAP
     };
-    assert_takes(&GOLF_WRAP, &[("T4-W", "Waste: ace of diamonds")]);
+    assert_plays_to_waste(&GOLF_WRAP, "T4-W", "Waste: ace of diamonds");
     assert_refuses(&GOLF_WRAP, &[("T1-W", NOWHERE)]);
     assert_refuses(&plain, &[("T4-W", NOWHERE)]);
     let folders = [folder(), folder()];
@@ -68,7 +81,7 @@ fn j_glf_01_a_queen_goes_onto_a_king_unless_the_king_stops() {
         },
         ..GOLF_QUEEN_ON_KING
     };
-    assert_takes(&GOLF_QUEEN_ON_KING, &[("T2-W", "Waste: queen of")]);
+    assert_plays_to_waste(&GOLF_QUEEN_ON_KING, "T2-W", "Waste: queen of");
     assert_refuses(&stops, &[("T2-W", NOWHERE)]);
     let folders = [folder(), folder()];
     let mut h = open_deal(folders[0].path(), &stops, returning(|_| {}), 0);

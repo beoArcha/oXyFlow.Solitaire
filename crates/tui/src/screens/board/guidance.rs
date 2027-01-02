@@ -9,6 +9,7 @@ use super::choices::{Choice, quick};
 use super::cursor::max_depth;
 use super::guidance_parts::{ALWAYS, no_win, plain, run_part, stuck, tail, won};
 pub(super) use super::guidance_parts::{Guidance, Part, part};
+use super::moves::waste_only;
 use super::{BoardScreen, Pick, now};
 use crate::action::{BoardCommand, BoardInput, Nav};
 use crate::board_entries::{
@@ -292,10 +293,13 @@ impl BoardScreen {
     }
 }
 
-/// The `Do:` text of Enter on a card: Pyramid picks a card for a pair, the other games pick up.
+/// The `Do:` text of Enter on a card: Pyramid picks a card for a pair, Golf and TriPeaks play
+/// straight to the waste, and the other games pick up.
 fn pick_key(variant: Variant) -> &'static str {
     if variant.spec().pair_removal {
         "board.action.pick"
+    } else if waste_only(variant) {
+        "board.action.to_waste"
     } else {
         "board.action.pick_up"
     }

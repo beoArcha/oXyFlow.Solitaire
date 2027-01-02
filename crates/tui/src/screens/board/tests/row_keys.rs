@@ -133,7 +133,11 @@ fn every_row_key_works_with_a_card_in_hand() {
         .into_iter()
         .filter(|variant| !carried.contains(variant))
         .collect();
-    assert_eq!(never, [], "every game lets the player hold a card");
+    assert_eq!(
+        never,
+        [Variant::Golf, Variant::TriPeaks],
+        "only Golf and TriPeaks play straight to the waste without holding a card"
+    );
 }
 
 #[test]
