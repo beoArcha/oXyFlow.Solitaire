@@ -155,6 +155,7 @@ fn server_lists_tools_starts_a_game_and_quits() {
                 "get_sheet",
                 "get_sheet_format",
                 "get_state",
+                "get_win_timeline",
                 "list_names",
                 "list_pieces",
                 "new_game",

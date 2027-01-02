@@ -387,3 +387,113 @@ fn a_script_runs_win_and_refuses_capture_on_it() -> Result<(), String> {
     );
     Ok(())
 }
+
+#[test]
+fn win_reports_piece_position_with_sound_and_marks_no_sound_without_it() -> Result<(), String> {
+    let lines = [
+        r#"{"cmd":"start","game":"klondike","seed":12345,"sound":true,"include_state":true}"#,
+        r#"{"cmd":"win","id":"paper_lanterns","include_state":true}"#,
+        r#"{"cmd":"tick","ms":1200,"include_state":true}"#,
+        r#"{"cmd":"tick","ms":800,"include_state":true}"#,
+        r#"{"cmd":"key","key":"Esc","include_state":true}"#,
+        r#"{"cmd":"tick","ms":500,"include_state":true}"#,
+        r#"{"cmd":"key","key":"Esc","include_state":true}"#,
+        r#"{"cmd":"win","id":"trumpets_1","include_state":true}"#,
+        r#"{"cmd":"tick","ms":20000,"include_state":true}"#,
+        r#"{"cmd":"tick","ms":1000,"include_state":true}"#,
+        r#"{"cmd":"key","key":"Esc","include_state":true}"#,
+        r#"{"cmd":"start","game":"klondike","seed":12345,"sound":false,"include_state":true}"#,
+        r#"{"cmd":"win","id":"paper_lanterns","include_state":true}"#,
+        r#"{"cmd":"tick","ms":1200,"include_state":true}"#,
+        r#"{"cmd":"quit"}"#,
+    ];
+    let (code, responses) = bridge_responses(&["--dev-bridge"], &lines)?;
+    assert_eq!(code, 0);
+
+    let opened = &responses[1]["state"]["win"];
+    assert_eq!(opened["sound"], true);
+    assert_eq!(opened["piece"]["id"], "paper_lanterns");
+    assert_eq!(opened["piece"]["title"], "Paper Lanterns over Still Water");
+    assert_eq!(opened["piece"]["length_ms"], 14_400);
+    assert_eq!(opened["piece"]["position_ms"], 0);
+    assert_eq!(opened["piece"]["playing"], true);
+
+    let tick_1 = &responses[2]["state"]["win"];
+    assert_eq!(tick_1["piece"]["position_ms"], 1_200);
+    assert_eq!(tick_1["piece"]["playing"], true);
+
+    let tick_2 = &responses[3]["state"]["win"];
+    assert_eq!(tick_2["piece"]["position_ms"], 2_000);
+    assert_eq!(tick_2["piece"]["playing"], true);
+
+    let skipped = &responses[4]["state"]["win"];
+    assert_eq!(skipped["done"], true);
+    assert_eq!(skipped["piece"]["position_ms"], 2_000);
+    assert_eq!(skipped["piece"]["playing"], false);
+
+    let after_skip = &responses[5]["state"]["win"];
+    assert_eq!(after_skip["piece"]["position_ms"], 2_000);
+    assert_eq!(after_skip["piece"]["playing"], false);
+
+    assert_eq!(responses[6]["state"]["win"], Value::Null);
+
+    let trumpets_open = &responses[7]["state"]["win"];
+    assert_eq!(trumpets_open["piece"]["id"], "trumpets_1");
+    assert_eq!(trumpets_open["piece"]["position_ms"], 0);
+    let length_ms = trumpets_open["piece"]["length_ms"].as_u64().unwrap_or(0);
+    assert_eq!(length_ms, 13_695);
+
+    let trumpets_end = &responses[8]["state"]["win"];
+    assert_eq!(trumpets_end["piece"]["position_ms"], length_ms);
+    assert_eq!(trumpets_end["piece"]["playing"], false);
+
+    let trumpets_after = &responses[9]["state"]["win"];
+    assert_eq!(trumpets_after["piece"]["position_ms"], length_ms);
+    assert_eq!(trumpets_after["piece"]["playing"], false);
+
+    assert_eq!(responses[10]["state"]["win"], Value::Null);
+
+    let silent_open = &responses[12]["state"]["win"];
+    assert_eq!(silent_open["sound"], false);
+    assert_eq!(silent_open["piece"], Value::Null);
+
+    let silent_tick = &responses[13]["state"]["win"];
+    assert_eq!(silent_tick["sound"], false);
+    assert_eq!(silent_tick["piece"], Value::Null);
+    Ok(())
+}
+
+#[test]
+fn every_win_with_sound_names_a_piece_with_the_same_id() -> Result<(), String> {
+    let mut lines =
+        vec![json!({"cmd": "start", "game": "klondike", "seed": 12345, "sound": true}).to_string()];
+    for celebration in CelebrationId::ALL {
+        lines.push(json!({"cmd": "win", "id": celebration.id()}).to_string());
+        lines.push(json!({"cmd": "key", "key": "Esc"}).to_string());
+        lines.push(json!({"cmd": "key", "key": "Esc"}).to_string());
+    }
+    lines.push(json!({"cmd": "quit"}).to_string());
+    let (code, responses) = bridge_responses(&["--dev-bridge"], &as_lines(&lines))?;
+    assert_eq!(code, 0);
+
+    for (index, celebration) in CelebrationId::ALL.into_iter().enumerate() {
+        let win = &responses[1 + index * 3]["state"]["win"];
+        assert_eq!(win["id"], celebration.id());
+        assert_eq!(win["sound"], true);
+        assert_eq!(win["piece"]["id"], celebration.id());
+        assert!(
+            win["piece"]["length_ms"].as_u64().unwrap_or(0) > 0,
+            "{}",
+            celebration.id()
+        );
+        assert!(
+            !win["piece"]["title"]
+                .as_str()
+                .unwrap_or_default()
+                .is_empty(),
+            "{}",
+            celebration.id()
+        );
+    }
+    Ok(())
+}

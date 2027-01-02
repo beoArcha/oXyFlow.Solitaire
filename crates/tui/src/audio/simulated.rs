@@ -12,6 +12,17 @@ use crate::clock::Instant;
 const SPEED_SCALE: u128 = 100;
 const NANOS_PER_SECOND: u128 = 1_000_000_000;
 
+/// Tracked playback of a win celebration piece on the virtual clock.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SimulatedWinPiece {
+    pub id: String,
+    pub title: String,
+    pub length: Duration,
+    pub position: Duration,
+    pub playing: bool,
+    last_now: Option<Instant>,
+}
+
 /// What a [`SimulatedAudio`] sounds like at the moment.
 #[derive(Debug)]
 pub struct SimulatedSound {
@@ -24,6 +35,9 @@ pub struct SimulatedSound {
     pub speed_percent: u8,
     /// Whether the background music is held silent.
     pub music_held: bool,
+    /// Active or stopped win celebration piece, cleared only when replaced.
+    pub win_piece: Option<SimulatedWinPiece>,
+    last_tick_now: Option<Instant>,
     last_now: Option<Instant>,
     position_nanos: u128,
     rem_nanos: u128,
@@ -46,6 +60,8 @@ impl SimulatedAudio {
                 position: Duration::ZERO,
                 speed_percent: DEFAULT_PIECE_SPEED,
                 music_held: false,
+                win_piece: None,
+                last_tick_now: None,
                 last_now: None,
                 position_nanos: 0,
                 rem_nanos: 0,
@@ -56,7 +72,7 @@ impl SimulatedAudio {
     }
 
     /// The shared state, which stays readable and writable while the application owns the double.
-    #[cfg(test)]
+    #[cfg(any(test, feature = "dev"))]
     pub fn sound(&self) -> Rc<RefCell<SimulatedSound>> {
         Rc::clone(&self.sound)
     }
@@ -70,6 +86,63 @@ impl SimulatedAudio {
         sound.position_nanos = 0;
         sound.rem_nanos = 0;
     }
+
+    fn start_win_piece(&mut self, id: &str) {
+        if !self.available() {
+            self.sound.borrow_mut().win_piece = None;
+            return;
+        }
+        let Some(piece) = self.pieces.iter().find(|piece| piece.id == id) else {
+            self.sound.borrow_mut().win_piece = None;
+            return;
+        };
+        let mut sound = self.sound.borrow_mut();
+        let last_now = sound.last_tick_now;
+        sound.win_piece = Some(SimulatedWinPiece {
+            id: piece.id.clone(),
+            title: piece.title.clone(),
+            length: piece.length,
+            position: Duration::ZERO,
+            playing: true,
+            last_now,
+        });
+    }
+
+    fn stop_win_piece(&mut self) {
+        let mut sound = self.sound.borrow_mut();
+        if let Some(win_piece) = sound.win_piece.as_mut() {
+            win_piece.playing = false;
+            win_piece.last_now = None;
+        }
+    }
+
+    fn advance_win_piece(&mut self, now: Instant, available: bool) {
+        let mut sound = self.sound.borrow_mut();
+        sound.last_tick_now = Some(now);
+        let Some(win_piece) = sound.win_piece.as_mut() else {
+            return;
+        };
+        if !win_piece.playing {
+            return;
+        }
+        if !available {
+            win_piece.playing = false;
+            win_piece.last_now = None;
+            return;
+        }
+        let Some(prev) = win_piece.last_now.replace(now) else {
+            return;
+        };
+        let delta = now.saturating_duration_since(prev);
+        win_piece.position = win_piece
+            .position
+            .saturating_add(delta)
+            .min(win_piece.length);
+        if win_piece.position >= win_piece.length {
+            win_piece.playing = false;
+            win_piece.last_now = None;
+        }
+    }
 }
 
 impl Audio for SimulatedAudio {
@@ -79,9 +152,17 @@ impl Audio for SimulatedAudio {
 
     fn configure(&mut self, _settings: &AudioSettings) {}
 
-    fn play(&mut self, _cue: SoundCue) {}
+    fn play(&mut self, cue: SoundCue) {
+        if let SoundCue::Celebration(id) = cue {
+            self.start_win_piece(id.id());
+        }
+    }
 
-    fn stop(&mut self, _channel: AudioChannel) {}
+    fn stop(&mut self, channel: AudioChannel) {
+        if channel == AudioChannel::WinMusic {
+            self.stop_win_piece();
+        }
+    }
 
     fn play_piece(&mut self, id: &str) {
         if self.available() && self.pieces.iter().any(|piece| piece.id == id) {
@@ -140,6 +221,8 @@ impl Audio for SimulatedAudio {
     }
 
     fn tick(&mut self, now: Instant) {
+        let available = self.available();
+        self.advance_win_piece(now, available);
         let Some(id) = &self.playing else {
             return;
         };

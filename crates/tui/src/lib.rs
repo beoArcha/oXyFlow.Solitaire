@@ -57,7 +57,7 @@ pub use action::Screen;
 #[cfg(feature = "dev")]
 pub use app::snapshot::{
     CellPos, DockSnapshot, FocusSnapshot, GameStats, LegalAction, OverlayKind, RectSnapshot,
-    ScreenAction, ScreenKind, UiSnapshot, WinSnapshot,
+    ScreenAction, ScreenKind, UiSnapshot, WinPieceSnapshot, WinSnapshot,
 };
 pub use app::{
     App, CardFontState, ConsoleDisplay, ConsoleFont, Deps, DisplayDeps, DisplayFacts, FontStep,

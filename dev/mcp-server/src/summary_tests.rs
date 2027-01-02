@@ -218,3 +218,133 @@ fn list_names_summary_prints_wins_and_other_kinds() {
     let empty_wins = json!({ "ok": true, "wins": [] });
     assert_eq!(answer_text(&empty_wins), "wins: 0");
 }
+
+#[test]
+fn win_text_reports_piece_position_and_no_sound() {
+    let playing = json!({
+        "ok": true,
+        "frame_id": 2,
+        "state": {
+            "screen": "board",
+            "active_overlay": "win",
+            "win": {
+                "id": "paper_lanterns",
+                "frame": 3,
+                "frames": 19,
+                "done": false,
+                "sound": true,
+                "piece": {
+                    "id": "paper_lanterns",
+                    "title": "Paper Lanterns over Still Water",
+                    "length_ms": 14400,
+                    "position_ms": 600,
+                    "playing": true
+                }
+            }
+        }
+    });
+    assert!(
+        answer_text(&playing)
+            .contains("win: paper_lanterns (frame 3/19, piece paper_lanterns 600/14400 ms)"),
+        "{}",
+        answer_text(&playing)
+    );
+
+    let stopped = json!({
+        "ok": true,
+        "frame_id": 3,
+        "state": {
+            "screen": "board",
+            "active_overlay": "win",
+            "win": {
+                "id": "paper_lanterns",
+                "frame": 18,
+                "frames": 19,
+                "done": true,
+                "sound": true,
+                "piece": {
+                    "id": "paper_lanterns",
+                    "title": "Paper Lanterns over Still Water",
+                    "length_ms": 14400,
+                    "position_ms": 2000,
+                    "playing": false
+                }
+            }
+        }
+    });
+    assert!(
+        answer_text(&stopped).contains(
+            "win: paper_lanterns (frame 18/19, done, piece paper_lanterns 2000/14400 ms, stopped)"
+        ),
+        "{}",
+        answer_text(&stopped)
+    );
+
+    let silent = json!({
+        "ok": true,
+        "frame_id": 1,
+        "state": {
+            "screen": "board",
+            "active_overlay": "win",
+            "win": {
+                "id": "paper_lanterns",
+                "frame": 0,
+                "frames": 19,
+                "done": false,
+                "sound": false,
+                "piece": Value::Null
+            }
+        }
+    });
+    assert!(
+        answer_text(&silent).contains("win: paper_lanterns (frame 0/19, no sound)"),
+        "{}",
+        answer_text(&silent)
+    );
+}
+
+#[test]
+fn win_timeline_summary_prints_last_frame_and_at_moment() {
+    let answer = json!({
+        "ok": true,
+        "win_timeline": {
+            "id": "paper_lanterns",
+            "title": "Paper Lanterns over Still Water",
+            "frame_count": 19,
+            "animation_duration_ms": 3600,
+            "music_length_ms": 14400,
+            "tempo": 150,
+            "time": { "numerator": 6, "denominator": 8 },
+            "last_frame": {
+                "frame": 18,
+                "section": "main_1",
+                "bar": 4,
+                "beat": 1,
+                "parts": ["lead", "bass"],
+                "music_done": false
+            },
+            "at": {
+                "ms": 2600,
+                "frame": 13,
+                "section": "intro",
+                "bar": 3,
+                "beat": 2,
+                "parts": ["brass"],
+                "music_done": false
+            }
+        }
+    });
+    let text = answer_text(&answer);
+    assert!(
+        text.contains("win timeline: paper_lanterns (Paper Lanterns over Still Water) - 19 frames / 3600 ms, music 14400 ms (150 BPM, 6/8)"),
+        "{text}"
+    );
+    assert!(
+        text.contains("last frame: frame 18, section main_1, bar 4, beat 1, parts: lead, bass"),
+        "{text}"
+    );
+    assert!(
+        text.contains("at 2600 ms: frame 13, section intro, bar 3, beat 2, parts: brass"),
+        "{text}"
+    );
+}

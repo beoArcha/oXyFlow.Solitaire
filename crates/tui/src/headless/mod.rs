@@ -33,9 +33,9 @@ pub use self::strip::{
     DEFAULT_STRIP_FRAMES, RenderedStripFrame, STRIP_COUNTS, StripFrame, strip_frames, strip_label,
 };
 
-use crate::app::snapshot::UiSnapshot;
+use crate::app::snapshot::{UiSnapshot, WinPieceSnapshot};
 use crate::app::{App, Deps, DisplayDeps};
-use crate::audio::simulated::SimulatedAudio;
+use crate::audio::simulated::{SimulatedAudio, SimulatedSound};
 use crate::audio::{AudioStatus, PieceInfo, StyleInfo};
 use crate::caps::{ColorDepth, TerminalCaps};
 use crate::click_targets::Target;
@@ -120,6 +120,7 @@ pub struct Headless {
     storage: Rc<RefCell<MemoryStorage>>,
     clipboard: Rc<RefCell<ClipboardLog>>,
     exporter: Rc<RefCell<ExporterLog>>,
+    sound: Rc<RefCell<SimulatedSound>>,
     last_trace: LayoutTrace,
     prev_snapshot: Option<UiSnapshot>,
     warnings: Vec<LayoutWarning>,
@@ -170,10 +171,12 @@ impl Headless {
         let clock = config
             .base_time
             .map_or_else(VirtualClock::new, VirtualClock::from_instant);
+        let audio = SimulatedAudio::new(config.audio_status, config.pieces);
+        let sound = audio.sound();
         let mut app = App::new(
             Deps {
                 storage: Box::new(SharedStorage(Rc::clone(&storage))),
-                audio: Box::new(SimulatedAudio::new(config.audio_status, config.pieces)),
+                audio: Box::new(audio),
                 clipboard: Box::new(RecordingClipboard(Rc::clone(&clipboard))),
                 exporter: Box::new(RecordingExporter(Rc::clone(&exporter))),
                 caps: config.caps,
@@ -224,6 +227,7 @@ impl Headless {
             storage,
             clipboard,
             exporter,
+            sound,
             last_trace,
             prev_snapshot: None,
             warnings,
@@ -369,7 +373,21 @@ impl Headless {
 
     /// Read-only snapshot of the current UI state.
     pub fn snapshot(&self) -> UiSnapshot {
-        self.app.snapshot()
+        let mut snapshot = self.app.snapshot();
+        if let Some(win) = snapshot.win.as_mut()
+            && win.sound
+            && let Some(piece) = self.sound.borrow().win_piece.as_ref()
+            && piece.id == win.id
+        {
+            win.piece = Some(WinPieceSnapshot {
+                id: piece.id.clone(),
+                title: piece.title.clone(),
+                length_ms: u64::try_from(piece.length.as_millis()).unwrap_or(u64::MAX),
+                position_ms: u64::try_from(piece.position.as_millis()).unwrap_or(u64::MAX),
+                playing: piece.playing,
+            });
+        }
+        snapshot
     }
 
     /// What a click reaches by name on the last drawn frame.

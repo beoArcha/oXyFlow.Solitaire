@@ -10,6 +10,7 @@ mod render;
 mod scan;
 #[cfg(test)]
 mod tests;
+mod timeline;
 mod wav;
 
 use std::path::{Path, PathBuf};
@@ -26,6 +27,10 @@ pub enum Command {
     Render {
         file: PathBuf,
         style: Option<String>,
+    },
+    Timeline {
+        id: String,
+        json: bool,
     },
 }
 
@@ -61,6 +66,22 @@ pub fn parse_command(flags: &[String]) -> Option<Command> {
                 style: Some(style.clone()),
             })
         }
+        [sub, id] if sub == "timeline" && !id.starts_with("--") => Some(Command::Timeline {
+            id: id.clone(),
+            json: false,
+        }),
+        [sub, id, flag] if sub == "timeline" && flag == "--json" && !id.starts_with("--") => {
+            Some(Command::Timeline {
+                id: id.clone(),
+                json: true,
+            })
+        }
+        [sub, flag, id] if sub == "timeline" && flag == "--json" && !id.starts_with("--") => {
+            Some(Command::Timeline {
+                id: id.clone(),
+                json: true,
+            })
+        }
         _ => None,
     }
 }
@@ -71,6 +92,7 @@ pub fn run(root: &Path, command: Command) -> Result<(), MstError> {
         Command::Build => run_build(root),
         Command::Check => check(root),
         Command::Render { file, style } => run_render(root, &file, style.as_deref()),
+        Command::Timeline { id, json } => run_timeline(root, &id, json),
     }
 }
 
@@ -135,5 +157,15 @@ fn print_diagnostics(diagnostics: &[Diagnostic]) {
 fn run_render(root: &Path, file: &Path, style: Option<&str>) -> Result<(), MstError> {
     let report = render::render_at(root, file, style, true)?;
     render::print_report(root, &report);
+    Ok(())
+}
+
+fn run_timeline(root: &Path, id: &str, json: bool) -> Result<(), MstError> {
+    let timeline = timeline::timeline_for_id(root, id)?;
+    if json {
+        println!("{}", timeline::format_json(&timeline)?);
+    } else {
+        print!("{}", timeline::format_table(&timeline));
+    }
     Ok(())
 }
