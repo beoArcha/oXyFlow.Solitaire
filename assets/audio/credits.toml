@@ -2,23 +2,23 @@
 version = 1
 
 [[piece]]
-id = "calm_1"
+id = "calm_001"
 origin = "own"
 
 [[piece]]
-id = "calm_2"
+id = "calm_002"
 origin = "own"
 
 [[piece]]
-id = "calm_3"
+id = "calm_003"
 origin = "own"
 
 [[piece]]
-id = "calm_4"
+id = "calm_004"
 origin = "own"
 
 [[piece]]
-id = "carnival_1"
+id = "carnival_001"
 origin = "composer"
 work = "Gaúcho (Corta-Jaca)"
 composer = { name = "Chiquinha Gonzaga", born = 1847, died = 1935 }
@@ -31,19 +31,19 @@ sources = [
 ]
 
 [[piece]]
-id = "carnival_2"
+id = "carnival_002"
 origin = "own"
 
 [[piece]]
-id = "carnival_3"
+id = "carnival_003"
 origin = "own"
 
 [[piece]]
-id = "carnival_4"
+id = "carnival_004"
 origin = "own"
 
 [[piece]]
-id = "carnival_5"
+id = "carnival_005"
 origin = "composer"
 work = "Lagunen-Walzer, op. 411"
 composer = { name = "Johann Strauss II", born = 1825, died = 1899 }
@@ -56,11 +56,11 @@ sources = [
 ]
 
 [[piece]]
-id = "carnival_6"
+id = "carnival_006"
 origin = "own"
 
 [[piece]]
-id = "carnival_7"
+id = "carnival_007"
 origin = "composer"
 work = "La danza"
 composer = { name = "Gioachino Rossini", born = 1792, died = 1868 }
@@ -72,7 +72,7 @@ sources = [
 ]
 
 [[piece]]
-id = "carnival_8"
+id = "carnival_008"
 origin = "composer"
 work = "Non t'amo più!"
 composer = { name = "Francesco Paolo Tosti", born = 1846, died = 1916 }
@@ -85,23 +85,23 @@ sources = [
 ]
 
 [[piece]]
-id = "electro_1"
+id = "electro_001"
 origin = "own"
 
 [[piece]]
-id = "electro_2"
+id = "electro_002"
 origin = "own"
 
 [[piece]]
-id = "electro_3"
+id = "electro_003"
 origin = "own"
 
 [[piece]]
-id = "electro_4"
+id = "electro_004"
 origin = "own"
 
 [[piece]]
-id = "holiday_1"
+id = "holiday_001"
 origin = "traditional"
 work = "Wśród nocnej ciszy"
 country = "PL"
@@ -113,7 +113,7 @@ sources = [
 ]
 
 [[piece]]
-id = "holiday_2"
+id = "holiday_002"
 origin = "folk-tune"
 work = "O Tannenbaum"
 country = "DE"
@@ -123,7 +123,7 @@ sources = [
 ]
 
 [[piece]]
-id = "holiday_3"
+id = "holiday_003"
 origin = "composer"
 work = "Stille Nacht, heilige Nacht"
 composer = { name = "Franz Xaver Gruber", born = 1787, died = 1863 }
@@ -137,7 +137,7 @@ sources = [
 ]
 
 [[piece]]
-id = "holiday_4"
+id = "holiday_004"
 origin = "composer"
 work = "Cantique de Noël (Minuit, chrétiens)"
 composer = { name = "Adolphe Adam", born = 1803, died = 1856 }
@@ -149,7 +149,7 @@ sources = [
 ]
 
 [[piece]]
-id = "holiday_5"
+id = "holiday_005"
 origin = "composer"
 work = "The One Horse Open Sleigh (Jingle Bells)"
 composer = { name = "James Lord Pierpont", born = 1822, died = 1893 }
@@ -161,7 +161,7 @@ sources = [
 ]
 
 [[piece]]
-id = "holiday_6"
+id = "holiday_006"
 origin = "composer"
 work = "Santa Claus (Up on the Housetop)"
 composer = { name = "Benjamin Hanby", born = 1833, died = 1867 }
@@ -174,7 +174,7 @@ sources = [
 ]
 
 [[piece]]
-id = "holiday_7"
+id = "holiday_007"
 origin = "composer"
 work = "Canzoncina a Gesù Bambino (Tu scendi dalle stelle)"
 composer = { name = "Alfonso Maria de' Liguori", born = 1696, died = 1787 }
@@ -184,7 +184,7 @@ sources = [
 ]
 
 [[piece]]
-id = "holiday_8"
+id = "holiday_008"
 origin = "traditional"
 work = "Los peces en el río"
 country = "ES"
@@ -199,27 +199,27 @@ sources = [
 ]
 
 [[piece]]
-id = "jazz_1"
+id = "jazz_001"
 origin = "own"
 
 [[piece]]
-id = "jazz_2"
+id = "jazz_002"
 origin = "own"
 
 [[piece]]
-id = "jazz_3"
+id = "jazz_003"
 origin = "own"
 
 [[piece]]
-id = "jazz_4"
+id = "jazz_004"
 origin = "own"
 
 [[piece]]
-id = "menu_1"
+id = "menu_001"
 origin = "own"
 
 [[piece]]
-id = "menu_2"
+id = "menu_002"
 origin = "traditional"
 work = "Przybieżeli do Betlejem"
 country = "PL"
@@ -231,7 +231,7 @@ sources = [
 ]
 
 [[piece]]
-id = "menu_3"
+id = "menu_003"
 origin = "folk-tune"
 work = "Nos Galan (Deck the Halls)"
 country = "GB-WLS"
@@ -245,27 +245,27 @@ sources = [
 ]
 
 [[piece]]
-id = "menu_4"
+id = "menu_004"
 origin = "own"
 
 [[piece]]
-id = "menu_5"
+id = "menu_005"
 origin = "own"
 
 [[piece]]
-id = "menu_6"
+id = "menu_006"
 origin = "own"
 
 [[piece]]
-id = "menu_7"
+id = "menu_007"
 origin = "own"
 
 [[piece]]
-id = "menu_8"
+id = "menu_008"
 origin = "own"
 
 [[piece]]
-id = "menu_9"
+id = "menu_009"
 origin = "traditional"
 work = "La biondina in gondoleta"
 country = "IT"
@@ -277,19 +277,19 @@ sources = [
 ]
 
 [[piece]]
-id = "pop_1"
+id = "pop_001"
 origin = "own"
 
 [[piece]]
-id = "pop_2"
+id = "pop_002"
 origin = "own"
 
 [[piece]]
-id = "pop_3"
+id = "pop_003"
 origin = "own"
 
 [[piece]]
-id = "pop_4"
+id = "pop_004"
 origin = "own"
 
 [[piece]]

@@ -17,7 +17,7 @@ fn script() -> FakeScript {
 
 fn plan() -> ListenPlan<'static> {
     ListenPlan {
-        music: "calm_1",
+        music: "calm_001",
         win: "trumpets_1",
         lead: SHORT,
         win_for: SHORT,

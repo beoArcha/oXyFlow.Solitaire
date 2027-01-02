@@ -261,9 +261,9 @@ fn a_menu_piece_is_in_the_samples_of_its_genre_but_never_under_a_win() {
     const MANIFEST: &str = concat!(
         "version = 1\n",
         "[[sound]]\nid = \"on_the_board\"\nkind = \"music\"\ntitle = \"B\"\n",
-        "tags = [\"in-game\", \"holiday\"]\nfile = \"music/calm_1.mid\"\n",
+        "tags = [\"in-game\", \"holiday\"]\nfile = \"music/calm_001.mid\"\n",
         "[[sound]]\nid = \"in_the_menu\"\nkind = \"music\"\ntitle = \"M\"\n",
-        "tags = [\"main-menu\", \"holiday\"]\nfile = \"music/calm_1.mid\"\n",
+        "tags = [\"main-menu\", \"holiday\"]\nfile = \"music/calm_001.mid\"\n",
     );
     let assets = Assets {
         manifest: MANIFEST,

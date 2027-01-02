@@ -12,7 +12,7 @@ use crate::wide_locale_tests::{
 
 fn main_menu_piece() -> PieceInfo {
     PieceInfo {
-        id: "menu_1".to_owned(),
+        id: "menu_001".to_owned(),
         title: "First Deal".to_owned(),
         tags: ["music", "main-menu"].map(str::to_owned).to_vec(),
         length: Duration::from_secs(83),

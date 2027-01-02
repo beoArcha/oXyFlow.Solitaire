@@ -4,6 +4,7 @@ mod duplicates;
 pub mod error;
 mod fmt;
 mod manifest;
+mod piece_id;
 mod pipeline;
 mod render;
 mod scan;

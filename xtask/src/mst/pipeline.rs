@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 use super::duplicates::duplicate_description_diagnostics;
 use super::error::{Diagnostic, MstError};
 use super::manifest::{self, ManifestCheckInput, SoundEntry, sha512_hex};
+use super::piece_id::piece_id_problem;
 use super::scan::{
     MID_EXTENSION, audio_dir, collect_audio_files, derive_sound_identity, display_rel,
     forward_slash_path, manifest_path,
@@ -147,6 +148,10 @@ fn evaluate_sheet(
             return Ok(None);
         }
     };
+    if let Some(message) = piece_id_problem(&identity.id, sheet.kind) {
+        diagnostics.push(Diagnostic::new(mst_rel_root, 1, 1, message));
+        return Ok(None);
+    }
 
     let bytes = oxysol_mst::compile(&sheet);
     let mid_path = mst_path.with_extension(MID_EXTENSION);

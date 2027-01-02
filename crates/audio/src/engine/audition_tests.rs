@@ -8,7 +8,7 @@ use crate::test_support::{RATE, TestBundle, load_bundle, settings_with};
 const SECOND: usize = RATE as usize;
 const LONGEST: Duration = Duration::from_millis(400);
 const LONGEST_FRAMES: usize = SECOND * 2 / 5;
-/// Each note of `jazz_1` in the test bundle.
+/// Each note of `jazz_001` in the test bundle.
 const JAZZ_NOTE_FRAMES: usize = SECOND / 2;
 /// A cut voice and a gain ramp are over by then.
 const SETTLED: usize = SECOND / 50;
@@ -57,7 +57,7 @@ fn music_alone(lib: &Arc<Library>, played: usize, samples: usize) -> Vec<f32> {
 fn a_clip_ends_at_its_limit_and_reports_its_id() {
     let lib = library();
     let mut engine = engine_with(&lib, &quiet());
-    engine.apply(audition(&lib, 7, &["jazz_1"]));
+    engine.apply(audition(&lib, 7, &["jazz_001"]));
     assert_eq!(engine.finished_audition(), 0);
     assert!(peak(&render(&mut engine, LONGEST_FRAMES / 2)) > 0.01);
     assert!(!engine.is_silent());
@@ -90,7 +90,7 @@ fn an_audition_ignores_the_switches_and_follows_the_levels() {
     for (sound, tag) in [
         ("card_pick", "board"),
         ("drum_roll_1", "win"),
-        ("jazz_1", "jazz"),
+        ("jazz_001", "jazz"),
     ] {
         let heard = |on: bool, level: u8| {
             let rules = [("music", false, 100), (tag, on, level)];
@@ -108,7 +108,7 @@ fn an_audition_ignores_the_switches_and_follows_the_levels() {
 fn a_new_level_is_heard_at_once_without_a_restart() {
     let lib = library();
     let level = |level| settings_with("default", 100, true, &[("music", false, level)]);
-    let start = |engine: &mut Engine| engine.apply(audition(&lib, 1, &["jazz_1"]));
+    let start = |engine: &mut Engine| engine.apply(audition(&lib, 1, &["jazz_001"]));
     let mut steady = engine_with(&lib, &level(100));
     let mut changed = engine_with(&lib, &level(100));
     start(&mut steady);
@@ -132,7 +132,7 @@ fn another_style_is_heard_at_once_without_a_restart() {
     let start = |settings: &Settings| {
         let mut engine = engine_with(&lib, settings);
         let mut clips = [None; MAX_CLIPS];
-        clips[0] = lib.clip("jazz_1", Duration::from_secs(2));
+        clips[0] = lib.clip("jazz_001", Duration::from_secs(2));
         engine.apply(Command::Audition(Audition { id: 1, clips }));
         render(&mut engine, SECOND / 10);
         engine
@@ -162,7 +162,7 @@ fn another_style_is_heard_at_once_without_a_restart() {
 fn the_clip_after_a_cut_one_starts_without_its_voices() {
     let lib = library();
     let mut engine = engine_with(&lib, &quiet());
-    engine.apply(audition(&lib, 1, &["jazz_1", "card_pick"]));
+    engine.apply(audition(&lib, 1, &["jazz_001", "card_pick"]));
     let both = render(&mut engine, LONGEST_FRAMES + SECOND / 10);
     let mut alone = engine_with(&lib, &quiet());
     alone.apply(audition(&lib, 1, &["card_pick"]));
@@ -233,7 +233,7 @@ fn the_music_waits_and_goes_on_from_where_it_paused() {
 fn no_music_starts_after_an_audition_when_none_played() {
     let lib = library();
     let mut engine = engine_with(&lib, &Settings::default());
-    engine.apply(audition(&lib, 1, &["jazz_1"]));
+    engine.apply(audition(&lib, 1, &["jazz_001"]));
     render(&mut engine, SECOND / 10);
     engine.apply(Command::EndAudition);
     render(&mut engine, SETTLED);
@@ -245,7 +245,7 @@ fn no_music_starts_after_an_audition_when_none_played() {
 fn a_new_audition_replaces_the_running_one() {
     let lib = library();
     let mut engine = engine_with(&lib, &quiet());
-    engine.apply(audition(&lib, 1, &["jazz_1", "calm_1"]));
+    engine.apply(audition(&lib, 1, &["jazz_001", "calm_001"]));
     render(&mut engine, SECOND / 10);
     engine.apply(audition(&lib, 2, &["card_pick"]));
     assert_eq!(engine.finished_audition(), 1);
@@ -283,13 +283,13 @@ fn effects_and_stopped_tags_leave_an_audition_alone() {
 fn an_audition_that_cannot_play_ends_at_once() {
     let lib = library();
     let mut engine = engine_with(&lib, &settings_with("missing", 100, true, &[]));
-    engine.apply(audition(&lib, 3, &["jazz_1"]));
+    engine.apply(audition(&lib, 3, &["jazz_001"]));
     assert_eq!(engine.finished_audition(), 3);
     engine.apply(audition(&lib, 4, &[]));
     assert_eq!(engine.finished_audition(), 4);
 
     let mut playing = engine_with(&lib, &quiet());
-    playing.apply(audition(&lib, 5, &["jazz_1"]));
+    playing.apply(audition(&lib, 5, &["jazz_001"]));
     playing.apply(Command::Configure(lib.mix(&settings_with(
         "missing",
         100,

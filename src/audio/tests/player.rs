@@ -166,7 +166,7 @@ fn seek_piece_moves_the_clock_and_audio_and_ends_past_the_length() {
 
 #[test]
 fn seek_piece_has_no_click_on_an_embedded_music_piece_in_both_styles() {
-    let music_id = "calm_1";
+    let music_id = "calm_001";
     for style in ["default", "retro"] {
         let mut options = loud();
         let slot = Arc::new(Mutex::new(None));

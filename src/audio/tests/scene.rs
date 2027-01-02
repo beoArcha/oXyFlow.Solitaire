@@ -82,7 +82,7 @@ pub(super) mod runner_scene_tests {
     }
 
     const DEFAULT_TOML: &str = include_str!("../../../assets/audio/default/style.toml");
-    const CALM_MID: &[u8] = include_bytes!("../../../assets/audio/music/calm_1.mid");
+    const CALM_MID: &[u8] = include_bytes!("../../../assets/audio/music/calm_001.mid");
     const STYLES: [StyleAsset<'static>; 1] = [StyleAsset {
         id: "default",
         toml: DEFAULT_TOML,
@@ -92,10 +92,10 @@ pub(super) mod runner_scene_tests {
     fn without_main_menu_piece_everywhere_plays_in_game_uninterrupted_between_menu_and_board() {
         const NO_MENU_MANIFEST: &str = concat!(
             "version = 1\n",
-            "[[sound]]\nid = \"game_1\"\nkind = \"music\"\ntitle = \"G\"\ntags = [\"in-game\", \"calm\"]\nfile = \"music/calm_1.mid\"\n",
+            "[[sound]]\nid = \"game_1\"\nkind = \"music\"\ntitle = \"G\"\ntags = [\"in-game\", \"calm\"]\nfile = \"music/calm_001.mid\"\n",
         );
         const FILES: [FileAsset<'static>; 1] = [FileAsset {
-            path: "music/calm_1.mid",
+            path: "music/calm_001.mid",
             bytes: CALM_MID,
         }];
         const ASSETS: Assets<'static> = Assets {
@@ -144,17 +144,17 @@ pub(super) mod runner_scene_tests {
     fn with_main_menu_piece_outside_board_uses_main_menu_tag_and_board_uses_in_game() {
         const MENU_MANIFEST: &str = concat!(
             "version = 1\n",
-            "[[sound]]\nid = \"game_1\"\nkind = \"music\"\ntitle = \"G\"\ntags = [\"in-game\", \"calm\"]\nfile = \"music/calm_1.mid\"\n",
-            "[[sound]]\nid = \"menu_1\"\nkind = \"music\"\ntitle = \"M\"\ntags = [\"main-menu\"]\nfile = \"music/menu_1.mid\"\n",
+            "[[sound]]\nid = \"game_1\"\nkind = \"music\"\ntitle = \"G\"\ntags = [\"in-game\", \"calm\"]\nfile = \"music/calm_001.mid\"\n",
+            "[[sound]]\nid = \"menu_001\"\nkind = \"music\"\ntitle = \"M\"\ntags = [\"main-menu\"]\nfile = \"music/menu_001.mid\"\n",
         );
-        const MENU_MID: &[u8] = include_bytes!("../../../assets/audio/music/menu_1.mid");
+        const MENU_MID: &[u8] = include_bytes!("../../../assets/audio/music/menu_001.mid");
         const FILES: [FileAsset<'static>; 2] = [
             FileAsset {
-                path: "music/calm_1.mid",
+                path: "music/calm_001.mid",
                 bytes: CALM_MID,
             },
             FileAsset {
-                path: "music/menu_1.mid",
+                path: "music/menu_001.mid",
                 bytes: MENU_MID,
             },
         ];

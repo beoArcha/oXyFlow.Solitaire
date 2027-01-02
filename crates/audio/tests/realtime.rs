@@ -93,8 +93,8 @@ fn build_raw_test_library() -> Result<Library, LibraryError> {
 
     let manifest = concat!(
         "version = 1\n",
-        "[[sound]]\nid = \"jazz_1\"\nkind = \"music\"\ntitle = \"J\"\ntags = [\"in-game\", \"jazz\"]\nfile = \"music/jazz.mid\"\n",
-        "[[sound]]\nid = \"calm_1\"\nkind = \"music\"\ntitle = \"C\"\ntags = [\"in-game\", \"calm\"]\nfile = \"music/calm.mid\"\n",
+        "[[sound]]\nid = \"jazz_001\"\nkind = \"music\"\ntitle = \"J\"\ntags = [\"in-game\", \"jazz\"]\nfile = \"music/jazz.mid\"\n",
+        "[[sound]]\nid = \"calm_001\"\nkind = \"music\"\ntitle = \"C\"\ntags = [\"in-game\", \"calm\"]\nfile = \"music/calm.mid\"\n",
         "[[sound]]\nid = \"win_1\"\nkind = \"win\"\ntitle = \"W\"\ntags = [\"drums\"]\nfile = \"win/win.mid\"\n",
         "[[sound]]\nid = \"pick\"\nstyle = \"default\"\nkind = \"effect\"\ntitle = \"P\"\ntags = [\"board\", \"move\"]\nfile = \"default/pick.mid\"\n",
         "[[sound]]\nid = \"pick\"\nstyle = \"retro\"\nkind = \"effect\"\ntitle = \"P\"\ntags = [\"board\", \"move\"]\nfile = \"retro/pick.mid\"\n",

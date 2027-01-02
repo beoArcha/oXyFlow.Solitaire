@@ -41,9 +41,9 @@ fn switching_piece_and_channel_off_fade_without_clicks() {
     assert!(max_step(&first) <= CLICK_LIMIT);
 
     let active_genre = match engine.current_music() {
-        Some("jazz_1") => "jazz",
-        Some("calm_1") => "calm",
-        Some("pop_1") => "pop",
+        Some("jazz_001") => "jazz",
+        Some("calm_001") => "calm",
+        Some("pop_001") => "pop",
         _ => "electro",
     };
     let switched_settings = settings_with("default", 100, true, &[(active_genre, false, 100)]);
@@ -240,7 +240,7 @@ fn changing_music_piece_mid_fade_keeps_fade_smooth() {
     let mid_fade = render(&mut engine, 1024);
 
     let drop_cur = match engine.current_music() {
-        Some("jazz_1") => "jazz",
+        Some("jazz_001") => "jazz",
         _ => "calm",
     };
     let next_settings = settings_with(
