@@ -309,7 +309,7 @@ impl BoardScreen {
         session.apply(mv)?;
         let flipped = face_down(&session.game().piles()) < before;
         self.count_move(MoveSource::Manual);
-        let _ = self.after_move(mv, flipped);
+        let _ = self.after_move(mv, flipped, MoveSource::Manual);
         Ok(())
     }
 
@@ -324,7 +324,7 @@ impl BoardScreen {
             Ok(()) => {
                 let flipped = face_down(&session.game().piles()) < before;
                 self.count_move(source);
-                self.after_move(mv, flipped)
+                self.after_move(mv, flipped, source)
             }
             Err(error) => {
                 self.reject_with(refusal_key(variant, options, mv, &error));
@@ -333,7 +333,7 @@ impl BoardScreen {
         }
     }
 
-    fn after_move(&mut self, mv: Move, flipped: bool) -> Effect {
+    fn after_move(&mut self, mv: Move, flipped: bool, source: MoveSource) -> Effect {
         if matches!(mv, Move::Stock | Move::Redeal) {
             self.cue(SoundCue::StockDeal);
         } else {
@@ -343,6 +343,13 @@ impl BoardScreen {
             }
         }
         let effect = self.settle();
+        if matches!(mv, Move::Remove { .. }) {
+            if source == MoveSource::Manual {
+                self.focus_after_pyramid_removal(mv);
+            } else {
+                self.focus_valid_pyramid();
+            }
+        }
         let done = self.session.as_ref().map_or(status::MOVED, |session| {
             status::done_of(session.variant(), mv)
         });

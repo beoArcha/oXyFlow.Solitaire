@@ -1,6 +1,6 @@
 //! The cursor: a pile and a depth inside it, and movement between piles by geometry.
 
-use oxysol_core::{PileRef, PileSnapshot, StockKind, Variant};
+use oxysol_core::{Move, PileRef, PileSnapshot, Session, StockKind, Variant};
 use ratatui::layout::Rect;
 
 use crate::action::Nav;
@@ -243,18 +243,16 @@ pub(super) fn end_pile(variant: Variant, piles: &[PileSnapshot], last: bool) -> 
     if last { order.last() } else { order.first() }.copied()
 }
 
-/// The focusable pile closest to `from` in any direction; used when the cursor's own pile
-/// disappears (a pyramid position or grid card that was removed).
-pub(super) fn closest(
-    variant: Variant,
+fn closest_matching(
     piles: &[PileSnapshot],
     geometry: &BoardGeometry,
     from: PileRef,
+    keep: impl Fn(&PileSnapshot) -> bool,
 ) -> Option<PileRef> {
     let origin = slot_of(geometry, from).map(center);
     piles
         .iter()
-        .filter(|snapshot| focusable(variant, snapshot))
+        .filter(|snapshot| keep(snapshot))
         .filter_map(|snapshot| {
             let (x, y) = center(slot_of(geometry, snapshot.pile)?);
             let distance =
@@ -263,4 +261,68 @@ pub(super) fn closest(
         })
         .min_by_key(|(_, distance)| *distance)
         .map(|(pile, _)| pile)
+}
+
+/// The focusable pile closest to `from` in any direction; used when the cursor's own pile
+/// disappears (a pyramid position or grid card that was removed).
+pub(super) fn closest(
+    variant: Variant,
+    piles: &[PileSnapshot],
+    geometry: &BoardGeometry,
+    from: PileRef,
+) -> Option<PileRef> {
+    closest_matching(piles, geometry, from, |snapshot| {
+        focusable(variant, snapshot)
+    })
+}
+
+/// Whether `pile` should give up focus after a removal, undo or redo in Pyramid: an empty or
+/// covered pyramid slot, an empty waste, or a stock with no cards and no legal stock move.
+pub(super) fn needs_free_pyramid_focus(
+    session: &Session,
+    piles: &[PileSnapshot],
+    pile: PileRef,
+) -> bool {
+    let Some(snapshot) = piles.iter().find(|snapshot| snapshot.pile == pile) else {
+        return true;
+    };
+    match pile {
+        PileRef::Pyramid { .. } => snapshot.cards.is_empty() || session.game().is_covered(pile),
+        PileRef::Waste => snapshot.cards.is_empty(),
+        PileRef::Stock => {
+            snapshot.cards.is_empty() && !session.legal_moves().contains(&Move::Stock)
+        }
+        PileRef::Foundation(_) | PileRef::Cell(_) | PileRef::Tableau(_) => false,
+    }
+}
+
+/// The nearest free (uncovered, non-empty) pyramid card to `from`, or the waste or stock when
+/// usable if the pyramid has no free card.
+pub(super) fn free_pyramid_target(
+    session: &Session,
+    piles: &[PileSnapshot],
+    geometry: &BoardGeometry,
+    from: PileRef,
+) -> Option<PileRef> {
+    let game = session.game();
+    let free_card = closest_matching(piles, geometry, from, |snapshot| {
+        snapshot.pile.is_pyramid() && !snapshot.cards.is_empty() && !game.is_covered(snapshot.pile)
+    });
+    if free_card.is_some() {
+        return free_card;
+    }
+    let has_waste = piles
+        .iter()
+        .any(|snapshot| snapshot.pile == PileRef::Waste && !snapshot.cards.is_empty());
+    if has_waste {
+        return Some(PileRef::Waste);
+    }
+    let stock_usable = piles
+        .iter()
+        .any(|snapshot| snapshot.pile == PileRef::Stock && !snapshot.cards.is_empty())
+        || session.legal_moves().contains(&Move::Stock);
+    if stock_usable {
+        return Some(PileRef::Stock);
+    }
+    closest(session.variant(), piles, geometry, from)
 }

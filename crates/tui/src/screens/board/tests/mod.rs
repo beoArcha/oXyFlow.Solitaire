@@ -40,6 +40,7 @@ mod persist;
 #[cfg(feature = "dev")]
 mod play;
 mod pyramid;
+mod pyramid_rows;
 mod quick;
 mod quick_look;
 mod quick_off;
