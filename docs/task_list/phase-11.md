@@ -38,7 +38,7 @@ phase 10; the cards of the seasons, of the MCP server, of the credits window and
 
 ## The MCP server
 
-`oxysol-mcp` lets an agent play and see the game. These cards follow O-294 of phase 10, in the order P11-02, P11-04, P11-03, P11-05, beside the seasons. The server depends on no package of the
+`oxysol-mcp` lets an agent play and see the game. These cards follow O-294 of phase 10, in the order P11-02, P11-03, P11-05, beside the seasons. P11-04 moved to phase 10. The server depends on no package of the
 project and knows no game types; that stays so.
 
 ### P11-02 — The MCP server: SVG and scale of a screenshot
@@ -67,7 +67,7 @@ project and knows no game types; that stays so.
 - **Depends on:** O-294 (`sound` in `new_game`)
 - **Files:** `crates/audio/src/**`, `crates/tui/src/{audio.rs,audio/**,headless/**}`, `src/**` where the bridge answers, `dev/mcp-server/**`, `docs/tech/architecture/{audio,dev-bridge}.md`, tests
 - **Problem:** the bridge says nothing about sound, so an agent cannot tell whether a move, the menu or a win sounds as it should.
-- **Scope:** information only, no WAV and no audio data.
+- **Scope:** information only, no WAV and no audio data. The piece of a win and its timeline are O-299 (`phase-10.md`).
   - **What is reported:** effects and pieces that start, stop or change, with id, kind, title and tags; for a piece also its position and length; the volume; and the reason when nothing plays: sound
     off, muted, volume zero, or no piece for the tags.
   - **Where:** in the bridge answer of a step and in the `step` of the server, and as a state that can be asked for at any time.
@@ -77,22 +77,6 @@ project and knows no game types; that stays so.
   and `oxysol-tui` may not depend on it. The card first decides where the choice can be made for both, so that the simulation reports what the real output would play.
 - **Acceptance:** a script that plays a move, opens the menu and wins a game shows the expected sounds in their order, twice with the same result.
 
-### P11-04 — The MCP server: the music sheets and their explanation
-
-- **Owner:** Small (Medium for the optional part)
-- **Priority:** P3. Owner request 2026-12-31.
-- **Depends on:** O-294; the optional part also on P11-03
-- **Files:** `dev/mcp-server/**`, `AGENTS.md`, `docs/tech/architecture/{dev-bridge,packages}.md`, tests
-- **Problem:** an agent that works on the music has to search the repository for a sheet and for the meaning of its lines.
-- **Scope:**
-  - The list of the pieces from `assets/audio/manifest.toml`, and the `.mst` source of one piece by its id. The manifest names the `.mid` file; the sheet stands beside it under the same name.
-  - The explanation of the format from one source, `docs/tech/architecture/mst.md`, without a second copy. An MCP resource is the first choice, a tool the way out for clients without resources.
-  - The server reads these files as text and does not depend on `oxysol-mst`. To read the manifest it may add `toml.workspace = true` to `dev/mcp-server/Cargo.toml`; `AGENTS.md` and
-    `packages.md` list the dependencies and change with it. The server takes only ids of the manifest, never a path.
-  - **Optional**, only if P11-03 makes it cheap: the section and the bar that play now.
-- **Acceptance:** a client gets from the id of a piece to its sheet and to the meaning of its lines without reading the repository, and after P11-03 also from "this piece plays now"; an unknown id and a
-  path are refused with a clear error.
-
 ### P11-05 — The MCP server: what was missing in use
 
 - **Owner:** Medium
@@ -100,8 +84,7 @@ project and knows no game types; that stays so.
 - **Depends on:** O-294
 - **Files:** `dev/mcp-server/**`, `crates/tui/src/headless/**`, `crates/tui/src/screens/settings/**`, `src/**` where the bridge answers, `docs/tech/architecture/dev-bridge.md`, tests
 - **Scope:** each point is confirmed in the code first. A point that already works is struck out here, with one line that says so.
-  - **The names a game accepts** (games, themes, languages, options) from the start, also before the build ends, for example by a tool over `describe`. Today they stand in the descriptions of the
-    arguments of `new_game`, from the last build (`target/mcp/offered.json`), so a fresh checkout has none.
+  - ~~The names a game accepts~~: done in O-297 (`phase-10.md`).
   - **No Cargo build when nothing changed**, only if the start is slow because of it. The README of the server names about 0.9 s for such a build; measure again first.
   - **Errors of a batch** that name the wrong field, the id and the position in the batch, with the valid ids. Today a failed action gives its position in `failed_action_index`, and an unknown
     target is answered with the targets of the frame; check the other cases.

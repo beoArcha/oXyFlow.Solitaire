@@ -51,13 +51,19 @@ flowchart TD
     end
     subgraph code["Code, solver, terminal"]
         P817["✓ P8-17<br/>clean code"] --> O204["✓ O-204<br/>what was left"]
-        O199["✓ O-199<br/>small surface"] --> O200["✓ O-200<br/>state in parts"] --> O203["O-203<br/>split, analysis"]
+        O199["✓ O-199<br/>small surface"] --> O200["✓ O-200<br/>state in parts"] --> O203["✓ O-203<br/>split, analysis"]
         O193["✓ O-193<br/>Klondike, Yukon"] --> O194["✓ O-194<br/>library of parts"]
-        O193 --> O202["✓ O-202<br/>same moves"] --> BF01["BF-01<br/>Spider verdict"]
+        O193 --> O202["✓ O-202<br/>same moves"] --> BF01["✓ BF-01<br/>Spider verdict"]
         O211["O-211<br/>own key types"] --> O212["O-212<br/>terminal feature"]
     end
+    subgraph tools["Developer tools for the wins"]
+        O296["O-296<br/>bridge: any win"] --> O297["O-297<br/>MCP: any win"] --> O298["O-298<br/>film strip"]
+        O297 --> O299["O-299<br/>its piece, on time"]
+        P1104["P11-04<br/>MCP: sheets"] --> O299
+    end
+    O298 -. before step 4 .-> S
     subgraph alone["On their own"]
-        A["open: O-259, O-260, O-294 (part b)<br/>✓ O-262, O-293, O-198, O-201, O-208, O-213 to O-216, O-226, O-231, O-234,<br/>✓ O-281, O-282, O-285 to O-290, O-292, O-295, P10-02, P10-04"]
+        A["open: O-260<br/>✓ O-259, O-294, O-262, O-293, O-198, O-201, O-208, O-213 to O-216, O-226, O-231, O-234,<br/>✓ O-281, O-282, O-285 to O-290, O-292, O-295, P10-02, P10-04"]
     end
     O210 --> O263
     REV["Reviews side by side<br/>✓ O-266; open: O-265, O-267 to O-269"]
@@ -87,6 +93,7 @@ What the picture cannot show, such as cards that must not run side by side, is i
 | Terminal | O-211 → O-212; O-211 while no other card of `oxysol-tui` is open |
 | Code | P8-17 → O-204; O-199 → O-200 → O-203; O-198 and O-201 on their own |
 | Monte Carlo | O-228 → O-195 → O-275 and O-276 → O-277 → O-279; the parts of the solver O-278 follow the game they solve |
+| Developer tools | O-296 → O-297 → O-298 before the wins of O-241; P11-04 and O-297 → O-299 |
 | Solver and engine | O-193 → O-194; O-193 → O-202 → BF-01 |
 | **End of the phase** | O-265 to O-269 side by side → O-271 → O-270 → O-272 → O-273 → O-274 |
 
@@ -1152,7 +1159,7 @@ The bridge cannot open a chosen win today. The days are tried with `date` at the
 - **Owner:** Medium
 - **Priority:** P4
 - **Depends on:** O-230, O-232, O-294
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `docs/site/**`, `docs/tech/architecture/**`, tests
+- **Files:** `assets/{audio,themes,cards,fonts}/**`, `crates/{audio,mst,tui}/src/**`, `src/audio/**`, `xtask/src/**`, `locales/**`, `docs/site/**`, `docs/tech/{architecture,seasons}/**`, `docs/tech/ui-test-plan.md`, `README.md`, `tests/e2e/**`, tests
 - **Days:** 7 – 14 February, one week as an exception to the 2 weeks of an international season (owner, 2026-12-31, T-128)
 - **Pictures:** heart, arrow, rose, letter
 - **Scope:** steps 1 to 5 of "Every season"; international: 8 pieces for the game, 2 for the menu, 4 wins, 2 themes, 1 card back in both variants.
@@ -1282,6 +1289,95 @@ The bridge cannot open a chosen win today. The days are tried with `date` at the
 - **Done:** 2026-12-28.
 - **Acceptance:** every write is still in a transaction and two windows still merge their settings; the storage, integration and end-to-end
   tests pass with the same assertions; a missing game row gives the same error, with a test if there is none.
+
+## Developer tools for the wins (2027-01-02)
+
+The owner asked on 2027-01-02 for a way to open any win at once. Four cards and P11-04, which came from phase 11, make it. The rule for all of them: **what the dev bridge can do, the MCP server can do too**,
+each with a test and its place in the documents. Nothing of it is in the normal build, so no player meets it. O-296 to O-298 are needed before the wins of Valentine's Day (O-241, step 4).
+
+### O-296 — The dev bridge: any win screen by its id
+
+- **Owner:** Medium
+- **Priority:** P1. Owner request 2027-01-02.
+- **Depends on:** —
+- **Files:** `crates/tui/src/headless/**`, `crates/tui/src/app/**`, `crates/tui/src/celebration.rs`, `crates/tui/src/celebration/**`, `crates/tui/src/widgets/overlay/win.rs`, `src/dev_bridge/**`, `dev/scenarios/**`,
+  `docs/tech/architecture/dev-bridge.md`, tests
+- **Problem:** to see a win an agent has to play a whole deal, and the picker then chooses the win. The seed of the picker is fixed in the bridge, so every session begins with the same one.
+- **Scope:**
+  - **The command** `win` with `id` opens the real win screen over the running game, on the first frame of its animation; `tick` moves it on. It takes the fields that every stepping command takes, also
+    `capture`. An id that does not exist is answered with the valid ones. Without a running game, or while another window is open, it is refused with a clear error, and nothing changes.
+  - **It is a picture, not a victory:** no statistics, history, achievement, save or export changes, no `game_won` event is reported, and the picker draws the same wins afterwards as without it. Closing the
+    screen leads back to the game as it was.
+  - **Any win, also of a season that is off.** The command does not look at the settings of the families.
+  - **The list** in the answer of `describe`: for every win its id, family, title in English, number of frames and length in milliseconds. It comes from `CelebrationId::ALL`, so a new win appears by itself.
+  - **The state** says while a win screen is open, after a real win too: the id, the frame, the number of frames and whether the animation is over.
+  - **Reduced motion** as a field of `start`, off by default. Today only the settings reach it.
+  - **A scenario** with the first, a middle and the last picture of every win. A test fails when a win is missing in it.
+- **Out of scope:** the MCP server (O-297), several frames in one picture (O-298), the music (O-299).
+- **Acceptance:** every win opens by its id in Unicode, in ASCII and with reduced motion, with and without `sound`; two runs give the same answers; tests for each refusal and for everything that must not
+  change; the normal build holds nothing of it.
+
+### O-297 — The MCP server: any win screen, and the list of names
+
+- **Owner:** Small
+- **Priority:** P1. Owner request 2027-01-02.
+- **Depends on:** O-296
+- **Files:** `dev/mcp-server/**`, `docs/tech/architecture/dev-bridge.md`, `docs/task_list/phase-10.md`, tests
+- **Scope:**
+  - An action `win` with `id` in `step`, and `reduced_motion` in `new_game`.
+  - A tool that lists the names the game accepts, from the `describe` of the bridge: wins, games, themes, languages and rule options. It can be asked for one kind only. It works before the first `new_game`;
+    while the game is being built it says so. This is the first point of P11-05, which is struck out there.
+  - The short text of an answer names the open win and its frame.
+  - The sentence in "Every season" that the bridge cannot open a chosen win goes, and the test of Neon in step 4 covers every win.
+- **Acceptance:** an agent without the repository finds the list, opens a win, moves it on and takes a screenshot; an unknown id gives the valid ones; an older `offered.json` without wins is still read.
+
+### O-298 — The film strip of a win: several frames in one picture
+
+- **Owner:** Medium
+- **Priority:** P1. Owner request 2027-01-02.
+- **Depends on:** O-296, O-297
+- **Files:** `dev/snapshot/**`, `crates/tui/src/headless/**`, `src/dev_bridge/**`, `dev/mcp-server/**`, `dev/scenarios/**`, `docs/tech/architecture/dev-bridge.md`, tests
+- **Problem:** one picture does not show a movement, and sixteen screenshots cost an agent many calls.
+- **Scope:**
+  - A command that draws a win as **one picture with 4, 8 or 16 frames, 8 by default**, in reading order, at even times, always with the first and the last frame. Only the win screen is drawn and not the
+    whole terminal. Under each frame stand its number and its time.
+  - An animation with fewer frames gives all it has, and with reduced motion there is one.
+  - The same as **SVG and as PNG**: a model sees a PNG but reads an SVG only as text. It works in the bridge and in the MCP server, where the PNG comes back as an image and the SVG as the path of its file.
+  - Theme, colors, ASCII and language are those of the session. The session does not change: the strip is drawn beside it.
+- **Acceptance:** the strip of every win in Unicode and ASCII; twice the same file; a wrong number of frames is refused with the valid ones; the size of the PNG with 16 frames and its time are in the pull request.
+
+### O-299 — Which piece a win plays, and where it is
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2027-01-02.
+- **Depends on:** O-297, P11-04
+- **Files:** `xtask/src/mst/**`, `crates/mst/src/**`, `crates/tui/src/{audio.rs,audio/**,headless/**}`, `src/dev_bridge/**`, `dev/mcp-server/**`, `docs/tech/architecture/{dev-bridge,mst,packages}.md`, tests
+- **Problem:** with `sound` the bridge has sound controls but does not say what plays. Nobody can compare the moment of a picture with the moment of the music, for example the arrow that hits on beat four.
+- **Scope:**
+  - **With `sound`** the state of a win names its piece: id, title, length and position. **Without it** the state says that there is no sound. A win and its piece have the same id.
+  - **The timeline of a sheet:** `cargo xtask mst timeline <id>` prints for a piece every section and every bar with its start in milliseconds, the beat, and the parts that play there.
+  - **Both together** in the MCP server: for a win the frames and the music on one time axis, and at any moment the section, the bar, the beat and the parts that play now.
+  - `oxysol` never links `oxysol-mst` and the server depends on no package of the project. So the timeline comes from `xtask`: the bridge gives the piece and its position, and the server joins them. The card
+    checks this way first and reports a simpler one if there is one.
+- **Out of scope:** a WAV or other audio data; the music of a game and of the menu (P11-03).
+- **Acceptance:** the last bar of the timeline ends where the piece ends; for two wins the bar on which the last picture appears is in the pull request; a piece with a time of 6/8 and one of 3/4 are right.
+
+### P11-04 — The MCP server: the music sheets and their explanation
+
+- **Owner:** Small
+- **Priority:** P2. Owner request 2026-12-31; moved from phase 11 by the owner on 2027-01-02.
+- **Depends on:** O-294
+- **Files:** `dev/mcp-server/**`, `AGENTS.md`, `docs/tech/architecture/{dev-bridge,packages}.md`, tests
+- **Problem:** an agent that works on the music has to search the repository for a sheet and for the meaning of its lines.
+- **Scope:**
+  - The list of the pieces from `assets/audio/manifest.toml`, and the `.mst` source of one piece by its id. The manifest names the `.mid` file; the sheet stands beside it under the same name.
+  - The explanation of the format from one source, `docs/tech/architecture/mst.md`, without a second copy. An MCP resource is the first choice, a tool the way out for clients without resources.
+  - The server reads these files as text and does not depend on `oxysol-mst`. To read the manifest it may add `toml.workspace = true` to `dev/mcp-server/Cargo.toml`; `AGENTS.md` and
+    `packages.md` list the dependencies and change with it. The server takes only ids of the manifest, never a path.
+  - **How to read a sheet,** in a few lines first: the headers, the parts, a section, a bar and a note, on one short example, and then the whole explanation.
+  - Where a piece is at a moment is O-299.
+- **Acceptance:** a client gets from the id of a piece to its sheet and to the meaning of its lines without reading the repository; an unknown id and a
+  path are refused with a clear error.
 
 ## Leftovers of the first weeks (2026-12-28)
 
