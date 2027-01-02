@@ -35,13 +35,20 @@ fn j_pyr_01_free_cards_leave_in_pairs_of_thirteen_and_a_king_alone() {
             ],
         );
         for hand in Hand::BOTH {
-            for (code, removed) in [("P7.2-P7.6", 2), ("P7.3-", 1)] {
+            for (code, removed, expected) in [
+                (
+                    "P7.2-P7.6",
+                    2,
+                    "√ Removed: nine of hearts (R7.2) and four of hearts (R7.6)",
+                ),
+                ("P7.3-", 1, "√ Removed: king of spades (Row 7, card 3)"),
+            ] {
                 let folder = folder();
                 let setup = returning(|_| {});
                 let mut h = open_deal(folder.path(), deal, setup, 0);
                 let before = cards_face_up(&mut h);
                 hand.play(&mut h, deal, code);
-                assert_now(&mut h, "√ Cards removed.");
+                assert_now(&mut h, expected);
                 assert_eq!(cards_face_up(&mut h), before - removed + TOP_REMOVED);
                 assert!(h.app.board().marks().selected.is_none());
             }

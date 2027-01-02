@@ -4,7 +4,7 @@
 
 use oxysol_core::{Move, PileRef, PileSnapshot, StockKind, Variant};
 
-use super::status::look_at;
+use super::status::{self, StatusNote, look_at};
 use crate::announce::{Look, look_text, pile_name, targets_text};
 use crate::i18n::{t, tf};
 use crate::layout::grid::GRID_COLS;
@@ -196,5 +196,155 @@ fn hint_with(
                 ),
             }
         }
+    }
+}
+
+/// Which board event a move description announces.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum MoveKind {
+    Moved,
+    Undone,
+    Redone,
+}
+
+fn move_keys(kind: MoveKind) -> (&'static str, &'static str, &'static str, &'static str) {
+    match kind {
+        MoveKind::Moved => (
+            status::MOVED,
+            "board.status.moved_detail",
+            "board.status.removed_pair_detail",
+            "board.status.removed_single_detail",
+        ),
+        MoveKind::Undone => (
+            status::UNDONE,
+            "board.status.undone_detail",
+            "board.status.undone_pair_detail",
+            "board.status.undone_single_detail",
+        ),
+        MoveKind::Redone => (
+            status::REDONE,
+            "board.status.redone_detail",
+            "board.status.redone_pair_detail",
+            "board.status.redone_single_detail",
+        ),
+    }
+}
+
+fn detail_note(
+    key: &'static str,
+    build: impl Fn(fn(Variant, PileRef) -> String) -> String,
+) -> StatusNote {
+    let text = build(pile_name);
+    let compact = build(short_pile_name);
+    let shorter = if compact == text {
+        Vec::new()
+    } else {
+        vec![compact]
+    };
+    StatusNote::Detail { key, text, shorter }
+}
+
+fn remove_note(
+    variant: Variant,
+    piles: &[PileSnapshot],
+    first: PileRef,
+    second: Option<PileRef>,
+    kind: MoveKind,
+    keys: (&'static str, &'static str, &'static str),
+) -> StatusNote {
+    let (base_key, pair_key, single_key) = keys;
+    let (first, second) = super::hint::orient_remove(first, second);
+    let key = if kind == MoveKind::Moved {
+        status::REMOVED
+    } else {
+        base_key
+    };
+    match second {
+        Some(other) => {
+            let first_what = what_of(piles, first, 1);
+            let other_what = what_of(piles, other, 1);
+            detail_note(key, |name_of| {
+                tf(
+                    pair_key,
+                    &[
+                        ("what", &first_what),
+                        ("from", &name_of(variant, first)),
+                        ("other", &other_what),
+                        ("to", &name_of(variant, other)),
+                    ],
+                )
+            })
+        }
+        None => {
+            let what = what_of(piles, first, 1);
+            detail_note(key, |name_of| {
+                tf(
+                    single_key,
+                    &[("what", &what), ("from", &name_of(variant, first))],
+                )
+            })
+        }
+    }
+}
+
+fn transfer_note(
+    variant: Variant,
+    base_key: &'static str,
+    move_key: &'static str,
+    what: &str,
+    (origin, dest): (PileRef, PileRef),
+) -> StatusNote {
+    detail_note(base_key, |name_of| {
+        tf(
+            move_key,
+            &[
+                ("what", what),
+                ("from", &name_of(variant, origin)),
+                ("to", &name_of(variant, dest)),
+            ],
+        )
+    })
+}
+
+/// Status note for a completed move, undo or redo, naming the card(s) and pile(s) when applicable.
+/// `piles` is the board state before applying a move/redo, or after undoing a move.
+pub(super) fn move_note(
+    variant: Variant,
+    piles: &[PileSnapshot],
+    mv: Move,
+    kind: MoveKind,
+) -> StatusNote {
+    let (base_key, move_key, pair_key, single_key) = move_keys(kind);
+    let reversed = kind == MoveKind::Undone;
+    match mv {
+        Move::Stock | Move::Redeal => {
+            let key = match kind {
+                MoveKind::Moved => status::done_of(variant, mv),
+                MoveKind::Undone => status::UNDONE,
+                MoveKind::Redone => status::REDONE,
+            };
+            StatusNote::Message(key)
+        }
+        Move::Transfer { from, to, count } => {
+            let what = what_of(piles, from, usize::from(count));
+            let pair = if reversed { (to, from) } else { (from, to) };
+            transfer_note(variant, base_key, move_key, &what, pair)
+        }
+        Move::Extract { from, index, to } => {
+            let len = snapshot_of(piles, from).map_or(0, |s| s.cards.len());
+            let depth = len.saturating_sub(usize::from(index)).max(1);
+            let what =
+                look_text(snapshot_of(piles, from).map_or(Look::Empty, |s| look_at(s, depth)));
+            let pair = if reversed { (to, from) } else { (from, to) };
+            transfer_note(variant, base_key, move_key, &what, pair)
+        }
+        Move::Remove { first, second } => remove_note(
+            variant,
+            piles,
+            first,
+            second,
+            kind,
+            (base_key, pair_key, single_key),
+        ),
     }
 }

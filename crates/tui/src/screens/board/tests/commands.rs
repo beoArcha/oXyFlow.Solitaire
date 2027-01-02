@@ -91,10 +91,11 @@ fn a_failed_replay_alerts_and_logs_once_instead_of_nothing_to_undo() {
     };
     let mut outcome = Effect::None;
     let logged = capture_logs(|| {
-        outcome =
-            h.app
-                .board_mut()
-                .after_history(Err(error), status::NOTHING_TO_UNDO, status::UNDONE);
+        outcome = h.app.board_mut().after_history_note(
+            Err(error),
+            status::NOTHING_TO_UNDO,
+            status::StatusNote::Message(status::UNDONE),
+        );
     });
     assert_eq!(logged.len(), 1);
     assert_eq!(logged[0].level, tracing::Level::WARN);

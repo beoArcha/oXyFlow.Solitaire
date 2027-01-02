@@ -167,7 +167,7 @@ fn assert_carries_the_seven(h: &mut Harness) {
 
 fn assert_the_seven_moved(h: &mut Harness) {
     assert_header(h, "Moves: 1");
-    assert_now(h, "√ Cards moved.");
+    assert_now(h, "√ Moved: seven of hearts (Tableau 4 -> Tableau 1)");
     let marks = h.app.board().marks();
     assert!(marks.selected.is_none() && marks.targets.is_empty());
     assert_eq!(cards_in(h, PileRef::Tableau(0)), 2);
@@ -321,7 +321,7 @@ fn j_brd_06_the_quick_move_prefers_a_foundation() {
     assert!(targets.iter().any(|pile| pile.is_tableau()), "{targets:?}");
     h.press(KeyCode::Esc);
     h.type_char('a');
-    assert_now(&mut h, "√ Cards moved.");
+    assert_now(&mut h, "√ Moved: king of clubs (Tableau 1 -> Foundation 2)");
     assert_eq!(foundation_cards(&h), before + 1);
 }
 
@@ -399,16 +399,26 @@ fn j_brd_07_the_semi_automatic_waste_key_plays_onto_the_focused_pile() {
             focus_pile(h) == Some(PileRef::Foundation(1))
         });
         play(&mut h);
-        assert_now(&mut h, "√ Cards moved.");
+        assert_now(&mut h, "√ Moved: ace of diamonds (Waste -> Foundation 2)");
         assert_eq!(cards_in(&h, PileRef::Foundation(1)), 1);
     }
 }
 
 #[test]
 fn j_brd_07_the_automatic_waste_key_plays_from_anywhere() {
-    for (draws, label, on_foundations) in [
-        (DRAWS_TO_AN_ACE, "Waste to foundation", 1),
-        (DRAWS_TO_A_TABLEAU_CARD, "Waste quick move", 0),
+    for (draws, label, on_foundations, expected) in [
+        (
+            DRAWS_TO_AN_ACE,
+            "Waste to foundation",
+            1,
+            "√ Moved: ace of diamonds (Waste -> Foundation 1)",
+        ),
+        (
+            DRAWS_TO_A_TABLEAU_CARD,
+            "Waste quick move",
+            0,
+            "√ Moved: three of diamonds (Waste -> Tableau 2)",
+        ),
     ] {
         for by_click in [false, true] {
             let folder = folder();
@@ -424,7 +434,7 @@ fn j_brd_07_the_automatic_waste_key_plays_from_anywhere() {
             } else {
                 h.type_char('e');
             }
-            assert_now(&mut h, "√ Cards moved.");
+            assert_now(&mut h, expected);
             assert_eq!(foundation_cards(&h), on_foundations);
             assert_eq!(cards_in(&h, PileRef::Waste), draws - 1);
         }
