@@ -122,6 +122,7 @@ pub(super) enum Tone {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Event {
     pub text: String,
+    pub shorter: Vec<String>,
     pub tone: Tone,
     pub from_end: bool,
     pub path: Option<std::ops::Range<usize>>,
@@ -132,6 +133,18 @@ impl Event {
     const fn new(text: String, tone: Tone) -> Self {
         Self {
             text,
+            shorter: Vec::new(),
+            tone,
+            from_end: false,
+            path: None,
+            folder_text: None,
+        }
+    }
+
+    const fn detail(text: String, shorter: Vec<String>, tone: Tone) -> Self {
+        Self {
+            text,
+            shorter,
             tone,
             from_end: false,
             path: None,
@@ -148,6 +161,7 @@ impl Event {
     ) -> Self {
         Self {
             text,
+            shorter: Vec::new(),
             tone,
             from_end: true,
             path: Some(path),
@@ -163,6 +177,12 @@ impl Event {
 pub(super) enum StatusNote {
     /// A message key of `board.status.*`.
     Message(&'static str),
+    /// A move, undo or redo message with card and pile details, backed by its base status key.
+    Detail {
+        key: &'static str,
+        text: String,
+        shorter: Vec<String>,
+    },
     /// How hard or how long the win is that the solver found.
     Win(WinNote),
     /// A game and seed copied to the clipboard, or a copy that failed.
@@ -174,10 +194,11 @@ pub(super) enum StatusNote {
 }
 
 impl StatusNote {
-    /// The message key of a note that is a message; `None` for the notes with a text of their own.
+    /// The message key of a note that is a message or detail; `None` for the notes with a text of
+    /// their own.
     pub(super) const fn status_key(&self) -> Option<&'static str> {
         match self {
-            StatusNote::Message(key) => Some(*key),
+            StatusNote::Message(key) | StatusNote::Detail { key, .. } => Some(*key),
             StatusNote::Win(_)
             | StatusNote::SeedCopy { .. }
             | StatusNote::Exported(_)
@@ -247,6 +268,9 @@ impl BoardScreen {
                 Event::new(text, tone_of(key))
             }
             StatusNote::Message(key) => Event::new(t(key).into_owned(), tone_of(key)),
+            StatusNote::Detail { key, text, shorter } => {
+                Event::detail(text.clone(), shorter.clone(), tone_of(key))
+            }
             StatusNote::Win(note) => Event::new(note.text(), Tone::Success),
             StatusNote::SeedCopy { deal, copied: true } => Event::new(
                 tf("board.status.seed_copied", &[("deal", deal.as_str())]),
@@ -283,16 +307,20 @@ impl BoardScreen {
     /// Records the event of the last action, unless the board already says why it stopped.
     /// A won game records none: the win dialog and the achievement notices take the slot.
     pub(super) fn announce_event(&mut self, key: &'static str) {
+        self.announce_note(StatusNote::Message(key));
+    }
+
+    /// Records a status note, unless the board already says why it stopped or the game is won.
+    pub(super) fn announce_note(&mut self, note: StatusNote) {
         if self.status.is_none() && !self.is_won() {
-            self.set_message(key);
+            self.status = Some(note);
         }
     }
 
-    /// Announces the change that led to `effect`, unless it opened the window of a dead end: a
-    /// success does not stand beside "No moves left".
-    pub(super) fn announce_change(&mut self, effect: &Effect, key: &'static str) {
+    /// Announces `note` for the change that led to `effect`, unless it opened the dead-end window.
+    pub(super) fn announce_change_note(&mut self, effect: &Effect, note: StatusNote) {
         if !matches!(effect, Effect::Open(DialogRequest::NoMoves { .. })) {
-            self.announce_event(key);
+            self.announce_note(note);
         }
     }
 }

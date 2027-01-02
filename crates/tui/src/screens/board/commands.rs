@@ -372,32 +372,58 @@ impl BoardScreen {
         if !self.undo_allowed {
             return self.undo_refused();
         }
+        let undone_move = self
+            .session
+            .as_ref()
+            .and_then(|session| history_move(session, true));
         let outcome = match self.session.as_mut() {
             Some(session) if session.can_undo() => session.undo(),
             _ => Ok(false),
         };
+        let note = match (&outcome, undone_move, self.session.as_ref()) {
+            (Ok(true), Some(mv), Some(session)) => super::now::move_note(
+                session.variant(),
+                &session.game().piles(),
+                mv,
+                super::now::MoveKind::Undone,
+            ),
+            _ => status::StatusNote::Message(status::UNDONE),
+        };
         if matches!(outcome, Ok(true)) {
             self.count_undo();
         }
-        self.after_history(outcome, status::NOTHING_TO_UNDO, status::UNDONE)
+        self.after_history_note(outcome, status::NOTHING_TO_UNDO, note)
     }
 
     fn redo(&mut self) -> Effect {
         if !self.undo_allowed {
             return self.undo_refused();
         }
+        let note = self
+            .session
+            .as_ref()
+            .and_then(|session| {
+                let mv = history_move(session, false)?;
+                Some(super::now::move_note(
+                    session.variant(),
+                    &session.game().piles(),
+                    mv,
+                    super::now::MoveKind::Redone,
+                ))
+            })
+            .unwrap_or(status::StatusNote::Message(status::REDONE));
         let outcome = match self.session.as_mut() {
             Some(session) if session.can_redo() => session.redo(),
             _ => Ok(false),
         };
-        self.after_history(outcome, status::NOTHING_TO_REDO, status::REDONE)
+        self.after_history_note(outcome, status::NOTHING_TO_REDO, note)
     }
 
-    pub(super) fn after_history(
+    pub(super) fn after_history_note(
         &mut self,
         outcome: Result<bool, RestoreError>,
         refusal: &'static str,
-        success: &'static str,
+        success: status::StatusNote,
     ) -> Effect {
         match outcome {
             Ok(false) => {
@@ -409,7 +435,7 @@ impl BoardScreen {
                 self.cue(SoundCue::Undo);
                 let effect = self.settle();
                 self.focus_valid_pyramid();
-                self.announce_change(&effect, success);
+                self.announce_change_note(&effect, success);
                 effect
             }
             Err(error) => {
@@ -457,4 +483,14 @@ impl BoardScreen {
                 undo_allowed: self.undo_allowed,
             })
     }
+}
+
+fn history_move(session: &oxysol_core::Session, undo: bool) -> Option<Move> {
+    let rec = session.record();
+    let index = if undo {
+        (session.can_undo() && rec.cursor > 0).then(|| rec.cursor - 1)?
+    } else {
+        session.can_redo().then_some(rec.cursor)?
+    };
+    rec.moves.get(index).copied()
 }

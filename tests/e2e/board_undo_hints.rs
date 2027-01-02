@@ -26,10 +26,10 @@ fn j_brd_09_moves_are_undone_and_redone_to_both_ends() {
         play_seed_five_move(&mut h);
         let mark = h.cue_count();
         undo(&mut h);
-        assert_now(&mut h, "√ Undone.");
+        assert_now(&mut h, "√ Undone: seven of hearts (Tableau 1 -> Tableau 4)");
         assert_header(&mut h, "Moves: 0");
         redo(&mut h);
-        assert_now(&mut h, "√ Redone.");
+        assert_now(&mut h, "√ Redone: seven of hearts (Tableau 4 -> Tableau 1)");
         assert_header(&mut h, "Moves: 1");
         assert_eq!(game_cues(&h, mark), [SoundCue::Undo, SoundCue::Undo]);
 

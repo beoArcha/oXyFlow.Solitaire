@@ -305,11 +305,12 @@ impl BoardScreen {
     #[cfg(test)]
     pub(crate) fn apply_test_move(&mut self, mv: Move) -> Result<(), MoveError> {
         let session = self.session.as_mut().ok_or(MoveError::Unsupported)?;
-        let before = face_down(&session.game().piles());
+        let before_piles = session.game().piles();
+        let before = face_down(&before_piles);
         session.apply(mv)?;
         let flipped = face_down(&session.game().piles()) < before;
         self.count_move(MoveSource::Manual);
-        let _ = self.after_move(mv, flipped, MoveSource::Manual);
+        let _ = self.after_move(mv, flipped, MoveSource::Manual, &before_piles);
         Ok(())
     }
 
@@ -317,14 +318,15 @@ impl BoardScreen {
         let Some(session) = self.session.as_mut() else {
             return Effect::None;
         };
-        let before = face_down(&session.game().piles());
+        let before_piles = session.game().piles();
+        let before = face_down(&before_piles);
         let variant = session.variant();
         let options = session.options();
         match session.apply(mv) {
             Ok(()) => {
                 let flipped = face_down(&session.game().piles()) < before;
                 self.count_move(source);
-                self.after_move(mv, flipped, source)
+                self.after_move(mv, flipped, source, &before_piles)
             }
             Err(error) => {
                 self.reject_with(refusal_key(variant, options, mv, &error));
@@ -333,7 +335,13 @@ impl BoardScreen {
         }
     }
 
-    fn after_move(&mut self, mv: Move, flipped: bool, source: MoveSource) -> Effect {
+    fn after_move(
+        &mut self,
+        mv: Move,
+        flipped: bool,
+        source: MoveSource,
+        before_piles: &[PileSnapshot],
+    ) -> Effect {
         if matches!(mv, Move::Stock | Move::Redeal) {
             self.cue(SoundCue::StockDeal);
         } else {
@@ -350,10 +358,18 @@ impl BoardScreen {
                 self.focus_valid_pyramid();
             }
         }
-        let done = self.session.as_ref().map_or(status::MOVED, |session| {
-            status::done_of(session.variant(), mv)
-        });
-        self.announce_change(&effect, done);
+        let note = self.session.as_ref().map_or_else(
+            || status::StatusNote::Message(status::MOVED),
+            |session| {
+                super::now::move_note(
+                    session.variant(),
+                    before_piles,
+                    mv,
+                    super::now::MoveKind::Moved,
+                )
+            },
+        );
+        self.announce_change_note(&effect, note);
         effect
     }
 
