@@ -164,7 +164,7 @@ of the wins**.
 
 - All pairs reach the contrast of the theme rules (text 4.5, graphics 3) in every color depth and every mode for color vision, and the real screens were looked at in all of them.
 - **256 colors:** there is no dark brown, so the cocoa table becomes dark gray; the raspberry table becomes a brick rose and the blush room a light gray. The sage is chosen so that it stays green.
-- **16 colors:** both tables are black, as in the other themes with a colored table, because no named rose or brown keeps the marks on the table readable. Rose Garden keeps green backs and a green focus, Chocolate Box pink ones.
+- **16 colors:** both tables are black, as in the other themes with a colored table, because no named rose or brown keeps the marks on the table readable. Rose Garden keeps green backs and a green focus in menus and dialogs; the frame of a focused card on its board is dark gray, because a green one would be too weak on a white card. Chocolate Box has pink backs and a pink focus everywhere.
 - **The tile** (`tile.svg`) is a letter with a small heart under it. **The large drawing** (`mosaic.svg`) is one large letter sealed with a heart, with small hearts above and below it; it is shown in the check of the card symbols (`graphics_check.rs`).
 - **The names** were searched for equal titles on 2027-01-02. *Rose Garden* is a [song by Joe South](https://en.wikipedia.org/wiki/Rose_Garden), best known from Lynn Anderson, a band of 1968 and several albums, and there is a game
   [Solitaire TriPeaks Rose Garden](https://apps.apple.com/us/app/-/id1506019173). *Chocolate Box* is a [song by Prince and one by Bros](https://en.wikipedia.org/wiki/Chocolate_box_(disambiguation)), a story by Agatha Christie is *The Chocolate Box*, and a
