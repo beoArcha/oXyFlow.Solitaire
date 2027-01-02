@@ -7,7 +7,8 @@
 use crate::moves::Move;
 use crate::pile::PileSnapshot;
 use crate::solver_models::search::{
-    self, HashSetVisited, Hooks, Model, Outcome, PrunedSearched, Searched, Strategy, VisitedKey,
+    self, HashSetVisited, Hooks, Model, Outcome, PrunedSearched, QuickPass, Searched, Strategy,
+    VisitedKey,
 };
 use crate::variant::{GameOptions, StockStatus, Variant};
 
@@ -182,6 +183,22 @@ impl SolverRecipe {
             covers: default_only,
             heavy: never_heavy,
             search: run_probe_then_best_first::<M, PROBE>,
+        }
+    }
+
+    /// Depth-first search over the quick form of `M`, which may miss a win, and over `M` itself when
+    /// that finds none. Both share the node budget, and only the second proves a loss.
+    pub(in crate::solver_models) const fn quick_then_complete<M: FromStart + QuickPass>(
+        budget: u64,
+    ) -> Self {
+        Self {
+            budget,
+            budget_for: flat_budget,
+            covers: default_only,
+            heavy: never_heavy,
+            search: |start, budget, hooks| {
+                run_from_start::<M>(start, budget, hooks, search::run_quick_then_complete)
+            },
         }
     }
 

@@ -1,15 +1,21 @@
-//! The dead test of Spider judged by the oracle of `tests/oracle.rs`, with naive rules on small
-//! constructed tables: no real game gets there in a few random moves.
+//! Spider judged by the oracle of `tests/oracle.rs`, with naive rules on small constructed tables:
+//! no real game gets there in a few random moves. One part has a stock that can never be dealt,
+//! for the dead test; the other has one that can, so that the place of every column matters.
 
 use super::Position;
-use crate::game::{SuitCount, Variant};
+use crate::game::{GameOptions, SuitCount, Variant};
+use crate::moves::Move;
 use crate::pile::{PileRef, PileSnapshot};
 use crate::rng::SplitMix64;
+use crate::solver::{SolveBudget, Verdict, solve_from_piles};
 use crate::solver_models::face::{Face, KING, cards_of, face, rank, suit};
-use crate::solver_models::search::run_pruned;
+use crate::solver_models::search::{
+    Hooks, Outcome, QuickPass, Strategy, run, run_pruned, run_quick_then_complete,
+};
 use crate::solver_models::tests::{
     NO_HOOKS, Table, Tally, can_win, check_table_rules, pile, run_of,
 };
+use std::cell::Cell;
 
 const COLUMNS: u8 = 10;
 const RUN: usize = 13;
@@ -19,6 +25,22 @@ const RUNS_HOME: u8 = 7;
 const STOCK_CARDS: usize = 10;
 const CONSTRUCTED_TABLES: u64 = 30;
 const MODEL_BUDGET: u64 = 1_000;
+const ONE_SUIT_BUDGET: u64 = 60_000;
+const ORACLE_LIMIT: usize = 2_000;
+/// The runs home and the seed of a [`table_before_the_last_deal`] that is lost. Few random tables
+/// are, so these were searched for.
+const LOST_BEFORE_THE_LAST_DEAL: [(u8, u64); 10] = [
+    (5, 7_897),
+    (5, 14_524),
+    (4, 1_060),
+    (4, 2_680),
+    (4, 14_662),
+    (3, 175),
+    (3, 717),
+    (2, 217),
+    (2, 435),
+    (2, 461),
+];
 const END_OF_PILE: Face = Face::MAX;
 const LEAST: Tally = Tally {
     won: 0,
@@ -111,6 +133,23 @@ impl SpiderTable {
         next.collect_run(to);
         Some(next)
     }
+
+    /// The table after an engine move, or `None` when the rules forbid it.
+    fn played(&self, mv: Move) -> Option<Self> {
+        match mv {
+            Move::Stock => self.dealt(),
+            Move::Transfer {
+                from: PileRef::Tableau(from),
+                to: PileRef::Tableau(to),
+                count,
+            } => {
+                let (from, to, count) = (usize::from(from), usize::from(to), usize::from(count));
+                let is_run = (1..=self.columns[from].run_length()).contains(&count);
+                is_run.then(|| self.moved(from, to, count)).flatten()
+            }
+            _ => None,
+        }
+    }
 }
 
 impl Table for SpiderTable {
@@ -192,4 +231,132 @@ fn a_stock_that_can_never_be_dealt_is_lost() {
         tally.judge_model(&format!("seed {seed}"), truth, &position, &searched.outcome);
     }
     tally.assert_at_least(LEAST, "a stock that can never be dealt");
+}
+
+/// Five runs home, every card on the table face up and one deal left in the stock.
+fn last_deal_onto_matching_columns() -> Vec<PileSnapshot> {
+    let columns = [
+        "8S 7S",
+        "8S",
+        "8S AS",
+        "6S 4S 10S",
+        "2S QS 2S 10S",
+        "4S QS 2S AS 5S",
+        "4S 5S 7S 3S",
+        "9S 7S 5S",
+        "KS KS",
+        "QS 9S 10S",
+    ];
+    let home = (0..5).map(|i| pile(PileRef::Foundation(i), "", &run_of('S', 1)));
+    let mut piles: Vec<PileSnapshot> = home.collect();
+    piles.push(pile(PileRef::Stock, "3S AS JS JS JS 3S 6S 9S 6S KS", ""));
+    let columns = (0..).zip(columns);
+    piles.extend(columns.map(|(column, cards)| pile(PileRef::Tableau(column), "", cards)));
+    piles
+}
+
+#[test]
+fn a_win_that_needs_a_column_in_its_own_place_is_found() {
+    let piles = last_deal_onto_matching_columns();
+    let verdict = solve_from_piles(
+        Variant::Spider(SuitCount::One),
+        GameOptions::DEFAULT,
+        &piles,
+        None,
+        SolveBudget::default_for(Variant::Spider(SuitCount::One)),
+    );
+    let Verdict::Winnable { moves } = verdict else {
+        panic!("{verdict:?}");
+    };
+    let start = SpiderTable::from_piles(&piles);
+    let end = moves.iter().try_fold(start, |table, &mv| table.played(mv));
+    assert!(end.is_some_and(|table| table.is_won()), "{moves:?}");
+}
+
+#[test]
+fn only_the_quick_search_gives_up_the_table_that_needs_a_column_in_its_place() {
+    let position = Position::from_piles(&last_deal_onto_matching_columns()).unwrap();
+    let quick = position.quick().unwrap();
+    let missed = run(Strategy::DepthFirst, &quick, MODEL_BUDGET, NO_HOOKS);
+    assert!(matches!(missed.outcome, Outcome::Exhausted(_)));
+    let both = run_quick_then_complete(&position, ONE_SUIT_BUDGET, NO_HOOKS);
+    assert!(matches!(both.outcome, Outcome::Won(_)));
+    let cut = run_quick_then_complete(&position, both.nodes - 1, NO_HOOKS);
+    assert!(matches!(cut.outcome, Outcome::OutOfBudget));
+    assert_eq!(cut.nodes, both.nodes - 1);
+}
+
+/// The signal is asked once in the short quick search, once after it, and then in the complete one.
+#[test]
+fn a_stop_after_the_quick_search_leaves_the_table_undecided() {
+    let position = Position::from_piles(&last_deal_onto_matching_columns()).unwrap();
+    let quick = position.quick().unwrap();
+    let quick_nodes = run(Strategy::DepthFirst, &quick, MODEL_BUDGET, NO_HOOKS).nodes;
+    for (last, nodes) in [(2, quick_nodes), (3, quick_nodes + 1)] {
+        let asked = Cell::new(0);
+        let hooks = Hooks {
+            finish: &|_| None,
+            stop: &|| {
+                asked.set(asked.get() + 1);
+                asked.get() >= last
+            },
+        };
+        let searched = run_quick_then_complete(&position, ONE_SUIT_BUDGET, hooks);
+        assert!(matches!(searched.outcome, Outcome::Stopped), "{last}");
+        assert_eq!((asked.get(), searched.nodes), (last, nodes));
+    }
+}
+
+#[test]
+fn a_table_without_a_stock_needs_no_second_search() {
+    let mut piles = last_deal_onto_matching_columns();
+    piles.retain(|snapshot| snapshot.pile != PileRef::Stock);
+    assert!(Position::from_piles(&piles).unwrap().quick().is_none());
+}
+
+/// `home` runs home, ten of the other cards in the stock and the rest on the table, face up and at
+/// least one in every column, so that the stock can be dealt at once.
+fn table_before_the_last_deal(seed: u64, home: u8) -> Vec<PileSnapshot> {
+    let mut rng = SplitMix64::new(seed);
+    let mut below =
+        |bound: usize| usize::try_from(rng.below(u64::try_from(bound).unwrap())).unwrap();
+    let run = run_of('S', 1);
+    let mut deck: Vec<&str> = (home..8).flat_map(|_| run.split(' ')).collect();
+    for i in (1..deck.len()).rev() {
+        deck.swap(i, below(i + 1));
+    }
+    let (stock, table) = deck.split_at(STOCK_CARDS);
+    let mut columns = vec![Vec::new(); usize::from(COLUMNS)];
+    for (at, &card) in table.iter().enumerate() {
+        let column = if at < columns.len() {
+            at
+        } else {
+            below(columns.len())
+        };
+        columns[column].push(card);
+    }
+    let home = (0..home).map(|i| pile(PileRef::Foundation(i), "", &run));
+    let mut piles: Vec<PileSnapshot> = home.collect();
+    piles.push(pile(PileRef::Stock, &stock.join(" "), ""));
+    let columns = (0..).zip(columns);
+    piles.extend(columns.map(|(at, cards)| pile(PileRef::Tableau(at), "", &cards.join(" "))));
+    piles
+}
+
+/// The quick search is exhausted on each of these tables, and so is the complete one.
+#[test]
+fn a_loss_with_a_stock_to_deal_is_proved_by_the_complete_search() {
+    for (home, seed) in LOST_BEFORE_THE_LAST_DEAL {
+        let context = format!("{home} runs home, seed {seed}");
+        let piles = table_before_the_last_deal(seed, home);
+        let position = Position::from_piles(&piles).unwrap();
+        let quick = position.quick().unwrap();
+        let first = run(Strategy::DepthFirst, &quick, ONE_SUIT_BUDGET, NO_HOOKS);
+        assert!(matches!(first.outcome, Outcome::Exhausted(_)), "{context}");
+        let both = run_quick_then_complete(&position, ONE_SUIT_BUDGET, NO_HOOKS);
+        assert!(matches!(both.outcome, Outcome::Exhausted(_)), "{context}");
+        assert!(both.nodes > first.nodes, "{context}");
+        let truth = can_win(SpiderTable::from_piles(&piles), ORACLE_LIMIT);
+        assert_eq!(truth, Some(false), "{context}");
+    }
 }

@@ -6,9 +6,10 @@
 //! as it exists. The moves that a model leaves out on purpose are listed in [`left_out_by`], and a
 //! listed reason that never comes up fails the check too.
 //!
-//! Two things are outside this comparison: [`Model::settle`], which plays safe moves at once and so
-//! skips the other moves of that position, and [`Model::ranked_steps`], whose search never proves a
-//! deal unwinnable.
+//! Three things are outside this comparison: [`Model::settle`], which plays safe moves at once and so
+//! skips the other moves of that position, and two searches that may miss a win because they never
+//! prove a deal unwinnable: the one over [`Model::ranked_steps`] and the one over
+//! [`QuickPass::quick`](crate::solver_models::search::QuickPass::quick).
 
 use super::models::{ModelVisitor, with_model_with};
 use super::walk::{same_moves, walk_with};
@@ -224,26 +225,10 @@ impl Place<'_> {
             Reason::SplitsARun => self.splits_a_run(played.1),
         }
     }
-
-    /// Not a reason but a defect of the Spider model that is still open: it takes its columns for
-    /// alike although the stock will deal a different card onto each. Delete this when it is fixed.
-    fn is_open_difference(&self, played: Played) -> bool {
-        let any = |_, _| true;
-        self.variant.family() == GameFamily::Spider
-            && !self.is_empty(PileRef::Stock)
-            && (self.has_twin(played, any) || self.swaps_two_columns(played.1, any))
-    }
 }
 
 /// A deal and the moves that win it under the default rules.
 type Win = (u64, Vec<Move>);
-
-/// What came up while the models of one family were compared.
-#[derive(Default)]
-struct Seen {
-    reasons: HashSet<Reason>,
-    open_differences: usize,
-}
 
 struct SameMoves<'a> {
     variant: Variant,
@@ -251,7 +236,8 @@ struct SameMoves<'a> {
     /// Solved only after the random games, so that a missing move is reported as such and not as a
     /// win the solver no longer finds.
     wins: &'a OnceCell<Vec<Win>>,
-    seen: &'a mut Seen,
+    /// The reasons that came up while the models of one family were compared.
+    seen: &'a mut HashSet<Reason>,
 }
 
 impl SameMoves<'_> {
@@ -303,12 +289,10 @@ impl SameMoves<'_> {
     fn may_miss(&mut self, place: &Place, played: Played) -> bool {
         let mut reasons = left_out_by(self.variant.family()).iter().copied();
         if let Some(reason) = reasons.find(|&reason| place.explains(reason, played)) {
-            self.seen.reasons.insert(reason);
+            self.seen.insert(reason);
             return true;
         }
-        let is_open = place.is_open_difference(played);
-        self.seen.open_differences += usize::from(is_open);
-        is_open
+        false
     }
 }
 
@@ -392,7 +376,7 @@ fn rule_sets(variant: Variant) -> Vec<GameOptions> {
 }
 
 fn check_family(family: GameFamily) {
-    let mut seen = Seen::default();
+    let mut seen = HashSet::new();
     let variants = Variant::DEFINED.into_iter();
     for variant in variants.filter(|&v| v.family() == family && has_model(v)) {
         let wins = OnceCell::new();
@@ -407,10 +391,8 @@ fn check_family(family: GameFamily) {
         }
     }
     for reason in left_out_by(family) {
-        assert!(seen.reasons.contains(reason), "{family:?} never {reason:?}");
+        assert!(seen.contains(reason), "{family:?} never {reason:?}");
     }
-    let has_open_difference = family == GameFamily::Spider;
-    assert_eq!(seen.open_differences > 0, has_open_difference, "{family:?}");
 }
 
 #[test]

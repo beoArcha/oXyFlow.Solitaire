@@ -114,6 +114,7 @@ impl Layout {
 
     fn header_matches(&self, position: &Position) -> bool {
         position.deal_empty == self.root.deal_empty
+            && position.columns_alike == self.root.columns_alike
             && position.stock_len <= self.root.stock_len
             && position.stock_len <= STOCK_CAPACITY
             && position.removed >= self.root.removed
