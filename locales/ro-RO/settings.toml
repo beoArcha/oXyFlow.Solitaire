@@ -191,7 +191,11 @@ win_music = "Piesa pentru sărbătorirea victoriei, ca procent din volumul maxim
 effects = "Efectele tablei, meniului și victoriei, ca procent din volumul maxim. Sunetele de meniu rămân mai încet."
 genre = "Dacă muzica poate reda acest gen. Cel puțin unul rămâne pornit."
 fades_on_win = "Muzica scade la sărbătoarea victoriei și apoi revine."
-celebration = "Ce rulează după o victorie. Aleator ia un sezon doar când muzica lui e pornită."
+celebration_general = "Redă aleator rulou de tobă sau trompete după o victorie."
+celebration_drum_roll = "Redă doar rulou de tobă după o victorie."
+celebration_trumpets = "Redă doar trompete după o victorie."
+celebration_season = "Redă doar sărbătoririle sezoanelor active."
+celebration_season_and_general = "Redă sărbătoririle sezoanelor active, plus rulou de tobă și trompete."
 
 hint_knowledge = "La ce se poate uita un indiciu când alege o mutare."
 stock_memory = "Câte cărți deja văzute din pachet poate reține un indiciu."
@@ -431,7 +435,9 @@ default = "Moale"
 retro = "Retro"
 
 [celebration]
-random = "Aleator"
+general = "General"
+season = "Sezon"
+season_and_general = "Sezon și general"
 drum_roll = "Rulou de tobă"
 trumpets = "Trompete"
 

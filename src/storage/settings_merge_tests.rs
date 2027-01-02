@@ -405,3 +405,122 @@ fn unreadable_stored_json_is_replaced() {
     assert_eq!(merged_json("not json", None, &new), new);
     assert_eq!(merged_json("[]", Some(&json!({})), &new), new);
 }
+
+#[test]
+fn turning_off_the_last_season_overwrites_season_win_across_windows() {
+    use oxysol_tui::settings::SeasonWin;
+    use oxysol_tui::settings::seasons::SEASONS;
+
+    let dir = tempfile::tempdir().expect("temporary folder");
+    let file = dir.path().join("oxysol.db");
+    let winter = &SEASONS[0];
+    let mut base = Settings::default().with_season(winter, true);
+    base.season_win = SeasonWin::DrumRoll;
+    let mut first = open(&file, &base);
+    let mut second = SqliteStorage::open_file(&file).expect("open second window");
+    assert_eq!(
+        second.load_settings().expect("second load"),
+        Some(base.clone())
+    );
+
+    let off = base.with_season(winter, false);
+    assert_eq!(off.season_win, SeasonWin::Season);
+    first.save_settings(&off).expect("first turns season off");
+    assert_eq!(stored_json(&file)["season_win"], json!("season"));
+
+    let mut second_wanted = base;
+    second_wanted.guide_panel = false;
+    second
+        .save_settings(&second_wanted)
+        .expect("second unrelated save");
+
+    let fresh = SqliteStorage::open_file(&file).expect("fresh window");
+    let loaded = fresh
+        .load_settings()
+        .expect("fresh load")
+        .expect("stored settings");
+    assert!(!loaded.seasons.is_on(winter));
+    assert_eq!(loaded.season_win, SeasonWin::Season);
+    assert!(!loaded.guide_panel);
+}
+
+#[test]
+fn stale_window_turning_off_season_resets_season_win_when_turned_on_again() {
+    use oxysol_tui::settings::SeasonWin;
+    use oxysol_tui::settings::seasons::SEASONS;
+
+    let dir = tempfile::tempdir().expect("temporary folder");
+    let file = dir.path().join("oxysol.db");
+    let winter = &SEASONS[0];
+    let base = Settings::default().with_season(winter, true);
+    let mut first = open(&file, &base);
+    let mut second = SqliteStorage::open_file(&file).expect("open second window");
+    second.load_settings().expect("second load");
+
+    let mut first_wanted = base.clone();
+    first_wanted.season_win = SeasonWin::Trumpets;
+    first
+        .save_settings(&first_wanted)
+        .expect("first sets trumpets");
+
+    let second_off = base.with_season(winter, false);
+    second
+        .save_settings(&second_off)
+        .expect("second turns season off");
+    assert_eq!(stored_json(&file)["season_win"], json!("trumpets"));
+
+    let mut third = SqliteStorage::open_file(&file).expect("open third window");
+    let loaded = third
+        .load_settings()
+        .expect("third load")
+        .expect("stored settings");
+    assert!(!loaded.seasons.is_on(winter));
+    let on_again = loaded.with_season(winter, true);
+    assert_eq!(on_again.season_win, SeasonWin::Season);
+    third
+        .save_settings(&on_again)
+        .expect("third turns season on");
+    assert_eq!(stored_json(&file)["season_win"], json!("season"));
+}
+
+#[test]
+fn old_season_win_choice_and_changed_note_migrate_on_load() {
+    let dir = tempfile::tempdir().expect("temporary folder");
+    let file = dir.path().join("oxysol.db");
+    let storage = open(&file, &Settings::default());
+    write_stored_json(
+        &file,
+        &json!({
+            "celebrations": {"drum_roll": false, "trumpets": false, "winter_holidays": true},
+            "seasons": {
+                "winter_holidays": {
+                    "on": true,
+                    "turn": 2,
+                    "changed": {"celebrations": 2}
+                }
+            }
+        }),
+    );
+
+    let loaded = storage
+        .load_settings()
+        .expect("migration load")
+        .expect("stored settings");
+    assert_eq!(
+        loaded.celebrations,
+        oxysol_tui::settings::CelebrationFamilies::CLASSIC
+    );
+    assert_eq!(loaded.season_win, oxysol_tui::settings::SeasonWin::Season);
+    assert_eq!(
+        loaded.win_families(),
+        oxysol_tui::settings::CelebrationFamilies {
+            winter_holidays: true,
+            ..oxysol_tui::settings::CelebrationFamilies::NONE
+        }
+    );
+    let off = loaded.with_season(&oxysol_tui::settings::seasons::SEASONS[0], false);
+    assert_eq!(
+        off.win_families(),
+        oxysol_tui::settings::CelebrationFamilies::CLASSIC
+    );
+}

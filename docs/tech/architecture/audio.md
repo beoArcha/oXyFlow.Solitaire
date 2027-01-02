@@ -381,7 +381,7 @@ The reason sound is unavailable is decided once, in this order: remote session (
   set of public-domain carols in arrangements of this project; it is off by default and in a save that does not name it, and
   a player turns it on like any other genre (owner, 2026-12-19). Carnival (`carnival`) and Valentine's Day (`valentine`) are
   other season genres, off by default and in a save that does not name them, and a player turns them on the same way.
-- Win celebration: Random, Drum roll, Trumpets, Winter holidays or Carnival; Random takes each of the last two in only while the genre of the same name is on.
+- Win celebration: General, Drum roll or Trumpets outside a season with wins; Season, Season and general, General, Drum roll or Trumpets while at least one season with wins is on. No season win plays outside a season, even while its music genre is on.
 - Player, a row that opens the window with every piece ([tui.md](tui.md)); it has no value of its own.
 - The first-start values stand in `crates/tui/src/settings/defaults.rs` (T-112, T-117): while Maximum volume is on, the music, win music and effects are heard. The levels multiply (channel × master), and the soft clipping after the master keeps every sum inside the range.
 - That is 16 rows on the Sound tab (no scrolling at 100 × 30). Per-genre levels, `move` and `notice` stay API-only. Reduced motion sits on the Display tab.

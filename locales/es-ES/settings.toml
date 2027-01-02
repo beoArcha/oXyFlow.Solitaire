@@ -191,7 +191,11 @@ win_music = "La pieza de celebración de victoria, como porcentaje del volumen m
 effects = "Efectos del tablero, menú y victoria, como porcentaje del volumen máximo. Los del menú suenan más bajo."
 genre = "Si la música puede tocar este género. Al menos uno sigue activo."
 fades_on_win = "La música baja durante la celebración y luego vuelve."
-celebration = "Qué suena tras ganar. Aleatoria incluye una temporada solo si su música está activa."
+celebration_general = "Suenan redobles o fanfarrias al azar tras ganar."
+celebration_drum_roll = "Solo suenan redobles tras ganar."
+celebration_trumpets = "Solo suenan fanfarrias tras ganar."
+celebration_season = "Solo suenan las celebraciones de las temporadas activas."
+celebration_season_and_general = "Suenan las celebraciones de las temporadas activas, además de redobles y fanfarrias."
 
 hint_knowledge = "Qué puede mirar una pista al elegir una jugada."
 stock_memory = "Cuántas cartas del mazo ya vistas puede recordar una pista."
@@ -431,7 +435,9 @@ default = "Suave"
 retro = "Retro"
 
 [celebration]
-random = "Aleatoria"
+general = "General"
+season = "Temporada"
+season_and_general = "Temporada y general"
 drum_roll = "Redobles"
 trumpets = "Fanfarrias"
 

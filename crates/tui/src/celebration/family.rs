@@ -33,8 +33,9 @@ impl CelebrationFamily {
     }
 }
 
-/// The celebration families allowed for the win screen. The player chooses one family or Random,
-/// which is saved as [`Self::CLASSIC`]; any other saved set loads as Random.
+/// The celebration families allowed for the win screen. The player chooses one classic family or
+/// General, which is saved as [`Self::CLASSIC`]; any other saved set (including an old save naming
+/// a season family) loads as General.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(from = "CelebrationFamiliesFile")]
 pub struct CelebrationFamilies {
@@ -78,7 +79,13 @@ impl From<CelebrationFamiliesFile> for CelebrationFamilies {
             winter_holidays: file.winter_holidays,
             carnival: file.carnival,
         };
-        saved.single().map_or(Self::CLASSIC, Self::only)
+        match saved.single() {
+            Some(CelebrationFamily::DrumRoll) => Self::only(CelebrationFamily::DrumRoll),
+            Some(CelebrationFamily::Trumpets) => Self::only(CelebrationFamily::Trumpets),
+            Some(CelebrationFamily::WinterHolidays | CelebrationFamily::Carnival) | None => {
+                Self::CLASSIC
+            }
+        }
     }
 }
 
@@ -143,5 +150,15 @@ impl CelebrationFamilies {
 
     pub const fn is_empty(self) -> bool {
         !(self.drum_roll || self.trumpets || self.winter_holidays || self.carnival)
+    }
+
+    /// All families present in either `self` or `other`.
+    pub const fn union(self, other: Self) -> Self {
+        Self {
+            drum_roll: self.drum_roll || other.drum_roll,
+            trumpets: self.trumpets || other.trumpets,
+            winter_holidays: self.winter_holidays || other.winter_holidays,
+            carnival: self.carnival || other.carnival,
+        }
     }
 }

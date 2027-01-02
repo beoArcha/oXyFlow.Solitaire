@@ -6,7 +6,7 @@ use super::{
     AuraColour, AuraMode, AuraSize, AuraStyle, CardBack, CardFaceTint, CardSizeSetting,
     CarryNavigation, CelebrationFamilies, ColorMode, ColorVision, ConsoleFace, DockSide,
     FullScreen, GameGroup, GlyphMode, HintMode, InterfaceSize, LowVisionBackup, MousePointer,
-    ProcessPriority, Settings, TableColour, TableFeel, WasteKey, WindowSize, WrongDrop,
+    ProcessPriority, SeasonWin, Settings, TableColour, TableFeel, WasteKey, WindowSize, WrongDrop,
     clamp_stock_memory,
 };
 use crate::audio::AudioOptions;
@@ -80,6 +80,7 @@ pub(super) struct SettingsFile {
     game_options: Option<GameOptions>,
     folded_families: Option<Vec<GameGroup>>,
     celebrations: Option<CelebrationFamilies>,
+    season_win: Option<SeasonWin>,
     reduced_motion: Option<bool>,
     seasons: Option<Seasons>,
     seasons_asked: Option<SeasonsAsked>,
@@ -160,6 +161,7 @@ impl From<SettingsFile> for Settings {
             game_options: file.game_options.unwrap_or(defaults.game_options),
             folded_families: file.folded_families.unwrap_or(defaults.folded_families),
             celebrations: file.celebrations.unwrap_or(defaults.celebrations),
+            season_win: file.season_win.unwrap_or(defaults.season_win),
             reduced_motion: file.reduced_motion.unwrap_or(defaults.reduced_motion),
             seasons: file.seasons.unwrap_or(defaults.seasons),
             seasons_asked: file.seasons_asked.unwrap_or(defaults.seasons_asked),

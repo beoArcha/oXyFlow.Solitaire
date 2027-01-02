@@ -191,7 +191,11 @@ win_music = "勝利の曲です。最大音量に対する割合で調整しま�
 effects = "盤面・メニュー・勝利の効果音です。最大音量に対する割合で調整し、メニュー音は控えめになります。"
 genre = "このジャンルの音楽を流すかを設定します。少なくとも1つはオンのままです。"
 fades_on_win = "勝利の演出の間は音楽が小さくなり、その後に戻ります。"
-celebration = "勝利の後に流れるものです。ランダムは、音楽がオンのシーズンの演出も選びます。"
+celebration_general = "勝利の後、ドラムロールまたはトランペットをランダムに流します。"
+celebration_drum_roll = "勝利の後にドラムロールだけを流します。"
+celebration_trumpets = "勝利の後にトランペットだけを流します。"
+celebration_season = "有効なシーズンの演出だけを流します。"
+celebration_season_and_general = "有効なシーズンの演出と、ドラムロール・トランペットを流します。"
 
 hint_knowledge = "ヒントが手を選ぶときに見てよい情報です。"
 stock_memory = "すでに見た山札のカードを、ヒントが何枚まで覚えてよいかを設定します。"
@@ -431,7 +435,9 @@ default = "ソフト"
 retro = "レトロ"
 
 [celebration]
-random = "ランダム"
+general = "通常"
+season = "シーズン"
+season_and_general = "シーズンと通常"
 drum_roll = "ドラムロール"
 trumpets = "トランペット"
 

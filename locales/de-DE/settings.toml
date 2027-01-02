@@ -191,7 +191,11 @@ win_music = "Das Stück zur Gewinnfeier, in Prozent der maximalen Lautstärke."
 effects = "Spiel-, Menü- und Gewinneffekte, in Prozent der maximalen Lautstärke. Menütöne bleiben leiser."
 genre = "Ob die Musik dieses Genre spielen darf. Mindestens eines bleibt an."
 fades_on_win = "Die Musik wird für die Gewinnfeier leise und kommt danach zurück."
-celebration = "Was nach einem Sieg spielt. Bei Zufällig spielt eine Saison nur mit, wenn ihre Musik an ist."
+celebration_general = "Spielt nach einem Sieg zufällig Trommelwirbel oder Fanfaren."
+celebration_drum_roll = "Spielt nach einem Sieg nur Trommelwirbel."
+celebration_trumpets = "Spielt nach einem Sieg nur Fanfaren."
+celebration_season = "Spielt nach einem Sieg nur die Feiern der aktiven Saisons."
+celebration_season_and_general = "Spielt nach einem Sieg die Feiern der aktiven Saisons sowie Trommelwirbel und Fanfaren."
 
 hint_knowledge = "Was ein Hinweis ansehen darf, wenn er einen Zug wählt."
 stock_memory = "Wie viele schon gesehene Talon-Karten sich ein Hinweis merken darf."
@@ -431,7 +435,9 @@ default = "Sanft"
 retro = "Retro"
 
 [celebration]
-random = "Zufällig"
+general = "Allgemein"
+season = "Saison"
+season_and_general = "Saison und allgemein"
 drum_roll = "Trommelwirbel"
 trumpets = "Fanfaren"
 

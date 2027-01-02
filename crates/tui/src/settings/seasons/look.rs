@@ -1,7 +1,6 @@
 //! The settings that a season can change, as one value.
 
 use crate::audio::{MusicGenre, MusicGenres};
-use crate::celebration::CelebrationFamilies;
 use crate::settings::Settings;
 use crate::theme::{CardBack, ThemeId};
 
@@ -12,7 +11,6 @@ pub(crate) struct Look {
     pub(super) back_style: String,
     pub(super) card_back: CardBack,
     pub(super) genres: MusicGenres,
-    pub(super) celebrations: CelebrationFamilies,
 }
 
 /// One setting of a [`Look`]. Each music genre is a switch of its own, as in the settings.
@@ -22,12 +20,11 @@ pub(crate) enum Part {
     BackStyle,
     BackColour,
     Genre(MusicGenre),
-    Win,
 }
 
 impl Part {
     pub(super) fn all() -> impl Iterator<Item = Self> {
-        [Self::Theme, Self::BackStyle, Self::BackColour, Self::Win]
+        [Self::Theme, Self::BackStyle, Self::BackColour]
             .into_iter()
             .chain(MusicGenre::ALL.map(Self::Genre))
     }
@@ -39,7 +36,6 @@ impl Part {
             Self::BackStyle => "back_style",
             Self::BackColour => "card_back",
             Self::Genre(genre) => genre.id(),
-            Self::Win => "celebrations",
         }
     }
 }
@@ -51,7 +47,6 @@ impl Look {
             back_style: settings.back_style.clone(),
             card_back: settings.card_back,
             genres: settings.audio.genres,
-            celebrations: settings.celebrations,
         }
     }
 
@@ -61,7 +56,6 @@ impl Look {
         settings.back_style.clone_from(&self.back_style);
         settings.card_back = self.card_back;
         settings.audio.genres = self.genres;
-        settings.celebrations = self.celebrations;
     }
 
     pub(super) fn differs(&self, other: &Self, part: Part) -> bool {
@@ -70,7 +64,6 @@ impl Look {
             Part::BackStyle => self.back_style != other.back_style,
             Part::BackColour => self.card_back != other.card_back,
             Part::Genre(genre) => self.genres.contains(genre) != other.genres.contains(genre),
-            Part::Win => self.celebrations != other.celebrations,
         }
     }
 
@@ -80,7 +73,6 @@ impl Look {
             Part::BackStyle => self.back_style.clone_from(&other.back_style),
             Part::BackColour => self.card_back = other.card_back,
             Part::Genre(genre) => self.genres.set(genre, other.genres.contains(genre)),
-            Part::Win => self.celebrations = other.celebrations,
         }
     }
 }

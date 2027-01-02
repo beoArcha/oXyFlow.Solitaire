@@ -191,7 +191,11 @@ win_music = "获胜庆祝乐曲，按最大音量的百分比计算。"
 effects = "牌桌、菜单和获胜音效，按最大音量的百分比计算。菜单音效保持更轻。"
 genre = "音乐能否播放此曲风。至少保留一种。"
 fades_on_win = "获胜庆祝时音乐变轻，之后恢复。"
-celebration = "获胜后播放什么。仅当某个节庆的音乐开启时，随机才会选到它。"
+celebration_general = "获胜后随机播放鼓点或小号。"
+celebration_drum_roll = "获胜后仅播放鼓点。"
+celebration_trumpets = "获胜后仅播放小号。"
+celebration_season = "仅播放当前开启节庆的获胜庆祝。"
+celebration_season_and_general = "播放当前开启节庆的获胜庆祝，以及鼓点和小号。"
 
 hint_knowledge = "提示选择走法时可以查看什么。"
 stock_memory = "提示可以记住多少张已见过的抽牌堆的牌。"
@@ -431,7 +435,9 @@ default = "柔和"
 retro = "复古"
 
 [celebration]
-random = "随机"
+general = "常规"
+season = "节庆"
+season_and_general = "节庆与常规"
 drum_roll = "鼓点"
 trumpets = "小号"
 

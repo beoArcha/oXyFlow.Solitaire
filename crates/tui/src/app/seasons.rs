@@ -12,8 +12,8 @@ use crate::clock::{Date, Zone};
 use crate::events::{Icon, Notice};
 use crate::i18n::t;
 use crate::screens::settings::last_day_text;
-use crate::settings::Settings;
 use crate::settings::seasons::{SEASONS, SeasonDue, SeasonMoment};
+use crate::settings::{SeasonWin, Settings};
 
 /// How long the message of an automatic season stays: nobody waits for it, so it needs more time to
 /// be noticed than the answer to a key press.
@@ -128,8 +128,14 @@ impl App {
         let stored = self.services.storage.borrow().stored_seasons();
         match stored {
             Ok(Some(seasons)) if seasons != self.settings.seasons => {
+                let season_win = if seasons.win_families(SEASONS).is_empty() {
+                    SeasonWin::Season
+                } else {
+                    self.settings.season_win
+                };
                 self.show_settings(Settings {
                     seasons,
+                    season_win,
                     ..self.settings.clone()
                 });
             }

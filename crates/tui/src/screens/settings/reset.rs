@@ -42,6 +42,9 @@ pub(super) fn reset_field(field: Field, settings: &Settings, caps: &TerminalCaps
         Field::Sound(SoundField::FadesOnWin) => {
             next.audio.fades_on_win = defaults.audio.fades_on_win;
         }
+        Field::Sound(SoundField::Celebration) if settings.has_win_season() => {
+            next.season_win = defaults.season_win;
+        }
         Field::Sound(SoundField::Celebration) => next.celebrations = defaults.celebrations,
         Field::GameOption(option) => {
             next.game_options = reset_option(next.game_options, option, defaults.game_options);

@@ -2,13 +2,16 @@
 
 use std::collections::BTreeMap;
 
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 
-use super::{Season, SeasonStart};
-use crate::settings::Settings;
+use super::{SEASONS, Season, SeasonChange, SeasonStart};
+use crate::celebration::CelebrationFamilies;
+use crate::settings::{SeasonWin, Settings};
 
 /// The turn before the first one. An entry with it is void, but it is there, so a merge writes it.
 const NO_TURN: u32 = 0;
+/// Older saves noted that a season left the win celebration alone under this key.
+const LEGACY_WIN_CHANGE_KEY: &str = "celebrations";
 
 /// The stored state of the seasons by [`Season::id`]. A season that is not here is off, and one that
 /// this version does not know is kept as it is.
@@ -45,8 +48,20 @@ pub struct SeasonState {
     turn: u32,
     /// The settings the player changed while the season was on, each with the turn of that moment.
     /// The season leaves these alone until its next turn, which makes the older entries void.
-    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    #[serde(
+        skip_serializing_if = "BTreeMap::is_empty",
+        deserialize_with = "read_changed"
+    )]
     changed: BTreeMap<String, u32>,
+}
+
+fn read_changed<'de, D>(deserializer: D) -> Result<BTreeMap<String, u32>, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    let mut changed = BTreeMap::<String, u32>::deserialize(deserializer)?;
+    changed.remove(LEGACY_WIN_CHANGE_KEY);
+    Ok(changed)
 }
 
 #[allow(
@@ -113,6 +128,28 @@ impl Seasons {
             .map(|(season, _)| season)
     }
 
+    /// All celebration families introduced by seasons in `list` that are on.
+    pub(crate) fn win_families(&self, list: &[Season]) -> CelebrationFamilies {
+        let mut families = CelebrationFamilies::NONE;
+        for (season, _) in self.in_order(list) {
+            for family in season.changes.iter().filter_map(SeasonChange::family) {
+                families.set(family, true);
+            }
+        }
+        families
+    }
+
+    /// The season in `list` that is on, changes wins, and was turned on last.
+    pub(crate) fn win_holder<'a>(&self, list: &'a [Season]) -> Option<&'a Season> {
+        list.iter()
+            .filter_map(|season| Some((season, self.0.get(season.id)?)))
+            .filter(|(season, state)| {
+                state.is_on() && season.changes.iter().any(|c| c.family().is_some())
+            })
+            .max_by_key(|(_, state)| state.turn)
+            .map(|(season, _)| season)
+    }
+
     /// Notes that the player changed `setting`: the seasons that are on leave it alone from now on.
     pub(super) fn note_change(&mut self, setting: &str) {
         for state in self.0.values_mut().filter(|state| state.is_on()) {
@@ -146,14 +183,24 @@ impl Seasons {
 impl Settings {
     /// Returns a copy with `season` turned on or off, on any day of the year. Only the switch moves
     /// here: the application lays the season over the look of the player, or takes it away, when the
-    /// settings are applied.
+    /// settings are applied. Entering or leaving the state where a season with wins is on resets
+    /// [`Settings::season_win`] so each spell starts from [`SeasonWin::Season`].
     #[must_use]
     pub fn with_season(&self, season: &Season, on: bool) -> Self {
+        self.with_season_in(season, on, SEASONS)
+    }
+
+    pub(super) fn with_season_in(&self, season: &Season, on: bool, list: &[Season]) -> Self {
+        let was_any = !self.seasons.win_families(list).is_empty();
         let mut next = self.clone();
         if on {
             next.seasons.turn_on(season.id);
         } else {
             next.seasons.turn_off(season.id);
+        }
+        let is_any = !next.seasons.win_families(list).is_empty();
+        if was_any != is_any {
+            next.season_win = SeasonWin::Season;
         }
         next
     }

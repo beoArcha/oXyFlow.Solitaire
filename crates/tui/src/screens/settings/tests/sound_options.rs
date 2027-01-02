@@ -7,7 +7,8 @@ use super::{bare, focus_in_tab, goto_settings, line_of, switch_to_tab};
 use crate::audio::MusicGenre;
 use crate::i18n::{Locale, set_locale, t};
 use crate::layout::InterfaceSize;
-use crate::settings::{CelebrationChoice, CelebrationFamilies, Settings};
+use crate::settings::seasons::SEASONS;
+use crate::settings::{CelebrationChoice, CelebrationFamilies, SeasonWin, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR, music_off};
 
@@ -75,11 +76,21 @@ fn the_last_genre_cannot_be_switched_off_and_the_reason_line_says_why() {
     assert!(!h.text().contains(t("settings.value.last_genre").as_ref()));
 }
 
+fn click_arrow(h: &mut Harness, arrow: char) {
+    let label = t("settings.row.win_celebration");
+    let (_, row) = h.find(&label).expect("win celebration row");
+    let line = line_of(h, &label);
+    let col = u16::try_from(line[..line.rfind(arrow).expect("arrow")].chars().count())
+        .expect("arrow col");
+    h.click(col, row);
+}
+
 #[test]
 fn the_win_celebration_row_cycles_by_keyboard_and_mouse() {
     let mut h = open_with(music_off());
     focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::Celebration));
-    assert!(bare(&line_of(&mut h, &t("settings.row.win_celebration"))).ends_with("Random"));
+    assert!(bare(&line_of(&mut h, &t("settings.row.win_celebration"))).ends_with("General"));
+    assert!(h.text().contains(&*t("settings.desc.celebration_general")));
 
     h.press(KeyCode::Right);
     assert_eq!(
@@ -87,6 +98,10 @@ fn the_win_celebration_row_cycles_by_keyboard_and_mouse() {
         CelebrationChoice::DrumRoll.to_families()
     );
     assert!(bare(&line_of(&mut h, &t("settings.row.win_celebration"))).ends_with("Drum roll"));
+    assert!(
+        h.text()
+            .contains(&*t("settings.desc.celebration_drum_roll"))
+    );
 
     h.press(KeyCode::Enter);
     assert_eq!(
@@ -94,75 +109,101 @@ fn the_win_celebration_row_cycles_by_keyboard_and_mouse() {
         CelebrationChoice::Trumpets.to_families()
     );
     assert!(bare(&line_of(&mut h, &t("settings.row.win_celebration"))).ends_with("Trumpets"));
+    assert!(h.text().contains(&*t("settings.desc.celebration_trumpets")));
+
+    h.press(KeyCode::Right);
+    assert_eq!(h.app.settings().celebrations, CelebrationFamilies::CLASSIC);
+    assert!(bare(&line_of(&mut h, &t("settings.row.win_celebration"))).ends_with("General"));
 
     h.press(KeyCode::Left);
-    assert!(bare(&line_of(&mut h, &t("settings.row.win_celebration"))).ends_with("Drum roll"));
+    assert!(bare(&line_of(&mut h, &t("settings.row.win_celebration"))).ends_with("Trumpets"));
 
-    let (_, row) = h
-        .find(&t("settings.row.win_celebration"))
-        .expect("win celebration row");
-    let line = line_of(&mut h, &t("settings.row.win_celebration"));
-    let col = u16::try_from(
-        line[..line.rfind('►').expect("right arrow")]
-            .chars()
-            .count(),
-    )
-    .expect("right col");
-    h.click(col, row);
+    click_arrow(&mut h, '►');
+    assert_eq!(h.app.settings().celebrations, CelebrationFamilies::CLASSIC);
+    assert!(bare(&line_of(&mut h, &t("settings.row.win_celebration"))).ends_with("General"));
+
+    click_arrow(&mut h, '►');
+    assert_eq!(
+        h.app.settings().celebrations,
+        CelebrationChoice::DrumRoll.to_families()
+    );
+    click_arrow(&mut h, '►');
     assert_eq!(
         h.app.settings().celebrations,
         CelebrationChoice::Trumpets.to_families()
     );
-    let line = line_of(&mut h, &t("settings.row.win_celebration"));
-    let left_col = u16::try_from(line[..line.rfind('◄').expect("left arrow")].chars().count())
-        .expect("left col");
-    h.click(left_col, row);
-    assert!(bare(&line_of(&mut h, &t("settings.row.win_celebration"))).ends_with("Drum roll"));
-    let line = line_of(&mut h, &t("settings.row.win_celebration"));
-    let col = u16::try_from(
-        line[..line.rfind('►').expect("right arrow")]
-            .chars()
-            .count(),
-    )
-    .expect("right col");
-    h.click(col, row);
-    let line = line_of(&mut h, &t("settings.row.win_celebration"));
-    let col = u16::try_from(
-        line[..line.rfind('►').expect("right arrow")]
-            .chars()
-            .count(),
-    )
-    .expect("right col");
-    h.click(col, row);
+    click_arrow(&mut h, '◄');
     assert_eq!(
         h.app.settings().celebrations,
-        CelebrationChoice::WinterHolidays.to_families()
+        CelebrationChoice::DrumRoll.to_families()
     );
+}
+
+#[test]
+fn the_win_celebration_row_in_one_and_two_seasons_keeps_the_own_choice() {
+    let mut own = music_off();
+    own.celebrations = CelebrationChoice::Trumpets.to_families();
+    let mut h = open_with(own);
+    let winter = &SEASONS[0];
+    let carnival = &SEASONS[1];
+    h.app.apply(crate::effect::Effect::Apply(
+        h.app.settings().with_season(winter, true),
+    ));
+    focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::Celebration));
+    assert!(bare(&line_of(&mut h, &t("settings.row.win_celebration"))).ends_with("Season"));
+    assert!(h.text().contains(&*t("settings.desc.celebration_season")));
+    assert!(h.text().contains(&*t(winter.name_key)));
+
+    let cycle = [
+        (SeasonWin::SeasonAndGeneral, "Season and general"),
+        (SeasonWin::General, "General"),
+        (SeasonWin::DrumRoll, "Drum roll"),
+        (SeasonWin::Trumpets, "Trumpets"),
+        (SeasonWin::Season, "Season"),
+    ];
+    for (expected, label) in cycle {
+        h.press(KeyCode::Right);
+        assert_eq!(h.app.settings().season_win, expected);
+        assert_eq!(
+            h.app.settings().celebrations,
+            CelebrationChoice::Trumpets.to_families()
+        );
+        assert!(bare(&line_of(&mut h, &t("settings.row.win_celebration"))).ends_with(label));
+        assert!(h.text().contains(&*t(expected.description_key())));
+    }
+
+    click_arrow(&mut h, '►');
+    assert_eq!(h.app.settings().season_win, SeasonWin::SeasonAndGeneral);
+    click_arrow(&mut h, '◄');
+    assert_eq!(h.app.settings().season_win, SeasonWin::Season);
+
+    h.press(KeyCode::Right);
+    assert_eq!(h.app.settings().season_win, SeasonWin::SeasonAndGeneral);
+    h.app.apply(crate::effect::Effect::Apply(
+        h.app.settings().with_season(carnival, true),
+    ));
+    assert_eq!(h.app.settings().season_win, SeasonWin::SeasonAndGeneral);
     assert!(
-        bare(&line_of(&mut h, &t("settings.row.win_celebration"))).ends_with("Winter holidays")
+        bare(&line_of(&mut h, &t("settings.row.win_celebration"))).ends_with("Season and general")
     );
-    let line = line_of(&mut h, &t("settings.row.win_celebration"));
-    let col = u16::try_from(
-        line[..line.rfind('►').expect("right arrow")]
-            .chars()
-            .count(),
-    )
-    .expect("right col");
-    h.click(col, row);
+    assert!(h.text().contains(&*t(carnival.name_key)));
+
+    h.press(KeyCode::Backspace);
+    assert_eq!(h.app.settings().season_win, SeasonWin::Season);
     assert_eq!(
         h.app.settings().celebrations,
-        CelebrationChoice::Carnival.to_families()
+        CelebrationChoice::Trumpets.to_families()
     );
-    let line = line_of(&mut h, &t("settings.row.win_celebration"));
-    let col = u16::try_from(
-        line[..line.rfind('►').expect("right arrow")]
-            .chars()
-            .count(),
-    )
-    .expect("right col");
-    h.click(col, row);
-    assert_eq!(h.app.settings().celebrations, CelebrationFamilies::CLASSIC);
-    assert!(bare(&line_of(&mut h, &t("settings.row.win_celebration"))).ends_with("Random"));
+
+    h.app.apply(crate::effect::Effect::Apply(
+        h.app.settings().with_season(winter, false),
+    ));
+    assert!(h.app.settings().has_win_season());
+    h.app.apply(crate::effect::Effect::Apply(
+        h.app.settings().with_season(carnival, false),
+    ));
+    assert!(!h.app.settings().has_win_season());
+    assert!(bare(&line_of(&mut h, &t("settings.row.win_celebration"))).ends_with("Trumpets"));
 }
 
 #[test]
@@ -226,64 +267,70 @@ fn sound_tab_fits_100_by_30_without_scrolling_in_all_nine_locales_and_sizes() {
         Terminal::new(TestBackend::new(100, 30)).unwrap_or_else(|never| match never {});
     let null = KeyEvent::new(KeyCode::Null, KeyModifiers::NONE);
 
-    let mut check = |locale: Locale, size: InterfaceSize, caps: crate::caps::TerminalCaps| {
-        set_locale(locale);
-        let mut settings = Settings {
-            locale,
-            interface_size: size,
-            ..Settings::for_caps(&caps)
-        };
-        settings.audio.game_music.enabled = true;
-        settings.audio.menu_music.enabled = true;
-        let theme = Theme::new(settings.theme, caps.color);
-        let glyphs = Glyphs::new(settings.glyph_mode);
-        let ctx = ViewCtx {
-            theme: &theme,
-            glyphs: &glyphs,
-            settings: &settings,
-            caps: &caps,
-            audio_status: AudioStatus::Ready,
-            sound_styles: &styles,
-            saved: None,
-            waiting_games: &[],
-            pointer: None,
-            now: Instant::now(),
-            font: crate::app::FontFacts::default(),
-            notice: None,
-            latest_achievement: None,
-            playing_sample: None,
-            keys_covered: false,
-        };
-        let mut screen = SettingsScreen::new();
-        for _ in tab_keys(Tab::default().index(), Tab::Sound.index()) {
-            screen.handle(&null, Some(SettingsInput::Nav(Nav::FocusNext)), &ctx);
-        }
-        terminal
-            .draw(|frame| screen.draw(frame, frame.area(), &ctx))
-            .unwrap_or_else(|never| match never {});
-        let lines = crate::test_support::buffer_lines(terminal.backend().buffer());
-        assert!(lines.len() <= 30, "{locale:?} {size:?}");
-        assert!(
-            lines.iter().all(|l| crate::text::width(l) <= 100),
-            "{locale:?} {size:?} overflow"
-        );
-        let text = lines.join("\n");
-        assert!(!text.contains("(row "), "{locale:?} {size:?} scrolls");
-        for field in Tab::Sound.fields() {
+    let mut check =
+        |locale: Locale, size: InterfaceSize, caps: crate::caps::TerminalCaps, season_on: bool| {
+            set_locale(locale);
+            let mut settings = Settings {
+                locale,
+                interface_size: size,
+                ..Settings::for_caps(&caps)
+            };
+            if season_on {
+                settings = settings.with_season(&SEASONS[0], true);
+                settings.season_win = SeasonWin::SeasonAndGeneral;
+            }
+            settings.audio.game_music.enabled = true;
+            settings.audio.menu_music.enabled = true;
+            let theme = Theme::new(settings.theme, caps.color);
+            let glyphs = Glyphs::new(settings.glyph_mode);
+            let ctx = ViewCtx {
+                theme: &theme,
+                glyphs: &glyphs,
+                settings: &settings,
+                caps: &caps,
+                audio_status: AudioStatus::Ready,
+                sound_styles: &styles,
+                saved: None,
+                waiting_games: &[],
+                pointer: None,
+                now: Instant::now(),
+                font: crate::app::FontFacts::default(),
+                notice: None,
+                latest_achievement: None,
+                playing_sample: None,
+                keys_covered: false,
+            };
+            let mut screen = SettingsScreen::new();
+            for _ in tab_keys(Tab::default().index(), Tab::Sound.index()) {
+                screen.handle(&null, Some(SettingsInput::Nav(Nav::FocusNext)), &ctx);
+            }
+            terminal
+                .draw(|frame| screen.draw(frame, frame.area(), &ctx))
+                .unwrap_or_else(|never| match never {});
+            let lines = crate::test_support::buffer_lines(terminal.backend().buffer());
+            assert!(lines.len() <= 30, "{locale:?} {size:?}");
             assert!(
-                text.contains(&*t(field.label_key())),
-                "{locale:?} {size:?} missing {field:?}"
+                lines.iter().all(|l| crate::text::width(l) <= 100),
+                "{locale:?} {size:?} overflow"
             );
-        }
-    };
+            let text = lines.join("\n");
+            assert!(!text.contains("(row "), "{locale:?} {size:?} scrolls");
+            for field in Tab::Sound.fields() {
+                assert!(
+                    text.contains(&*t(field.label_key())),
+                    "{locale:?} {size:?} missing {field:?}"
+                );
+            }
+        };
 
     for locale in Locale::ALL {
         for caps in [TRUE_COLOR, PLAIN] {
-            check(locale, InterfaceSize::M, caps);
+            check(locale, InterfaceSize::M, caps, false);
         }
+        check(locale, InterfaceSize::M, TRUE_COLOR, true);
     }
     for size in InterfaceSize::ALL {
-        check(Locale::EnUs, size, TRUE_COLOR);
+        check(Locale::EnUs, size, TRUE_COLOR, false);
     }
     set_locale(Locale::EnUs);
 }

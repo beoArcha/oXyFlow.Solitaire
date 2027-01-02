@@ -191,7 +191,11 @@ win_music = "Lagu perayaan kemenangan, sebagai persentase dari volume maksimum."
 effects = "Efek papan, menu, dan kemenangan, sebagai persentase dari volume maksimum. Suara menu tetap lebih pelan."
 genre = "Apakah musik boleh memainkan genre ini. Minimal satu tetap aktif."
 fades_on_win = "Musik mengecil untuk perayaan kemenangan, lalu kembali."
-celebration = "Yang diputar setelah menang. Acak memakai sebuah musim hanya jika musiknya aktif."
+celebration_general = "Memutar tabuhan drum atau terompet secara acak setelah menang."
+celebration_drum_roll = "Hanya memutar tabuhan drum setelah menang."
+celebration_trumpets = "Hanya memutar terompet setelah menang."
+celebration_season = "Hanya memutar perayaan musim yang aktif."
+celebration_season_and_general = "Memutar perayaan musim yang aktif bersama tabuhan drum dan terompet."
 
 hint_knowledge = "Apa yang boleh dilihat petunjuk saat memilih langkah."
 stock_memory = "Berapa kartu stok yang sudah terlihat boleh diingat petunjuk."
@@ -431,7 +435,9 @@ default = "Lembut"
 retro = "Retro"
 
 [celebration]
-random = "Acak"
+general = "Umum"
+season = "Musim"
+season_and_general = "Musim dan umum"
 drum_roll = "Tabuhan drum"
 trumpets = "Terompet"
 

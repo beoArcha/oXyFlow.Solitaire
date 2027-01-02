@@ -191,7 +191,11 @@ win_music = "Vinstfirandets stycke, som procent av maxvolymen."
 effects = "Bräd-, meny- och vinsteffekter, som procent av maxvolymen. Menyljuden förblir tystare."
 genre = "Om musiken får spela den här genren. Minst en är alltid på."
 fades_on_win = "Musiken sänks under vinstfirandet och kommer sedan tillbaka."
-celebration = "Vad som spelas efter en vinst. Vid Slumpmässigt ingår en säsong bara när dess musik är på."
+celebration_general = "Spelar slumpmässigt trumvirvel eller trumpeter efter en vinst."
+celebration_drum_roll = "Spelar bara trumvirvel efter en vinst."
+celebration_trumpets = "Spelar bara trumpeter efter en vinst."
+celebration_season = "Spelar bara de aktiva säsongernas vinstfiranden."
+celebration_season_and_general = "Spelar de aktiva säsongernas vinstfiranden samt trumvirvel och trumpeter."
 
 hint_knowledge = "Vad ett tips får titta på när det väljer ett drag."
 stock_memory = "Hur många redan sedda talongkort ett tips får minnas."
@@ -431,7 +435,9 @@ default = "Mjuk"
 retro = "Retro"
 
 [celebration]
-random = "Slumpmässigt"
+general = "Allmänt"
+season = "Säsong"
+season_and_general = "Säsong och allmänt"
 drum_roll = "Trumvirvel"
 trumpets = "Trumpeter"
 

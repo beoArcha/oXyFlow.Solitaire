@@ -35,7 +35,7 @@ pub(crate) use aids::{Aid, AidBlocker, Aids};
 pub use card_size::CardSizeSetting;
 pub(crate) use card_size::{Zoom, Zoomed, step as zoom_step};
 pub use carry_navigation::CarryNavigation;
-pub use celebration::CelebrationChoice;
+pub use celebration::{CelebrationChoice, SeasonWin};
 pub(crate) use console_face::{CONSOLE_FONT_SIZES, ConsoleFace};
 pub use dock::DockSide;
 pub use full_screen::TerminalKind;
@@ -104,9 +104,13 @@ pub struct Settings {
     pub color_mode: ColorMode,
     pub sound_style: String,
     pub audio: AudioOptions,
-    /// The choice of the player among the celebration families; [`Settings::win_families`] says which
-    /// of them a win draws from.
+    /// The player's own choice among the classic celebration families; [`Settings::win_families`]
+    /// says which families a win draws from.
     pub celebrations: CelebrationFamilies,
+    /// The choice among the celebration families while at least one season with wins is on.
+    /// Always serialized so multi-window merges overwrite an earlier value when the last such
+    /// season goes off.
+    pub season_win: SeasonWin,
     /// Whether celebrations show a static frame instead of motion.
     pub reduced_motion: bool,
     /// Which seasons are on. They lie over the look of the player only in the running application;
