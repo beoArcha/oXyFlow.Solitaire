@@ -344,6 +344,21 @@ sources = [
 ]
 
 [[piece]]
+id = "valentine_7"
+origin = "traditional"
+work = "아리랑 (Arirang)"
+arrangement = "lo-fi"
+country = "KR"
+note = "This is the form sung today, from the Korean film Arirang of 1926, not the one Hulbert printed in 1896. Na Woon-gyu (1902–1937), its director, said that he rebuilt the tune from memory and that a cinema band wrote it down. Kim Young-hwan (1898–1936) is only presumed to be the arranger; no score of 1926 was found. Three notes that the file lacks were added."
+sources = [
+  { use = "melody", title = "PDMX collection, CC0, MIDI file QmaYPfaRcsG3bYM9e42SL3jaBGA1uhAHCyqgDEMzKd4h3X", url = "https://zenodo.org/records/15571083" },
+  { use = "facts", title = "Encyclopedia of Korean Folk Culture: Arirang, the song of the film and its presumed arranger", url = "https://folkency.nfm.go.kr/topic/detail/6290" },
+  { use = "facts", title = "Pressian: what Na Woon-gyu said in 1937", url = "https://www.pressian.com/pages/articles/265340" },
+  { use = "facts", title = "Encyclopedia of Korean Culture: Kim Young-hwan", url = "https://encykorea.aks.ac.kr/Article/E0009896" },
+  { use = "facts", title = "English Wikipedia: Na Woon-gyu", url = "https://en.wikipedia.org/wiki/Na_Woon-gyu" },
+]
+
+[[piece]]
 id = "drum_roll_1"
 origin = "own"
 

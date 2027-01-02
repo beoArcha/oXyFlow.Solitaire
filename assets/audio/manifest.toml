@@ -361,6 +361,14 @@ file = "music/valentine_6.mid"
 sha512 = "1692a672f1b070298e32d84005d0a74993e5232d76ab179520ac8b66103f5a9f89d562a4ca4b38436e902345ee772b32a1bcd5435d292e6c81107859c27ea379"
 
 [[sound]]
+id = "valentine_7"
+kind = "music"
+title = "One More Hill to Wave From"
+tags = ["in-game", "valentine"]
+file = "music/valentine_7.mid"
+sha512 = "18f6242b2599a54d3a49d3a81f4e01c50b9de1b7126258d1b6c95a51571fd2ac7a1edcc06feaff193831bffebd6e8f322c3eee1042948f64df7cb6f142039ff0"
+
+[[sound]]
 id = "drum_roll_1"
 kind = "win"
 title = "Full Table"

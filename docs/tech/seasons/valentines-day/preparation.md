@@ -49,7 +49,7 @@ The origin of each melody is in [the next section](#the-origin-of-the-melodies).
 | Love theme of *Romeo and Juliet*, as synth-pop | piece 4 | the best known lovers of all | Tchaikovsky | accepted |
 | *À la claire fontaine*, as neo-soul | piece 5 | a folk song of a love that is not forgotten | France and Canada | accepted |
 | *Czerwone jabłuszko*, as soft deep house | piece 6 | a red apple is a gift between two who like each other | Poland, Kolberg | accepted |
-| *Arirang*, as lo-fi in its own 3/4 | piece 7 | a farewell to the one who leaves | Korea, the tune of 1896 | accepted |
+| *Arirang*, as lo-fi in its own 3/4 | piece 7 | a farewell to the one who leaves | Korea, the tune of the film of 1926 | accepted |
 | *Greensleeves*, as slow R&B | piece 8 | a plea to a lady who does not answer | England | accepted |
 | *Je te veux*, as city pop | menu piece | a love waltz from the cafés of Paris | Satie | accepted, print received on 2027-01-02 |
 | *Liebestraum* no. 3, as smooth jazz | menu piece | "love as long as you can" | Liszt | accepted |
@@ -110,7 +110,7 @@ made by a composer and a poet together is free in the EU 70 years after the **la
 | 4 | Pyotr Ilyich Tchaikovsky, 1840–1893; printed in 1871 | none | [four hands, edited by Louis Oesterle, Schirmer, 1909](https://archive.org/details/imslp-and-juliet-overture-fantasia-tchaikovsky-pyotr), page 131; only the melody |
 | 5 | traditional, author unknown, CA and FR; printed in 1865 | traditional | [Ernest Gagnon, *Chansons populaires du Canada*, Québec, 1865](https://archive.org/details/chansonspopulair00gagn), page 2 |
 | 6 | traditional, author unknown, PL; printed in 1873 | traditional | Oskar Kolberg, *Lud*, VI, *Krakowskie* II, 1873, no. 724, from Zabierzów, read in the [re-edition of the 20th century](https://archive.org/details/dzieawszystkievo0000unse_j2i4) (*Dzieła wszystkie*, volume 6) |
-| 7 | traditional, author unknown, KR; printed in 1896 | traditional | [Homer Hulbert, *The Korean Repository* III, Seoul, February 1896](https://archive.org/details/thetrilingualpress_thekoreanrepository_v3_1896), page 51 |
+| 7 | traditional, KR, in the form of the film *Arirang* of 1926; its arranger is presumed to be Kim Young-hwan, [1898–1936](https://encykorea.aks.ac.kr/Article/E0009896) | Na Woon-gyu, the director of the film, [1902–1937](https://en.wikipedia.org/wiki/Na_Woon-gyu) | no old print; a [CC0 file of the collection PDMX](https://zenodo.org/records/15571083), 16 bars |
 | 8 | traditional, author unknown, GB; named in 1580 | traditional | [William Chappell, *Popular Music of the Olden Time*, 1859](https://archive.org/details/popularmusicofol00chap), page 230, "oldest copy" |
 | menu, Satie | Erik Satie, 1866–1925 | Henry Pacory, born 1873, **year of death unknown** | [scan of an old engraving](https://archive.org/details/imslp-te-veux-satie-erik) **without its title page**; Bellon, Ponscarme & Cie, Paris, 1903, plate 773 (IMSLP), given by the owner on 2027-01-02 |
 | menu, Liszt | Franz Liszt, 1811–1886; printed in 1850 | Ferdinand Freiligrath, died 1876 | [Kunkel, St. Louis, 1895](https://archive.org/details/b10335377), bars 1–6 and 10–12 |
@@ -123,7 +123,11 @@ made by a composer and a poet together is free in the EU 70 years after the **la
   [MusicBrainz](https://musicbrainz.org/artist/6ab43f0d-f8ab-424a-be72-d2219b1924af/relationships); one [message in a forum](https://www.geneanet.org/forum/viewtopic.php?p=2164599) says 1942 without a record. So the
   freedom of this melody in the EU cannot be proven. The owner knows it and keeps the piece; its entry says "year of death unknown" and names no year. On 2027-01-02 the owner provided Bellon, Ponscarme & Cie, Paris, 1903, plate 773 (IMSLP) locally.
 - ***Capricho árabe*.** The first edition is Antich y Tena, Valencia, plate A. y T. 357, [1902 by the catalogue of the National Library of Spain](https://bdh.bne.es/bnesearch/detalle/bdh0000109758). On 2027-01-02 the owner provided it locally; comparing page 1 with the print read earlier stays open.
-- ***Arirang*.** Hulbert wrote down the older form. The one sung today comes from the [film of 1926](https://en.wikipedia.org/wiki/Arirang); title and texts must not promise it.
+- ***Arirang*.** The piece has the tune that is sung today, from the film of 1926, not the older form that [Homer Hulbert printed in 1896](https://archive.org/details/thetrilingualpress_thekoreanrepository_v3_1896). Na Woon-gyu said in 1937 that he
+  wrote the words and rebuilt the tune from a melody he had heard railway workers sing, and that the band of the cinema Dansungsa wrote the music down ([quoted by Pressian](https://www.pressian.com/pages/articles/265340)).
+  The [Encyclopedia of Korean Folk Culture](https://folkency.nfm.go.kr/topic/detail/6290) *presumes* that Kim Young-hwan arranged it there; Pressian calls him the composer.
+  **Not proven by any source found:** that it was Kim, whether others of the band took part, and what the notes of 1926 were, since the film is lost and no score of that year was seen. If Na and Kim
+  are the authors, the melody has been free in the EU since 2008. The CC0 file lacks three notes: the first of bars 5 and 7 stands in its equal bars 13 and 15, and the second of bar 10 was known from a Wikipedia score used only for comparison.
 - **The red apple.** Kolberg's tune is a *krakowiak* in 2/4. The one most people sing today is a *kujawiak*, and no old print of it was found; the title must not promise it.
 
 An entry of `assets/audio/credits.toml`, with the field `arrangement` of [its own pull request](#the-plan):
@@ -231,7 +235,7 @@ No question to the owner is open. Both old prints now exist locally, given by th
 All on 2027-01-02:
 
 1. **Direction:** not a copy of Carnival; romantic classics and folk songs in contemporary styles, a warm and close sound, themes and a card back of its own.
-2. **Pieces:** the ten for the game and the menu as in the table, in these styles. *Arirang* with the tune of 1896, the red apple with Kolberg's tune. Satie stays although the year of death of his poet is unknown.
+2. **Pieces:** the ten for the game and the menu as in the table, in these styles. *Arirang* with the modern tune, in the form of the film of 1926 (first it was the tune of 1896; changed by the owner on 2027-01-02), the red apple with Kolberg's tune. Satie stays although the year of death of his poet is unknown.
 3. **Wins:** one for each picture, in the styles of the table. A melody may change if its origin cannot be shown or it does not work in the style; the style does not.
 4. **Arrow:** bachata on *Capricho árabe* with two guitars and no piano. The güira stays as quiet as in the accepted sample.
 5. **Origin:** every entry of `credits.toml` names the original author or the country, and says that the arrangement is ours.
