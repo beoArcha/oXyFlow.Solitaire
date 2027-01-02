@@ -106,7 +106,7 @@ Jeśli system prosi o ograniczenie ruchu, animacje pokazują swoją ostatnią kl
 
 ## Motywy {#themes}
 
-Wszystkie trzynaście motywów, każdy z tymi samymi kartami:
+Wszystkie piętnaście motywów, każdy z tymi samymi kartami:
 
 ![Motyw Ciemny](../img/pl/theme-dark.svg)
 
@@ -133,3 +133,7 @@ Wszystkie trzynaście motywów, każdy z tymi samymi kartami:
 ![Motyw Rio za dnia](../img/pl/theme-rio-by-day.svg)
 
 ![Motyw Wenecja w nocy](../img/pl/theme-venice-by-night.svg)
+
+![Motyw Ogród różany](../img/pl/theme-rose-garden.svg)
+
+![Motyw Bombonierka](../img/pl/theme-chocolate-box.svg)

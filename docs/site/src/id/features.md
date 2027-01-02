@@ -47,7 +47,7 @@ Bantuan lainnya bisa diubah atau dimatikan di Pengaturan, Permainan. Semua tombo
 
 ## Tampilan dan suara
 
-Sembilan gaya kartu, tiga belas tema, musik dalam enam genre dan font kartu: lihat [Kartu, tema dan suara](looks.md).
+Sembilan gaya kartu, lima belas tema, musik dalam enam genre dan font kartu: lihat [Kartu, tema dan suara](looks.md).
 
 **Musim:** saat sebuah musim dimulai, permainan bertanya apakah Anda menginginkan tampilan dan musiknya. Satu sakelar di tab
 Musim di Pengaturan menyalakan dan mematikannya kapan saja, dan pengaturan Anda sendiri kembali. Lihat

@@ -23,6 +23,8 @@ const TOKYO_NIGHT_TOML: &str = include_str!("../../../../assets/themes/tokyo_nig
 const MIAMI_DAY_TOML: &str = include_str!("../../../../assets/themes/miami_day.toml");
 const RIO_BY_DAY_TOML: &str = include_str!("../../../../assets/themes/rio_by_day.toml");
 const VENICE_BY_NIGHT_TOML: &str = include_str!("../../../../assets/themes/venice_by_night.toml");
+const ROSE_GARDEN_TOML: &str = include_str!("../../../../assets/themes/rose_garden.toml");
+const CHOCOLATE_BOX_TOML: &str = include_str!("../../../../assets/themes/chocolate_box.toml");
 
 const FALLBACK_PALETTE: Palette = Palette {
     background: swatch(0, 0, 0, Color::Black),
@@ -301,6 +303,8 @@ pub(super) fn builtin_toml(id: ThemeId) -> &'static str {
         ThemeId::MiamiDay => MIAMI_DAY_TOML,
         ThemeId::RioByDay => RIO_BY_DAY_TOML,
         ThemeId::VeniceByNight => VENICE_BY_NIGHT_TOML,
+        ThemeId::RoseGarden => ROSE_GARDEN_TOML,
+        ThemeId::ChocolateBox => CHOCOLATE_BOX_TOML,
     }
 }
 
@@ -332,6 +336,8 @@ pub(super) fn builtin_palette(id: ThemeId) -> Palette {
     static MIAMI_DAY: OnceLock<Palette> = OnceLock::new();
     static RIO_BY_DAY: OnceLock<Palette> = OnceLock::new();
     static VENICE_BY_NIGHT: OnceLock<Palette> = OnceLock::new();
+    static ROSE_GARDEN: OnceLock<Palette> = OnceLock::new();
+    static CHOCOLATE_BOX: OnceLock<Palette> = OnceLock::new();
 
     match id {
         ThemeId::Dark | ThemeId::Custom => *DARK.get_or_init(|| load_builtin(ThemeId::Dark)),
@@ -351,5 +357,7 @@ pub(super) fn builtin_palette(id: ThemeId) -> Palette {
         ThemeId::VeniceByNight => {
             *VENICE_BY_NIGHT.get_or_init(|| load_builtin(ThemeId::VeniceByNight))
         }
+        ThemeId::RoseGarden => *ROSE_GARDEN.get_or_init(|| load_builtin(ThemeId::RoseGarden)),
+        ThemeId::ChocolateBox => *CHOCOLATE_BOX.get_or_init(|| load_builtin(ThemeId::ChocolateBox)),
     }
 }

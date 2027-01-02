@@ -11,7 +11,7 @@ lo hace con todos. Se conservan el idioma, la baja visión, los favoritos, las e
 
 - **Nueve estilos de caras:** Internacional, Francés, Alemán, Italiano, Español, Portugués, Suizo, Húngaro y Ruso, cada
   uno con sus propios signos de palo o letras en las jotas, reinas y reyes.
-- **Cuatro estilos de reversos:** Celosía, Carnaval, Ornamento y Muñecos de nieve. El **Color de los reversos** es una elección aparte.
+- **Cinco estilos de reversos:** Celosía, Carnaval, Ornamento, Muñecos de nieve y Cartas de amor. El **Color de los reversos** es una elección aparte.
 - **Color de las caras:** el color del tema, blanco, marfil, gris claro u oscuro.
 - **Baraja de cuatro colores:** picas negras, corazones rojos, diamantes azules y tréboles verdes.
 - **Tamaño de cartas:** `]` hace las cartas más grandes, `[` las hace más pequeñas y `0` deja que el juego elija el tamaño que quepa en la
@@ -20,8 +20,8 @@ lo hace con todos. Se conservan el idioma, la baja visión, los favoritos, las e
 
 ## Temas
 
-Un tema es un conjunto de colores para todo el juego. Hay trece: Oscuro, Claro, Alto contraste, Monokai, Dracula, Nord,
-Gruvbox, Fiestas nevadas, Noche de fuegos artificiales, Tokyo Night, Día de Miami, Río de día y Venecia de noche. Puedes verlos todos en las [imágenes](gallery.md#themes).
+Un tema es un conjunto de colores para todo el juego. Hay quince: Oscuro, Claro, Alto contraste, Monokai, Dracula, Nord,
+Gruvbox, Fiestas nevadas, Noche de fuegos artificiales, Tokyo Night, Día de Miami, Río de día, Venecia de noche, Jardín de rosas y Caja de bombones. Puedes verlos todos en las [imágenes](gallery.md#themes).
 
 También puedes crear el tuyo: pon un archivo llamado `theme.toml` en la
 [carpeta del juego](questions.md#files). Después aparece en la lista como **Personalizado**, si sus

@@ -106,7 +106,7 @@ Se o seu sistema pedir movimento reduzido, as animações mostram o último quad
 
 ## Temas {#themes}
 
-Os treze temas, cada um com as mesmas cartas:
+Os quinze temas, cada um com as mesmas cartas:
 
 ![O tema Escuro](../img/pt/theme-dark.svg)
 
@@ -133,3 +133,7 @@ Os treze temas, cada um com as mesmas cartas:
 ![O tema Rio de dia](../img/pt/theme-rio-by-day.svg)
 
 ![O tema Veneza à noite](../img/pt/theme-venice-by-night.svg)
+
+![O tema Jardim de rosas](../img/pt/theme-rose-garden.svg)
+
+![O tema Caixa de bombons](../img/pt/theme-chocolate-box.svg)

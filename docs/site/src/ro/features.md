@@ -43,7 +43,7 @@ Celelalte ajutoare pot fi schimbate sau oprite în Setări, Joc. Toate tastele s
 
 ## Aspect și sunet
 
-Nouă stiluri de cărți, treisprezece teme, muzică în șase genuri și un font pentru cărți: vezi
+Nouă stiluri de cărți, cincisprezece teme, muzică în șase genuri și un font pentru cărți: vezi
 [Cărți, teme și sunet](looks.md).
 
 **Sezoane:** când începe un sezon, jocul te întreabă dacă vrei aspectul și muzica lui. Un singur comutator din fila Sezoane

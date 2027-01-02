@@ -46,7 +46,7 @@ As outras ajudas podem ser mudadas ou desligadas em Configurações, Jogabilidad
 
 ## Aparência e som
 
-Nove estilos de cartas, treze temas, música em seis gêneros e uma fonte de cartas: veja
+Nove estilos de cartas, quinze temas, música em seis gêneros e uma fonte de cartas: veja
 [Cartas, temas e som](looks.md).
 
 **Temporadas:** quando uma temporada começa, o jogo pergunta se você quer a aparência e a música dela. Um único botão na aba

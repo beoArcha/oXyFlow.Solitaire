@@ -1,0 +1,30 @@
+# The Rose Garden theme: a light theme with a blush room, a raspberry rose table, leaf green focus and
+# sage card backs.
+# Every text pair reaches a contrast ratio of at least 4.5.
+
+field_edge = false
+
+background = { rgb = [255, 238, 242], ansi16 = "white" }
+surface = { rgb = [255, 250, 251], ansi16 = "white" }
+text = { rgb = [58, 20, 38], ansi16 = "black" }
+text_muted = { rgb = [116, 74, 90], ansi16 = "dark_gray" }
+accent = { rgb = [168, 22, 84], ansi16 = "magenta" }
+border = { rgb = [168, 116, 136], ansi16 = "dark_gray" }
+border_focus = { rgb = [28, 88, 60], ansi16 = "dark_gray" }
+focus_fg = { rgb = [255, 255, 255], ansi16 = "black" }
+focus_bg = { rgb = [34, 96, 66], ansi16 = "light_green" }
+error = { rgb = [170, 44, 8], ansi16 = "red" }
+success = { rgb = [20, 104, 62], ansi16 = "blue" }
+table = { rgb = [156, 58, 92], ansi16 = "black" }
+table_text = { rgb = [255, 246, 248], ansi16 = "white" }
+slot = { rgb = [248, 206, 218], ansi16 = "white" }
+card_face = { rgb = [255, 255, 255], ansi16 = "white" }
+card_back = { rgb = [206, 236, 198], ansi16 = "green" }
+card_back_mark = { rgb = [28, 84, 56], ansi16 = "black" }
+card_red = { rgb = [186, 16, 30], ansi16 = "red" }
+card_black = { rgb = [44, 18, 32], ansi16 = "black" }
+target = { rgb = [255, 228, 122], ansi16 = "yellow" }
+selection = { rgb = [172, 240, 255], ansi16 = "light_cyan" }
+hint = { rgb = [255, 204, 158], ansi16 = "light_yellow" }
+aura_focus = { rgb = [255, 244, 190], ansi16 = "light_yellow" }
+aura_carry = { rgb = [206, 248, 255], ansi16 = "light_cyan" }

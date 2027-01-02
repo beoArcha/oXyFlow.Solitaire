@@ -106,7 +106,7 @@ Sisteminiz daha az hareket istiyorsa animasyonlar hareket etmek yerine son karel
 
 ## Temalar {#themes}
 
-On üç temanın hepsi, her biri aynı kartlarla:
+On beş temanın hepsi, her biri aynı kartlarla:
 
 ![Koyu tema](../img/tr/theme-dark.svg)
 
@@ -133,3 +133,7 @@ On üç temanın hepsi, her biri aynı kartlarla:
 ![Gündüz Rio teması](../img/tr/theme-rio-by-day.svg)
 
 ![Gece Venedik teması](../img/tr/theme-venice-by-night.svg)
+
+![Gül Bahçesi teması](../img/tr/theme-rose-garden.svg)
+
+![Çikolata Kutusu teması](../img/tr/theme-chocolate-box.svg)

@@ -1,0 +1,30 @@
+# The Chocolate Box theme: a dark theme with a chocolate room, a cocoa table, cream text, a pink ribbon
+# for accents and focus, and pink card backs.
+# Every text pair reaches a contrast ratio of at least 4.5.
+
+field_edge = true
+
+background = { rgb = [28, 17, 13], ansi16 = "black" }
+surface = { rgb = [50, 32, 26], ansi16 = "black" }
+text = { rgb = [255, 241, 230], ansi16 = "white" }
+text_muted = { rgb = [214, 186, 172], ansi16 = "gray" }
+accent = { rgb = [255, 160, 186], ansi16 = "light_magenta" }
+border = { rgb = [164, 124, 106], ansi16 = "gray" }
+border_focus = { rgb = [255, 186, 206], ansi16 = "light_magenta" }
+focus_fg = { rgb = [44, 14, 24], ansi16 = "black" }
+focus_bg = { rgb = [255, 186, 206], ansi16 = "light_magenta" }
+error = { rgb = [255, 150, 112], ansi16 = "light_red" }
+success = { rgb = [162, 224, 158], ansi16 = "light_green" }
+table = { rgb = [82, 48, 34], ansi16 = "black" }
+table_text = { rgb = [255, 243, 232], ansi16 = "white" }
+slot = { rgb = [218, 174, 150], ansi16 = "gray" }
+card_face = { rgb = [255, 250, 242], ansi16 = "white" }
+card_back = { rgb = [240, 142, 172], ansi16 = "light_magenta" }
+card_back_mark = { rgb = [60, 16, 32], ansi16 = "black" }
+card_red = { rgb = [186, 18, 30], ansi16 = "red" }
+card_black = { rgb = [44, 24, 18], ansi16 = "black" }
+target = { rgb = [255, 218, 122], ansi16 = "light_yellow" }
+selection = { rgb = [150, 232, 240], ansi16 = "light_cyan" }
+hint = { rgb = [218, 192, 255], ansi16 = "light_blue" }
+aura_focus = { rgb = [255, 238, 184], ansi16 = "light_yellow" }
+aura_carry = { rgb = [196, 244, 250], ansi16 = "light_cyan" }

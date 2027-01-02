@@ -11,7 +11,7 @@ mengembalikan nilai bawaannya, tekan <kbd>Backspace</kbd> di baris itu atau klik
 
 - **Sembilan gaya muka:** Internasional, Prancis, Jerman, Italia, Spanyol, Portugis, Swiss, Hungaria dan Rusia, masing-masing
   dengan tanda jenis atau huruf sendiri di jack, ratu dan raja.
-- **Empat gaya punggung:** Kisi, Karnaval, Ornamen dan Manusia salju. **Warna punggung** adalah pilihan terpisah.
+- **Lima gaya punggung:** Kisi, Karnaval, Ornamen, Manusia salju dan Surat cinta. **Warna punggung** adalah pilihan terpisah.
 - **Warna muka:** warna tema, putih, gading, abu muda atau gelap.
 - **Dek empat warna:** sekop hitam, hati merah, wajik biru dan keriting hijau.
 - **Ukuran kartu:** `]` membuat kartu lebih besar, `[` membuatnya lebih kecil dan `0` membiarkan permainan memilih
@@ -21,8 +21,8 @@ mengembalikan nilai bawaannya, tekan <kbd>Backspace</kbd> di baris itu atau klik
 
 ## Tema
 
-Tema adalah kumpulan warna untuk seluruh permainan. Ada tiga belas: Gelap, Terang, Kontras tinggi, Monokai, Dracula, Nord,
-Gruvbox, Liburan Bersalju, Malam Kembang Api, Tokyo Night, Siang Miami, Rio Siang dan Venesia Malam. Semuanya ada di
+Tema adalah kumpulan warna untuk seluruh permainan. Ada lima belas: Gelap, Terang, Kontras tinggi, Monokai, Dracula, Nord,
+Gruvbox, Liburan Bersalju, Malam Kembang Api, Tokyo Night, Siang Miami, Rio Siang, Venesia Malam, Taman Mawar dan Kotak Cokelat. Semuanya ada di
 [gambar](gallery.md#themes).
 
 Anda juga bisa membuat sendiri: taruh sebuah berkas bernama `theme.toml` ke dalam

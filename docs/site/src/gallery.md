@@ -106,7 +106,7 @@ If your system asks for reduced motion, the animations show their last frame ins
 
 ## Themes {#themes}
 
-The thirteen themes, each with the same cards:
+The fifteen themes, each with the same cards:
 
 ![The Dark theme](img/en/theme-dark.svg)
 
@@ -133,3 +133,7 @@ The thirteen themes, each with the same cards:
 ![The Rio by Day theme](img/en/theme-rio-by-day.svg)
 
 ![The Venice by Night theme](img/en/theme-venice-by-night.svg)
+
+![The Rose Garden theme](img/en/theme-rose-garden.svg)
+
+![The Chocolate Box theme](img/en/theme-chocolate-box.svg)

@@ -11,7 +11,7 @@ wartość domyślną, naciśnij <kbd>Backspace</kbd> w tym wierszu albo kliknij 
 
 - **Dziewięć stylów awersów:** Międzynarodowy, Francuski, Niemiecki, Włoski, Hiszpański, Portugalski, Szwajcarski,
   Węgierski i Rosyjski, każdy z własnymi znakami kolorów albo literami na waletach, damach i królach.
-- **Cztery style rewersów:** Kratka, Karnawał, Ornament i Bałwanki. **Kolor rewersów** wybiera się osobno.
+- **Pięć stylów rewersów:** Kratka, Karnawał, Ornament, Bałwanki i Listy miłosne. **Kolor rewersów** wybiera się osobno.
 - **Kolor awersów:** kolor motywu, biały, kremowy, jasnoszary albo ciemny.
 - **Talia czterokolorowa:** piki są czarne, kiery czerwone, kara niebieskie, a trefle zielone.
 - **Rozmiar kart:** `]` powiększa karty, `[` je zmniejsza, a `0` pozwala grze wybrać rozmiar dopasowany do okna.
@@ -20,8 +20,8 @@ wartość domyślną, naciśnij <kbd>Backspace</kbd> w tym wierszu albo kliknij 
 
 ## Motywy
 
-Motyw to zestaw kolorów dla całej gry. Jest ich trzynaście: Ciemny, Jasny, Wysoki kontrast, Monokai, Dracula, Nord,
-Gruvbox, Śnieżne święta, Noc fajerwerków, Tokyo Night, Dzień w Miami, Rio za dnia i Wenecja w nocy. Wszystkie są na stronie
+Motyw to zestaw kolorów dla całej gry. Jest ich piętnaście: Ciemny, Jasny, Wysoki kontrast, Monokai, Dracula, Nord,
+Gruvbox, Śnieżne święta, Noc fajerwerków, Tokyo Night, Dzień w Miami, Rio za dnia, Wenecja w nocy, Ogród różany i Bombonierka. Wszystkie są na stronie
 [Obrazki z gry](gallery.md#themes).
 
 Możesz też zrobić własny: wstaw plik o nazwie `theme.toml` do [folderu gry](questions.md#files). Wtedy pojawi się na

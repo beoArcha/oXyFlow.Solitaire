@@ -106,7 +106,7 @@ Si ton système demande de réduire les animations, celles-ci affichent leur der
 
 ## Thèmes {#themes}
 
-Les treize thèmes, chacun avec les mêmes cartes :
+Les quinze thèmes, chacun avec les mêmes cartes :
 
 ![Le thème Sombre](../img/fr/theme-dark.svg)
 
@@ -133,3 +133,7 @@ Les treize thèmes, chacun avec les mêmes cartes :
 ![Le thème Rio le jour](../img/fr/theme-rio-by-day.svg)
 
 ![Le thème Venise la nuit](../img/fr/theme-venice-by-night.svg)
+
+![Le thème Roseraie](../img/fr/theme-rose-garden.svg)
+
+![Le thème Boîte de chocolats](../img/fr/theme-chocolate-box.svg)

@@ -11,9 +11,8 @@
 # no drawing is only spaces.
 #
 # `winter-holidays` has no back entry here because it uses `backs/snowman`,
-# and `carnival` has none because it has its own `style.toml`; their plain
-# drawings are in `assets/cards/backs/snowman/style.toml` and
-# `assets/cards/backs/carnival/style.toml`.
+# and `valentines-day` and `carnival` have none because each has its own
+# `style.toml`; their plain drawings are in `assets/cards/backs/<id>/style.toml`.
 
 # Winter Holidays
 [pictures."seasons/winter-holidays/snowman"]
@@ -67,11 +66,11 @@ ascii = ["{}", "@@"]
 
 # Valentine's Day
 [pictures."seasons/valentines-day/heart"]
-unicode = "♥♥"
+unicode = "<3"
 ascii = "<3"
 
 [pictures."seasons/valentines-day/arrow"]
-unicode = "→♥"
+unicode = "»►"
 ascii = "->"
 
 [pictures."seasons/valentines-day/rose"]
@@ -79,16 +78,8 @@ unicode = "¤/"
 ascii = "@/"
 
 [pictures."seasons/valentines-day/letter"]
-unicode = "□♥"
+unicode = "□•"
 ascii = "[]"
-
-[backs."backs/valentines-day".tile]
-unicode = "•"
-ascii = "&"
-
-[backs."backs/valentines-day".mosaic]
-unicode = ["∞•", "•∞"]
-ascii = ["&*", "*&"]
 
 # Carnival
 [pictures."seasons/carnival/mask"]

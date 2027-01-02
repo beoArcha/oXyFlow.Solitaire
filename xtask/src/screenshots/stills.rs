@@ -32,7 +32,7 @@ const MONTE_CARLO: Variant = Variant::MonteCarlo(MonteCarloRules::Classic);
 const MONTE_CARLO_THIRTEENS: Variant = Variant::MonteCarlo(MonteCarloRules::Thirteens);
 const NESTOR: Variant = Variant::Nestor;
 
-const THEMES: [(&str, ThemeId); 13] = [
+const THEMES: [(&str, ThemeId); 15] = [
     ("theme-dark", ThemeId::Dark),
     ("theme-light", ThemeId::Light),
     ("theme-high-contrast", ThemeId::HighContrast),
@@ -46,6 +46,8 @@ const THEMES: [(&str, ThemeId); 13] = [
     ("theme-miami-day", ThemeId::MiamiDay),
     ("theme-rio-by-day", ThemeId::RioByDay),
     ("theme-venice-by-night", ThemeId::VeniceByNight),
+    ("theme-rose-garden", ThemeId::RoseGarden),
+    ("theme-chocolate-box", ThemeId::ChocolateBox),
 ];
 
 pub fn all(locale: Locale) -> Result<Vec<Image>, ScreenshotError> {
