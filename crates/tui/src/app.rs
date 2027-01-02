@@ -37,6 +37,8 @@ pub use display::{ConsoleDisplay, DisplayDeps, DisplayFacts, WindowFit};
 pub use font::{ConsoleFont, FontStep, NullConsoleFont, fitted_font_size, font_step_for_key};
 #[cfg(feature = "dev")]
 pub use play::PlayRefusal;
+#[cfg(feature = "dev")]
+pub use preview_win::WinRefusal;
 pub use priority::{PriorityControl, PriorityDeps};
 
 /// The whole application state.
@@ -198,6 +200,8 @@ mod persist;
 #[cfg(feature = "dev")]
 mod play;
 mod player;
+#[cfg(feature = "dev")]
+mod preview_win;
 mod priority;
 mod quick;
 mod quit;

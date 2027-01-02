@@ -32,7 +32,7 @@ pub enum PlayRefusal {
 }
 
 /// The screen as the refusals name it.
-const fn screen_name(screen: Screen) -> &'static str {
+pub(super) const fn screen_name(screen: Screen) -> &'static str {
     match screen {
         Screen::MainMenu => "the main menu",
         Screen::GameSelect => "the game picker",
@@ -45,7 +45,7 @@ const fn screen_name(screen: Screen) -> &'static str {
 
 /// What an open dialog means for a played move: the pause dialog stops the game, and any other one
 /// holds the keys. Exhaustive over [`Modal`] and [`TextDialog`], so a new dialog names itself here.
-fn dialog_refusal(modal: &Modal) -> PlayRefusal {
+pub(super) fn dialog_refusal(modal: &Modal) -> PlayRefusal {
     match modal {
         Modal::Help(_) => PlayRefusal::Dialog {
             dialog: "help window",

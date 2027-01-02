@@ -10,14 +10,14 @@ use super::capture::{self, JsonRequest};
 use super::describe;
 use super::events::diff_events;
 use super::export;
-use super::input_map::{StartTarget, build_start_config, parse_key_event};
+use super::input_map::{StartTarget, build_start_config, parse_key_event, parse_win};
 use super::mouse::{MouseArgs, held_after, mouse_inputs, pointer_after};
 use super::offered::offered;
 #[cfg(debug_assertions)]
 use super::protocol::SyntheticTraceArgs;
 use super::protocol::{
     ActionArgs, BridgeEvent, CaptureArgs, ExportArgs, KeyArgs, PlayArgs, ResizeArgs, Response,
-    SnapshotArgs, StartArgs, TickArgs,
+    SnapshotArgs, StartArgs, TickArgs, WinArgs,
 };
 use super::state::BridgeState;
 
@@ -115,6 +115,30 @@ impl BridgeSession {
         let headless = self.headless_mut()?;
         let before = headless.snapshot();
         let outcome = headless.play(&args.code);
+        let warnings = if outcome.is_ok() {
+            headless.warnings().to_vec()
+        } else {
+            Vec::new()
+        };
+        let response = self.stepped(
+            before,
+            Vec::new(),
+            warnings,
+            args.include_text,
+            args.include_state,
+        )?;
+        match outcome {
+            Ok(()) => self.finish(response, args.capture.as_ref(), None),
+            Err(error) => Ok(failed(response, &error)),
+        }
+    }
+
+    pub(super) fn handle_win(&mut self, args: WinArgs) -> Result<Response, ProtocolError> {
+        self.check_capture(args.capture.as_ref())?;
+        let id = parse_win(&args.id)?;
+        let headless = self.headless_mut()?;
+        let before = headless.snapshot();
+        let outcome = headless.show_win(id);
         let warnings = if outcome.is_ok() {
             headless.warnings().to_vec()
         } else {

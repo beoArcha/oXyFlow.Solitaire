@@ -37,10 +37,38 @@ use self::fireworks::FIREWORKS;
 
 pub use family::{CelebrationFamilies, CelebrationFamily};
 pub use picker::CelebrationPicker;
+#[cfg(any(test, feature = "dev"))]
+pub use playback::duration;
 pub use playback::frame_at;
 #[cfg(test)]
-pub use playback::{FRAME_STEP, MAX_DURATION, duration};
+pub use playback::{FRAME_STEP, MAX_DURATION};
 pub use scene::SceneArea;
+
+/// Metadata for one win celebration, used by developer tools.
+#[cfg(feature = "dev")]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CelebrationInfo {
+    pub id: CelebrationId,
+    pub family: CelebrationFamily,
+    pub caption_key: &'static str,
+    pub frames: usize,
+    pub duration_ms: u64,
+}
+
+/// Returns developer metadata for `id` from [`CelebrationId`] and its registry entry.
+#[cfg(feature = "dev")]
+pub fn celebration_info(id: CelebrationId) -> CelebrationInfo {
+    let entry = spec(id);
+    let frames = entry.frames.len();
+    let duration_ms = u64::try_from(duration(frames).as_millis()).unwrap_or(u64::MAX);
+    CelebrationInfo {
+        id,
+        family: id.family(),
+        caption_key: entry.caption_key,
+        frames,
+        duration_ms,
+    }
+}
 
 /// One of the win celebrations shared by visuals and audio.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize)]

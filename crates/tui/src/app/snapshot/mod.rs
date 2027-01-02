@@ -16,7 +16,7 @@ use screen::{action_name, modal_focus};
 
 pub use types::{
     CellPos, DockSnapshot, FocusSnapshot, GameStats, LegalAction, OverlayKind, RectSnapshot,
-    ScreenAction, ScreenKind, UiSnapshot,
+    ScreenAction, ScreenKind, UiSnapshot, WinSnapshot,
 };
 pub(crate) use types::{MENU_AREA, SETTINGS_AREA};
 
@@ -86,7 +86,20 @@ impl App {
             game_stats: self.game_stats_snapshot(),
             legal_actions: self.legal_actions_snapshot(),
             actions: data.actions,
+            win: self.win_snapshot(),
         }
+    }
+
+    fn win_snapshot(&self) -> Option<WinSnapshot> {
+        let Some(Modal::Win(dialog)) = &self.overlays.modal else {
+            return None;
+        };
+        Some(WinSnapshot {
+            id: dialog.celebration.id().to_owned(),
+            frame: dialog.win.frame,
+            frames: dialog.win.frames.len(),
+            done: dialog.win.anim_done,
+        })
     }
 
     fn dock_snapshot(&self) -> Option<DockSnapshot> {
