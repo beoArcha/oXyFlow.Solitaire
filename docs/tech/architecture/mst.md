@@ -14,6 +14,7 @@ The `oxysol-mst` crate (`crates/mst`) parses `.mst` text, formats it canonically
 - [MIDI output](#midi-output)
 - [Formatter](#formatter)
 - [Checker rules](#checker-rules)
+- [Themes](#themes)
 - [Author guide](#author-guide)
 
 **Versioning:** the format starts with `mst 1`. The version number changes only when an existing sheet would sound different. A `description` changes no sound, so it does not change the version. Unknown versions are rejected.
@@ -197,6 +198,15 @@ assets/audio/win/drum_roll_1.mst:18:13: bar 2 of lead has 3.5 beats, 4/4 needs 4
 
 - Only the seventeen tags listed in the table are valid in `tags` (since `kind` is added automatically outside the sheet); duplicate tags are rejected.
 - A `main-menu` sheet without a genre is always in the draw of the main menu; one with a genre only while that genre is on. No music sheet has two genres. `win` sheets allow only a season win tag next to the tag of their solo; `effect` sheets allow zero or one of `move`, `notice`.
+
+## Themes
+
+`cargo xtask mst check` checks borrowed-melody themes referenced by the optional `theme = "<tune>"` field in `assets/audio/credits.toml` (not allowed on `origin = "own"`). Theme files live at `assets/audio/themes/<tune>.abc`, are never embedded in the game binary, and use a small single-voice subset of ABC:
+
+- **Head fields:** `X:` (required first, positive integer), `T:` (required, non-empty, repeatable), `C:` or `O:` (at least one required, non-empty: author or country), `S:` (required, print with page or number), `Z:` (required, who wrote the notes down), optional `M:` (default `4/4`), optional `L:` (default `1/8` for meters `>= 3/4`, else `1/16`), optional `Q:` (ignored), and `K:` (required last, ending the head; major, minor and diatonic modes).
+- **Body:** notes (`A`–`G`, `a`–`g`, `,`, `'`), lengths (integers, fractions, `/`, `//`), accidentals (`^`, `^^`, `_`, `__`, `=`, combined with the key signature and held for the same `(letter, octave)` until the bar line), rests (`z`), bar lines (`|`, `||`, `|]`, `[|`), repeats (`|:`, `:|`, `::`), whitespace and plain `%` comment lines (not `%%` directives). Any other sign is an error naming the file, line and column.
+- **Matching:** for every pitched part in playback order, repeated contiguous notes inside a section are merged, chords use their top pitch, and long silent gaps (`>= 8.0` beats) split phrases. A weighted semi-global alignment matches the theme across candidate transpositions so key, octave, tempo and note-value scale cancel out. Extra sheet notes pay a skip penalty scaled by their duration relative to the part's median note length, so short grace notes cost little; matching durations relative to each sequence's median add a small bonus (`0.20` per note out of `1.20`) without blocking changed rhythms. The threshold constant `THEME_MATCH_MIN_SCORE` is `0.60`.
+- **Warnings and errors:** a missing `assets/audio/themes/` folder is fine when no piece names a `theme`. A theme below `0.60` prints a `warning:` naming piece id, theme, score, limit and best place (`section`, `bar`, `part`), and the check still passes. Missing or unreadable theme files, `theme` on `origin = "own"`, invalid `theme` names, ABC syntax errors and `.abc` files that no piece names are errors.
 
 ## Author guide
 

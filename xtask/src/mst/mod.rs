@@ -10,6 +10,7 @@ mod render;
 mod scan;
 #[cfg(test)]
 mod tests;
+mod themes;
 mod timeline;
 mod wav;
 
@@ -97,13 +98,14 @@ pub fn run(root: &Path, command: Command) -> Result<(), MstError> {
 }
 
 pub fn check(root: &Path) -> Result<(), MstError> {
-    let diagnostics = pipeline::check_at(root)?;
-    print_diagnostics(&diagnostics);
-    if diagnostics.is_empty() {
+    let outcome = pipeline::check_report(root)?;
+    print_warnings(&outcome.warnings);
+    print_diagnostics(&outcome.errors);
+    if outcome.errors.is_empty() {
         Ok(())
     } else {
         Err(MstError::Failed {
-            count: diagnostics.len(),
+            count: outcome.errors.len(),
         })
     }
 }
@@ -151,6 +153,12 @@ fn run_build(root: &Path) -> Result<(), MstError> {
 fn print_diagnostics(diagnostics: &[Diagnostic]) {
     for diag in diagnostics {
         eprintln!("{diag}");
+    }
+}
+
+fn print_warnings(warnings: &[Diagnostic]) {
+    for diag in warnings {
+        eprintln!("warning: {diag}");
     }
 }
 

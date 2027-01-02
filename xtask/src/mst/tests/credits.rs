@@ -28,6 +28,7 @@ enum Piece {
         id: String,
         work: String,
         arrangement: Option<String>,
+        theme: Option<String>,
         composer: Person,
         composed: Option<Date>,
         first_print: Option<Date>,
@@ -38,6 +39,7 @@ enum Piece {
         id: String,
         work: String,
         arrangement: Option<String>,
+        theme: Option<String>,
         composer: Person,
         composed: Option<Date>,
         first_print: Option<Date>,
@@ -52,6 +54,7 @@ struct Tune {
     id: String,
     work: String,
     arrangement: Option<String>,
+    theme: Option<String>,
     country: String,
     first_print: Option<Date>,
     first_recording: Option<Date>,
@@ -126,6 +129,7 @@ impl Piece {
             Self::Composer {
                 work,
                 arrangement,
+                theme,
                 composer,
                 composed,
                 first_print,
@@ -136,6 +140,7 @@ impl Piece {
                 let mut found = borrowed_problems(
                     work,
                     arrangement.as_deref(),
+                    theme.as_deref(),
                     [composed, first_print],
                     note.as_deref(),
                     sources,
@@ -146,6 +151,7 @@ impl Piece {
             Self::Attributed {
                 work,
                 arrangement,
+                theme,
                 composer,
                 composed,
                 first_print,
@@ -156,6 +162,7 @@ impl Piece {
                 let mut found = borrowed_problems(
                     work,
                     arrangement.as_deref(),
+                    theme.as_deref(),
                     [composed, first_print],
                     Some(note),
                     sources,
@@ -172,6 +179,7 @@ impl Tune {
         let mut found = borrowed_problems(
             &self.work,
             self.arrangement.as_deref(),
+            self.theme.as_deref(),
             [&self.first_print, &self.first_recording],
             self.note.as_deref(),
             &self.sources,
@@ -202,6 +210,7 @@ fn has_country_shape(code: &str) -> bool {
 fn borrowed_problems(
     work: &str,
     arrangement: Option<&str>,
+    theme: Option<&str>,
     dates: [&Option<Date>; 2],
     note: Option<&str>,
     sources: &[Source],
@@ -212,6 +221,10 @@ fn borrowed_problems(
         (
             arrangement.is_some_and(|text| text.trim().is_empty()),
             "the arrangement is empty",
+        ),
+        (
+            theme.is_some_and(|text| text.trim().is_empty()),
+            "the theme is empty",
         ),
         (
             note.is_some_and(|text| text.trim().is_empty()),
@@ -324,6 +337,10 @@ fn a_missing_or_foreign_field_does_not_parse() {
         (
             "own piece with an arrangement",
             "id = 'a'\norigin = 'own'\narrangement = 'waltz'",
+        ),
+        (
+            "own piece with a theme",
+            "id = 'a'\norigin = 'own'\ntheme = 'sample_tune'",
         ),
         (
             "folk tune without a country",

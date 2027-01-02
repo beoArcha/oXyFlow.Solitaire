@@ -13,6 +13,13 @@ use super::scan::{
     MID_EXTENSION, audio_dir, collect_audio_files, derive_sound_identity, display_rel,
     forward_slash_path, manifest_path,
 };
+use super::themes::{self, ThemeSheet};
+
+#[derive(Debug, Default)]
+pub(super) struct CheckOutcome {
+    pub errors: Vec<Diagnostic>,
+    pub warnings: Vec<Diagnostic>,
+}
 
 #[derive(Debug, Default)]
 pub(super) struct BuildOutcome {
@@ -26,6 +33,7 @@ struct CompiledSheet {
     mid_rel_root: String,
     bytes: Vec<u8>,
     entry: SoundEntry,
+    sheet: oxysol_mst::Sheet,
 }
 
 pub(super) fn build_at(root: &Path) -> Result<BuildOutcome, MstError> {
@@ -68,7 +76,12 @@ pub(super) fn build_at(root: &Path) -> Result<BuildOutcome, MstError> {
     })
 }
 
+#[cfg(test)]
 pub(super) fn check_at(root: &Path) -> Result<Vec<Diagnostic>, MstError> {
+    Ok(check_report(root)?.errors)
+}
+
+pub(super) fn check_report(root: &Path) -> Result<CheckOutcome, MstError> {
     let audio_root = audio_dir(root);
     let files = collect_audio_files(&audio_root)?;
     let mst_by_mid_rel = index_mst_files(root, &audio_root, &files.mst);
@@ -76,14 +89,29 @@ pub(super) fn check_at(root: &Path) -> Result<Vec<Diagnostic>, MstError> {
 
     let mut diagnostics = Vec::new();
     let mut expected_entries = BTreeMap::new();
+    let mut sheets_by_id = BTreeMap::new();
 
     for mst_path in &files.mst {
         if let Some(item) = evaluate_sheet(root, &audio_root, mst_path, true, &mut diagnostics)? {
             check_compiled_midi(&item, &disk_mids.bytes, &mut diagnostics);
+            if matches!(
+                item.sheet.kind,
+                oxysol_mst::SheetKind::Music | oxysol_mst::SheetKind::Win
+            ) {
+                sheets_by_id.insert(
+                    item.entry.id.clone(),
+                    ThemeSheet {
+                        mst_rel: item.mst_rel_root.clone(),
+                        sheet: item.sheet,
+                    },
+                );
+            }
             expected_entries.insert(item.entry.file.clone(), item.entry);
         }
     }
     diagnostics.extend(duplicate_description_diagnostics(root, &files.mst)?);
+    let theme_report = themes::check_themes(root, &sheets_by_id)?;
+    diagnostics.extend(theme_report.errors);
 
     let entries_vec: Vec<SoundEntry> = expected_entries.values().cloned().collect();
     let fresh_text = manifest::render(&entries_vec);
@@ -105,7 +133,12 @@ pub(super) fn check_at(root: &Path) -> Result<Vec<Diagnostic>, MstError> {
     );
 
     diagnostics.sort();
-    Ok(diagnostics)
+    let mut warnings = theme_report.warnings;
+    warnings.sort();
+    Ok(CheckOutcome {
+        errors: diagnostics,
+        warnings,
+    })
 }
 
 fn evaluate_sheet(
@@ -160,8 +193,8 @@ fn evaluate_sheet(
         id: identity.id,
         style: identity.style,
         kind: sheet.kind.as_str().to_owned(),
-        title: sheet.title,
-        tags: sheet.tags,
+        title: sheet.title.clone(),
+        tags: sheet.tags.clone(),
         file: identity.mid_rel,
         sha512: sha512_hex(&bytes),
     };
@@ -171,6 +204,7 @@ fn evaluate_sheet(
         mid_rel_root,
         bytes,
         entry,
+        sheet,
     }))
 }
 

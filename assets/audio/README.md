@@ -40,12 +40,43 @@ request**; a test of `xtask` fails without it. The titles of the pieces stay in 
 - `work` is the name of the original work, in its own language; a better known name stands in brackets. A work whose own name is in
   another script, such as Cyrillic, may have its English name.
 - `arrangement` (optional, not allowed for `origin = "own"`) names the style in which this project arranged a borrowed melody, and must not be empty.
+- `theme` (optional, not allowed for `origin = "own"`) names the tune file `assets/audio/themes/<tune>.abc` without the `.abc` extension, using lower-case ASCII letters, digits, `_` or `-`. Two arrangements can share the same theme file.
 - `composer` has `name` and, when known, `born` and `died`. `country` is an ISO 3166 code, such as `PL` or `GB-SCT`.
 - `composed`, `first_print` and `first_recording` have a `year` and, when it is not exact, `precision = "about"` or `"by"` (that year
   or earlier). `composed` belongs to a composer, `first_recording` to a tune without one. They name the earliest date that was found.
 - `sources` lists what the `melody` was read from and where the `facts` were checked (`use`), with a `title` and a `url`.
   At least one source is for the `melody`, and at least one source has a link. Every link starts with `https://`.
 - `note` says in a sentence or two what is uncertain. An unknown value is left out, never guessed; a piece without any year needs a note.
+
+### Themes
+
+Borrowed melodies can keep their reference theme in `assets/audio/themes/<tune>.abc` (one voice in a constrained subset of ABC, used only by `cargo xtask mst check` and never embedded in the game). The file is named after the tune, not the piece id.
+
+Required ABC header fields:
+- `X:` positive integer reference number (first field)
+- `T:` tune title (at least one, non-empty)
+- `C:` author/composer or `O:` country/origin (at least one, non-empty; both allowed)
+- `S:` source print with page or number (non-empty)
+- `Z:` who wrote the notes down: own reading, or a CC0 / public-domain score (non-empty)
+- `K:` key signature (last field of the header; major, minor and diatonic modes)
+
+Optional ABC header fields: `M:` (meter, default `4/4`), `L:` (unit note length, default `1/8` for meters `>= 3/4` and `1/16` otherwise), and `Q:` (tempo, ignored by matching). Example:
+
+```abc
+X:1
+T:Little Fixture Tune
+O:PL
+S:Example Tunebook, 1899, p. 12, no. 4
+Z:Own reading from the print (public domain)
+M:4/4
+L:1/8
+K:G
+|: G2 A2 B2 d2 | c2 B2 A4 :|
+```
+
+The body allows only notes (`A`–`G`, `a`–`g`, `,`, `'`), note lengths (integers, fractions, `/`, `//`), accidentals (`^`, `^^`, `_`, `__`, `=`, following the key signature and holding for the same pitch and octave until the bar line), rests (`z`), bar lines (`|`, `||`, `|]`, `[|`), repeats (`|:`, `:|`, `::`), whitespace and plain `%` comment lines (not `%%` directives). Any other sign is an error naming the file and line.
+
+`cargo xtask mst check` reports a missing or unreadable theme file, a `theme` on `origin = "own"`, an invalid `theme` name, an ABC parse error, and an unreferenced `.abc` file as **errors**. A missing `themes/` folder is allowed when no piece names a `theme`. When a theme is not found in its piece (below the match limit), it prints a **warning** with the piece id, theme name and best place (`section`, `bar`, `part`), and the check still passes. See [`docs/tech/architecture/mst.md`](../../docs/tech/architecture/mst.md#themes) for how matching works.
 
 ## `style.toml` Schema
 
