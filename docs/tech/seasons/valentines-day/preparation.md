@@ -10,6 +10,7 @@ accepted or out. Both old prints named in [What is missing](#what-is-missing) no
 - [The direction](#the-direction)
 - [The dates and the days shared with Carnival](#the-dates-and-the-days-shared-with-carnival)
 - [The motifs](#the-motifs)
+- [The titles](#the-titles)
 - [The origin of the melodies](#the-origin-of-the-melodies)
 - [What the full pieces must follow](#what-the-full-pieces-must-follow)
 - [The sketches of the four wins](sketches.md)
@@ -37,7 +38,7 @@ and the wins of both are drawn together. Nothing has to change, if the entry sta
 
 ## The motifs
 
-The origin of each melody is in [the next section](#the-origin-of-the-melodies). The accepted titles of pieces 1 and 2 are "Third Window from the Left" and "Pulse Before Hello"; the rest are not chosen yet. The stories of the wins are in the
+The origin of each melody is in [the next section](#the-origin-of-the-melodies). The titles are in [a table of their own](#the-titles). The stories of the wins are in the
 [sketches](sketches.md).
 
 | Motif | Used for | Why it belongs to the season | Source or origin | State |
@@ -74,6 +75,27 @@ The origin of each melody is in [the next section](#the-origin-of-the-melodies).
 | Mendelssohn, *Wedding March* | heart | does not fit its arrangement (owner) |
 | Card back with upright hearts | card back | close to the sign of the suit |
 | Letters without hearts | card back | blurs at the size of a cell |
+
+## The titles
+
+Accepted by the owner on 2027-01-02. None of them was found as the title of a recording in MusicBrainz on that day.
+
+| Piece or win | Title |
+|---|---|
+| 1, *Ständchen* | Third Window from the Left |
+| 2, *Fantaisie-Impromptu* | Pulse Before Hello |
+| 3, Habanera | Feathers, Not Promises |
+| 4, *Romeo and Juliet* | Balcony in Neon |
+| 5, *À la claire fontaine* | The Water Remembers Us |
+| 6, *Czerwone jabłuszko* | Half an Apple Each |
+| 7, *Arirang* | One More Hill to Wave From |
+| 8, *Greensleeves* | No Reply in Green Ink |
+| menu, *Je te veux* | Last Table on the Terrace |
+| menu, *Liebestraum* no. 3 | As Long as the Lamp Burns |
+| win, arrow | Hold Still, Said Cupid |
+| win, rose | A Light Across the Street |
+| win, letter | Postmark Over the Valley |
+| win, heart | Two Beats, One Drum |
 
 ## The origin of the melodies
 
@@ -186,11 +208,11 @@ The five steps are those of "Every season" in `docs/task_list/phase-10.md`. Opus
 | 7 | 5 switching on | the entry after Carnival in `SEASONS`, its case in `season_parts_tests.rs`, the test of the order, texts, site, size | the last look | entry, texts, site | 2 to 6 |
 
 - **A, outside the season:** the field `arrangement` in `credits.toml` is for every borrowed melody of the game, so it is a pull request of its own. It changes `assets/audio/credits.toml`, `assets/audio/README.md` and
-  `xtask/src/mst/tests/credits.rs`. The field is required for every origin but `own` and refused there. A piece that stays in its own genre names that genre: a waltz that is still a waltz says "waltz". Card P11-06 (credits window) should
+  `xtask/src/mst/tests/credits.rs`. The field comes with the music of this season as an optional one, refused for `own`; its own pull request fills in the older pieces and then makes it required for every other origin. A piece that stays in its own genre names that genre: a waltz that is still a waltz says "waltz". Card P11-06 (credits window) should
   show it.
 - **The wins follow the music:** PR 5 comes after 3, because both write `manifest.toml` and `credits.toml`. Music (2, 3) and look (4) can run side by side.
 - **Names in the code:** the genre is `valentine`, the tag of its wins `sweetheart`; a win tag must differ from the genre.
-- **Names for the player:** the themes have theirs. The titles of the pieces are decided before PR 2 and 3, those of the wins before PR 5 and 6. Each is searched for equal titles first.
+- **Names for the player:** the themes have theirs. The pieces and the wins have [theirs](#the-titles) too.
 - **Shared files:** `assets/audio/{credits,manifest}.toml`, `locales/*/{settings,common,audio}.toml`, `theme/mod.rs`, `audio/genres.rs`, `src/audio/sample.rs`, `crates/mst/src/rules/tags.rs`, `celebration.rs`, `celebration/family.rs`,
   `settings/seasons.rs`, `app/season_parts_tests.rs`, `ui-inventory.md`, `tui.md`, `mst.md`, `ui-test-plan.md`.
 - **Size:** about 300 to 350 KiB more, by the 342 KiB of Carnival.
