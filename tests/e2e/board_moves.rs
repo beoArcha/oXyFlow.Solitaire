@@ -413,7 +413,12 @@ fn j_brd_07_the_automatic_waste_key_plays_from_anywhere() {
             1,
             "√ Moved: ace of diamonds (Waste -> Foundation 1)",
         ),
-        (DRAWS_TO_A_TABLEAU_CARD, "Waste quick move", 0, "√ Moved: "),
+        (
+            DRAWS_TO_A_TABLEAU_CARD,
+            "Waste quick move",
+            0,
+            "√ Moved: three of diamonds (Waste -> Tableau 2)",
+        ),
     ] {
         for by_click in [false, true] {
             let folder = folder();

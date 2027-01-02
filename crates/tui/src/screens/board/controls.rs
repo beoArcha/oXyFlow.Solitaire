@@ -23,6 +23,19 @@ use crate::widgets::footer::{self, FooterMap};
 
 /// Longest event text (including the 2-cell status sign), in columns.
 const EVENT_WIDTH: usize = 42;
+/// Columns reserved beside the event text before `Now:`.
+const EVENT_GAP: usize = 2;
+/// Trailing column kept blank at the right edge of the `Now:` row.
+const NOW_TAIL_GAP: usize = 1;
+/// Total cells reserved around the event text on the `Now:` row.
+const EVENT_MARGIN: usize = EVENT_GAP + NOW_TAIL_GAP;
+
+fn event_budget(width: usize, now_width: usize, base_budget: usize) -> usize {
+    width
+        .saturating_sub(now_width)
+        .saturating_sub(EVENT_MARGIN)
+        .max(base_budget)
+}
 
 /// The buttons of the controls strip as drawn last: only the `Do:` row has any. The event text
 /// is a click target while it names active solver work.
@@ -119,7 +132,8 @@ fn fit_event_text(event: &Event, room: usize, unicode: bool) -> String {
             return candidate.clone();
         }
     }
-    clip(&event.text, room)
+    let shortest = event.shorter.last().unwrap_or(&event.text);
+    clip(shortest, room)
 }
 
 fn draw_now(
@@ -132,10 +146,7 @@ fn draw_now(
     let width = usize::from(area.width);
     let base_budget = EVENT_WIDTH.min(width / 2);
     let budget = if event.is_some_and(|event| event.path.is_some() || !event.shorter.is_empty()) {
-        width
-            .saturating_sub(text_width(&guidance.now_line(width)))
-            .saturating_sub(1)
-            .max(base_budget)
+        event_budget(width, text_width(&guidance.now_line(width)), base_budget)
     } else {
         base_budget
     };
@@ -156,8 +167,14 @@ fn draw_now(
                 .and_then(|notice| fit_notice(width, budget, min_now, notice, ctx.glyphs.unicode))
                 .map(|text| (text, Tone::Success))
         });
-    let event_width = shown.as_ref().map_or(0, |(text, _)| text_width(text) + 2);
-    let now = guidance.now_line(width.saturating_sub(event_width).saturating_sub(1));
+    let event_width = shown
+        .as_ref()
+        .map_or(0, |(text, _)| text_width(text) + EVENT_GAP);
+    let now = guidance.now_line(
+        width
+            .saturating_sub(event_width)
+            .saturating_sub(NOW_TAIL_GAP),
+    );
     let theme = ctx.theme;
     frame.render_widget(
         Paragraph::new(Line::styled(now, theme.style(Token::Text, Token::Surface))),
@@ -275,6 +292,86 @@ mod tests {
             fit_event_text(&event, 40, true),
             "Moved: seven of hearts (T4 -> T1)"
         );
+        let now_width = text_width("Now: Row 1, card 3: four of diamonds");
+        let sign_width = text_width(event_sign(Tone::Success, true));
+        let border_width = now_width + sign_width + text_width(&event.text) + EVENT_MARGIN - 1;
+        let budget = event_budget(border_width, now_width, EVENT_WIDTH.min(border_width / 2));
+        let room = budget.saturating_sub(sign_width);
+        let picked = fit_event_text(&event, room, true);
+        assert_eq!(picked, event.shorter[0]);
+        let used = sign_width + text_width(&picked) + EVENT_MARGIN;
+        assert!(border_width >= now_width + used);
+    }
+
+    #[test]
+    fn draw_now_at_border_width_keeps_now_whole_and_uses_short_event() {
+        use crate::audio::AudioStatus;
+        use crate::glyphs::{GlyphMode, Glyphs};
+        use crate::settings::Settings;
+        use crate::test_support::TRUE_COLOR;
+        use crate::theme::{Theme, ThemeId};
+        use ratatui::Terminal;
+        use ratatui::backend::TestBackend;
+
+        let guidance = Guidance {
+            now: "Row 1, card 3: four of diamonds".to_owned(),
+            shorter: Vec::new(),
+            possible: Vec::new(),
+            tail: Vec::new(),
+            usable: Vec::new(),
+        };
+        let event = Event {
+            text: "Moved: seven of hearts (Tableau 4 -> Tableau 1)".to_owned(),
+            shorter: vec!["Moved: seven of hearts (T4 -> T1)".to_owned()],
+            tone: Tone::Success,
+            from_end: false,
+            path: None,
+            folder_text: None,
+        };
+        let now_text = guidance.now_line(200);
+        let sign_width = text_width(event_sign(Tone::Success, true));
+        let width = text_width(&now_text) + sign_width + text_width(&event.text) + EVENT_MARGIN - 1;
+        let settings = Settings::default();
+        let ctx = ViewCtx {
+            theme: &Theme::new(ThemeId::Dark, TRUE_COLOR.color),
+            glyphs: &Glyphs::new(GlyphMode::Unicode),
+            settings: &settings,
+            caps: &TRUE_COLOR,
+            audio_status: AudioStatus::Ready,
+            sound_styles: &[],
+            saved: None,
+            waiting_games: &[],
+            pointer: None,
+            now: crate::clock::Instant::now(),
+            font: Default::default(),
+            notice: None,
+            latest_achievement: None,
+            playing_sample: None,
+            keys_covered: false,
+        };
+        let backend = TestBackend::new(width as u16, 1);
+        let mut terminal = Terminal::new(backend).expect("test terminal");
+        terminal
+            .draw(|frame| {
+                let _ = draw_now(
+                    frame,
+                    Rect::new(0, 0, width as u16, 1),
+                    &guidance,
+                    Some(&event),
+                    &ctx,
+                );
+            })
+            .expect("draw succeeds");
+        let row: String = terminal
+            .backend()
+            .buffer()
+            .content()
+            .iter()
+            .map(|c| c.symbol())
+            .collect();
+        assert!(row.contains(&now_text), "{row:?}");
+        assert!(row.contains("T4 -> T1"), "{row:?}");
+        assert!(!row.contains("Tableau 4 -> Tableau 1"), "{row:?}");
     }
 
     #[test]

@@ -372,12 +372,10 @@ impl BoardScreen {
         if !self.undo_allowed {
             return self.undo_refused();
         }
-        let undone_move = self.session.as_ref().and_then(|session| {
-            let rec = session.record();
-            (session.can_undo() && rec.cursor > 0)
-                .then(|| rec.moves.get(rec.cursor - 1).copied())
-                .flatten()
-        });
+        let undone_move = self
+            .session
+            .as_ref()
+            .and_then(|session| history_move(session, true));
         let outcome = match self.session.as_mut() {
             Some(session) if session.can_undo() => session.undo(),
             _ => Ok(false),
@@ -405,11 +403,7 @@ impl BoardScreen {
             .session
             .as_ref()
             .and_then(|session| {
-                let rec = session.record();
-                let mv = session
-                    .can_redo()
-                    .then(|| rec.moves.get(rec.cursor).copied())
-                    .flatten()?;
+                let mv = history_move(session, false)?;
                 Some(super::now::move_note(
                     session.variant(),
                     &session.game().piles(),
@@ -425,17 +419,7 @@ impl BoardScreen {
         self.after_history_note(outcome, status::NOTHING_TO_REDO, note)
     }
 
-    #[cfg(test)]
-    pub(super) fn after_history(
-        &mut self,
-        outcome: Result<bool, RestoreError>,
-        refusal: &'static str,
-        success: &'static str,
-    ) -> Effect {
-        self.after_history_note(outcome, refusal, status::StatusNote::Message(success))
-    }
-
-    fn after_history_note(
+    pub(super) fn after_history_note(
         &mut self,
         outcome: Result<bool, RestoreError>,
         refusal: &'static str,
@@ -499,4 +483,14 @@ impl BoardScreen {
                 undo_allowed: self.undo_allowed,
             })
     }
+}
+
+fn history_move(session: &oxysol_core::Session, undo: bool) -> Option<Move> {
+    let rec = session.record();
+    let index = if undo {
+        (session.can_undo() && rec.cursor > 0).then(|| rec.cursor - 1)?
+    } else {
+        session.can_redo().then_some(rec.cursor)?
+    };
+    rec.moves.get(index).copied()
 }

@@ -41,7 +41,7 @@ fn j_pyr_01_free_cards_leave_in_pairs_of_thirteen_and_a_king_alone() {
                     2,
                     "√ Removed: nine of hearts (R7.2) and four of hearts (R7.6)",
                 ),
-                ("P7.3-", 1, "√ Removed: "),
+                ("P7.3-", 1, "√ Removed: king of spades (Row 7, card 3)"),
             ] {
                 let folder = folder();
                 let setup = returning(|_| {});

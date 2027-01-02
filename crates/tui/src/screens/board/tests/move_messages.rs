@@ -1,7 +1,7 @@
 //! Tests for detailed move, quick-move, undo and redo status messages on the board.
 
 use oxysol_core::{
-    DrawCount, FreeCellRules, MonteCarloRules, Move, PileRef, PyramidRules, Session, Variant,
+    DrawCount, FreeCellRules, MonteCarloRules, Move, PyramidRules, Session, Variant,
 };
 use ratatui::crossterm::event::KeyCode;
 
@@ -221,56 +221,77 @@ fn stock_and_gap_closing_keep_concise_messages() {
 
 #[test]
 fn narrow_row_uses_short_pile_names_for_move_event() {
-    let storage = crate::storage::memory::MemoryStorage {
-        settings: Some(crate::settings::Settings {
-            guide_panel: true,
-            moves_panel: true,
-            ..crate::settings::Settings::default()
-        }),
-        ..crate::storage::memory::MemoryStorage::default()
-    };
-    let mut h = Harness::with(storage, TRUE_COLOR, 100, 30);
+    let mut h = Harness::with(
+        crate::storage::memory::MemoryStorage::default(),
+        TRUE_COLOR,
+        100,
+        30,
+    );
     h.app.apply(crate::effect::Effect::Start {
-        variant: KLONDIKE,
-        seed: Some(5),
+        variant: MONTE_CARLO,
+        seed: Some(1),
         undo_allowed: true,
     });
     h.lines();
-    let Some(Move::Transfer { from, count: 1, .. }) =
-        session(&h).legal_moves().iter().copied().find(|m| {
-            matches!(
-                m,
-                Move::Transfer {
-                    from: PileRef::Tableau(3),
-                    to: PileRef::Tableau(0),
-                    count: 1
-                }
-            )
-        })
-    else {
-        panic!("expected Tableau 4 -> Tableau 1 on seed 5");
-    };
-    put_cursor(&mut h, from);
+    h.type_char('h');
     h.type_char('a');
     let event = board(&h).event(h.now).expect("move event present");
     assert!(
-        event.shorter.iter().any(|s| s.contains("T4 -> T1")),
+        event.text.contains("Row 1, card 4") && event.text.contains("Row 1, card 5"),
+        "{}",
+        event.text
+    );
+    assert!(
+        event
+            .shorter
+            .iter()
+            .any(|s| s.contains("R1.4") && s.contains("R1.5")),
         "{:?}",
         event.shorter
     );
-    let rendered = h.text();
+    let rendered_removed = h.text();
     assert!(
-        rendered.contains("T4 -> T1") || rendered.contains("Tableau 4 -> Tableau 1"),
-        "{rendered}"
+        rendered_removed.contains("Now: Row 1, card 3: four of diamonds"),
+        "{rendered_removed}"
+    );
+    assert!(
+        rendered_removed.contains("R1.4") && !rendered_removed.contains("Row 1, card 4"),
+        "{rendered_removed}"
+    );
+    h.type_char('u');
+    let undone_rendered = h.text();
+    assert!(
+        undone_rendered.contains("R1.4") && undone_rendered.contains("R1.5"),
+        "{undone_rendered}"
+    );
+    assert!(
+        !undone_rendered.contains("Row 1, card 4") && !undone_rendered.contains("Row 1, card 5"),
+        "{undone_rendered}"
+    );
+    assert!(
+        undone_rendered.contains("Now: Row 1, card 3: four of diamonds"),
+        "{undone_rendered}"
     );
 }
 
 #[test]
 fn dead_end_keeps_no_moves_dialog_without_move_message() {
     let moves = hint_moves(PYRAMID, 0);
-    let mut h = resumed(PYRAMID, 0, &moves);
-    assert!(session(&h).legal_moves().is_empty());
+    let Some((&last, earlier)) = moves.split_last() else {
+        panic!("pyramid seed 0 has moves before the dead end");
+    };
+    let mut h = resumed(PYRAMID, 0, earlier);
+    assert!(!session(&h).legal_moves().is_empty());
+    let effect = h.app.board_mut().play(last);
+    assert_eq!(
+        effect,
+        crate::effect::Effect::Open(crate::dialog::DialogRequest::NoMoves { can_undo: true })
+    );
+    h.app.apply(effect);
+    assert_eq!(h.app.modal(), Some(&crate::Modal::no_moves(true)));
     h.press(KeyCode::Esc);
-    assert_ne!(status(&h), Some(board_status::MOVED));
-    assert_ne!(status(&h), Some(board_status::REMOVED));
+    assert_eq!(h.app.modal(), None);
+    assert!(session(&h).legal_moves().is_empty());
+    assert_eq!(status(&h), None);
+    assert!(board(&h).event(h.now).is_none());
 }
