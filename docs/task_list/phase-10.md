@@ -1100,8 +1100,16 @@ melody is taken, never the words or the work of a later editor. Its origin is na
    belong to.
 
 The full pieces are made one at a time (owner, 2027-01-02). Opus writes a piece and Neon reviews it, as often as needed until Neon has nothing left; then the owner listens, and only after that the next
-piece begins. For a borrowed melody the old print is first written down as text in ABC notation, which one small model does and another one checks against the picture. Opus arranges from that text, and a
-script compares the melody of the sheet with it. Valentine's Day tries this way with two pieces; if the text is not right often enough, the large model reads the print itself.
+piece begins.
+
+A borrowed melody starts from a score that already exists as text, not from reading a picture (owner, 2027-01-02):
+
+1. Look for a ready score in MusicXML, LilyPond or ABC, for example in the OpenScore Lieder Corpus, the Mutopia Project or Wikipedia. Only one under CC0 or in the public domain is a source; one under another
+   license serves for comparison only. The credits still name the old print.
+2. Compare its melody with the old print, bar by bar: pitch, rhythm and grace notes. A ready score can have errors or follow another edition.
+3. Only what nobody has written down is read from the picture, by eye and the melody alone. Nobody writes a program of our own to recognise notes.
+
+Opus arranges from that score, and a script compares the melody of the sheet with it.
 
 The number in the id of a piece has three digits (T-132). Every piece, our own ones too, gets its entry in `assets/audio/credits.toml` in the same pull request; a borrowed melody names there its original author or its country and the old print. For the full
 pieces the rules of "Every piece" (`phase-07.md`) hold, except that a season may use an old melody. Each sheet is reviewed before it is built.
@@ -1136,7 +1144,7 @@ A pull request that gets too large for a review may be split; the card then says
 | Step | Opus makes | A small model makes, Opus checks | Neon tests |
 |---|---|---|---|
 | 1 | questions, proposals, motifs | — | sources, rights, holes and contradictions in the plan |
-| 2 | samples and sheets | the old print as ABC text, the genre in the code, the texts, the credits | sheets, origins, the music settings in the running game |
+| 2 | samples and sheets | the search for a ready score and its comparison with the old print, the genre in the code, the texts, the credits | sheets, origins, the music settings in the running game |
 | 3 | colors and drawings | lists, tests, texts | both themes and the back in the running game, in every glyph and color mode |
 | 4 | sketches and animations | texts, settings, tests | one win played to its end in the running game, and the frames of every win in Unicode, ASCII and with reduced motion |
 | 5 | the last look at the whole | entry, texts, site | a day before the season, its first and last day, the day after, and a season that shares its days |
