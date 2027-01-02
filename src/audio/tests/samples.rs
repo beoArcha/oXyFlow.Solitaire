@@ -46,14 +46,12 @@ fn every_win_choice() -> impl Iterator<Item = CelebrationFamilies> {
         ..winter
     };
     let choices = CelebrationChoice::ALL.map(CelebrationChoice::to_families);
-    choices
-        .into_iter()
-        .chain([
-            winter,
-            winter.union(CelebrationFamilies::CLASSIC),
-            both,
-            both.union(CelebrationFamilies::CLASSIC),
-        ])
+    choices.into_iter().chain([
+        winter,
+        winter.union(CelebrationFamilies::CLASSIC),
+        both,
+        both.union(CelebrationFamilies::CLASSIC),
+    ])
 }
 
 fn scenes_of(families: CelebrationFamilies) -> impl Iterator<Item = CelebrationId> {

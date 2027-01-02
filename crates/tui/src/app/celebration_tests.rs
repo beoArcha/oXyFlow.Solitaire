@@ -156,8 +156,8 @@ fn app_respects_allowed_families_and_handles_all_off_without_panic() {
 
 #[test]
 fn no_season_win_plays_outside_a_season_even_with_its_genre_on() {
-    use crate::settings::seasons::SEASONS;
     use crate::settings::SeasonWin;
+    use crate::settings::seasons::SEASONS;
 
     let draws = |settings: Settings| -> Vec<CelebrationFamily> {
         let audio = Box::new(NullAudio::new(AudioStatus::Ready));

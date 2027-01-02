@@ -430,7 +430,9 @@ fn turning_off_the_last_season_overwrites_season_win_across_windows() {
 
     let mut second_wanted = base;
     second_wanted.guide_panel = false;
-    second.save_settings(&second_wanted).expect("second unrelated save");
+    second
+        .save_settings(&second_wanted)
+        .expect("second unrelated save");
 
     let fresh = SqliteStorage::open_file(&file).expect("fresh window");
     let loaded = fresh
@@ -457,10 +459,14 @@ fn stale_window_turning_off_season_resets_season_win_when_turned_on_again() {
 
     let mut first_wanted = base.clone();
     first_wanted.season_win = SeasonWin::Trumpets;
-    first.save_settings(&first_wanted).expect("first sets trumpets");
+    first
+        .save_settings(&first_wanted)
+        .expect("first sets trumpets");
 
     let second_off = base.with_season(winter, false);
-    second.save_settings(&second_off).expect("second turns season off");
+    second
+        .save_settings(&second_off)
+        .expect("second turns season off");
     assert_eq!(stored_json(&file)["season_win"], json!("trumpets"));
 
     let mut third = SqliteStorage::open_file(&file).expect("open third window");
@@ -471,7 +477,9 @@ fn stale_window_turning_off_season_resets_season_win_when_turned_on_again() {
     assert!(!loaded.seasons.is_on(winter));
     let on_again = loaded.with_season(winter, true);
     assert_eq!(on_again.season_win, SeasonWin::Season);
-    third.save_settings(&on_again).expect("third turns season on");
+    third
+        .save_settings(&on_again)
+        .expect("third turns season on");
     assert_eq!(stored_json(&file)["season_win"], json!("season"));
 }
 

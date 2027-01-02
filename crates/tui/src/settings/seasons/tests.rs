@@ -406,7 +406,10 @@ fn a_season_without_wins_does_not_count_and_last_win_season_forgets_the_choice()
     );
 
     let still_winter = with_winter.with_season_in(&no_wins, false, &list);
-    assert_eq!(still_winter.season_win, crate::settings::SeasonWin::DrumRoll);
+    assert_eq!(
+        still_winter.season_win,
+        crate::settings::SeasonWin::DrumRoll
+    );
 
     let winter_off = with_winter.with_season_in(WINTER, false, &list);
     assert!(!winter_off.has_win_season());

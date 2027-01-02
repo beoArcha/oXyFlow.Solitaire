@@ -176,8 +176,8 @@ fn the_row_shows_no_listen_button() {
 
 #[test]
 fn winter_and_classic_win_pieces_are_allowed_when_the_celebration_may_take_them() {
-    use crate::settings::seasons::SEASONS;
     use crate::settings::SeasonWin;
+    use crate::settings::seasons::SEASONS;
 
     let general = music_on();
     let mut with_genre = general.clone();

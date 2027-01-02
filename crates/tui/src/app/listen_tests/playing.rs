@@ -140,12 +140,54 @@ fn a_winter_win_piece_counts_only_among_those_of_the_winter_holidays() {
     let drum_roll = "settings.celebration.drum_roll";
     let trumpets = "settings.celebration.trumpets";
     for (season_on, choice, turn, title, group, total) in [
-        (true, crate::settings::SeasonWin::Season, 0, "The Old Year Goes", holidays, winter_count),
-        (true, crate::settings::SeasonWin::Season, 1, "Stockings by the Fire", holidays, winter_count),
-        (true, crate::settings::SeasonWin::Season, 2, "March of the Snowmen", holidays, winter_count),
-        (true, crate::settings::SeasonWin::Season, 3, "Skaters on the Ice", holidays, winter_count),
-        (false, crate::settings::SeasonWin::DrumRoll, 0, "Full Table", drum_roll, 2),
-        (false, crate::settings::SeasonWin::Trumpets, 0, "Kings in Order", trumpets, 2),
+        (
+            true,
+            crate::settings::SeasonWin::Season,
+            0,
+            "The Old Year Goes",
+            holidays,
+            winter_count,
+        ),
+        (
+            true,
+            crate::settings::SeasonWin::Season,
+            1,
+            "Stockings by the Fire",
+            holidays,
+            winter_count,
+        ),
+        (
+            true,
+            crate::settings::SeasonWin::Season,
+            2,
+            "March of the Snowmen",
+            holidays,
+            winter_count,
+        ),
+        (
+            true,
+            crate::settings::SeasonWin::Season,
+            3,
+            "Skaters on the Ice",
+            holidays,
+            winter_count,
+        ),
+        (
+            false,
+            crate::settings::SeasonWin::DrumRoll,
+            0,
+            "Full Table",
+            drum_roll,
+            2,
+        ),
+        (
+            false,
+            crate::settings::SeasonWin::Trumpets,
+            0,
+            "Kings in Order",
+            trumpets,
+            2,
+        ),
     ] {
         let mut settings = music_on();
         if season_on {

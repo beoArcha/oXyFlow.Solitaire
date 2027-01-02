@@ -12,8 +12,8 @@ use crate::clock::{Date, Zone};
 use crate::events::{Icon, Notice};
 use crate::i18n::t;
 use crate::screens::settings::last_day_text;
-use crate::settings::{SeasonWin, Settings};
 use crate::settings::seasons::{SEASONS, SeasonDue, SeasonMoment};
+use crate::settings::{SeasonWin, Settings};
 
 /// How long the message of an automatic season stays: nobody waits for it, so it needs more time to
 /// be noticed than the answer to a key press.
