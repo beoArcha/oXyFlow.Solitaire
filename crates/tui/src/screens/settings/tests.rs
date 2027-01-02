@@ -4,6 +4,7 @@ mod arrows;
 mod card_back;
 mod card_face;
 mod card_size;
+mod carry_navigation;
 mod clear_history;
 mod console_font;
 mod cues;

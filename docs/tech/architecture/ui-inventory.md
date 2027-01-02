@@ -520,6 +520,7 @@ The other rows that change the look:
 | Target marks | on / off | Cards |
 | Quick move | on / off | Gameplay, Quick options |
 | Waste card (`e`) | Off, To the focused pile, To the best pile | Gameplay, Quick options |
+| While carrying | Legal targets only, Every pile | Gameplay; what `Left`, `Right`, `Tab` and `Shift+Tab` do while a card or pair is carried |
 | Message when no move is left | on / off | Gameplay, Quick options; off: nothing opens by itself and the board says the game is lost; a hint opens the dialog, on or off |
 | Winnable deals only | on / off | Popular, Rules and game selection (one switch, chosen answer bracketed); on: a new game searches for a proven winnable deal, a typed seed is dealt as typed, games with changed rules are not searched |
 | Contents | What you can see, The whole game | System; the first is what the table shows, the second also gives the face-down cards, the stock in order, the seed and every move; the board command `x` uses it |

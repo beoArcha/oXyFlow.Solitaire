@@ -42,6 +42,7 @@ auto_finish = "Auto-finish"
 quick_move = "Quick move"
 waste_key = "Waste card (e)"
 wrong_drop = "Wrong drop"
+carry_navigation = "While carrying"
 no_moves_dialog = "Message when no move is left"
 winnable_only = "Winnable deals only"
 export_view = "Contents"
@@ -165,6 +166,7 @@ auto_finish = "When the win is certain, the last cards go home by themselves."
 quick_move = "One key or a double-click sends a card to its best place."
 waste_key = "Where the key e sends the top card of the waste."
 wrong_drop = "A card let go by a drag where it may not lie goes back to its pile, or stays in hand for a click on another pile."
+carry_navigation = "While a card is carried, Left, Right, Tab and Shift+Tab step only between legal targets or over every pile."
 no_moves_dialog = "Opens a window when no move is left. Off: only the board says so."
 winnable_only = "Every new deal can be won. The search may take a few seconds."
 winnable_only_except = "{desc} Not in: {games}."
@@ -441,6 +443,10 @@ automatic = "To the best pile"
 [wrong_drop]
 back = "Goes back"
 stay_in_hand = "Stays in hand"
+
+[carry_navigation]
+targets_only = "Legal targets only"
+every_pile = "Every pile"
 
 [hint_knowledge]
 player = "What you can see"

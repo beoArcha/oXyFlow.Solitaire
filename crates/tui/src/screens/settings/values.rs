@@ -164,6 +164,7 @@ fn value_text_with(field: Field, settings: &Settings, sound_styles: &[StyleInfo]
         Field::AuraSize => t(settings.aura_size.label_key()).into_owned(),
         Field::WinnableOnly => switch_text(settings.winnable_only),
         Field::WrongDrop => t(settings.wrong_drop.label_key()).into_owned(),
+        Field::CarryNavigation => t(settings.carry_navigation.label_key()).into_owned(),
         Field::ExportView => t(export_view_key(settings.export_view)).into_owned(),
         Field::ExportFormat => t(export_format_key(settings.export_format)).into_owned(),
         Field::Priority => t(settings.process_priority.label_key()).into_owned(),
@@ -238,6 +239,7 @@ pub(super) fn is_unavailable(field: Field, audio_available: bool, facts: FontFac
         | Field::Priority
         | Field::WinnableOnly
         | Field::WrongDrop
+        | Field::CarryNavigation
         | Field::ExportView
         | Field::ExportFormat
         | Field::ResetAll
@@ -429,6 +431,7 @@ fn value_for_draw(
         | Field::WindowSize
         | Field::WinnableOnly
         | Field::WrongDrop
+        | Field::CarryNavigation
         | Field::ExportView
         | Field::ExportFormat
         | Field::GameOption(..)

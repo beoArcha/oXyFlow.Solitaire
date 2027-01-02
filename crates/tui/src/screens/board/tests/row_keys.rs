@@ -126,6 +126,10 @@ fn every_row_key_works_with_a_card_in_hand() {
         let Some(mut h) = found else {
             continue;
         };
+        h.app.apply(Effect::Apply(Settings {
+            carry_navigation: crate::settings::CarryNavigation::EveryPile,
+            ..h.app.settings().clone()
+        }));
         carried.push(variant);
         check_every_row_key(&mut h, &format!("{variant:?} with a card in hand"));
     }

@@ -58,6 +58,7 @@ const fn dependent_switch(
         | Field::Priority
         | Field::WinnableOnly
         | Field::WrongDrop
+        | Field::CarryNavigation
         | Field::ExportView
         | Field::ExportFormat
         | Field::GameOption(..)

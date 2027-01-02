@@ -42,6 +42,7 @@ auto_finish = "Slutför automatiskt"
 quick_move = "Snabbdrag"
 waste_key = "Kasthögens kort (e)"
 wrong_drop = "Fel släpp"
+carry_navigation = "Vid flytt"
 no_moves_dialog = "Meddelande när inget drag finns"
 winnable_only = "Bara lösbara givar"
 export_view = "Innehåll"
@@ -165,6 +166,7 @@ auto_finish = "När vinsten är säker går de sista korten hem av sig själva."
 quick_move = "En tangent eller ett dubbelklick skickar ett kort till dess bästa plats."
 waste_key = "Vart tangenten e skickar kasthögens översta kort."
 wrong_drop = "Ett kort som dras och släpps där det inte får ligga går tillbaka till sin hög eller stannar i handen, redo för ett klick på en annan hög."
+carry_navigation = "När du håller ett kort hoppar Vänster, Höger, Tab och Shift+Tab bara mellan giltiga mål eller över alla högar."
 no_moves_dialog = "Öppnar ett fönster när inget drag finns kvar. Av: bara spelbordet säger det."
 winnable_only = "Varje ny giv är lösbar. Sökningen kan ta några sekunder."
 winnable_only_except = "{desc} Inte i: {games}."
@@ -441,6 +443,10 @@ automatic = "Till bästa högen"
 [wrong_drop]
 back = "Går tillbaka"
 stay_in_hand = "Stannar i handen"
+
+[carry_navigation]
+targets_only = "Bara giltiga mål"
+every_pile = "Alla högar"
 
 [hint_knowledge]
 player = "Det du ser"

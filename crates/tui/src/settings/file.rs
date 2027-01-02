@@ -4,9 +4,10 @@ use serde::Deserialize;
 use super::seasons::{Seasons, SeasonsAsked};
 use super::{
     AuraColour, AuraMode, AuraSize, AuraStyle, CardBack, CardFaceTint, CardSizeSetting,
-    CelebrationFamilies, ColorMode, ColorVision, ConsoleFace, DockSide, FullScreen, GameGroup,
-    GlyphMode, HintMode, InterfaceSize, LowVisionBackup, MousePointer, ProcessPriority, Settings,
-    TableColour, TableFeel, WasteKey, WindowSize, WrongDrop, clamp_stock_memory,
+    CarryNavigation, CelebrationFamilies, ColorMode, ColorVision, ConsoleFace, DockSide,
+    FullScreen, GameGroup, GlyphMode, HintMode, InterfaceSize, LowVisionBackup, MousePointer,
+    ProcessPriority, Settings, TableColour, TableFeel, WasteKey, WindowSize, WrongDrop,
+    clamp_stock_memory,
 };
 use crate::audio::AudioOptions;
 use crate::caps::TerminalCaps;
@@ -48,6 +49,7 @@ pub(super) struct SettingsFile {
     quick_move: Option<bool>,
     waste_key: Option<WasteKey>,
     wrong_drop: Option<WrongDrop>,
+    carry_navigation: Option<CarryNavigation>,
     no_moves_dialog: Option<bool>,
     hint_mode: Option<HintMode>,
     stock_memory: Option<u8>,
@@ -122,6 +124,7 @@ impl From<SettingsFile> for Settings {
             quick_move: file.quick_move.unwrap_or(defaults.quick_move),
             waste_key: file.waste_key.unwrap_or(defaults.waste_key),
             wrong_drop: file.wrong_drop.unwrap_or(defaults.wrong_drop),
+            carry_navigation: file.carry_navigation.unwrap_or(defaults.carry_navigation),
             no_moves_dialog: file.no_moves_dialog.unwrap_or(defaults.no_moves_dialog),
             hint_mode: file.hint_mode.unwrap_or(defaults.hint_mode),
             stock_memory: file

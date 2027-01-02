@@ -42,6 +42,7 @@ auto_finish = "Fin automatique"
 quick_move = "Coup rapide"
 waste_key = "Carte de la défausse (e)"
 wrong_drop = "Mauvais dépôt"
+carry_navigation = "Carte en main"
 no_moves_dialog = "Message sans coup possible"
 winnable_only = "Donnes gagnables uniquement"
 export_view = "Contenu"
@@ -165,6 +166,7 @@ auto_finish = "Quand la victoire est sûre, les dernières cartes se rangent tou
 quick_move = "Une touche ou un double-clic envoie une carte à sa meilleure place."
 waste_key = "Où la touche e envoie la carte du dessus de la défausse."
 wrong_drop = "Une carte glissée puis posée où elle ne peut pas aller revient sur sa pile ou reste en main, prête pour un clic sur une autre pile."
+carry_navigation = "Avec une carte en main, Gauche, Droite, Tab et Shift+Tab passent seulement entre les cibles valides ou sur toutes les piles."
 no_moves_dialog = "Ouvre une fenêtre quand il ne reste aucun coup. Désactivé : seul le plateau le dit."
 winnable_only = "Chaque nouvelle donne est gagnable. La recherche peut prendre quelques secondes."
 winnable_only_except = "{desc} Sauf : {games}."
@@ -441,6 +443,10 @@ automatic = "Vers la meilleure pile"
 [wrong_drop]
 back = "Revient"
 stay_in_hand = "Reste en main"
+
+[carry_navigation]
+targets_only = "Cibles valides seules"
+every_pile = "Toutes les piles"
 
 [hint_knowledge]
 player = "Ce que tu vois"
