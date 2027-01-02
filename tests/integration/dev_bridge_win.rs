@@ -224,6 +224,10 @@ fn win_refusals_leave_state_frame_and_warnings_unchanged() -> Result<(), String>
             r#"{"cmd":"key","key":"Tab"}"#,
             r#"{"cmd":"snapshot"}"#,
             r#"{"cmd":"win","id":"snowman_bow"}"#,
+            r#"{"cmd":"start","game":"klondike","seed":12345}"#,
+            r#"{"cmd":"resize","cols":80,"rows":24}"#,
+            r#"{"cmd":"snapshot"}"#,
+            r#"{"cmd":"win","id":"snowman_bow"}"#,
             r#"{"cmd":"quit"}"#,
         ],
     )?;
@@ -248,6 +252,11 @@ fn win_refusals_leave_state_frame_and_warnings_unchanged() -> Result<(), String>
         ),
         (15, 14, "the quit question is open; answer it first"),
         (20, 19, "the help window is open; it has to be closed first"),
+        (
+            24,
+            23,
+            "the terminal is smaller than the game's minimum of 100x30; no win can be shown on it",
+        ),
     ];
     for (refused_idx, before_idx, expected_err) in cases {
         let refused = &responses[refused_idx];

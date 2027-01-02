@@ -205,6 +205,7 @@ Every refusal returns `ok: false`, records no layout warnings and changes nothin
 
 - an unknown id lists the valid ids: ``unknown win `foo`; valid wins are: drum_roll_1, drum_roll_2, …``;
 - before `start`: ``no session started; send `start` first``;
+- a terminal below the minimum grid: ``the terminal is smaller than the game's minimum of 100x30; no win can be shown on it``;
 - outside the board: ``win works only on the board; the main menu is shown now`` (or the name of the screen shown);
 - without a running game: ``no game is running``;
 - while the quit question is open: ``the quit question is open; answer it first``;
@@ -212,7 +213,7 @@ Every refusal returns `ok: false`, records no layout warnings and changes nothin
 
 ## Image files
 
-Every command that makes a frame (`start`, `key`, `play`, `mouse`, `action`, `resize`, `tick`) accepts an optional `capture` object, and `snapshot` takes the same fields directly. The frame is written after the step, so `capture` on a `key` shows the state that key produced:
+Every command that makes a frame (`start`, `key`, `play`, `win`, `mouse`, `action`, `resize`, `tick`) accepts an optional `capture` object, and `snapshot` takes the same fields directly. The frame is written after the step, so `capture` on a `key` shows the state that key produced:
 
 - `svg_path`: writes the SVG of the frame (the same theme and colors as the session; `viewBox` = cell size × grid size, 9 × 19 px per cell by default).
 - `png_path`: writes a PNG rasterized from that SVG with `oxysol-snapshot` (using `resvg`).

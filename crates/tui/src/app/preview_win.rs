@@ -3,15 +3,20 @@
 use thiserror::Error;
 
 use super::App;
-use super::play::{PlayRefusal, dialog_refusal, screen_name};
+use super::play::{DialogRefusal, dialog_refusal, screen_name};
 use crate::action::Screen;
 use crate::celebration::CelebrationId;
 use crate::clock::Instant;
+use crate::widgets::too_small::{MIN_HEIGHT, MIN_WIDTH};
 
 /// Why the shell did not open a requested win celebration preview. Every variant leaves the
 /// screen, the game, its counters, saves, picker and frame as they were.
 #[derive(Debug, Error)]
 pub enum WinRefusal {
+    #[error(
+        "the terminal is smaller than the game's minimum of {MIN_WIDTH}x{MIN_HEIGHT}; no win can be shown on it"
+    )]
+    TooSmall,
     #[error("no game is running")]
     NoGame,
     #[error("win works only on the board; {screen} is shown now")]
@@ -22,6 +27,15 @@ pub enum WinRefusal {
     Paused,
     #[error("the {dialog} is open; it has to be closed first")]
     Dialog { dialog: &'static str },
+}
+
+impl From<DialogRefusal> for WinRefusal {
+    fn from(refusal: DialogRefusal) -> Self {
+        match refusal {
+            DialogRefusal::Paused => Self::Paused,
+            DialogRefusal::Open(dialog) => Self::Dialog { dialog },
+        }
+    }
 }
 
 impl App {
@@ -38,6 +52,9 @@ impl App {
     }
 
     fn refuse_win(&self) -> Result<(), WinRefusal> {
+        if self.too_small() {
+            return Err(WinRefusal::TooSmall);
+        }
         if self.screen != Screen::Board {
             return Err(WinRefusal::NotOnBoard {
                 screen: screen_name(self.screen),
@@ -50,14 +67,7 @@ impl App {
             return Err(WinRefusal::QuitAsked);
         }
         if let Some(modal) = self.overlays.modal.as_ref() {
-            return Err(match dialog_refusal(modal) {
-                PlayRefusal::Paused => WinRefusal::Paused,
-                PlayRefusal::Dialog { dialog } => WinRefusal::Dialog { dialog },
-                PlayRefusal::TooSmall
-                | PlayRefusal::NotOnBoard { .. }
-                | PlayRefusal::QuitAsked
-                | PlayRefusal::Board(_) => WinRefusal::NoGame,
-            });
+            return Err(dialog_refusal(modal).into());
         }
         Ok(())
     }
