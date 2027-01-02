@@ -3,18 +3,20 @@
 mod grid;
 mod raster;
 mod shapes;
+mod strip;
 #[cfg(test)]
 mod tests;
 
 use std::collections::BTreeMap;
 
-use ratatui::buffer::Buffer;
+pub use ratatui::buffer::Buffer;
 
 pub use grid::{ANSI16_PALETTE, Cell, Grid, Rgb, resolve};
 pub use raster::{
     Canvas, MAX_PIXELS, MAX_SCALE, Png, SnapshotError, SvgTree, check_canvas, png_of,
 };
 pub use shapes::is_drawn;
+pub use strip::{StripLayout, StripTile, compose_strip};
 
 /// Default cell width in CSS pixels.
 pub const CELL_WIDTH: u32 = 9;

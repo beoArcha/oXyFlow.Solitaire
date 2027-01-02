@@ -51,6 +51,10 @@ pub enum ProtocolError {
     InvalidGame { name: String, valid: String },
     #[error("unknown win `{name}`; valid wins are: {valid}")]
     InvalidWin { name: String, valid: String },
+    #[error("invalid frame count `{count}`; valid counts are: {valid}")]
+    InvalidStripFrames { count: usize, valid: String },
+    #[error("win_strip needs at least one output: `svg_path` or `png_path`")]
+    NoStripOutput,
     #[error("`options` must be an object of rule options, such as {{\"freecell_cells\": \"two\"}}")]
     OptionsNotAnObject,
     #[error("unknown rule option `{name}`; the options are: {known}")]

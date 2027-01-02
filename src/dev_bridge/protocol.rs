@@ -120,6 +120,19 @@ pub struct WinArgs {
     pub capture: Option<CaptureArgs>,
 }
 
+/// Parameters of the `win_strip` command: renders a film strip of a win celebration without
+/// modifying the running session.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WinStripArgs {
+    pub id: String,
+    pub frames: Option<usize>,
+    pub svg_path: Option<String>,
+    pub png_path: Option<String>,
+    pub scale: Option<u32>,
+    pub name: Option<String>,
+}
+
 /// Parameters of the `action` command.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -217,6 +230,7 @@ pub enum Command {
     Key(KeyArgs),
     Play(PlayArgs),
     Win(WinArgs),
+    WinStrip(WinStripArgs),
     Mouse(MouseArgs),
     Action(ActionArgs),
     Resize(ResizeArgs),

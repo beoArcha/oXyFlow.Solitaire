@@ -467,6 +467,36 @@ fn list_names_and_win_actions_work_against_the_real_game() {
             true
         );
 
+        let strip = client
+            .call_tool(
+                "capture_win_strip",
+                json!({ "id": "snowman_bow", "frames": 4 }),
+            )
+            .await;
+        assert_eq!(strip["result"]["isError"], false, "{strip}");
+        let images = strip["result"]["structuredContent"]["images"]
+            .as_array()
+            .expect("images list");
+        assert_eq!(images.len(), 2, "both svg and png returned: {strip}");
+        assert_eq!(images[0]["format"], "svg");
+        assert_eq!(images[1]["format"], "png");
+        let has_image = strip["result"]["content"]
+            .as_array()
+            .is_some_and(|blocks| blocks.iter().any(|b| b["type"] == "image"));
+        assert!(has_image, "png returned as image block");
+
+        let bad_strip = client
+            .call_tool(
+                "capture_win_strip",
+                json!({ "id": "snowman_bow", "frames": 5 }),
+            )
+            .await;
+        assert_eq!(bad_strip["result"]["isError"], true, "{bad_strip}");
+        assert_eq!(
+            bad_strip["result"]["structuredContent"]["error"],
+            "invalid frame count `5`; valid counts are: 4, 8, 16"
+        );
+
         let quit = client.call_tool("quit", json!({})).await;
         assert_eq!(quit["result"]["isError"], false, "{quit}");
         server.await.unwrap().unwrap();

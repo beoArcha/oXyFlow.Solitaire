@@ -1,12 +1,20 @@
 //! Opening a win celebration screen by id for developer inspection without winning the game.
 
+use std::time::Duration;
+
+use ratatui::Terminal;
+use ratatui::backend::TestBackend;
+use ratatui::buffer::Buffer;
+use ratatui::layout::Rect;
 use thiserror::Error;
 
-use super::App;
 use super::play::{DialogRefusal, dialog_refusal, screen_name};
+use super::{App, Modal};
 use crate::action::Screen;
-use crate::celebration::CelebrationId;
+use crate::celebration::{self, CelebrationId};
 use crate::clock::Instant;
+use crate::glyphs;
+use crate::widgets::overlay::{self, BoardView, PersonalBest, WinDialog, WinState, WinSummary};
 use crate::widgets::too_small::{MIN_HEIGHT, MIN_WIDTH};
 
 /// Why the shell did not open a requested win celebration preview. Every variant leaves the
@@ -71,4 +79,56 @@ impl App {
         }
         Ok(())
     }
+
+    /// Renders one frame of `id` at `elapsed` into a buffer cropped to the win dialog rectangle,
+    /// without mutating application state.
+    pub(crate) fn render_win_dialog(&self, id: CelebrationId, elapsed: Duration) -> Option<Buffer> {
+        let (cols, rows) = self.view.area().unwrap_or((MIN_WIDTH, MIN_HEIGHT));
+        let area = Rect::new(0, 0, cols.max(MIN_WIDTH), rows.max(MIN_HEIGHT));
+        let ctx = self.view.ctx(
+            &self.settings,
+            &self.services,
+            &self.saves,
+            &self.events,
+            self.now,
+        );
+        let frames = celebration::spec(id).frames;
+        let mut focus = 0;
+        let mut win = WinState::open(frames, self.now, &self.settings, ctx.audio_status);
+        win.tick(self.now + elapsed, &mut focus);
+        let modal = Modal::Win(WinDialog {
+            focus,
+            summary: WinSummary::default(),
+            best: PersonalBest::default(),
+            celebration: id,
+            win,
+        });
+        let rect = overlay::rect_for(
+            area,
+            &modal,
+            self.settings.help_dock,
+            self.settings.interface_size,
+        )?;
+        let mut terminal = Terminal::new(TestBackend::new(area.width, area.height)).ok()?;
+        terminal
+            .draw(|frame| {
+                overlay::draw(frame, area, &modal, &BoardView::None, &ctx);
+                if !self.view.glyphs.unicode {
+                    glyphs::make_signs_plain(frame.buffer_mut());
+                }
+            })
+            .ok()?;
+        Some(crop_buffer(terminal.backend().buffer(), rect))
+    }
+}
+
+fn crop_buffer(source: &Buffer, rect: Rect) -> Buffer {
+    let clamped = rect.intersection(source.area);
+    let mut out = Buffer::empty(Rect::new(0, 0, clamped.width, clamped.height));
+    for dy in 0..clamped.height {
+        for dx in 0..clamped.width {
+            out[(dx, dy)] = source[(clamped.x + dx, clamped.y + dy)].clone();
+        }
+    }
+    out
 }

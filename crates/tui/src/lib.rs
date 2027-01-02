@@ -79,7 +79,10 @@ pub use export::{ExportError, ExportFormat, ExportRequest, ExportView, Exporter,
 #[cfg(feature = "dev")]
 pub use headless::lint::{LayoutWarning, LintCode, Severity};
 #[cfg(feature = "dev")]
-pub use headless::{ActionError, Headless, HeadlessConfig};
+pub use headless::{
+    ActionError, DEFAULT_STRIP_FRAMES, Headless, HeadlessConfig, RenderedStripFrame, STRIP_COUNTS,
+    StripFrame, strip_frames, strip_label,
+};
 pub use input::{Input, KEY_TABLE};
 /// The terminal event types of [`Input`], so that callers can build input without their
 /// own dependency.

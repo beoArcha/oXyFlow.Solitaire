@@ -230,6 +230,29 @@ impl CaptureScreenshotArgs {
     }
 }
 
+/// Parameters of the `capture_win_strip` MCP tool, mapped to the bridge `win_strip` command.
+#[derive(Debug, Clone, Default, Deserialize, schemars::JsonSchema)]
+#[schemars(crate = "rmcp::schemars")]
+pub struct CaptureWinStripArgs {
+    /// Celebration id from `list_names` with `kind: "wins"`. An unknown id is answered with the valid ones.
+    pub id: String,
+    /// Number of frames in the film strip (4, 8 or 16; default 8). Animations with fewer frames show all of them once, and reduced motion shows one. Invalid values are refused by the game with the valid ones.
+    pub frames: Option<u32>,
+}
+
+impl CaptureWinStripArgs {
+    /// Builds the bridge `win_strip` JSON command writing both SVG and PNG to the given paths.
+    pub(crate) fn into_bridge_command(self, svg_path: String, png_path: String) -> Value {
+        let mut map = Map::new();
+        map.insert("cmd".to_owned(), Value::String("win_strip".to_owned()));
+        map.insert("id".to_owned(), Value::String(self.id));
+        insert_opt(&mut map, "frames", self.frames);
+        map.insert("svg_path".to_owned(), Value::String(svg_path));
+        map.insert("png_path".to_owned(), Value::String(png_path));
+        Value::Object(map)
+    }
+}
+
 /// Parameters of the `get_state` MCP tool, mapped to the bridge `export` command.
 #[derive(Debug, Clone, Default, Deserialize, schemars::JsonSchema)]
 #[schemars(crate = "rmcp::schemars")]

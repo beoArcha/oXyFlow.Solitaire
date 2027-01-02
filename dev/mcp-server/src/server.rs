@@ -25,8 +25,8 @@ use crate::managed::ManagedSession;
 use crate::offered::{NEW_GAME_TOOL, OfferedNames, apply_offered, offered_fields};
 use crate::summary::answer_text;
 use crate::tools::{
-    CaptureScreenshotArgs, GetLogsArgs, GetStateArgs, ListNamesArgs, MAX_STEP_ACTIONS, NewGameArgs,
-    StepArgs, quit_command, screen_command,
+    CaptureScreenshotArgs, CaptureWinStripArgs, GetLogsArgs, GetStateArgs, ListNamesArgs,
+    MAX_STEP_ACTIONS, NewGameArgs, StepArgs, quit_command, screen_command,
 };
 
 const SERVER_NAME: &str = "oxysol-mcp";
@@ -222,17 +222,46 @@ impl OxysolServer {
         let response = self
             .call_bridge_value(args.into_bridge_command(png_path_text))
             .await;
+        self.png_image_result(response, png_path)
+    }
+
+    #[tool(
+        name = "capture_win_strip",
+        description = "Render a win celebration as one film-strip image (4, 8 or 16 frames, default 8) in reading order, with the first and last frame always included and each frame labelled with its number and time in milliseconds. Draws only the win screen using the session's theme, colors, ASCII mode, language and reduced_motion without changing the game state, frame_id, clock, picker or sound; works on any screen after new_game. Returns the PNG as MCP image content and both the SVG and PNG file paths and sizes in images (written under a private temp folder removed when the server ends). Any refusal from the game (such as an unknown id or invalid frames count) is returned unchanged."
+    )]
+    async fn capture_win_strip(
+        &self,
+        Parameters(args): Parameters<CaptureWinStripArgs>,
+    ) -> CallToolResult {
+        let (svg_path, png_path) = match self.next_strip_paths() {
+            Ok(paths) => paths,
+            Err(message) => return error_result(error_response(&message)),
+        };
+        let svg_text = svg_path.to_string_lossy().into_owned();
+        let png_text = png_path.to_string_lossy().into_owned();
+        let response = self
+            .call_bridge_value(args.into_bridge_command(svg_text, png_text))
+            .await;
+        self.png_image_result(response, png_path)
+    }
+
+    fn png_image_result(&self, response: Value, fallback_path: PathBuf) -> CallToolResult {
         if !response_is_ok(&response) {
             return error_result(response);
         }
         let written = response
             .get("images")
             .and_then(Value::as_array)
-            .and_then(|images| images.first())
+            .and_then(|images| {
+                images
+                    .iter()
+                    .find(|img| img.get("format").and_then(Value::as_str) == Some(PNG_FORMAT))
+                    .or_else(|| images.first())
+            })
             .and_then(|image| image.get("path"))
             .and_then(Value::as_str)
             .map(PathBuf::from)
-            .unwrap_or(png_path);
+            .unwrap_or(fallback_path);
         let png_bytes = match std::fs::read(&written) {
             Ok(bytes) => bytes,
             Err(err) => {
@@ -357,6 +386,16 @@ impl OxysolServer {
         let number = self.screenshots.get() + 1;
         self.screenshots.set(number);
         Ok(folder.join(format!("screenshot-{number}.png")))
+    }
+
+    fn next_strip_paths(&self) -> Result<(PathBuf, PathBuf), String> {
+        let folder = self.ensure_screenshot_folder()?;
+        let number = self.screenshots.get() + 1;
+        self.screenshots.set(number);
+        Ok((
+            folder.join(format!("win-strip-{number}.svg")),
+            folder.join(format!("win-strip-{number}.png")),
+        ))
     }
 
     fn ensure_screenshot_folder(&self) -> Result<PathBuf, String> {

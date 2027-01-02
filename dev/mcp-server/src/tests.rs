@@ -149,6 +149,7 @@ fn server_lists_tools_starts_a_game_and_quits() {
             names,
             vec![
                 "capture_screenshot",
+                "capture_win_strip",
                 "get_logs",
                 "get_screen",
                 "get_state",
@@ -974,6 +975,59 @@ fn step_win_passes_unknown_id_refusal_unchanged() {
         assert_eq!(
             refused["result"]["structuredContent"]["failed_action_index"],
             0
+        );
+
+        harness.client.call_tool("quit", json!({})).await;
+        harness.server.await.unwrap().unwrap();
+    });
+}
+
+#[test]
+fn capture_win_strip_forwards_command_and_refusals_unchanged() {
+    let args: crate::tools::CaptureWinStripArgs =
+        serde_json::from_value(json!({ "id": "made_up_win", "frames": 4 })).unwrap();
+    assert_eq!(
+        args.into_bridge_command("s.svg".to_owned(), "s.png".to_owned()),
+        json!({
+            "cmd": "win_strip",
+            "id": "made_up_win",
+            "frames": 4,
+            "svg_path": "s.svg",
+            "png_path": "s.png",
+        })
+    );
+
+    run_local(async {
+        let behavior = Arc::new(|id: usize, cmd: &Value| {
+            if cmd["cmd"] == "describe" {
+                describe_reply()
+            } else if cmd["cmd"] == "win_strip" {
+                FakeReply::Json(json!({
+                    "frame_id": 0,
+                    "ok": false,
+                    "error": "invalid frame count `3`; valid counts are: 4, 8, 16",
+                    "events": [],
+                    "warnings": [],
+                }))
+            } else {
+                standard_reply(id, cmd)
+            }
+        });
+        let mut harness = harness(behavior, Some(offered())).await;
+        harness.client.initialize().await;
+        harness.client.call_tool("new_game", json!({})).await;
+
+        let refused = harness
+            .client
+            .call_tool(
+                "capture_win_strip",
+                json!({ "id": "made_up_win", "frames": 3 }),
+            )
+            .await;
+        assert_eq!(refused["result"]["isError"], true, "{refused}");
+        assert_eq!(
+            refused["result"]["structuredContent"]["error"],
+            "invalid frame count `3`; valid counts are: 4, 8, 16"
         );
 
         harness.client.call_tool("quit", json!({})).await;

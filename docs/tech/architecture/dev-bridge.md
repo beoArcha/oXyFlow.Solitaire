@@ -15,6 +15,7 @@ Default and release builds exclude all bridge and dev-log code (`--dev-bridge` a
 - [Actions by id](#actions-by-id)
 - [Playing a move by its code](#playing-a-move-by-its-code)
 - [Opening a win screen by id](#opening-a-win-screen-by-id)
+- [Rendering a win film strip](#rendering-a-win-film-strip)
 - [Image files](#image-files)
 - [Responses (`stdout`) and `--dev-log`](#responses-stdout-and---dev-log)
   - [What the linter finds](#what-the-linter-finds)
@@ -50,6 +51,7 @@ Unknown fields are refused: a command with a field that no command takes (a miss
 | `key` | `key`, `modifiers` (`[]`: `"shift"`, `"ctrl"`/`"control"`, `"alt"`), `include_text` (`false`), `include_state` (`true`), `capture` | Sends a single key event and steps one frame. Named keys: `Enter` (`Return`), `Esc` (`Escape`), `Tab` (with `shift` becomes `BackTab`), `BackTab`, `Space`, `Backspace`, `Up`, `Down`, `Left`, `Right`, `Home`, `End`, `PageUp` (`page_up`/`pgup`), `PageDown` (`page_down`/`pgdn`), `Delete` (`del`), `Insert` (`ins`), `F1`–`F12`, or any single character. An upper-case letter without modifiers is sent with Shift, so `"R"` is Restart and `"r"` is Redo. |
 | `play` | `code`, `include_text` (`false`), `include_state` (`true`), `capture` | Plays one move by its code (`S`, `T2-T5x3`, `W-P4.2`, …), the codes the export writes in `legal_moves` and `moves`, as the player's own move: the same counters, sounds, save, undo, hints and win handling, one frame per move. A refused code is `ok: false` with the reason and changes nothing, not even the frame. See [Playing a move by its code](#playing-a-move-by-its-code). |
 | `win` | `id`, `include_text` (`false`), `include_state` (`true`), `capture` | Opens the real win screen for celebration `id` over the running game on its first animation frame (or its final static frame with `reduced_motion`), advancing one frame and collecting layout warnings. It is a picture and not a victory; `tick` advances the animation. See [Opening a win screen by id](#opening-a-win-screen-by-id). |
+| `win_strip` | `id`, `frames` (`8`; valid: `4`, `8`, `16`), `svg_path`, `png_path`, `scale` (`1`), `name` (scripts only) | Renders only the win dialog for celebration `id` as one SVG and/or PNG film strip in reading order without changing the session, `frame_id`, clock, picker, or sound. Works on any screen after `start`. See [Rendering a win film strip](#rendering-a-win-film-strip). |
 | `mouse` | `action` (`"move"`, `"down"`, `"up"`, `"click"`, `"double_click"`, `"right_click"`, `"drag"`, `"scroll_up"`, `"scroll_down"`), `target` or `x` and `y`; for a `drag` `from` or `x` and `y`, and `to` or `to_x` and `to_y`; `button` (`"left"`; `"right"`, `"middle"`; `down` and `up` only), `modifiers` (`[]`), `include_text` (`false`), `include_state` (`true`), `capture` | Dispatches mouse events in a single command without wall-clock waits. See [The mouse](#the-mouse). |
 | `action` | `id`, `include_text` (`false`), `include_state` (`true`), `capture` | Selects and opens the menu entry or the settings tab `id` by the keys a player presses: `Down`/`Up` to the entry and `Enter`, or `Tab` to the tab. The ids are the ones the state reports in `actions`, described under [Actions by id](#actions-by-id). |
 | `resize` | `cols`, `rows`, `include_text` (`false`), `include_state` (`true`), `capture` | Resizes `TestBackend` and emits a `resized` event. `cols` or `rows` of `0` is refused with `invalid terminal dimensions`. |
@@ -211,6 +213,20 @@ Every refusal returns `ok: false`, records no layout warnings and changes nothin
 - while the quit question is open: ``the quit question is open; answer it first``;
 - while another window is open (including docked help): ``the game is paused; close the pause dialog first`` or ``the quick options window is open; it has to be closed first`` (with the name of the open dialog).
 
+## Rendering a win film strip
+
+`win_strip` draws only the win dialog for any registered celebration `id` (including seasons that are turned off) as one composite film strip, using the session's theme, color depth, ASCII mode, language, `reduced_motion` and sound status:
+
+```json
+{"cmd":"win_strip","id":"snowman_bow","frames":8,"svg_path":"/tmp/strip.svg","png_path":"/tmp/strip.png"}
+```
+
+- `frames` accepts `4`, `8` (default) or `16`. Evenly spaced distinct frames are chosen, always including the first and last frame. When an animation has fewer frames than requested, every frame is drawn once; under `reduced_motion` (or for a single-frame celebration), only the final static frame is drawn.
+- Layout is reading order (left to right, top to bottom): 1 column for 1 frame, 2 columns for 2–4 frames, and 4 columns for 5–16 frames. Each tile carries a developer label below it (`frame <index>  <ms> ms`).
+- Because it renders onto a scratch buffer without touching the screen, board or modals, `win_strip` works everywhere after `start` (main menu, board, settings, stats, achievements, while another modal or win screen is open, and below the minimum terminal size). It never changes the session, `frame_id`, virtual clock, celebration picker, audio or layout warnings.
+- Refusals: missing session (`no session started; send \`start\` first`), unknown `id` (same message and valid id list as `win`), invalid `frames` (``invalid frame count `N`; valid counts are: 4, 8, 16``), invalid `scale`, duplicate output paths, missing output path outside a script, or unwritable file.
+- Inside `--dev-script`, `svg_path` and `png_path` are refused and the runner writes `frames/NNNN-<name>.svg` and `.png` (no JSON export).
+
 ## Image files
 
 Every command that makes a frame (`start`, `key`, `play`, `win`, `mouse`, `action`, `resize`, `tick`) accepts an optional `capture` object, and `snapshot` takes the same fields directly. The frame is written after the step, so `capture` on a `key` shows the state that key produced:
@@ -298,6 +314,8 @@ The server learns the values a `start` accepts from the bridge's `describe` (see
 `list_names` returns the offered lists from `describe` (`wins`, `games`, `themes`, `langs` and `options`), optionally filtered to a single `kind`, and works before the first `new_game` (reporting that the game is being built when no cached list exists yet).
 
 The `win` action of the tool `step` forwards `{"cmd":"win","id":"…"}` unchanged to the bridge (including refusals), opening the real win screen over the running game so it can be stepped with `tick`, skipped or closed with `key: "Esc"`, and captured with `capture_screenshot`.
+
+`capture_win_strip` forwards `{"cmd":"win_strip","id":"…","frames":…}` unchanged to the bridge (no duplicate checks in the server), returning the PNG as MCP image content and both the SVG and PNG file paths and sizes in `images`.
 
 The `mouse` action of the tool `step` takes `target`, `from` and `to` as the bridge does, and the `state` of every tool lists the `targets`.
 

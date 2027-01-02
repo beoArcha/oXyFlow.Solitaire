@@ -1,0 +1,5 @@
+{"cmd":"start","game":"menu","include_state":false}
+{"cmd":"win_strip","id":"drum_roll_1","frames":8,"name":"drum_roll_1-strip"}
+{"cmd":"win_strip","id":"snowman_bow","frames":8,"name":"snowman_bow-strip"}
+{"cmd":"win_strip","id":"paper_lanterns","frames":8,"name":"paper_lanterns-strip"}
+{"cmd":"quit"}
