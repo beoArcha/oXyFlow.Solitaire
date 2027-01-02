@@ -1047,7 +1047,7 @@ starts only when the owner has said yes.
 | **1 — Idea** | everybody knows what the season is about, and why | two or three directions, then the table of motifs | the direction, then each motif | — |
 | **2 — Music** | the season can be heard | a sample of every piece, in both timbres | yes, change or out, piece by piece | 1 |
 | **3 — Look** | the season can be seen | pictures of the board in both themes, with the card back | yes or change, for each theme and the back | 1 |
-| **4 — Wins** | each win tells a small story of the season | sketches of the frames, then the moving win with its piece | the sketches, before anything is animated | 1, and the genre of 2 |
+| **4 — Wins** | each win tells a small story of the season | sketches of the frames, then the moving win with its piece | the sketches, before anything is animated | 1 for the sketches, 2 for the animations |
 | **5 — Switching on** | the player meets the whole season at once | the season in the game, on one of its days | the release of the season | 2, 3, 4 |
 
 Steps 2 and 3 run side by side. The sketches of step 4 can be shown as soon as the idea stands.
@@ -1075,29 +1075,34 @@ the ideas.
 |---|---|---|---|---|
 | *what it is* | *piece, menu piece, theme, card back or win* | *one sentence* | *custom, old print, author* | *proposed, accepted, changed, out* |
 
-The table has a row for every part that the season needs (see "How much"). A motif that is out stays in the table with the reason, so that nobody proposes it again. Dates and customs have a second
-source. Before a melody is proposed, its rights are checked by the rules of "Every piece" (`phase-07.md`).
+The table has a row for every part that the season needs (see "How much"). A motif that is out stays in the table with the reason, so that nobody proposes it again. Dates and customs are confirmed
+by two independent sources.
+
+An old melody is proposed only from the public domain. Every author, also the one of the words, died at least 70 years ago, and an old print that is free in the USA too has been opened and read. Only the
+melody is taken, never the words or the work of a later editor. Its origin is named in the document and in the pull request (P9-66). Only the owner allows an exception.
 
 **Result:** `docs/tech/seasons/<season>/preparation.md` with the direction, the table of motifs, the dates and the decisions of the owner. Trial rounds and measurements of samples do not belong in it.
 
 #### Step 2 — Music
 
-1. Samples of all pieces: for the game, for the menu and for the wins. The owner listens once to all of them, and only what was not accepted comes back.
+1. Samples of all pieces: for the game, for the menu and for the wins. They are not a pull request. The owner listens once to all of them, and only what was not accepted comes back.
 2. The genre of the season, off by default, with its name in all languages and the first half of the pieces.
-3. The other half and the pieces for the menu. The pieces of the wins are finished in step 4, with the animation they belong to.
+3. The other half and the pieces for the menu. In a season of one language this is one pull request together with the one before. The pieces of the wins are finished in step 4, with the animation they
+   belong to.
 
-Every borrowed melody gets its entry in `assets/audio/credits.toml` in the same pull request: the original author or the country, the old print, and that the arrangement is ours. Each sheet is
-reviewed before it is built.
+Every piece, our own ones too, gets its entry in `assets/audio/credits.toml` in the same pull request; a borrowed melody names there its original author or its country and the old print. For the full
+pieces the rules of "Every piece" (`phase-07.md`) hold, except that a season may use an old melody. Each sheet is reviewed before it is built.
 
 #### Step 3 — Look
 
-One pull request: a light and a dark theme, the card back in both variants, its small and its large drawing, and the pictures of the season in Unicode and ASCII. The pictures for the fonts exist
-already (O-232). The themes pass the contrast tests of every other theme, and the look is checked in 16 and 256 colors and in the modes for color vision.
+One pull request: a light and a dark theme, the card back and the pictures of the season. The back has a variant for each theme, a small and a large drawing, a form in Unicode and in ASCII, and a
+`style.toml` that connects it. The pictures are in the fonts and in `assets/cards/seasons/plain.toml` already (O-232); this step corrects them where the idea asks for it. The themes pass the contrast tests of every other theme, and the look is checked in 16 and 256 colors and in the modes for color vision.
 
 #### Step 4 — Wins
 
-First a sketch of the frames of every win: the beginning, the turn and the last picture, in Unicode and ASCII, with one sentence that tells the story. After the yes of the owner the animations are made,
-two in one pull request, each with its piece. The rules of P9-82 hold: at most 4 seconds, reduced motion, chosen by Random only while the genre is on.
+First a sketch of the frames of every win: the beginning, the turn and the last picture, in Unicode and ASCII, with one sentence that tells the story. When the owner agrees, the animations are made,
+two in one pull request, each with its piece. The tag of the wins differs from the id of the genre. These pull requests follow the last one of step 2, because both write `manifest.toml` and
+`credits.toml`. The rules of P9-82 hold: Unicode and ASCII, at most 4 seconds, reduced motion, chosen by Random only while the genre is on.
 
 #### Step 5 — Switching on
 
@@ -1120,10 +1125,11 @@ A pull request that gets too large for a review may be split; the card then says
 | 1 | questions, proposals, motifs | — | sources, rights, holes and contradictions in the plan |
 | 2 | samples and sheets | the genre in the code, the texts, the credits | sheets, origins, the music settings in the running game |
 | 3 | colors and drawings | lists, tests, texts | both themes and the back in the running game, in every glyph and color mode |
-| 4 | sketches and animations | texts, settings, tests | every win in the running game, also in ASCII and with reduced motion |
+| 4 | sketches and animations | texts, settings, tests | one win played to its end in the running game, and the frames of every win in Unicode, ASCII and with reduced motion |
 | 5 | the last look at the whole | entry, texts, site | a day before the season, its first and last day, the day after, and a season that shares its days |
 
-Opus creates and Neon tests (T-131). Neon reads the change and also plays the game through the dev bridge; what it finds goes back to Opus. No model can judge the sound: that is the ear of the owner.
+Opus creates and Neon tests (T-131). Neon reads the change and also plays the game through the dev bridge; what it finds goes back to Opus. No model can judge the sound: that is for the ear of the owner.
+The bridge cannot open a chosen win today. The days are tried with `date` at the start, and the day after with `tick` across midnight.
 
 - **Acceptance of every season card:** a player who did not turn the season on meets nothing of it; the season is added without a change of the code
   of the switch; `mst check` passes; every motif in the table is accepted or out; the owner has agreed to the pictures and the sound.

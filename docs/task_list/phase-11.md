@@ -179,7 +179,7 @@ The days below are defaults, and a player can change them. The rules behind them
 - **Owner:** Medium
 - **Priority:** P4
 - **Depends on:** O-230, O-232, P11-01
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `docs/site/**`, `docs/tech/architecture/**`, tests
+- **Files:** `assets/{audio,themes,cards,fonts}/**`, `crates/{audio,mst,tui}/src/**`, `src/audio/**`, `xtask/src/**`, `locales/**`, `docs/site/**`, `docs/tech/{architecture,seasons}/**`, `docs/tech/ui-test-plan.md`, `README.md`, `tests/e2e/**`, tests
 - **Days:** 24 February – 2 March; the feast is 1 March. In a leap year these are 8 days: P11-01 keeps the first day and allows it.
 - **Pictures:** red and white cord, snowdrop
 - **Scope:** steps 1 to 5 of "Every season"; Romanian: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
@@ -190,7 +190,7 @@ The days below are defaults, and a player can change them. The rules behind them
 - **Owner:** Medium
 - **Priority:** P4
 - **Depends on:** O-230, O-232, P11-01
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `docs/site/**`, `docs/tech/architecture/**`, tests
+- **Files:** `assets/{audio,themes,cards,fonts}/**`, `crates/{audio,mst,tui}/src/**`, `src/audio/**`, `xtask/src/**`, `locales/**`, `docs/site/**`, `docs/tech/{architecture,seasons}/**`, `docs/tech/ui-test-plan.md`, `README.md`, `tests/e2e/**`, tests
 - **Days:** 2 weeks that end on Easter Monday; Easter Sunday moves. In 2027 it is 28 March, so 16 – 29 March.
 - **Pictures:** bunny, painted egg, chick, basket
 - **Scope:** steps 1 to 5 of "Every season"; international: 8 pieces for the game, 2 for the menu, 4 wins, 2 themes, 1 card back in both variants.
@@ -201,7 +201,7 @@ The days below are defaults, and a player can change them. The rules behind them
 - **Owner:** Medium
 - **Priority:** P4
 - **Depends on:** O-230, O-232, P11-01
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `docs/site/**`, `docs/tech/architecture/**`, tests
+- **Files:** `assets/{audio,themes,cards,fonts}/**`, `crates/{audio,mst,tui}/src/**`, `src/audio/**`, `xtask/src/**`, `locales/**`, `docs/site/**`, `docs/tech/{architecture,seasons}/**`, `docs/tech/ui-test-plan.md`, `README.md`, `tests/e2e/**`, tests
 - **Days:** 18 – 24 April; the feast is 23 April, Children's Day in Turkey. Kites are our picture for the season, not a custom of that day.
 - **Pictures:** kite, bow of its tail
 - **Scope:** steps 1 to 5 of "Every season"; Turkish: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
@@ -212,7 +212,7 @@ The days below are defaults, and a player can change them. The rules behind them
 - **Owner:** Medium
 - **Priority:** P4
 - **Depends on:** O-230, O-232, P11-01
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `docs/site/**`, `docs/tech/architecture/**`, tests
+- **Files:** `assets/{audio,themes,cards,fonts}/**`, `crates/{audio,mst,tui}/src/**`, `src/audio/**`, `xtask/src/**`, `locales/**`, `docs/site/**`, `docs/tech/{architecture,seasons}/**`, `docs/tech/ui-test-plan.md`, `README.md`, `tests/e2e/**`, tests
 - **Days:** 22 – 28 April; the feast is 27 April, King's Day (26 April in a year when the 27th is a Sunday).
 - **Pictures:** tulip, windmill, clog
 - **Scope:** steps 1 to 5 of "Every season"; Dutch: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
@@ -223,7 +223,7 @@ The days below are defaults, and a player can change them. The rules behind them
 - **Owner:** Medium
 - **Priority:** P4
 - **Depends on:** O-230, O-232, P11-01
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `docs/site/**`, `docs/tech/architecture/**`, tests
+- **Files:** `assets/{audio,themes,cards,fonts}/**`, `crates/{audio,mst,tui}/src/**`, `src/audio/**`, `xtask/src/**`, `locales/**`, `docs/site/**`, `docs/tech/{architecture,seasons}/**`, `docs/tech/ui-test-plan.md`, `README.md`, `tests/e2e/**`, tests
 - **Days:** 25 April – 1 May; the feast is the night of 30 April.
 - **Pictures:** witch on a broom, cauldron
 - **Scope:** steps 1 to 5 of "Every season"; Czech: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
@@ -234,7 +234,7 @@ The days below are defaults, and a player can change them. The rules behind them
 - **Owner:** Medium
 - **Priority:** P4
 - **Depends on:** O-230, O-232, P11-01
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `docs/site/**`, `docs/tech/architecture/**`, tests
+- **Files:** `assets/{audio,themes,cards,fonts}/**`, `crates/{audio,mst,tui}/src/**`, `src/audio/**`, `xtask/src/**`, `locales/**`, `docs/site/**`, `docs/tech/{architecture,seasons}/**`, `docs/tech/ui-test-plan.md`, `README.md`, `tests/e2e/**`, tests
 - **Days:** 27 April – 5 May, 9 days as an exception; they hold Golden Week (29 April – 5 May), when the cherries bloom in northern Japan.
 - **Pictures:** cherry blossom, petal, branch, tea cup
 - **Scope:** steps 1 to 5 of "Every season"; international: 8 pieces for the game, 2 for the menu, 4 wins, 2 themes, 1 card back in both variants.
@@ -245,7 +245,7 @@ The days below are defaults, and a player can change them. The rules behind them
 - **Owner:** Medium
 - **Priority:** P4
 - **Depends on:** O-230, O-232, P11-01
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `docs/site/**`, `docs/tech/architecture/**`, tests
+- **Files:** `assets/{audio,themes,cards,fonts}/**`, `crates/{audio,mst,tui}/src/**`, `src/audio/**`, `xtask/src/**`, `locales/**`, `docs/site/**`, `docs/tech/{architecture,seasons}/**`, `docs/tech/ui-test-plan.md`, `README.md`, `tests/e2e/**`, tests
 - **Days:** 8 – 14 June; the feast is Saint Anthony, 13 June. The week of Saint John, 24 June, would lie wholly inside Midsummer.
 - **Pictures:** bunting, straw hat, maize
 - **Scope:** steps 1 to 5 of "Every season"; Portuguese (Brazil): 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
@@ -256,7 +256,7 @@ The days below are defaults, and a player can change them. The rules behind them
 - **Owner:** Medium
 - **Priority:** P3
 - **Depends on:** O-230, O-232, P11-01
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `docs/site/**`, `docs/tech/architecture/**`, tests
+- **Files:** `assets/{audio,themes,cards,fonts}/**`, `crates/{audio,mst,tui}/src/**`, `src/audio/**`, `xtask/src/**`, `locales/**`, `docs/site/**`, `docs/tech/{architecture,seasons}/**`, `docs/tech/ui-test-plan.md`, `README.md`, `tests/e2e/**`, tests
 - **Days:** 13 – 26 June, fixed. The feasts lie close together: Noc Kupały on the night of 21 June, Saint John's Eve on 23 June, and Midsummer Eve on the Friday from 19 to 25 June (25 June in 2027). The last day is the day after the latest possible one, so the days are fixed.
 - **Pictures:** maypole, wreath, bonfire, fern flower
 - **Scope:** steps 1 to 5 of "Every season"; international: 8 pieces for the game, 2 for the menu, 4 wins, 2 themes, 1 card back in both variants.
@@ -268,7 +268,7 @@ The days below are defaults, and a player can change them. The rules behind them
 - **Owner:** Medium
 - **Priority:** P3
 - **Depends on:** O-230, O-232, P11-01
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `docs/site/**`, `docs/tech/architecture/**`, tests
+- **Files:** `assets/{audio,themes,cards,fonts}/**`, `crates/{audio,mst,tui}/src/**`, `src/audio/**`, `xtask/src/**`, `locales/**`, `docs/site/**`, `docs/tech/{architecture,seasons}/**`, `docs/tech/ui-test-plan.md`, `README.md`, `tests/e2e/**`, tests
 - **Days:** 29 June – 5 July; the feast is 4 July.
 - **Pictures:** flying saucer, alien, beam with a cow
 - **Scope:** steps 1 to 5 of "Every season"; English: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
@@ -280,7 +280,7 @@ The days below are defaults, and a player can change them. The rules behind them
 - **Owner:** Medium
 - **Priority:** P4
 - **Depends on:** O-230, O-232, P11-01
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `docs/site/**`, `docs/tech/architecture/**`, tests
+- **Files:** `assets/{audio,themes,cards,fonts}/**`, `crates/{audio,mst,tui}/src/**`, `src/audio/**`, `xtask/src/**`, `locales/**`, `docs/site/**`, `docs/tech/{architecture,seasons}/**`, `docs/tech/ui-test-plan.md`, `README.md`, `tests/e2e/**`, tests
 - **Days:** 2 – 8 July; the feast is 7 July.
 - **Pictures:** bamboo with wishes, star
 - **Scope:** steps 1 to 5 of "Every season"; Japanese: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
@@ -291,7 +291,7 @@ The days below are defaults, and a player can change them. The rules behind them
 - **Owner:** Medium
 - **Priority:** P4
 - **Depends on:** O-230, O-232, P11-01
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `docs/site/**`, `docs/tech/architecture/**`, tests
+- **Files:** `assets/{audio,themes,cards,fonts}/**`, `crates/{audio,mst,tui}/src/**`, `src/audio/**`, `xtask/src/**`, `locales/**`, `docs/site/**`, `docs/tech/{architecture,seasons}/**`, `docs/tech/ui-test-plan.md`, `README.md`, `tests/e2e/**`, tests
 - **Days:** 6 – 14 July, the whole of San Fermín, as an exception.
 - **Pictures:** bull, red cape, fan
 - **Scope:** steps 1 to 5 of "Every season"; Spanish: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
@@ -303,7 +303,7 @@ The days below are defaults, and a player can change them. The rules behind them
 - **Owner:** Medium
 - **Priority:** P4
 - **Depends on:** O-230, O-232, P11-01
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `docs/site/**`, `docs/tech/architecture/**`, tests
+- **Files:** `assets/{audio,themes,cards,fonts}/**`, `crates/{audio,mst,tui}/src/**`, `src/audio/**`, `xtask/src/**`, `locales/**`, `docs/site/**`, `docs/tech/{architecture,seasons}/**`, `docs/tech/ui-test-plan.md`, `README.md`, `tests/e2e/**`, tests
 - **Days:** 9 – 15 July; the feast is 14 July.
 - **Pictures:** aubergine, tomato, pot
 - **Scope:** steps 1 to 5 of "Every season"; French: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
@@ -315,7 +315,7 @@ The days below are defaults, and a player can change them. The rules behind them
 - **Owner:** Medium
 - **Priority:** P4
 - **Depends on:** O-230, O-232, P11-01
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `docs/site/**`, `docs/tech/architecture/**`, tests
+- **Files:** `assets/{audio,themes,cards,fonts}/**`, `crates/{audio,mst,tui}/src/**`, `src/audio/**`, `xtask/src/**`, `locales/**`, `docs/site/**`, `docs/tech/{architecture,seasons}/**`, `docs/tech/ui-test-plan.md`, `README.md`, `tests/e2e/**`, tests
 - **Days:** 10 – 16 August; the feast is 15 August.
 - **Pictures:** ice cream, umbrella, watermelon
 - **Scope:** steps 1 to 5 of "Every season"; Italian: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
@@ -326,7 +326,7 @@ The days below are defaults, and a player can change them. The rules behind them
 - **Owner:** Medium
 - **Priority:** P4
 - **Depends on:** O-230, O-232, P11-01
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `docs/site/**`, `docs/tech/architecture/**`, tests
+- **Files:** `assets/{audio,themes,cards,fonts}/**`, `crates/{audio,mst,tui}/src/**`, `src/audio/**`, `xtask/src/**`, `locales/**`, `docs/site/**`, `docs/tech/{architecture,seasons}/**`, `docs/tech/ui-test-plan.md`, `README.md`, `tests/e2e/**`, tests
 - **Days:** 19 – 25 August; the feast is 24 August, Independence Day of Ukraine.
 - **Pictures:** sunflower, bee, seed
 - **Scope:** steps 1 to 5 of "Every season"; Ukrainian: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
@@ -337,7 +337,7 @@ The days below are defaults, and a player can change them. The rules behind them
 - **Owner:** Medium
 - **Priority:** P4
 - **Depends on:** O-230, O-232, P11-01
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `docs/site/**`, `docs/tech/architecture/**`, tests
+- **Files:** `assets/{audio,themes,cards,fonts}/**`, `crates/{audio,mst,tui}/src/**`, `src/audio/**`, `xtask/src/**`, `locales/**`, `docs/site/**`, `docs/tech/{architecture,seasons}/**`, `docs/tech/ui-test-plan.md`, `README.md`, `tests/e2e/**`, tests
 - **Days:** 1 week that ends the day after the feast, the 15th day of the eighth lunar month, which moves. In 2027 it is 15 September, so 10 – 16 September.
 - **Pictures:** moon cake, full moon, jade rabbit
 - **Scope:** steps 1 to 5 of "Every season"; Chinese: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
@@ -348,7 +348,7 @@ The days below are defaults, and a player can change them. The rules behind them
 - **Owner:** Medium
 - **Priority:** P4
 - **Depends on:** O-230, O-232, P11-01
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `docs/site/**`, `docs/tech/architecture/**`, tests
+- **Files:** `assets/{audio,themes,cards,fonts}/**`, `crates/{audio,mst,tui}/src/**`, `src/audio/**`, `xtask/src/**`, `locales/**`, `docs/site/**`, `docs/tech/{architecture,seasons}/**`, `docs/tech/ui-test-plan.md`, `README.md`, `tests/e2e/**`, tests
 - **Days:** 27 September – 3 October; the feast is 2 October.
 - **Pictures:** two batik patterns
 - **Scope:** steps 1 to 5 of "Every season"; Indonesian: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
@@ -359,7 +359,7 @@ The days below are defaults, and a player can change them. The rules behind them
 - **Owner:** Medium
 - **Priority:** P4
 - **Depends on:** O-230, O-232, P11-01
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `docs/site/**`, `docs/tech/architecture/**`, tests
+- **Files:** `assets/{audio,themes,cards,fonts}/**`, `crates/{audio,mst,tui}/src/**`, `src/audio/**`, `xtask/src/**`, `locales/**`, `docs/site/**`, `docs/tech/{architecture,seasons}/**`, `docs/tech/ui-test-plan.md`, `README.md`, `tests/e2e/**`, tests
 - **Days:** 28 September – 4 October; the feast is 3 October, German Unity Day, which is also the last day of the Oktoberfest of 2027.
 - **Pictures:** pretzel, mug, gingerbread heart
 - **Scope:** steps 1 to 5 of "Every season"; German: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
@@ -370,7 +370,7 @@ The days below are defaults, and a player can change them. The rules behind them
 - **Owner:** Medium
 - **Priority:** P4
 - **Depends on:** O-230, O-232, P11-01
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `docs/site/**`, `docs/tech/architecture/**`, tests
+- **Files:** `assets/{audio,themes,cards,fonts}/**`, `crates/{audio,mst,tui}/src/**`, `src/audio/**`, `xtask/src/**`, `locales/**`, `docs/site/**`, `docs/tech/{architecture,seasons}/**`, `docs/tech/ui-test-plan.md`, `README.md`, `tests/e2e/**`, tests
 - **Days:** 29 September – 5 October; the feast is 4 October.
 - **Pictures:** cinnamon bun, coffee cup
 - **Scope:** steps 1 to 5 of "Every season"; Swedish: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
@@ -381,7 +381,7 @@ The days below are defaults, and a player can change them. The rules behind them
 - **Owner:** Medium
 - **Priority:** P2. Owner request 2026-12-26.
 - **Depends on:** O-230, O-232, P11-01, P9-83 (the menu draws its piece by genre)
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `docs/site/**`, `docs/tech/architecture/**`, tests
+- **Files:** `assets/{audio,themes,cards,fonts}/**`, `crates/{audio,mst,tui}/src/**`, `src/audio/**`, `xtask/src/**`, `locales/**`, `docs/site/**`, `docs/tech/{architecture,seasons}/**`, `docs/tech/ui-test-plan.md`, `README.md`, `tests/e2e/**`, tests
 - **Decision:** T-104
 - **Days:** 19 October – 1 November; the feast is 31 October.
 - **Pictures:** pumpkin, ghost, bat, spider web, witch's hat
@@ -393,7 +393,7 @@ The days below are defaults, and a player can change them. The rules behind them
 - **Owner:** Medium
 - **Priority:** P2
 - **Depends on:** O-230, O-232, P11-01
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `docs/site/**`, `docs/tech/architecture/**`, tests
+- **Files:** `assets/{audio,themes,cards,fonts}/**`, `crates/{audio,mst,tui}/src/**`, `src/audio/**`, `xtask/src/**`, `locales/**`, `docs/site/**`, `docs/tech/{architecture,seasons}/**`, `docs/tech/ui-test-plan.md`, `README.md`, `tests/e2e/**`, tests
 - **Days:** 21 October – 3 November; the feast is 1 and 2 November.
 - **Pictures:** sugar skull, marigold, candle, paper banner
 - **Scope:** steps 1 to 5 of "Every season"; international: 8 pieces for the game, 2 for the menu, 4 wins, 2 themes, 1 card back in both variants.
@@ -405,7 +405,7 @@ The days below are defaults, and a player can change them. The rules behind them
 - **Owner:** Medium
 - **Priority:** P3
 - **Depends on:** O-230, O-232, P11-01
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `docs/site/**`, `docs/tech/architecture/**`, tests
+- **Files:** `assets/{audio,themes,cards,fonts}/**`, `crates/{audio,mst,tui}/src/**`, `src/audio/**`, `xtask/src/**`, `locales/**`, `docs/site/**`, `docs/tech/{architecture,seasons}/**`, `docs/tech/ui-test-plan.md`, `README.md`, `tests/e2e/**`, tests
 - **Days:** 6 – 12 November; the feast is 11 November.
 - **Pictures:** croissant, half a cloak, horseshoe
 - **Scope:** steps 1 to 5 of "Every season"; Polish: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
@@ -417,7 +417,7 @@ The days below are defaults, and a player can change them. The rules behind them
 - **Owner:** Medium
 - **Priority:** P4
 - **Depends on:** O-230, O-232, P11-01
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `docs/site/**`, `docs/tech/architecture/**`, tests
+- **Files:** `assets/{audio,themes,cards,fonts}/**`, `crates/{audio,mst,tui}/src/**`, `src/audio/**`, `xtask/src/**`, `locales/**`, `docs/site/**`, `docs/tech/{architecture,seasons}/**`, `docs/tech/ui-test-plan.md`, `README.md`, `tests/e2e/**`, tests
 - **Days:** 2 weeks that end the day after the first day of the lunar year, which moves. The season is made for 2028: the feast is 26 January 2028, so 14 – 27 January 2028.
 - **Pictures:** lantern, red envelope, dragon, coin
 - **Scope:** steps 1 to 5 of "Every season"; international: 8 pieces for the game, 2 for the menu, 4 wins, 2 themes, 1 card back in both variants.
