@@ -280,6 +280,7 @@ sources = [
 id = "menu_010"
 origin = "composer"
 work = "Je te veux"
+arrangement = "city pop"
 composer = { name = "Erik Satie", born = 1866, died = 1925 }
 composed = { year = 1902, precision = "by" }
 first_print = { year = 1903 }
@@ -296,6 +297,7 @@ sources = [
 id = "menu_011"
 origin = "composer"
 work = "Liebesträume, S. 541, no. 3"
+arrangement = "smooth jazz"
 composer = { name = "Franz Liszt", born = 1811, died = 1886 }
 first_print = { year = 1850 }
 sources = [
@@ -350,6 +352,7 @@ sources = [
 id = "valentine_003"
 origin = "composer"
 work = "Carmen, Habanera (L'amour est un oiseau rebelle)"
+arrangement = "reggaeton"
 composer = { name = "Georges Bizet", born = 1838, died = 1875 }
 composed = { year = 1875, precision = "by" }
 note = "Bizet adapted the song El arreglito by Sebastián Yradier (1809–1865), printed in 1863, which he took for a folk song. The year is that of the first performance, 3 March 1875."
@@ -362,6 +365,7 @@ sources = [
 id = "valentine_004"
 origin = "composer"
 work = "Romeo and Juliet, overture-fantasia, love theme"
+arrangement = "synth-pop"
 composer = { name = "Pyotr Ilyich Tchaikovsky", born = 1840, died = 1893 }
 composed = { year = 1869 }
 first_print = { year = 1871 }
