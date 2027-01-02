@@ -254,8 +254,8 @@ fn the_minimal_and_the_full_library_load() {
     let embedded = crate::audio::assets::embedded();
     let single_manifest = concat!(
         "version = 1\n",
-        "[[sound]]\nid = \"calm_1\"\nkind = \"music\"\ntitle = \"Calm\"\n",
-        "tags = [\"in-game\", \"calm\"]\nfile = \"music/calm_1.mid\"\n",
+        "[[sound]]\nid = \"calm_001\"\nkind = \"music\"\ntitle = \"Calm\"\n",
+        "tags = [\"in-game\", \"calm\"]\nfile = \"music/calm_001.mid\"\n",
     );
     let minimal = Library::load(
         &Assets {
@@ -266,7 +266,7 @@ fn the_minimal_and_the_full_library_load() {
         44_100,
     )
     .expect("minimal library loads");
-    assert!(minimal.sound("calm_1").is_some());
+    assert!(minimal.sound("calm_001").is_some());
 
     let full = Library::load(embedded, 44_100).expect("full library loads");
     assert!(full.has_style("default"));

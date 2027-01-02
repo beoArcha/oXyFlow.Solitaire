@@ -11,7 +11,7 @@ use crate::player::queue::CallbackProcessor;
 use crate::player::shared::CallbackShared;
 use crate::test_support::{RATE, TestBundle, load_bundle, settings_with};
 
-const CLIP: [(&str, Duration); 1] = [("jazz_1", Duration::from_millis(200))];
+const CLIP: [(&str, Duration); 1] = [("jazz_001", Duration::from_millis(200))];
 const SECOND: usize = RATE as usize;
 
 fn script() -> FakeScript {
@@ -149,7 +149,7 @@ fn a_full_queue_keeps_the_mix_an_audition_starts_with_ahead_of_it() {
 fn rapid_seeks_coalesce_in_backlog_and_in_callback_so_the_last_place_wins() {
     let lib = Arc::new(load_bundle(&TestBundle::new()));
     let mut clips = [None; MAX_CLIPS];
-    clips[0] = lib.clip("jazz_1", Duration::from_secs(10));
+    clips[0] = lib.clip("jazz_001", Duration::from_secs(10));
     let audition = Command::Audition(Audition { id: 1, clips });
     let seek = |pos: u64| {
         Command::SeekAudition(SeekAudition {

@@ -49,12 +49,12 @@ fn start_piece(engine: &mut Engine, lib: &Library, id: u32, piece: &str) {
 fn audition_at_100_percent_matches_default_sample_for_sample() {
     let lib = library();
     let mut base = engine_with(&lib, &quiet("default"));
-    start_piece(&mut base, &lib, 1, "jazz_1");
+    start_piece(&mut base, &lib, 1, "jazz_001");
     let expected = render(&mut base, SECOND * 2);
 
     let mut engine = engine_with(&lib, &quiet("default"));
     engine.apply(Command::AuditionSpeed(DEFAULT_SPEED_PERCENT));
-    start_piece(&mut engine, &lib, 1, "jazz_1");
+    start_piece(&mut engine, &lib, 1, "jazz_001");
     let actual = render(&mut engine, SECOND * 2);
     assert_eq!(actual, expected);
 }
@@ -62,10 +62,10 @@ fn audition_at_100_percent_matches_default_sample_for_sample() {
 #[test]
 fn audition_at_50_percent_doubles_length_without_cutting_at_clip_limit() {
     let lib = library();
-    let len = seq_length(&lib, "jazz_1");
+    let len = seq_length(&lib, "jazz_001");
     let mut engine = engine_with(&lib, &quiet("default"));
     engine.apply(Command::AuditionSpeed(MIN_SPEED_PERCENT));
-    start_piece(&mut engine, &lib, 1, "jazz_1");
+    start_piece(&mut engine, &lib, 1, "jazz_001");
 
     let mut elapsed = 0u64;
     let max_samples = len * 2 + RATE as u64;
@@ -92,7 +92,7 @@ fn seeking_and_next_piece_keep_speed_and_do_not_affect_game_music() {
     assert_eq!(engine.music.speed_percent(), DEFAULT_SPEED_PERCENT);
     assert_eq!(engine.win.speed_percent(), DEFAULT_SPEED_PERCENT);
 
-    start_piece(&mut engine, &lib, 1, "jazz_1");
+    start_piece(&mut engine, &lib, 1, "jazz_001");
     assert_eq!(engine.audition_speed(), MAX_SPEED_PERCENT);
     render(&mut engine, SECOND);
     let pos = engine.audition_position().unwrap();
@@ -109,7 +109,7 @@ fn seeking_and_next_piece_keep_speed_and_do_not_affect_game_music() {
     assert_eq!(engine.audition_position(), Some((SECOND * 2) as u64));
     assert_eq!(engine.audition_speed(), MAX_SPEED_PERCENT);
 
-    start_piece(&mut engine, &lib, 2, "jazz_1");
+    start_piece(&mut engine, &lib, 2, "jazz_001");
     assert_eq!(engine.audition_speed(), MAX_SPEED_PERCENT);
 
     engine.apply(Command::AuditionSpeed(DEFAULT_SPEED_PERCENT));

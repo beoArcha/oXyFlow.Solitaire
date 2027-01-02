@@ -105,7 +105,7 @@ fn full_queue_keeps_newest_configure_scene_and_stop_and_flushes_in_order() {
     assert!(!processor.engine().is_win_playing());
     assert!(matches!(
         processor.engine().current_music(),
-        Some("menu_1" | "menu_2")
+        Some("menu_001" | "menu_002")
     ));
 }
 

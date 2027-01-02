@@ -31,7 +31,7 @@ fn the_choice_follows_the_piece_only_when_it_stood_on_it() {
 
     player.press(KeyCode::End);
     play_to_the_end(&mut player, 104);
-    assert_eq!(player.playing().as_deref(), Some("calm_3"));
+    assert_eq!(player.playing().as_deref(), Some("calm_003"));
     player.press(KeyCode::Enter);
     assert_eq!(player.playing().as_deref(), Some(LAST));
 }

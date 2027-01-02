@@ -11,8 +11,8 @@ use crate::text::columns_of;
 use crate::widgets::controls::keys::keyed;
 
 const FOCUS_PLACES: usize = 10;
-const THIRD: &str = "calm_3";
-const FOURTH: &str = "electro_1";
+const THIRD: &str = "calm_003";
+const FOURTH: &str = "electro_001";
 const FOURTH_TITLE: &str = "Stock Pulse";
 
 fn tab_to(player: &mut Player, place: usize) {

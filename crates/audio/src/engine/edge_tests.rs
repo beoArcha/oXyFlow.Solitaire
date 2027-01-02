@@ -166,7 +166,10 @@ fn fade_setting_second_win_and_scene_change_during_a_win() {
     assert!(engine.music_fade < 0.05);
 
     engine.apply(Command::Scene(Some(main_menu)));
-    assert!(matches!(engine.current_music(), Some("menu_1" | "menu_2")));
+    assert!(matches!(
+        engine.current_music(),
+        Some("menu_001" | "menu_002")
+    ));
     assert!(engine.music_fade < 0.05);
     while engine.is_win_playing() {
         let _ = render(&mut engine, INTERNAL_BLOCK);
@@ -185,9 +188,9 @@ fn disabling_current_genre_switches_piece_and_master_zero_is_silent() {
 
     let first_piece = engine.current_music().expect("piece playing").to_owned();
     let playing_genre = match first_piece.as_str() {
-        "jazz_1" => "jazz",
-        "calm_1" => "calm",
-        "pop_1" => "pop",
+        "jazz_001" => "jazz",
+        "calm_001" => "calm",
+        "pop_001" => "pop",
         _ => "electro",
     };
     engine.apply(Command::Configure(lib.mix(&settings_with(

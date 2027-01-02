@@ -217,8 +217,8 @@ fn equalizer_applies_to_music_audition_but_not_effect_audition() {
     };
 
     assert_eq!(run("card_pick", EQ_FLAT), run("card_pick", boost));
-    let m_flat = run("jazz_1", EQ_FLAT);
-    let m_boost = run("jazz_1", boost);
+    let m_flat = run("jazz_001", EQ_FLAT);
+    let m_boost = run("jazz_001", boost);
     assert_ne!(m_flat, m_boost);
     assert!(rms(&m_boost) > rms(&m_flat));
 }
@@ -232,7 +232,7 @@ fn equalizer_handles_clip_transition_from_music_to_effect_in_one_audition() {
         let mut engine = Engine::new(Arc::clone(&lib), 1);
         engine.apply(Command::Configure(lib.mix(&settings_with_eq(eq))));
         let mut clips = [None; MAX_CLIPS];
-        clips[0] = lib.clip("jazz_1", clip_len);
+        clips[0] = lib.clip("jazz_001", clip_len);
         clips[1] = lib.clip("card_pick", clip_len);
         engine.apply(Command::Audition(Audition { id: 1, clips }));
         render(&mut engine, SECOND / 3)
