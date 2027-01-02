@@ -120,11 +120,16 @@ fn targets_are_ordered_row_by_row_then_left_to_right_and_wrap() {
 
 #[test]
 fn stepping_from_a_non_target_follows_the_key_direction() {
-    let (mut h, _source, targets) = pick_with_min_targets(FREECELL, 2, |h, src, targets| {
+    let (mut h, _source, targets) = pick_with_min_targets(KLONDIKE, 2, |h, src, targets| {
         let src_pos = screen_pos(h, src);
         let first_pos = screen_pos(h, targets[0]);
         let last_pos = screen_pos(h, targets[targets.len() - 1]);
-        first_pos < src_pos && src_pos < last_pos
+        let has_before_all = session(h).game().piles().iter().any(|s| {
+            slot_of(&placed(h), s.pile).is_some()
+                && !targets.contains(&s.pile)
+                && screen_pos(h, s.pile) < first_pos
+        });
+        has_before_all && first_pos < src_pos && src_pos < last_pos
     });
     let src_pos = screen_pos(&h, board(&h).pick.as_ref().expect("carrying").source);
     let expected_forward = targets
@@ -158,7 +163,7 @@ fn stepping_from_a_non_target_follows_the_key_direction() {
         assert_eq!(cursor(&h).0, expected_backward, "{key:?} from source");
     }
 
-    let before_all = session(&h)
+    let pile = session(&h)
         .game()
         .piles()
         .into_iter()
@@ -167,15 +172,14 @@ fn stepping_from_a_non_target_follows_the_key_direction() {
             slot_of(&placed(&h), pile).is_some()
                 && !targets.contains(&pile)
                 && screen_pos(&h, pile) < screen_pos(&h, targets[0])
-        });
-    if let Some(pile) = before_all {
-        put_cursor(&mut h, pile);
-        h.press(KeyCode::Right);
-        assert_eq!(cursor(&h).0, targets[0]);
-        put_cursor(&mut h, pile);
-        h.press(KeyCode::Left);
-        assert_eq!(cursor(&h).0, targets[targets.len() - 1]);
-    }
+        })
+        .expect("a non-target pile stands before the first target");
+    put_cursor(&mut h, pile);
+    h.press(KeyCode::Right);
+    assert_eq!(cursor(&h).0, targets[0]);
+    put_cursor(&mut h, pile);
+    h.press(KeyCode::Left);
+    assert_eq!(cursor(&h).0, targets[targets.len() - 1]);
 }
 
 #[test]
@@ -220,53 +224,62 @@ fn zero_targets_report_no_targets_instead_of_a_dead_key() {
     assert!(board(&h).carrying());
 }
 
-#[test]
-fn empty_column_and_multiple_foundations_are_visited_in_screen_order() {
-    let mut session = Session::new(FREECELL, 1);
-    let mut moves = Vec::new();
-    for _ in 0..80 {
-        let piles = session.game().piles();
-        let has_empty_col = piles
-            .iter()
-            .any(|s| s.pile.is_tableau() && s.cards.is_empty());
-        if has_empty_col {
-            break;
-        }
-        let Some(&mv) = session.legal_moves().first() else {
-            break;
-        };
-        if session.apply(mv).is_err() {
-            break;
-        }
-        moves.push(mv);
-    }
-    let mut h = resumed(FREECELL, 1, &moves);
-    let found_empty = session.game().piles().into_iter().find_map(|s| {
-        if !s.pile.is_tableau() || s.cards.is_empty() {
-            return None;
-        }
-        let has_empty_target = session.legal_moves().iter().any(|mv| match *mv {
-            Move::Transfer { from, to, count: 1 } if from == s.pile && to.is_tableau() => session
-                .game()
-                .piles()
-                .iter()
-                .any(|t| t.pile == to && t.cards.is_empty()),
-            _ => false,
-        });
-        has_empty_target.then_some(s.pile)
-    });
-    if let Some(source) = found_empty {
-        put_cursor(&mut h, source);
-        h.press(KeyCode::Enter);
-        let targets = ordered_targets(&h);
-        assert!(targets.iter().any(|p| p.is_tableau()));
-        put_cursor(&mut h, targets[0]);
-        for expected in targets.iter().skip(1) {
-            h.press(KeyCode::Right);
-            assert_eq!(cursor(&h).0, *expected);
+fn freecell_with_empty_column_target() -> (Harness, PileRef, PileRef) {
+    for seed in 0..20u64 {
+        let mut session = Session::new(FREECELL, seed);
+        let mut moves = Vec::new();
+        for _ in 0..80 {
+            let piles = session.game().piles();
+            let empty_target = piles.iter().find_map(|s| {
+                if !s.pile.is_tableau() || s.cards.is_empty() {
+                    return None;
+                }
+                let empty = session.legal_moves().iter().find_map(|mv| match *mv {
+                    Move::Transfer { from, to, count: 1 } if from == s.pile && to.is_tableau() => {
+                        piles
+                            .iter()
+                            .any(|t| t.pile == to && t.cards.is_empty())
+                            .then_some(to)
+                    }
+                    _ => None,
+                })?;
+                Some((s.pile, empty))
+            });
+            if let Some((source, empty)) = empty_target {
+                let h = resumed(FREECELL, seed, &moves);
+                return (h, source, empty);
+            }
+            let Some(&mv) = session.legal_moves().first() else {
+                break;
+            };
+            if session.apply(mv).is_err() {
+                break;
+            }
+            moves.push(mv);
         }
     }
+    panic!("no FreeCell deal reached an empty column target");
+}
 
+#[test]
+fn empty_column_target_is_visited_in_screen_order() {
+    let (mut h, source, empty) = freecell_with_empty_column_target();
+    put_cursor(&mut h, source);
+    h.press(KeyCode::Enter);
+    let targets = ordered_targets(&h);
+    assert!(
+        targets.contains(&empty),
+        "{empty:?} missing from {targets:?}"
+    );
+    put_cursor(&mut h, targets[0]);
+    for expected in targets.iter().skip(1) {
+        h.press(KeyCode::Right);
+        assert_eq!(cursor(&h).0, *expected);
+    }
+}
+
+#[test]
+fn multiple_foundations_are_visited_in_screen_order() {
     let mut multi = start(Variant::Spider(oxysol_core::SuitCount::One), 5);
     let source = PileRef::Tableau(0);
     let foundations: Vec<PileRef> = (0..3).map(PileRef::Foundation).collect();

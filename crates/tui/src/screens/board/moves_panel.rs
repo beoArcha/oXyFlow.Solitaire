@@ -94,7 +94,7 @@ impl BoardScreen {
         self.panel_focus = None;
     }
 
-    fn no_targets(&mut self) {
+    pub(super) fn no_targets(&mut self) {
         self.set_message(status::NO_TARGETS);
         self.cue(SoundCue::Illegal);
     }

@@ -166,7 +166,7 @@ auto_finish = "Gdy wygrana jest pewna, ostatnie karty same wracają na miejsce."
 quick_move = "Jeden klawisz lub podwójne kliknięcie wysyła kartę na najlepsze miejsce."
 waste_key = "Dokąd klawisz e wysyła wierzchnią kartę stosu odrzuconych."
 wrong_drop = "Karta przeciągnięta i puszczona tam, gdzie nie może leżeć, wraca na swój stos albo zostaje w ręce, gotowa na kliknięcie innego stosu."
-carry_navigation = "Gdy trzymasz kartę, Left, Right, Tab i Shift+Tab przechodzą tylko między dozwolonymi celami albo po wszystkich stosach."
+carry_navigation = "Gdy trzymasz kartę, Lewo, Prawo, Tab i Shift+Tab przechodzą tylko między dozwolonymi celami albo po wszystkich stosach."
 no_moves_dialog = "Otwiera okno, gdy nie ma już ruchów. Wyłączone: mówi o tym tylko plansza."
 winnable_only = "Każde nowe rozdanie da się wygrać. Szukanie może potrwać kilka sekund."
 winnable_only_except = "{desc} Bez: {games}."
@@ -445,7 +445,7 @@ back = "Wraca"
 stay_in_hand = "Zostaje w ręce"
 
 [carry_navigation]
-targets_only = "Tylko cele"
+targets_only = "Tylko dozwolone cele"
 every_pile = "Wszystkie stosy"
 
 [hint_knowledge]

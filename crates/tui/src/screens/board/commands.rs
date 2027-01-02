@@ -247,8 +247,7 @@ impl BoardScreen {
         let targets = target_piles(&pick.choices, pick.source, self.placed());
         let Some((pile, _)) = step_target(&targets, self.cursor.pile, self.placed(), forward)
         else {
-            self.set_message(status::NO_TARGETS);
-            self.cue(SoundCue::Illegal);
+            self.no_targets();
             return;
         };
         self.cursor = Cursor { pile, depth: 1 };
