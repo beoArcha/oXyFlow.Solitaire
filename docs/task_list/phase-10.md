@@ -1039,27 +1039,100 @@ deal is played by the options of the player who pastes it.
 
 ### Every season — the steps that all season cards share
 
-Each season has a card of its own, and each of these cards has the same steps. A step is one pull request, or more when it is large; a card names
-only what is special to it.
+Each season has a card of its own, and all of them are made in the same five steps. A card names only what is special to its season. Every step has one goal, and the next one that needs it
+starts only when the owner has said yes.
 
-| Step | Content | International | Of one language |
+| Step | Goal | What the owner gets | The owner decides | Needs |
+|---|---|---|---|---|
+| **1 — Idea** | everybody knows what the season is about, and why | two or three directions, then the table of motifs | the direction, then each motif | — |
+| **2 — Music** | the season can be heard | a sample of every piece, in both timbres | yes, change or out, piece by piece | 1 |
+| **3 — Look** | the season can be seen | pictures of the board in both themes, with the card back | yes or change, for each theme and the back | 1 |
+| **4 — Wins** | each win tells a small story of the season | sketches of the frames, then the moving win with its piece | the sketches, before anything is animated | 1 for the sketches, 2 for the animations |
+| **5 — Switching on** | the player meets the whole season at once | the season in the game, on one of its days | the release of the season | 2, 3, 4 |
+
+Steps 2 and 3 run side by side. The sketches of step 4 can be shown as soon as the idea stands.
+
+#### Step 1 — Idea
+
+It has two rounds, and nothing is composed or drawn for the game before the second one ends.
+
+**Round one: the direction.** The lead asks the owner the questions below. None is asked empty: each comes with two or three proposals, one of them recommended with a reason.
+
+| Question | Example of an answer |
+|---|---|
+| What is the season about, in one sentence? | Carnival: two carnivals, a loud one by day and a secret one by night |
+| Which two sides or moods does it have? | Carnival: Rio de Janeiro and Venice. They carry the light and the dark theme, the music and the wins |
+| How does it sound: which styles, which old melodies, which folk songs? | Valentine's Day: romantic classics and folk songs in the styles of today |
+| Which pictures does everybody know, and which small story can each tell in a win? | Valentine's Day: arrow, rose, letter, heart |
+| What must it not be? | no copy of an earlier season, no caricature, no heart that looks like the suit |
+
+A proposal for a direction is short: a name, one sentence, two moods, three examples of music, the colors of both themes and an idea for the wins. Earlier seasons are a model for the steps, never for
+the ideas.
+
+**Round two: the motifs.** When the direction stands, every motif gets a row in one table, so that it is plain what is accepted and what for:
+
+| Motif | Used for | Why it belongs to the season | Source or origin | State |
+|---|---|---|---|---|
+| *what it is* | *piece, menu piece, theme, card back or win* | *one sentence* | *custom, old print, author* | *proposed, accepted, changed, out* |
+
+The table has a row for every part that the season needs (see "How much"). A motif that is out stays in the table with the reason, so that nobody proposes it again. Dates and customs are confirmed
+by two independent sources.
+
+An old melody is proposed only from the public domain. Every author, also the one of the words, died at least 70 years ago, and an old print that is free in the USA too has been opened and read. Only the
+melody is taken, never the words or the work of a later editor. Its origin is named in the document and in the pull request (P9-66). Only the owner allows an exception.
+
+**Result:** `docs/tech/seasons/<season>/preparation.md` with the direction, the table of motifs, the dates and the decisions of the owner. Trial rounds and measurements of samples do not belong in it.
+
+#### Step 2 — Music
+
+1. Samples of all pieces: for the game, for the menu and for the wins. They are not a pull request. The owner listens once to all of them, and only what was not accepted comes back.
+2. The genre of the season, off by default, with its name in all languages and the first half of the pieces.
+3. The other half and the pieces for the menu. In a season of one language this is one pull request together with the one before. The pieces of the wins are finished in step 4, with the animation they
+   belong to.
+
+Every piece, our own ones too, gets its entry in `assets/audio/credits.toml` in the same pull request; a borrowed melody names there its original author or its country and the old print. For the full
+pieces the rules of "Every piece" (`phase-07.md`) hold, except that a season may use an old melody. Each sheet is reviewed before it is built.
+
+#### Step 3 — Look
+
+One pull request: a light and a dark theme, the card back and the pictures of the season. The back has a variant for each theme, a small and a large drawing, a form in Unicode and in ASCII, and a
+`style.toml` that connects it. The pictures are in the fonts and in `assets/cards/seasons/plain.toml` already (O-232); this step corrects them where the idea asks for it. The themes pass the contrast tests of every other theme, and the look is checked in 16 and 256 colors and in the modes for color vision.
+
+#### Step 4 — Wins
+
+First a sketch of the frames of every win: the beginning, the turn and the last picture, in Unicode and ASCII, with one sentence that tells the story. When the owner agrees, the animations are made,
+two in one pull request, each with its piece. The tag of the wins differs from the id of the genre. These pull requests follow the last one of step 2, because both write `manifest.toml` and
+`credits.toml`. The rules of P9-82 hold: Unicode and ASCII, at most 4 seconds, reduced motion, chosen by Random only while the genre is on.
+
+#### Step 5 — Switching on
+
+The entry in the list of seasons comes last, so that no player sees half a season. With it come the texts in all languages, the test that the season has all its parts and that the switch gives all of it
+back, the order beside a season that shares days with it, the site with its pictures, and the change of the size.
+
+#### How much
+
+| | Pieces for the game | For the menu | Wins | Themes | Card back | Pull requests |
+|---|---|---|---|---|---|---|
+| International | 8 | 2 | 4 | 2 | 1, in both variants | 7: idea 1, music 2, look 1, wins 2, switching on 1 |
+| Of one language | 4 | 1 | 2 | 2 | 1, in both variants | 5: one for each step |
+
+A pull request that gets too large for a review may be split; the card then says why.
+
+#### Who does what
+
+| Step | Opus makes | A small model makes, Opus checks | Neon tests |
 |---|---|---|---|
-| **a — Preparation** | a second source for the custom and its dates; the list of pieces with their origin; sketches of the wins, the themes and the card back; the owner agrees before anything is made | — | — |
-| **b — The season** | its entry in the list of seasons (O-230): dates, name and texts in all languages; its pictures are in the fonts and, in Unicode and ASCII, in `assets/cards/seasons/plain.toml` already (O-232); this step makes the game draw them | 1 | 1 |
-| **c — Themes** | one light and one dark | 2 | 2 |
-| **d — Card back** | one more back, with a variant for the light and one for the dark theme, also in Unicode and ASCII; it is drawn already (O-232), a `style.toml` connects it | 1 | 1 |
-| **e — Pieces for the game** | a genre of its own, off by default | 8 | 4 |
-| **f — Pieces for the main menu** | in the same genre | 2 | 1 |
-| **g — Wins** | an animation with its win piece | 4 | 2 |
-| **h — Closing** | the switch turns on every part and gives all of it back; pictures of each part; the site; the size change | — | — |
+| 1 | questions, proposals, motifs | — | sources, rights, holes and contradictions in the plan |
+| 2 | samples and sheets | the genre in the code, the texts, the credits | sheets, origins, the music settings in the running game |
+| 3 | colors and drawings | lists, tests, texts | both themes and the back in the running game, in every glyph and color mode |
+| 4 | sketches and animations | texts, settings, tests | one win played to its end in the running game, and the frames of every win in Unicode, ASCII and with reduced motion |
+| 5 | the last look at the whole | entry, texts, site | a day before the season, its first and last day, the day after, and a season that shares its days |
 
-- Steps c, d, e, f and g do not depend on each other and may run side by side after b.
-- The rules of "Every piece" (`phase-07.md`) hold. An old melody is taken only from the public domain, with its origin checked and named in the
-  pull request (P9-66). Each sheet is reviewed before it is built, and the owner gets WAV files in both timbres.
-- Wins follow the rules of P9-82: Unicode and ASCII frames, at most 4 seconds, reduced motion, chosen by Random only while the genre is on.
-- The themes pass the contrast tests of every other theme.
+Opus creates and Neon tests (T-131). Neon reads the change and also plays the game through the dev bridge; what it finds goes back to Opus. No model can judge the sound: that is for the ear of the owner.
+The bridge cannot open a chosen win today. The days are tried with `date` at the start, and the day after with `tick` across midnight.
+
 - **Acceptance of every season card:** a player who did not turn the season on meets nothing of it; the season is added without a change of the code
-  of the switch; `mst check` passes; the owner has agreed to the pictures and the sound.
+  of the switch; `mst check` passes; every motif in the table is accepted or out; the owner has agreed to the pictures and the sound.
 
 ### O-235 — Season: Winter Holidays, the missing parts
 
@@ -1069,7 +1142,7 @@ only what is special to it.
 - **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
 - **Days:** 7 December – 6 January
 - **Pictures:** snowman, Christmas tree, bauble, snowflake, fireworks, present
-- **Scope:** steps a to h of "Every season"; international: 8 pieces for the game, 2 for the menu, 4 wins, 2 themes, 1 card back in both variants.
+- **Scope:** every part of a season, made in the steps used before T-131; international: 8 pieces for the game, 2 for the menu, 4 wins, 2 themes, 1 card back in both variants.
 - **Pull requests (done):** the season pictures in the settings and the main menu, with the card back in both variants (#959); the win *The Snowman's Bow* with the *March* from *The Nutcracker*
   (#960); the win *Skaters on the Pond* with Waldteufel's *Les Patineurs* (#962); tests that the season has all its parts and four wins (#963).
 - **Acceptance:** as in "Every season".
@@ -1082,7 +1155,7 @@ only what is special to it.
 - **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `docs/site/**`, `docs/tech/architecture/**`, tests
 - **Days:** 7 – 14 February, one week as an exception to the 2 weeks of an international season (owner, 2026-12-31, T-128)
 - **Pictures:** heart, arrow, rose, letter
-- **Scope:** steps a to h of "Every season"; international: 8 pieces for the game, 2 for the menu, 4 wins, 2 themes, 1 card back in both variants.
+- **Scope:** steps 1 to 5 of "Every season"; international: 8 pieces for the game, 2 for the menu, 4 wins, 2 themes, 1 card back in both variants.
 - **Special:** the heart of the season must not be mistaken for the suit.
 - **Acceptance:** as in "Every season".
 
@@ -1094,8 +1167,8 @@ only what is special to it.
 - **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `docs/site/**`, `docs/tech/architecture/**`, tests
 - **Days:** 28 January – 10 February, fixed in 0.9 (owner, 2026-12-31). Both carnivals end on Shrove Tuesday, 9 February in 2027; from P11-01 on the days follow it
 - **Pictures:** mask, feather, drum, confetti
-- **Scope:** steps a to h of "Every season"; international: 8 pieces for the game, 2 for the menu, 4 wins, 2 themes, 1 card back in both variants.
-- **Special:** the first season after Winter Holidays, so it proves that the switch and these steps are general; what does not fit is corrected in "Every season" before the next season starts.
+- **Scope:** every part of a season, made in the steps used before T-131; international: 8 pieces for the game, 2 for the menu, 4 wins, 2 themes, 1 card back in both variants.
+- **Special:** the first season after Winter Holidays, so it proves that the switch and the steps are general; what does not fit is corrected in "Every season" before the next season starts.
 - **Done:** all steps. The pieces, their sources, the themes, the card back, the four wins and the plan of the steps are in `docs/tech/seasons/carnival/preparation.md` (#1071).
   Merged too: more than one season genre (#1072), the themes (#1073), the card back (#1074), the music (#1079, #1088 to #1090), the wins (#1091, #1092), the entry in the list of seasons
   (#1093) and the site (#1099).
