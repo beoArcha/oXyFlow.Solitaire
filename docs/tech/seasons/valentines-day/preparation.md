@@ -3,19 +3,20 @@
 ## Abstract
 
 The season is about love in all its moods, told by old tunes in the styles of today. This document has its dates, its music with the origin of every old melody, its four wins,
-the rule that keeps its heart apart from the suit, and the plan of steps b to h. It is a **draft**: ten samples wait for the owner, and the themes, the card back and
-the names are not chosen yet. What is decided stands under [Decisions](#decisions), what is open under [Questions for the owner](#questions-for-the-owner).
+the rule that keeps its heart apart from the suit, and the plan of steps b to h. It is a **draft**: the owner has kept six of the
+first ten samples and the arrangement of a seventh; eight new ones, two themes and a card back wait for an answer. What is decided stands under [Decisions](#decisions), what is open under [Questions for the owner](#questions-for-the-owner).
 
 ## Contents
 
 - [The custom and the dates](#the-custom-and-the-dates)
 - [The days shared with Carnival](#the-days-shared-with-carnival)
 - [The music](#the-music)
+- [What makes the four hard styles](#what-makes-the-four-hard-styles)
 - [The origin of the melodies](#the-origin-of-the-melodies)
-- [Melodies with an open origin](#melodies-with-an-open-origin)
 - [What the synthesis can and cannot do](#what-the-synthesis-can-and-cannot-do)
 - [The four wins](#the-four-wins)
 - [The heart and the suit](#the-heart-and-the-suit)
+- [The themes and the card back](#the-themes-and-the-card-back)
 - [The pictures that exist](#the-pictures-that-exist)
 - [Steps b to h](#steps-b-to-h)
 - [Questions for the owner](#questions-for-the-owner)
@@ -47,53 +48,119 @@ Automatic. Step b adds a test for it.
 
 ## The music
 
-Romantic classics and folk songs about love, each in a contemporary style (owner, 2027-01-02). None of the styles is one of Carnival's. The titles come last, when the pieces are accepted.
-Samples exist of the rows marked S.
+Romantic classics and folk songs about love, each in a contemporary style (owner, 2027-01-02). The titles come last, when the pieces are accepted. **Accepted** means that the owner has heard the
+sample and keeps it; **new** is a sample of the second round that waits for the owner.
 
-| # | Melody | Style | Setting of the sample |
-|---|---|---|---|
-| G1 S | Chopin, Étude op. 10 no. 3 | salsa romántica | G major, 176 (felt as 88), 26 s. The tune sings at half speed over clave, congas and a soft piano figure; no brass, so it stays clear of Carnival's mambo |
-| G2 S | Ravel, *Pavane pour une infante défunte* | trip-hop | 82, 29 s. E minor chords under the G major tune, a late snare, a light crackle |
-| G3 S | Bizet, Habanera from *Carmen* | reggaeton | 92, 26 s. Bizet's own bass carries the beat; the verse in D minor, the refrain in D major with the chorus against it |
-| G4 | Tchaikovsky, *Romeo and Juliet* | synth-pop | — |
-| G5 | *À la claire fontaine*, France and Canada | neo-soul | — |
-| G6 S | *Czerwone jabłuszko*, Poland | soft deep house | 120, 26 s. The whole tune, twice as long as in the print |
-| G7 | *Arirang*, Korea | lo-fi, in its own 3/4 | — |
-| G8 | *Greensleeves*, England | slow R&B, 12/8 | — |
-| M1 S | Satie, *Je te veux* (menu) | city pop | 104, 25 s. Two bars of 3/4 become one of 4/4. **Origin not cleared, see below** |
-| M2 S | Liszt, *Liebestraum* no. 3 (menu) | smooth jazz | 86, 28 s. Straight sixteenths; the lead stands for the saxophone |
-| W1 S | Mozart, *Voi che sapete* | bachata | 126, 13.3 s. The hit is the accent of beat four |
-| W2 S | Tchaikovsky, *Waltz of the Flowers* | rumba flamenca | 130, 14.8 s. 3/4 becomes 3+3+2; the chords go down from B minor to F sharp |
-| W3 S | Mozart, *Canzonetta sull'aria* | Irish jig, 6/8 | 168, 12.9 s. Two voices answer each other; the last beat is the postmark |
-| W4 S | Mendelssohn, *Wedding March* | fast Caribbean zouk | 140, 13.7 s. Kick on every beat and brass, unlike the slow Brazilian zouk of Carnival |
+| # | Melody | Style | State | Setting of the sample |
+|---|---|---|---|---|
+| G1 | Schubert, *Ständchen* | salsa romántica | new | D minor, 172, 28 s. One bar of 3/4 becomes one of 4/4; brass answers in the two bars between the phrases; the bell enters with the refrain. Bars 19 and 20 are ours |
+| G2 | Chopin, *Fantaisie-Impromptu* | liquid drum and bass | new | C sharp minor, then D flat major, 174, 28 s. Chopin's printed tempo (half note = 84) is the tempo of the style, so nothing is stretched |
+| G3 | Bizet, Habanera from *Carmen* | reggaeton | accepted | 92, 26 s. Bizet's own bass carries the beat |
+| G4 | Tchaikovsky, *Romeo and Juliet*, love theme | synth-pop | new | D major, 116, 27 s. Octave bass, sixteenths above, Tchaikovsky's own sighing second voice |
+| G5 | *À la claire fontaine*, France and Canada | neo-soul | new | F major, 88, 27 s. Chords with ninths, late notes, a second voice and a busier beat from the refrain on |
+| G6 | *Czerwone jabłuszko*, Poland | soft deep house | accepted | 120, 26 s. The whole tune, twice as long as in the print |
+| G7 | *Arirang*, Korea | lo-fi, in its own 3/4 | new | 100, 29 s. A second voice from the fifth bar of the tune, another bass figure in each of four bars |
+| G8 | *Greensleeves*, England | UK garage (a) or slow R&B (b) | new, two versions | a: 130, 30 s, in 4/4 with swing written by hand; b: 92, 25 s, in its own 6/8 |
+| M1 | Satie, *Je te veux* (menu) | city pop | accepted | 104, 25 s. Two bars of 3/4 become one of 4/4 |
+| M2 | Liszt, *Liebestraum* no. 3 (menu) | smooth jazz | accepted | 86, 28 s. Straight sixteenths; the lead stands for the saxophone |
+| W1 | Beethoven, *Für Elise* | bachata | new | A minor, 130, 14.8 s. The first motif has eight notes and fills one bar of eighths; A, B and C fall on beat four |
+| W2 | Tchaikovsky, *Waltz of the Flowers* | rumba flamenca | accepted | 130, 14.8 s. 3/4 becomes 3+3+2 |
+| W3 | Mozart, *Canzonetta sull'aria* | Irish jig, 6/8 | accepted | 168, 12.9 s. Two voices answer each other; the last beat is the postmark |
+| W4 | Verdi, *Libiamo* from *La traviata* | fast Caribbean zouk | arrangement accepted, melody new | E flat major, 140, 13.7 s. Two bars of 3/8 become one of 4/4. The first phrase goes straight into the end of the second |
 
-Reserve: Fauré, *Après un rêve*; Chopin, Nocturne op. 9 no. 2; Debussy, *La fille aux cheveux de lin*; Schumann, *Träumerei*.
+**Out after the first round:** Chopin's Étude op. 10 no. 3 as salsa ("neither salsa romántica nor Chopin"), Ravel's *Pavane* ("boring"), Mozart's *Voi che sapete* ("is not a bachata") and Mendelssohn's
+*Wedding March* (does not fit its arrangement).
 
-The samples stay below the limits of the preview tool: at most 21 voices, a peak of 0.94 and 1.7 dB between the two sound styles. The four win samples pass the sheet rules of
-`cargo xtask mst check`. A program searched all ten for semitone rubs; those that are left are short passing notes of the old tunes.
+Reserve: Fauré, *Après un rêve*; Chopin, Nocturne op. 9 no. 2; Debussy, *La fille aux cheveux de lin*; Schumann, *Träumerei*; Satie, *Gymnopédie* no. 1.
+
+The new samples stay below the limits of the preview tool: at most 29 of 32 voices, a peak of 0.92 and 1.8 dB between the two sound styles. The two wins pass the sheet rules of `cargo xtask mst check`.
+
+**Weak places.** The lead of this work cannot hear the samples; this is what the notes say.
+
+- **G8 a** is the weakest: a tune in three has to walk in four, and the swing is a fixed pattern. Version b keeps the metre and is the safer one.
+- **G7** uses the tune of 1896, which is not the one the world knows. Somebody who expects that one will not recognize it at once.
+- **G5** has many short repeated notes, and the sounds have no slide and no breath, which neo-soul lives on.
+- **G1** sings Schubert's notes about twice as fast as he did. That makes it a dance, and takes away some of the longing.
+
+## What makes the four hard styles
+
+The lists were made before the sheets; the last column is what a program counted in the finished sheets. Positions are eighths of a bar: 1 is beat one, 4 is the "and" of beat two, 7 is beat four.
+
+**Salsa romántica** (G1)
+
+| Feature | Source | In the sheet |
+|---|---|---|
+| Piano montuno, a pattern of two bars that fits the clave, half on and half off the beat | [Piano With Jonny](https://pianowithjonny.com/piano-lessons/piano-montunos-the-complete-guide/) | every bar but the last: 1 3 4 6 8, then 2 4 6 8 |
+| Most salsa is in the clave 2-3 | [the same](https://pianowithjonny.com/piano-lessons/piano-montunos-the-complete-guide/) | 3 5, then 1 4 7 |
+| The bass (tumbao) accents the "and" of two and beat four; beat four is tied over, so beat one is hardly struck | [the same](https://pianowithjonny.com/piano-lessons/piano-montunos-the-complete-guide/) | 19 of 20 bars begin on a tied note |
+| The player of the bongo takes the cowbell when the refrain begins | [Wikipedia, *Bongo drum*](https://en.wikipedia.org/wiki/Bongo_drum) | the bell plays in the refrain only |
+| Short brass figures that repeat and answer (*moñas*) | [Wikipedia, *Guajeo*](https://en.wikipedia.org/wiki/Guajeo) | between the phrases and in the last bars |
+| Congas with open strokes at the end of the bar | general practice, no source opened | 7 8 in 17 bars |
+
+No source was found for what sets *romántica* apart from other salsa. The sample takes it from the word: a singing voice in front, and no shouting.
+
+**Liquid drum and bass** (G2)
+
+| Feature | Source | In the sheet |
+|---|---|---|
+| Two-step: kick on one, snare on two and four, the second kick an eighth before the second snare | [MusicRadar](https://www.musicradar.com/how-to/how-to-program-6-different-jungle-and-drum-n-bass-grooves) | kick 1 6, snare 3 7 |
+| About 170 to 174 beats | [MusicRadar](https://www.musicradar.com/how-to/how-to-program-6-different-jungle-and-drum-n-bass-grooves), [Mixed In Key](https://mixedinkey.com/captain-plugins/wiki/how-to-make-drum-and-bass-the-complete-guide/) | 174 |
+| Smooth long chords, deep bass, soft keys, a hand in jazz and house | [Wikipedia](https://en.wikipedia.org/wiki/Liquid_drum_and_bass) | long chords throughout, bass from G sharp 1, broken chords in triplets under the tune |
+
+**UK garage, two-step** (G8 a)
+
+| Feature | Source | In the sheet |
+|---|---|---|
+| About 130 beats | [Wikipedia](https://en.wikipedia.org/wiki/2-step_garage) | 130 |
+| Kick on one and halfway through beat three, no kick on two and four | [Wikipedia](https://en.wikipedia.org/wiki/2-step_garage), [Attack Magazine](https://www.attackmagazine.com/?p=140004) | 1 6, and a light one just before the next bar |
+| Snare on two and four, open hats between the beats | [Attack Magazine](https://www.attackmagazine.com/?p=140004) | snare 3 7, open hat 2 6 |
+| Shuffled small beats, often in triplets | [Wikipedia](https://en.wikipedia.org/wiki/2-step_garage) | every short hat comes at two thirds of an eighth |
+| Deep rolling bass | [Native Instruments](https://www.native-instruments.com/blogs/blog/uk-garage-music) | low note, late octave, fifth, two patterns in turn |
+
+**Bachata** (W1)
+
+| Feature | Source | In the sheet |
+|---|---|---|
+| Bongo and güira play all eight eighths; the bongo accents one, three and four | [Ubisoft, part 2](https://www.ubisoft.com/en-gb/game/rocksmith/plus/news-updates/3DgS3IltlNGQk5RL2CvHgZ/breaking-down-bachata-part-2-percussion) | all eight, accents 1 5 7 |
+| The low drum of the bongo on beat four | [Salsa Vida](https://www.salsavida.com/?p=113730) | 7 in every bar |
+| Bass on one, a pickup on the "and" of two, then three and four | [Ubisoft, part 3](https://www.ubisoft.com/en-gb/game/rocksmith/plus/news-updates/42YP2fih1AY3wVyZhWhLrZ/breaking-down-bachata-part-3-guitars), [Salsa Vida](https://www.salsavida.com/?p=113730) | 1 4 5 7, the loudest on 7 |
+| The lead guitar (requinto) plays rising and falling broken chords | [Ubisoft, part 3](https://www.ubisoft.com/en-gb/game/rocksmith/plus/news-updates/42YP2fih1AY3wVyZhWhLrZ/breaking-down-bachata-part-3-guitars) | doubles the tune and adds runs |
+| The second guitar plays broken chords in eighths without a break | the brief of the card; no source gives its exact pattern | all eight until the last hit |
+
+The brief asked for a bass on one, two and three with the accent on four. Both sources leave beat two out and play just before three, so the sheet follows them.
 
 ## The origin of the melodies
 
-The terms of protection are those of [Carnival's document](../carnival/preparation.md#copyright-terms-used-here): every author died before 1956, and only the melody is taken, never the words.
-The harmony, bass, rhythm and form are ours.
+The terms of protection are those of [Carnival's document](../carnival/preparation.md#copyright-terms-used-here): every author whose year of death is known died before 1956, and only the melody is taken,
+never the words. The harmony, bass, rhythm and form are ours.
 
 | Piece | Author | Authors of the words | Opened and read |
 |---|---|---|---|
-| G1 | Frédéric Chopin, 1810–1849; printed in 1833 | none | [Breitkopf & Härtel, ed. Reinecke](https://archive.org/details/imslp-op10-chopin-frdric), bars 1–8 |
-| G2 | Maurice Ravel, 1875–1937; Paris, Demets, plate E. 623 D., 1900 (IMSLP: 1899) | none | [the score for small orchestra of 1910, reprint by Eulenburg](https://archive.org/details/pavanepouruneinf0000maur), horn, bars 1–8 |
+| G1 | Franz Schubert, 1797–1828; printed after his death | Ludwig Rellstab, [1799–1860](https://oxfordsong.org/poet/rellstab-ludwig) | [Haslinger, Vienna, about 1840](https://archive.org/details/schwanengesangin01schu), pages 28 and 29 |
+| G2 | Frédéric Chopin, 1810–1849; printed in 1855 | none | [Durand, Paris, 1915](https://archive.org/details/jbc.bj.uj.edu.pl.NDIGMUZ031206), plate 9700, bars 5–12 and 43–46; the catalogue names another edition, the pages say Durand |
 | G3 | Georges Bizet, 1838–1875, after Sebastián Yradier, 1809–1865, *El arreglito*, 1863; first played on 3 March 1875 | Meilhac, died 1897; Halévy, died 1908 | [vocal score, Paris, Choudens](https://archive.org/details/carmenopraen4act00bize), pages 45–47 |
+| G4 | Pyotr Ilyich Tchaikovsky, 1840–1893; printed in 1871 | none | [four hands, edited by Louis Oesterle, Schirmer, 1909](https://archive.org/details/imslp-and-juliet-overture-fantasia-tchaikovsky-pyotr), page 131 |
+| G5 | traditional, author unknown, CA and FR; printed in 1865 | traditional | [Ernest Gagnon, *Chansons populaires du Canada*, Québec, 1865](https://archive.org/details/chansonspopulair00gagn), page 2 |
 | G6 | traditional, author unknown, PL; printed in 1873 | traditional | [Oskar Kolberg, *Lud*, VI, *Krakowskie* II, 1873](https://archive.org/details/dzieawszystkievo0000unse_j2i4), no. 724, from Zabierzów, all eight bars |
+| G7 | traditional, author unknown, KR; printed in 1896 | traditional | [Homer Hulbert, "Korean Vocal Music", *The Korean Repository* III, Seoul, February 1896](https://archive.org/details/thetrilingualpress_thekoreanrepository_v3_1896), page 51 |
+| G8 | traditional, author unknown, GB; named in 1580 | traditional | [William Chappell, *Popular Music of the Olden Time*, 1859](https://archive.org/details/popularmusicofol00chap), page 230, "oldest copy" |
+| M1 | Erik Satie, 1866–1925 | Henry Pacory, born 1873, **year of death unknown** | [scan of an old engraving for piano](https://archive.org/details/imslp-te-veux-satie-erik), page 1; **its title page is missing**, see below |
 | M2 | Franz Liszt, 1811–1886; printed in 1850 | Freiligrath, died 1876 | [Kunkel, St. Louis, 1895](https://archive.org/details/b10335377), bars 1–6 and 10–12 |
-| W1 | Wolfgang Amadeus Mozart, 1756–1791; 1786 | Da Ponte, died 1838 | [Schirmer, 1908](https://archive.org/details/voichesapetetell00moza), the voice from its first bar |
-| W2 | Pyotr Ilyich Tchaikovsky, 1840–1893; 1892 | none | [Schirmer, 1922](https://archive.org/details/nutcrackersuiteo00tcha), page 34 |
-| W3 | Wolfgang Amadeus Mozart; 1786 | Da Ponte | [Peters, about 1910](https://archive.org/details/diehochzeitdesfi00moza), no. 20, the voices from "Che soave zeffiretto" |
-| W4 | Felix Mendelssohn, 1809–1847 | none | [edition by Kern, 1906](https://archive.org/details/b89774188), first theme |
+| W1 | Ludwig van Beethoven, 1770–1827; printed in 1867 | none | [first print: Ludwig Nohl, *Neue Briefe Beethovens*, 1867](https://archive.org/details/neuebriefebeeth00beetgoog), page 28, bars 1–8 |
+| W2 | Pyotr Ilyich Tchaikovsky; 1892 | none | [Schirmer, 1922](https://archive.org/details/nutcrackersuiteo00tcha), page 34 |
+| W3 | Wolfgang Amadeus Mozart, 1756–1791; 1786 | Da Ponte, died 1838 | [Peters, about 1910](https://archive.org/details/diehochzeitdesfi00moza), no. 20, the voices from "Che soave zeffiretto" |
+| W4 | Giuseppe Verdi, 1813–1901; 1853 | Francesco Maria Piave, [1810–1876](https://en.wikipedia.org/wiki/Francesco_Maria_Piave) | [Escudier, Paris, about 1860](https://archive.org/details/31761034914499), no. 2, pages 21 and 22 |
 
-- **Ravel in France.** France adds the years of both wars to the term of older works: 6 years and 152 days for a work printed before 1919, and 8 years and 120 days for the Second World War. Together with
-  seventy years after 1937 this ends in 2022, as [France Musique](http://openscience.ens.fr/LEGAL_ISSUES/DROITS_D_AUTEUR/CAS_DE_MAURICE_RAVEL/2016_05_03_France-Musique_Les_droits_d_auteur_des_oeuvres_de_Ravel_un_cas_d_e%CC%81cole_juridique.pdf)
-  explains for his works from before the First World War. The *Boléro* is not used. Fauré, Debussy and Satie died earlier, so their terms ended earlier.
+- ***Je te veux*.** The owner keeps the piece and accepts that the year of death of Henry Pacory is unknown (2027-01-02). A second search changed nothing: the
+  [French national library](https://data.bnf.fr/en/ark:/12148/cb16405772p) and [MusicBrainz](https://musicbrainz.org/artist/6ab43f0d-f8ab-424a-be72-d2219b1924af/relationships) leave it open, and one
+  [message in a forum](https://www.geneanet.org/forum/viewtopic.php?p=2164599) says 1942 without a record. Nothing else that was found gives a year. The risk that stays: in the EU a song made by a composer and a poet
+  together is free 70 years after the **later** death, so the freedom of this melody cannot be proven. The note of the entry says "year of death unknown" and names no year.
+  The scan has a typed heading in place of its title page, so neither the publisher nor the year can be read from it; the catalogue of the archive says 1902. A search on 2027-01-02 found no other old print online.
+  PR 7, which brings the piece, needs one with a title page.
+- ***Arirang*.** Hulbert wrote down the older form of the song. The one that is sung today comes from the [film of 1926](https://en.wikipedia.org/wiki/Arirang), where Na Woon-gyu arranged it. The set uses Hulbert's
+  tune; the title and the texts must not promise the other one.
 - **The red apple.** Kolberg's song tells of a girl in an orchard and has the verse of the apple "cut crosswise". It is a *krakowiak* in 2/4. The tune most people sing today is a *kujawiak*; no old
-  print of that one was found, the oldest songbook found is of about 1947. The set therefore uses Kolberg's tune, and the title must not promise the other one.
+  print of that one was found, the oldest songbook found is of about 1947. The owner accepts Kolberg's tune (2027-01-02); the title must not promise the other one.
 - **The Habanera** names two people: Bizet took a song of Yradier for a folk tune ([Wikipedia](https://en.wikipedia.org/wiki/Habanera_(aria))).
 
 An entry of `assets/audio/credits.toml` then looks like this. `arrangement` is the field that [step e0](#steps-b-to-h) adds:
@@ -103,35 +170,26 @@ An entry of `assets/audio/credits.toml` then looks like this. `arrangement` is t
 id = "valentine_1"
 origin = "composer"
 arrangement = "salsa romántica"
-work = "Étude op. 10 no. 3"
-composer = { name = "Frédéric Chopin", born = 1810, died = 1849 }
-first_print = { year = 1833 }
+work = "Ständchen, D 957 no. 4"
+composer = { name = "Franz Schubert", born = 1797, died = 1828 }
 sources = [
-  { use = "melody", title = "Breitkopf & Härtel, edited by Carl Reinecke, bars 1 to 8", url = "https://archive.org/details/imslp-op10-chopin-frdric" },
+  { use = "melody", title = "Haslinger, Vienna, about 1840, pages 28 and 29", url = "https://archive.org/details/schwanengesangin01schu" },
 ]
 
 [[piece]]
-id = "valentine_6"
+id = "valentine_7"
 origin = "folk-tune"
-arrangement = "deep house"
-work = "Od Krakowa jadę (Czerwone jabłuszko)"
-country = "PL"
-first_print = { year = 1873 }
-note = "Author unknown. Not the kujawiak tune that is sung today."
+arrangement = "lo-fi"
+work = "Arirang"
+country = "KR"
+first_print = { year = 1896 }
+note = "Author unknown. The older form of the song, not the one of the film of 1926."
 sources = [
-  { use = "melody", title = "Oskar Kolberg, Lud, VI, 1873, no. 724, from Zabierzów", url = "https://archive.org/details/dzieawszystkievo0000unse_j2i4" },
+  { use = "melody", title = "Homer Hulbert, The Korean Repository III, February 1896, page 51", url = "https://archive.org/details/thetrilingualpress_thekoreanrepository_v3_1896" },
 ]
 ```
 
-## Melodies with an open origin
-
-| Piece | What is open | Proposal |
-|---|---|---|
-| M1, *Je te veux* | The words are by Henry Pacory, born in 1873. The [French national library](https://catalogue.bnf.fr/ark:/12148/cb39646111v) has no year of death. In the EU a song made by a composer and a poet together is free 70 years after the **later** death, so its freedom cannot be shown | Satie, *Gymnopédie* no. 1, 1888: no words, Satie died in 1925, and its chords are close to city pop. A print has still to be opened |
-| G5, *À la claire fontaine* | [Ernest Gagnon, *Chansons populaires du Canada*, 1865](https://thecanadianencyclopedia.ca/en/article/a-la-claire-fontaine-emc) has the tune that is best known; the print was not opened yet | take the tune from Gagnon |
-| G7, *Arirang* | The first notation is by [Homer Hulbert, 1896](https://oregondigital.org/sets/easia/oregondigital:df72dh98v). The version sung today comes from the film of 1926 and was arranged by Na Woon-gyu, one source says. Who else had a part in it is not settled | take the tune from Hulbert; if it is not recognized, look for another love song |
-| G8, *Greensleeves* | The tune is in lute manuscripts of about 1580 to 1600, the author is unknown | open a printed collection of the 19th century |
-| G4, *Romeo and Juliet* | Tchaikovsky died in 1893; no print was opened yet | open one before the sheet is written |
+**For card P11-06:** its list of what the credits window shows for a melody does not name `arrangement`. It needs one line: the window says that the piece is our arrangement, and in which style.
 
 ## What the synthesis can and cannot do
 
@@ -152,7 +210,7 @@ reduced motion, Unicode and ASCII.
 
 | Win | Style | Character | What the music does |
 |---|---|---|---|
-| Arrow | bachata | a flirt | a run flies past without an accent, turns back, and hits on beat four |
+| Arrow | bachata | a flirt | the two trembling notes of the tune are the arrow on the string; it asks twice and hits on beat four |
 | Rose | rumba flamenca, Spain | passion | every bar adds a clap or a guitar, as every petal opens |
 | Letter | Irish jig, 6/8 | light and joyful | flute and fiddle answer each other; the postmark is the last strong beat |
 | Heart | fast Caribbean zouk | the big finale | the heart beats alone, then the drums take its beat over |
@@ -181,7 +239,27 @@ Both versions were drawn in the game beside the card preview of the settings: in
 card in any of them, because they differ by shape and not by color.
 
 **The card back is the weak place.** Its font tile is a dense pattern of single upright hearts, close to the shape of the suit. A whole back of them is not read as a card, but it breaks the rule above.
-The proposal is to redraw this one tile.
+The proposal is [a back with letters](#the-themes-and-the-card-back).
+
+## The themes and the card back
+
+**A proposal, open.** It was tried in the game with stand-ins for the season, in the font, in Unicode and in ASCII. The idea is the gifts of the day: flowers, chocolates and a letter.
+
+| | Light: Rose Garden | Dark: Chocolate Box |
+|---|---|---|
+| Room | blush | dark chocolate |
+| Table | raspberry | cocoa |
+| Accent | deep rose | pink ribbon |
+| Focus | leaf green | pale pink |
+| Card back | sage green with dark green letters | pink with dark letters |
+
+- **Contrast:** every text pair reaches 4.5 or more and every graphic pair 3 or more, measured with the rules of the themes. The modes for color vision, 256 colors and 16 colors were not looked at yet; the tests
+  of PR 2 cover them.
+- **The names** are working names.
+- **The tile, two versions:** (a) a letter with a small heart under it; (b) letters only, staggered like bricks, each with a round seal. At the size of a cell (a) is clear and (b) blurs. **(a) is recommended.** Its
+  heart is a small ornament in the color of the back and always under a letter, so it is an exception to the rule above that the owner would have to allow; (b) needs none.
+- **A seal in the shape of a heart** does not survive in one cell: in a first trial the letters looked like little faces. The large drawing has it, but the game shows that one only in the preview of the settings.
+- **In Unicode and ASCII** the back is a pattern of dots or of `&`. A letter cannot be drawn in one cell there.
 
 ## The pictures that exist
 
@@ -189,7 +267,8 @@ The proposal is to redraw this one tile.
 |---|---|
 | heart, arrow, rose, letter | drawn and in both fonts (U+E420 to U+E427); three Unicode drawings change as above |
 | card back, tile and motif | drawn and in both fonts (U+E42B to U+E42F); the tile should change; only a `style.toml` is missing |
-| two themes, four wins | nothing exists; they wait for the decision about the samples |
+| two themes, a tile with letters | proposals, not in the repository |
+| four wins | nothing is drawn; they wait for the decision about the samples |
 
 A new Unicode drawing needs no new font. A new tile needs `cargo xtask fonts`; its code point stays.
 
@@ -199,7 +278,7 @@ A new Unicode drawing needs no new font. A new tile needs `cargo xtask fonts`; i
 |---|---|---|---|
 | 1 (e0) | the field `arrangement` in `credits.toml`, its rule in the test and in the README, filled for every old melody | helper: entries; lead: check | — |
 | 2 (c) | two themes and their names in sixteen languages | lead: colors; helper: lists, tests, texts | the idea is agreed |
-| 3 (d) | the card back, the Unicode drawings without the suit, the test of the rule | lead: tile; helper: the rest | the idea is agreed |
+| 3 (d) | the card back with letters, the Unicode drawings without the suit, the test of the rule | lead: tile; helper: the rest | the idea is agreed |
 | 4 (e) | the genre, opened with one piece; the build refuses a genre without a piece | lead: sheet; helper: code, texts | 1 |
 | 5, 6 (e) | seven more pieces | lead | 4 |
 | 7 (f) | two menu pieces | lead | 4 |
@@ -212,15 +291,16 @@ A new Unicode drawing needs no new font. A new tile needs `cargo xtask fonts`; i
 - **The helper** is DeepSeek V4.1 Flash, one at a time, from step b on.
 - **Size:** about 300 to 350 KiB more, by the 342 KiB of Carnival with the same number of parts.
 - **Shared files:** `locales/*/{settings,common,audio}.toml`, `theme/mod.rs`, `audio/genres.rs`, `src/audio/sample.rs`, `celebration.rs`, `celebration/family.rs`, `settings/seasons.rs`, `ui-inventory.md`, `tui.md`.
-- **Not in the card's list of files, but needed:** `src/audio/**`, `xtask/src/**` (pictures of the site, test of the credits), `assets/fonts/**` if the tile is redrawn, `README.md` and `tests/e2e/**`.
+- **Added to the card's list of files** (orchestrator, 2027-01-02): `docs/tech/seasons/**`, `src/audio/**`, `xtask/src/**`, `assets/fonts/**`, `README.md` and `tests/e2e/**`.
 
 ## Questions for the owner
 
-1. **The samples:** which of the ten stay, which change? The full pieces follow after that.
-2. ***Je te veux*:** replace it? Recommendation: yes, by *Gymnopédie* no. 1 in the same style, because its freedom cannot be shown.
-3. **The red apple:** is Kolberg's tune welcome, although it is not the one most people sing? Recommendation: yes, it is the older one and its origin is proven.
-4. **The heart:** the Unicode drawings without `♥`? Recommendation: yes.
-5. **The card back:** redraw the tile of hearts? Recommendation: yes, as sealed letters.
+1. **The eight new samples:** which stay, which change? The full pieces follow after that.
+2. ***Greensleeves*:** UK garage (a) or slow R&B (b)? Recommendation: b, if a sounds stiff.
+3. ***Arirang*:** is the older tune of 1896 welcome, although it is not the one the world knows? Recommendation: yes, its origin is proven.
+4. **The two themes:** do the idea and the colors fit? Recommendation: yes, with a look at 16 colors in PR 2.
+5. **The card back:** letters over small hearts (a), or letters only (b)? Recommendation: a.
+6. **The heart:** the Unicode drawings without `♥`, with `<3` for the heart? Recommendation: yes. Still open from the first round.
 
 ## Decisions
 
@@ -230,4 +310,6 @@ The owner decided on 2027-01-02:
 2. **The menu pieces** are city pop and smooth jazz.
 3. **The wins** belong to the four pictures, in these styles: arrow, bachata; rose, rumba flamenca; letter, Irish jig; heart, fast Caribbean zouk. A melody may still change if its origin cannot be shown or
    it does not work in the style; the style does not.
-4. **The origin is told:** every entry of `credits.toml` names the original author or the country, and says that the arrangement is ours.
+4. **From the first ten samples** these stay as they are: Bizet, the red apple with Kolberg's tune, Liszt, Satie, the rose and the letter. In the heart the arrangement stays and the melody changes.
+5. **Satie stays** although the year of death of the poet is unknown.
+6. **The origin is told:** every entry of `credits.toml` names the original author or the country, and says that the arrangement is ours.
