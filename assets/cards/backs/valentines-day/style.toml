@@ -1,0 +1,15 @@
+# Valentine's Day back: sealed letters, each with a small heart. See lattice/style.toml.
+
+name = "settings.style.love_letters"
+fg = "card_back_mark"
+bg = "card_back"
+
+[tile]
+font = "backs/valentines-day/tile"
+unicode = "•"
+ascii = "&"
+
+[mosaic]
+font = ["backs/valentines-day/mosaic-tl", "backs/valentines-day/mosaic-tr", "backs/valentines-day/mosaic-bl", "backs/valentines-day/mosaic-br"]
+unicode = ["\\/", "└┘"]
+ascii = ["\\/", "[]"]

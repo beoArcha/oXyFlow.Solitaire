@@ -176,7 +176,9 @@ fn felt_in_uses_custom_palette_only_for_custom_theme() {
             | ThemeId::TokyoNight
             | ThemeId::MiamiDay
             | ThemeId::RioByDay
-            | ThemeId::VeniceByNight => felt_for(id, TableColour::Green),
+            | ThemeId::VeniceByNight
+            | ThemeId::RoseGarden
+            | ThemeId::ChocolateBox => felt_for(id, TableColour::Green),
         };
         assert_eq!(felt_in(id, Some(&custom), TableColour::Green), expected);
     }

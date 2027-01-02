@@ -106,7 +106,7 @@ Wenn dein System um reduzierte Bewegung bittet, zeigen die Animationen ihr letzt
 
 ## Designs {#themes}
 
-Alle dreizehn Designs, jeweils mit denselben Karten:
+Alle fünfzehn Designs, jeweils mit denselben Karten:
 
 ![Das Design Dunkel](../img/de/theme-dark.svg)
 
@@ -133,3 +133,7 @@ Alle dreizehn Designs, jeweils mit denselben Karten:
 ![Das Design Rio bei Tag](../img/de/theme-rio-by-day.svg)
 
 ![Das Design Venedig bei Nacht](../img/de/theme-venice-by-night.svg)
+
+![Das Design Rosengarten](../img/de/theme-rose-garden.svg)
+
+![Das Design Pralinenschachtel](../img/de/theme-chocolate-box.svg)

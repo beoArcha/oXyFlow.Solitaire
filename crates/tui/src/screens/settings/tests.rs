@@ -236,13 +236,17 @@ fn themes_and_languages_cycle_both_ways() {
     assert_eq!(rio.theme, ThemeId::RioByDay);
     let venice = changed(Field::Theme, &rio, Step::Next);
     assert_eq!(venice.theme, ThemeId::VeniceByNight);
+    let rose = changed(Field::Theme, &venice, Step::Next);
+    assert_eq!(rose.theme, ThemeId::RoseGarden);
+    let chocolate = changed(Field::Theme, &rose, Step::Next);
+    assert_eq!(chocolate.theme, ThemeId::ChocolateBox);
     assert_eq!(
-        changed(Field::Theme, &venice, Step::Next).theme,
+        changed(Field::Theme, &chocolate, Step::Next).theme,
         ThemeId::Dark
     );
     assert_eq!(
         changed(Field::Theme, &base, Step::Previous).theme,
-        ThemeId::VeniceByNight
+        ThemeId::ChocolateBox
     );
     let polish = changed(Field::Language, &base, Step::Next);
     assert_eq!(polish.locale, Locale::PlPl);
@@ -267,6 +271,8 @@ fn the_new_themes_are_remembered_and_an_old_settings_file_still_reads() {
         (ThemeId::MiamiDay, "miami_day"),
         (ThemeId::RioByDay, "rio_by_day"),
         (ThemeId::VeniceByNight, "venice_by_night"),
+        (ThemeId::RoseGarden, "rose_garden"),
+        (ThemeId::ChocolateBox, "chocolate_box"),
     ] {
         let settings = Settings {
             theme,

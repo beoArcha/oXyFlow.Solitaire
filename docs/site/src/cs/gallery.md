@@ -106,7 +106,7 @@ Pokud váš systém požádá o omezení pohybu, animace ukážou svůj posledn�
 
 ## Motivy {#themes}
 
-Všech třináct motivů, každý se stejnými kartami:
+Všech patnáct motivů, každý se stejnými kartami:
 
 ![Motiv Tmavý](../img/cs/theme-dark.svg)
 
@@ -133,3 +133,7 @@ Všech třináct motivů, každý se stejnými kartami:
 ![Motiv Rio ve dne](../img/cs/theme-rio-by-day.svg)
 
 ![Motiv Benátky v noci](../img/cs/theme-venice-by-night.svg)
+
+![Motiv Zahrada růží](../img/cs/theme-rose-garden.svg)
+
+![Motiv Bonboniéra](../img/cs/theme-chocolate-box.svg)

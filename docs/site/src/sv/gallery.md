@@ -106,7 +106,7 @@ Om ditt system ber om minskad rörelse visar animationerna sin sista bild i stä
 
 ## Teman {#themes}
 
-De tretton temana, vart och ett med samma kort:
+De femton temana, vart och ett med samma kort:
 
 ![Temat Mörkt](../img/sv/theme-dark.svg)
 
@@ -133,3 +133,7 @@ De tretton temana, vart och ett med samma kort:
 ![Temat Rio på dagen](../img/sv/theme-rio-by-day.svg)
 
 ![Temat Venedig på natten](../img/sv/theme-venice-by-night.svg)
+
+![Temat Rosenträdgård](../img/sv/theme-rose-garden.svg)
+
+![Temat Chokladask](../img/sv/theme-chocolate-box.svg)

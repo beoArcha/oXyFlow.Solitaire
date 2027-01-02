@@ -121,7 +121,13 @@ fn the_front_and_back_style_rows_list_every_style_found_and_cycle_both_ways() {
     );
     assert_eq!(
         back_styles(),
-        ["lattice", "carnival", "ornament", "snowman"]
+        [
+            "lattice",
+            "carnival",
+            "ornament",
+            "snowman",
+            "valentines-day"
+        ]
     );
     let base = Settings::default();
     let french = changed(Field::FrontStyle, &base, Step::Next);
@@ -157,8 +163,11 @@ fn the_front_and_back_style_rows_list_every_style_found_and_cycle_both_ways() {
     assert_eq!(ornament.back_style, "ornament");
     let snowman = changed(Field::BackStyle, &ornament, Step::Next);
     assert_eq!(snowman.back_style, "snowman");
+    let letters = changed(Field::BackStyle, &snowman, Step::Next);
+    assert_eq!(letters.back_style, "valentines-day");
+    assert_eq!(value(Field::BackStyle, &letters), "Love letters");
     assert_eq!(
-        changed(Field::BackStyle, &snowman, Step::Next).back_style,
+        changed(Field::BackStyle, &letters, Step::Next).back_style,
         "lattice"
     );
     assert_eq!(

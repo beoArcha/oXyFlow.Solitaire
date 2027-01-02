@@ -106,7 +106,7 @@
 
 ## Теми {#themes}
 
-Усі тринадцять тем із тими самими картами:
+Усі п'ятнадцять тем із тими самими картами:
 
 ![Тема Темна](../img/uk/theme-dark.svg)
 
@@ -133,3 +133,7 @@
 ![Тема Ріо вдень](../img/uk/theme-rio-by-day.svg)
 
 ![Тема Венеція вночі](../img/uk/theme-venice-by-night.svg)
+
+![Тема Трояндовий сад](../img/uk/theme-rose-garden.svg)
+
+![Тема Коробка цукерок](../img/uk/theme-chocolate-box.svg)

@@ -145,7 +145,7 @@ The keys are read in alphabetical order, the order of the map the command is par
 {"frame_id":null,"ok":true,"events":[],"warnings":[],
  "offered":{
    "games":["menu","klondike_one","klondike_three","…"],
-   "themes":["dark","light","high_contrast","monokai","dracula","nord","gruvbox","snowy_holidays","fireworks_eve","tokyo_night","miami_day","rio_by_day","venice_by_night"],
+   "themes":["dark","light","high_contrast","monokai","dracula","nord","gruvbox","snowy_holidays","fireworks_eve","tokyo_night","miami_day","rio_by_day","venice_by_night","rose_garden","chocolate_box"],
    "langs":["en-US","pl-PL","…"],
    "options":[
      {"name":"klondike_passes","type":"choice","choices":["unlimited","three","one"],
