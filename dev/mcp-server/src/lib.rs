@@ -16,6 +16,9 @@ mod process_tests;
 #[cfg(test)]
 mod real_game_tests;
 mod server;
+mod summary;
+#[cfg(test)]
+mod summary_tests;
 #[cfg(test)]
 mod test_support;
 #[cfg(test)]
