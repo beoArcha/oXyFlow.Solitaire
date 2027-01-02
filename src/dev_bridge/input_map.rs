@@ -7,10 +7,10 @@ use oxysol_tui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use oxysol_tui::i18n::Locale;
 use oxysol_tui::settings::{ColorMode, Settings};
 use oxysol_tui::theme::ThemeId;
-use oxysol_tui::{AudioStatus, HeadlessConfig};
+use oxysol_tui::{AudioStatus, CelebrationId, HeadlessConfig};
 
 use super::ProtocolError;
-use super::offered::{MENU, game_names, locale_names, theme_names};
+use super::offered::{MENU, game_names, locale_names, theme_names, win_ids};
 use super::options::{menu_options, options_of};
 use super::protocol::StartArgs;
 
@@ -54,6 +54,7 @@ pub fn build_start_config(
     settings.color_mode = color_mode;
     settings.game_options = rule_options;
     settings.undo_allowed = args.undo;
+    settings.reduced_motion = args.reduced_motion;
     let (audio_status, pieces) = if args.sound {
         (AudioStatus::Ready, crate::audio::embedded_pieces()?)
     } else {
@@ -102,6 +103,15 @@ fn defined_from_slug(slug: &str) -> Option<Variant> {
                 .aliases
                 .iter()
                 .any(|alias| alias.eq_ignore_ascii_case(slug))
+    })
+}
+
+/// Parses a celebration id against [`CelebrationId::ALL`].
+pub fn parse_win(id: &str) -> Result<CelebrationId, ProtocolError> {
+    let trimmed = id.trim();
+    CelebrationId::from_id(trimmed).ok_or_else(|| ProtocolError::InvalidWin {
+        name: id.to_owned(),
+        valid: win_ids().join(", "),
     })
 }
 

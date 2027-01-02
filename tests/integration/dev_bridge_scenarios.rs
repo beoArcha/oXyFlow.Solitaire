@@ -6,6 +6,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use oxysol::dev_bridge::protocol::Command;
+use oxysol_tui::CelebrationId;
 use serde_json::{Value, json};
 
 use super::support::program::{
@@ -221,6 +222,40 @@ fn the_settings_scenario_reaches_its_tabs_with_a_longer_menu_too() -> Result<(),
     assert_eq!(ids[0], "settings");
     for (index, id) in ids.iter().enumerate().skip(1) {
         assert_eq!(responses[index + 2]["state"]["mode"], id.as_str());
+    }
+    Ok(())
+}
+
+#[test]
+fn the_wins_scenario_covers_first_middle_and_last_frames_of_every_celebration() -> Result<(), String>
+{
+    let commands = commands_of("wins.jsonl")?;
+    let mut win_ids = Vec::new();
+    let mut snapshots = BTreeSet::new();
+    for cmd in commands {
+        match cmd {
+            Command::Win(args) => win_ids.push(args.id),
+            Command::Snapshot(args) => {
+                if let Some(name) = args.name {
+                    snapshots.insert(name);
+                }
+            }
+            _ => {}
+        }
+    }
+    for celebration in CelebrationId::ALL {
+        let id = celebration.id();
+        assert!(
+            win_ids.iter().any(|seen| seen == id),
+            "wins.jsonl is missing `win` command for `{id}`"
+        );
+        for phase in ["first", "mid", "last"] {
+            let expected = format!("{id}-{phase}");
+            assert!(
+                snapshots.contains(&expected),
+                "wins.jsonl is missing snapshot `{expected}`"
+            );
+        }
     }
     Ok(())
 }

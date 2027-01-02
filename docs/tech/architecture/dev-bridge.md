@@ -14,6 +14,7 @@ Default and release builds exclude all bridge and dev-log code (`--dev-bridge` a
 - [What a start offers](#what-a-start-offers)
 - [Actions by id](#actions-by-id)
 - [Playing a move by its code](#playing-a-move-by-its-code)
+- [Opening a win screen by id](#opening-a-win-screen-by-id)
 - [Image files](#image-files)
 - [Responses (`stdout`) and `--dev-log`](#responses-stdout-and---dev-log)
   - [What the linter finds](#what-the-linter-finds)
@@ -45,9 +46,10 @@ Unknown fields are refused: a command with a field that no command takes (a miss
 
 | `cmd` | Parameters (`defaults`) | Description |
 |---|---|---|
-| `start` | `cols` and `rows` (`120` and `40`; in a script, the `--dev-viewport` value of each one that is not named; `0` is refused), `game` (`"menu"` or variant slug; omitted or empty opens `"menu"`), `seed`, `date` (`"YYYY-MM-DD"`; none), `options`, `undo` (`true`), `ascii` (`false`), `sound` (`false`), `colors` (`"truecolor"`; accepts `"16"`/`"ansi16"`, `"256"`/`"ansi256"`, `"truecolor"`/`"true_color"`, `"auto"`), `lang` (`"en-US"`; accepts offered locale ids or complete POSIX/BCP 47 tags), `theme` (`"dark"`; also accepts `"highcontrast"` for `"high_contrast"`), `include_text` (`false`), `include_state` (`true`), `capture` | Creates or replaces the headless session at `frame_id: 0`. `game` is `"menu"` or the slug of a variant; an unknown game, theme or language is answered with the valid names, for example ``unknown game `…`; valid games are: …``. `date` is the day on which the virtual clock starts, at midnight UTC; a day that the calendar does not have is refused. `options` holds the rule options of the game and `undo` whether undo and redo are allowed (see [Rule options of a deal](#rule-options-of-a-deal)). Without `sound` the session has no sound device; with it a simulated output is ready with the pieces of the embedded library, makes no sound, and plays each piece on the virtual clock, so a `tick` moves its time and ends it. |
+| `start` | `cols` and `rows` (`120` and `40`; in a script, the `--dev-viewport` value of each one that is not named; `0` is refused), `game` (`"menu"` or variant slug; omitted or empty opens `"menu"`), `seed`, `date` (`"YYYY-MM-DD"`; none), `options`, `undo` (`true`), `ascii` (`false`), `sound` (`false`), `reduced_motion` (`false`), `colors` (`"truecolor"`; accepts `"16"`/`"ansi16"`, `"256"`/`"ansi256"`, `"truecolor"`/`"true_color"`, `"auto"`), `lang` (`"en-US"`; accepts offered locale ids or complete POSIX/BCP 47 tags), `theme` (`"dark"`; also accepts `"highcontrast"` for `"high_contrast"`), `include_text` (`false`), `include_state` (`true`), `capture` | Creates or replaces the headless session at `frame_id: 0`. `game` is `"menu"` or the slug of a variant; an unknown game, theme or language is answered with the valid names, for example ``unknown game `…`; valid games are: …``. `date` is the day on which the virtual clock starts, at midnight UTC; a day that the calendar does not have is refused. `options` holds the rule options of the game and `undo` whether undo and redo are allowed (see [Rule options of a deal](#rule-options-of-a-deal)). Without `sound` the session has no sound device; with it a simulated output is ready with the pieces of the embedded library, makes no sound, and plays each piece on the virtual clock, so a `tick` moves its time and ends it. With `reduced_motion` set to `true`, animations (such as win celebrations) open already finished on their static final frame. |
 | `key` | `key`, `modifiers` (`[]`: `"shift"`, `"ctrl"`/`"control"`, `"alt"`), `include_text` (`false`), `include_state` (`true`), `capture` | Sends a single key event and steps one frame. Named keys: `Enter` (`Return`), `Esc` (`Escape`), `Tab` (with `shift` becomes `BackTab`), `BackTab`, `Space`, `Backspace`, `Up`, `Down`, `Left`, `Right`, `Home`, `End`, `PageUp` (`page_up`/`pgup`), `PageDown` (`page_down`/`pgdn`), `Delete` (`del`), `Insert` (`ins`), `F1`–`F12`, or any single character. An upper-case letter without modifiers is sent with Shift, so `"R"` is Restart and `"r"` is Redo. |
 | `play` | `code`, `include_text` (`false`), `include_state` (`true`), `capture` | Plays one move by its code (`S`, `T2-T5x3`, `W-P4.2`, …), the codes the export writes in `legal_moves` and `moves`, as the player's own move: the same counters, sounds, save, undo, hints and win handling, one frame per move. A refused code is `ok: false` with the reason and changes nothing, not even the frame. See [Playing a move by its code](#playing-a-move-by-its-code). |
+| `win` | `id`, `include_text` (`false`), `include_state` (`true`), `capture` | Opens the real win screen for celebration `id` over the running game on its first animation frame (or its final static frame with `reduced_motion`), advancing one frame and collecting layout warnings. It is a picture and not a victory; `tick` advances the animation. See [Opening a win screen by id](#opening-a-win-screen-by-id). |
 | `mouse` | `action` (`"move"`, `"down"`, `"up"`, `"click"`, `"double_click"`, `"right_click"`, `"drag"`, `"scroll_up"`, `"scroll_down"`), `target` or `x` and `y`; for a `drag` `from` or `x` and `y`, and `to` or `to_x` and `to_y`; `button` (`"left"`; `"right"`, `"middle"`; `down` and `up` only), `modifiers` (`[]`), `include_text` (`false`), `include_state` (`true`), `capture` | Dispatches mouse events in a single command without wall-clock waits. See [The mouse](#the-mouse). |
 | `action` | `id`, `include_text` (`false`), `include_state` (`true`), `capture` | Selects and opens the menu entry or the settings tab `id` by the keys a player presses: `Down`/`Up` to the entry and `Enter`, or `Tab` to the tab. The ids are the ones the state reports in `actions`, described under [Actions by id](#actions-by-id). |
 | `resize` | `cols`, `rows`, `include_text` (`false`), `include_state` (`true`), `capture` | Resizes `TestBackend` and emits a `resized` event. `cols` or `rows` of `0` is refused with `invalid terminal dimensions`. |
@@ -133,7 +135,7 @@ The keys are read in alphabetical order, the order of the map the command is par
 
 ## What a start offers
 
-`describe` answers, before any game and without a frame, the values a `start` accepts: the games (`"menu"` first, then the slug of every variant in menu order), the themes by their serde names, the languages by their id, and the rule options of the games. It takes no field, creates no session and changes nothing; only the answer's own `offered` field differs from an empty response.
+`describe` answers, before any game and without a frame, the values a `start` accepts: the games (`"menu"` first, then the slug of every variant in menu order), the themes by their serde names, the languages by their id, the rule options of the games, and the win celebrations a `win` command accepts (each with `id`, `family`, English `title`, `frames` and `duration_ms`, built from `CelebrationId::ALL` and its registry). It takes no field, creates no session and changes nothing; only the answer's own `offered` field differs from an empty response.
 
 ```json
 {"cmd":"describe"}
@@ -149,6 +151,9 @@ The keys are read in alphabetical order, the order of the map the command is par
      {"name":"klondike_passes","type":"choice","choices":["unlimited","three","one"],
       "games":["klondike_one","klondike_three"]},
      {"name":"golf_wrap","type":"bool","games":["golf"]}
+   ],
+   "wins":[
+     {"id":"drum_roll_1","family":"drum_roll","title":"Steady drum roll","frames":…,"duration_ms":…}
    ]}}
 ```
 
@@ -184,9 +189,31 @@ A `play` that cannot run is `ok: false` with one of these reasons, and changes n
 
 A move picked up by the hand is put back by the played move, as it is by a move of the mouse. Cards carried over a refused code stay where they were.
 
+## Opening a win screen by id
+
+`win` opens the real win dialog over the running game for any registered celebration `id`, including season celebrations whose family is turned off in settings:
+
+```json
+{"cmd":"win","id":"snowman_bow"}
+```
+
+It starts on the first frame of the animation (`frame: 0`, `done: false`), or already finished on the final static frame when `start` set `reduced_motion` to `true`. `tick` advances the animation; `Esc` skips while animating and closes once finished, returning to the game as it was. The command takes `include_text`, `include_state` and `capture`, counts one frame and collects layout warnings like every stepping command.
+
+It is a picture and not a victory: statistics, history, achievements, saves and the export do not change, no `game_won` event is reported, personal bests are not read, and the celebration picker draws the same wins afterwards as without it.
+
+Every refusal returns `ok: false`, records no layout warnings and changes nothing, not even the frame:
+
+- an unknown id lists the valid ids: ``unknown win `foo`; valid wins are: drum_roll_1, drum_roll_2, …``;
+- before `start`: ``no session started; send `start` first``;
+- a terminal below the minimum grid: ``the terminal is smaller than the game's minimum of 100x30; no win can be shown on it``;
+- outside the board: ``win works only on the board; the main menu is shown now`` (or the name of the screen shown);
+- without a running game: ``no game is running``;
+- while the quit question is open: ``the quit question is open; answer it first``;
+- while another window is open (including docked help): ``the game is paused; close the pause dialog first`` or ``the quick options window is open; it has to be closed first`` (with the name of the open dialog).
+
 ## Image files
 
-Every command that makes a frame (`start`, `key`, `play`, `mouse`, `action`, `resize`, `tick`) accepts an optional `capture` object, and `snapshot` takes the same fields directly. The frame is written after the step, so `capture` on a `key` shows the state that key produced:
+Every command that makes a frame (`start`, `key`, `play`, `win`, `mouse`, `action`, `resize`, `tick`) accepts an optional `capture` object, and `snapshot` takes the same fields directly. The frame is written after the step, so `capture` on a `key` shows the state that key produced:
 
 - `svg_path`: writes the SVG of the frame (the same theme and colors as the session; `viewBox` = cell size × grid size, 9 × 19 px per cell by default).
 - `png_path`: writes a PNG rasterized from that SVG with `oxysol-snapshot` (using `resvg`).
@@ -225,7 +252,7 @@ Every command returns one flushed JSON line:
 - `frame_id`: `u64` or `null`
 - `ok`: `true` or `false`
 - `error`: message explaining malformed JSON, unknown commands, invalid parameters or failed writes; left out when `ok` is `true`
-- `state`: `UiSnapshot` and the `targets` of the frame (see [Targets by name](#targets-by-name)) when `include_state` is `true` (left out otherwise)
+- `state`: `UiSnapshot` and the `targets` of the frame (see [Targets by name](#targets-by-name)) when `include_state` is `true` (left out otherwise); while a win screen is open (after either `win` or a real win), `state.win` reports `{"id":"…","frame":0,"frames":…,"done":false}`, and `null` otherwise
 - `text_frame`: newline-joined screen buffer when `include_text` is `true` (left out otherwise)
 - `events`: semantic diffs from the step (`screen_changed`, `mode_changed`, `overlay_changed`, `focus_changed`, `hover_changed`, `move_applied`, `move_rejected`, `status_changed`, `game_won`, `resized`, `quit`)
 - `images`: the image files written by `capture` or `snapshot` (`path`, `format`, `width`, `height`); left out when no file was written

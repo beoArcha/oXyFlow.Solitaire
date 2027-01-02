@@ -16,7 +16,7 @@ the largest cards beside them. An explicit `--viewport` replaces the whole list 
 scenario. The six family files `scorpion`, `golf`, `tripeaks`, `canfield`, `belle_lucie` and `monte_carlo`
 are also run once by hand at `200x60` with `--viewport 200x60`.
 
-A scenario that opens a screen entry by id (`action`) cannot run at a viewport smaller than the
+A scenario that opens a screen entry or a win screen by id (`action` or `win`) cannot run at a viewport smaller than the
 game's minimum grid (`100x30`, `oxysol_tui::widgets::too_small`): there the app takes no key at all
 and every frame is the too-small notice. The runner skips that pair with a line saying so, and a
 smaller viewport passed on `--viewport` is skipped the same way. A scenario that only presses keys
@@ -67,4 +67,5 @@ and `g` / `v` open modal windows instead of toggling side panels.
 | `stats.jsonl` | `statistics`, `history`, `checked` | Statistics screen on a fresh session (empty history notice), with two Klondike games in the history (one abandoned, one in progress), and after `w` on the selected game (the sign in the `Win?` column, `Winnable` on wide screens, and the finished-check message) |
 | `tripeaks.jsonl` | `board`, `quick-options`, `picked`, `opened`, `stock-empty` | TriPeaks deal (seed 12345) with three peaks, stock and waste, Quick options (`o`), a picked free card between neighbours (seed 1), an opened card after two neighbours are gone (seed 1), and the spent stock on a deal that still has a move (seed 2, twenty-three `s`) |
 | `winnable.jsonl` | `before`, `answers`, `after-a-move`, `no-solver` | The winnable check (`w`) on Klondike (seed 12345): the deal fact before it is asked, both answers (the dev solver answers at once, so "checking" is not shown), the position answer gone after the next move, and the refusal in La Belle Lucie, which has no solver |
+| `wins.jsonl` | `drum_roll_1-first`, `drum_roll_1-mid`, `drum_roll_1-last`, `drum_roll_2-first`, `drum_roll_2-mid`, `drum_roll_2-last`, `trumpets_1-first`, `trumpets_1-mid`, `trumpets_1-last`, `trumpets_2-first`, `trumpets_2-mid`, `trumpets_2-last`, `fireworks_eve-first`, `fireworks_eve-mid`, `fireworks_eve-last`, `eve_of_yule-first`, `eve_of_yule-mid`, `eve_of_yule-last`, `snowman_bow-first`, `snowman_bow-mid`, `snowman_bow-last`, `skaters_pond-first`, `skaters_pond-mid`, `skaters_pond-last`, `marigold_avenue-first`, `marigold_avenue-mid`, `marigold_avenue-last`, `make_room-first`, `make_room-mid`, `make_room-last`, `paper_lanterns-first`, `paper_lanterns-mid`, `paper_lanterns-last`, `masks_off-first`, `masks_off-mid`, `masks_off-last` | First, middle and last frame of every registered win celebration opened via `win` over Klondike (seed 12345) |
 | `yukon.jsonl` | `board`, `quick-options` | Yukon deal (seed 12345) with the guide beside it where it fits, then the Quick options modal (`o`) |

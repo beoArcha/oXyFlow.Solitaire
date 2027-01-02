@@ -5,6 +5,7 @@
 pub mod actions;
 pub mod lint;
 mod play;
+mod win;
 
 #[cfg(test)]
 mod action_tests;

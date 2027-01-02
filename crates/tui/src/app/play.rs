@@ -32,7 +32,7 @@ pub enum PlayRefusal {
 }
 
 /// The screen as the refusals name it.
-const fn screen_name(screen: Screen) -> &'static str {
+pub(super) const fn screen_name(screen: Screen) -> &'static str {
     match screen {
         Screen::MainMenu => "the main menu",
         Screen::GameSelect => "the game picker",
@@ -43,46 +43,39 @@ const fn screen_name(screen: Screen) -> &'static str {
     }
 }
 
+/// What an open dialog means for a command that cannot run over it.
+pub(super) enum DialogRefusal {
+    Paused,
+    Open(&'static str),
+}
+
+impl From<DialogRefusal> for PlayRefusal {
+    fn from(refusal: DialogRefusal) -> Self {
+        match refusal {
+            DialogRefusal::Paused => Self::Paused,
+            DialogRefusal::Open(dialog) => Self::Dialog { dialog },
+        }
+    }
+}
+
 /// What an open dialog means for a played move: the pause dialog stops the game, and any other one
 /// holds the keys. Exhaustive over [`Modal`] and [`TextDialog`], so a new dialog names itself here.
-fn dialog_refusal(modal: &Modal) -> PlayRefusal {
+pub(super) fn dialog_refusal(modal: &Modal) -> DialogRefusal {
     match modal {
-        Modal::Help(_) => PlayRefusal::Dialog {
-            dialog: "help window",
-        },
-        Modal::Guide(_) => PlayRefusal::Dialog {
-            dialog: "guide window",
-        },
-        Modal::Moves(_) => PlayRefusal::Dialog {
-            dialog: "possible moves window",
-        },
-        Modal::Quick(_) => PlayRefusal::Dialog {
-            dialog: "quick options window",
-        },
-        Modal::Player(_) => PlayRefusal::Dialog {
-            dialog: "player window",
-        },
-        Modal::Win(_) => PlayRefusal::Dialog {
-            dialog: "win screen",
-        },
+        Modal::Help(_) => DialogRefusal::Open("help window"),
+        Modal::Guide(_) => DialogRefusal::Open("guide window"),
+        Modal::Moves(_) => DialogRefusal::Open("possible moves window"),
+        Modal::Quick(_) => DialogRefusal::Open("quick options window"),
+        Modal::Player(_) => DialogRefusal::Open("player window"),
+        Modal::Win(_) => DialogRefusal::Open("win screen"),
         Modal::Text(dialog) => match dialog {
-            TextDialog::Pause { .. } => PlayRefusal::Paused,
-            TextDialog::Confirm { .. } => PlayRefusal::Dialog {
-                dialog: "confirmation",
-            },
-            TextDialog::GraphicsCheck(_) => PlayRefusal::Dialog {
-                dialog: "graphics check",
-            },
-            TextDialog::Alert { .. } => PlayRefusal::Dialog { dialog: "notice" },
-            TextDialog::Search(_) => PlayRefusal::Dialog {
-                dialog: "search dialog",
-            },
-            TextDialog::NoMoves { .. } => PlayRefusal::Dialog {
-                dialog: "no-moves dialog",
-            },
-            TextDialog::NoWin { .. } => PlayRefusal::Dialog {
-                dialog: "no-win dialog",
-            },
+            TextDialog::Pause { .. } => DialogRefusal::Paused,
+            TextDialog::Confirm { .. } => DialogRefusal::Open("confirmation"),
+            TextDialog::GraphicsCheck(_) => DialogRefusal::Open("graphics check"),
+            TextDialog::Alert { .. } => DialogRefusal::Open("notice"),
+            TextDialog::Search(_) => DialogRefusal::Open("search dialog"),
+            TextDialog::NoMoves { .. } => DialogRefusal::Open("no-moves dialog"),
+            TextDialog::NoWin { .. } => DialogRefusal::Open("no-win dialog"),
         },
     }
 }
@@ -124,7 +117,7 @@ impl App {
         }
         if self.modal_takes_keys() {
             return match self.overlays.modal.as_ref() {
-                Some(modal) => Err(dialog_refusal(modal)),
+                Some(modal) => Err(dialog_refusal(modal).into()),
                 None => Ok(()),
             };
         }

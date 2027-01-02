@@ -3,7 +3,7 @@
 
 use super::super::{App, Modal};
 use crate::audio::{AudioChannel, SoundCue};
-use crate::celebration;
+use crate::celebration::{self, CelebrationId};
 use crate::widgets::overlay::dock::DockState;
 use crate::widgets::overlay::{
     self, HelpTab, HelpWindow, HowToPlay, RulesContext, TextDialog, WinState,
@@ -25,7 +25,23 @@ impl App {
     }
 
     pub(in crate::app) fn open_modal(&mut self, modal: Modal) {
-        let mut modal = self.with_personal_best(modal);
+        self.open_modal_with(modal, None);
+    }
+
+    /// Opens the real win screen for `celebration` without picking a win, reading personal bests
+    /// or playing queued board cues.
+    #[cfg(feature = "dev")]
+    pub(in crate::app) fn open_win_celebration(&mut self, celebration: CelebrationId) {
+        let modal = Modal::win(self.screens.board.win_summary(self.now));
+        self.open_modal_with(modal, Some(celebration));
+    }
+
+    fn open_modal_with(&mut self, modal: Modal, forced: Option<CelebrationId>) {
+        let mut modal = if forced.is_some() {
+            modal
+        } else {
+            self.with_personal_best(modal)
+        };
         let scope = self.input_scope();
         if let Modal::Help(help) = &mut modal {
             let waste_key = self.settings.effective_waste_key();
@@ -38,7 +54,7 @@ impl App {
             help.set_waste_key(waste_key);
             help.set_best_move(self.settings.best_move);
         }
-        let modal = self.with_win_celebration(modal);
+        let modal = self.with_win_celebration(modal, forced);
         self.overlays.dock = DockState::default();
         self.screens
             .board
@@ -50,12 +66,17 @@ impl App {
         self.sync_clock();
     }
 
-    fn with_win_celebration(&mut self, modal: Modal) -> Modal {
+    fn with_win_celebration(&mut self, modal: Modal, forced: Option<CelebrationId>) -> Modal {
         let Modal::Win(mut dialog) = modal else {
             return modal;
         };
-        self.play_board_cues();
-        let celebration = self.services.pick_celebration(self.settings.win_families());
+        let celebration = match forced {
+            Some(id) => id,
+            None => {
+                self.play_board_cues();
+                self.services.pick_celebration(self.settings.win_families())
+            }
+        };
         self.services.audio.play(SoundCue::Celebration(celebration));
         dialog.celebration = celebration;
         dialog.win = WinState::open(

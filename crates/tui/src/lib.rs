@@ -55,18 +55,20 @@ mod wide_locale_tests;
 
 pub use action::Screen;
 #[cfg(feature = "dev")]
-pub use app::PlayRefusal;
-#[cfg(feature = "dev")]
 pub use app::snapshot::{
     CellPos, DockSnapshot, FocusSnapshot, GameStats, LegalAction, OverlayKind, RectSnapshot,
-    ScreenAction, ScreenKind, UiSnapshot,
+    ScreenAction, ScreenKind, UiSnapshot, WinSnapshot,
 };
 pub use app::{
     App, CardFontState, ConsoleDisplay, ConsoleFont, Deps, DisplayDeps, DisplayFacts, FontStep,
     NullConsoleFont, PriorityControl, PriorityDeps, PriorityOutcome, WindowFit, fitted_font_size,
 };
+#[cfg(feature = "dev")]
+pub use app::{PlayRefusal, WinRefusal};
 pub use audio::{Audio, AudioSettings, AudioStatus, NullAudio, SoundCue, StyleInfo};
 pub use celebration::CelebrationId;
+#[cfg(feature = "dev")]
+pub use celebration::{CelebrationFamily, CelebrationInfo, celebration_info};
 #[cfg(feature = "dev")]
 pub use click_targets::{Target, TargetKind};
 pub use clipboard::{Clipboard, ClipboardError, NullClipboard};

@@ -209,6 +209,15 @@ pub fn t(key: &str) -> Cow<'_, str> {
     }
 }
 
+/// The text for `key` in `locale`, else in `en-US`, else the key itself.
+#[cfg(feature = "dev")]
+pub fn t_in(locale: Locale, key: &str) -> Cow<'_, str> {
+    match lookup(catalog(locale), catalog(Locale::EnUs), key) {
+        Some(text) => Cow::Borrowed(text),
+        None => Cow::Borrowed(key),
+    }
+}
+
 /// Like [`t`], replacing every `{name}` with the matching value of `params`.
 pub fn tf(key: &str, params: &[(&str, &str)]) -> String {
     substitute(t(key).into_owned(), params)

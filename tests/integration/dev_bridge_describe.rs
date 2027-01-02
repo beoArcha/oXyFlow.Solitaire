@@ -1,8 +1,9 @@
 //! The `describe` command of the dev bridge: what a `start` offers, before any game.
 
 use oxysol_core::{OptionValues, Variant};
-use oxysol_tui::i18n::Locale;
+use oxysol_tui::i18n::{Locale, t_in};
 use oxysol_tui::theme::ThemeId;
+use oxysol_tui::{CelebrationId, celebration_info};
 use serde_json::{Value, json};
 
 use super::support::program::{
@@ -76,6 +77,22 @@ fn option_entries() -> Vec<Value> {
         .collect()
 }
 
+fn win_entries() -> Vec<Value> {
+    CelebrationId::ALL
+        .into_iter()
+        .map(|id| {
+            let info = celebration_info(id);
+            json!({
+                "id": info.id.id(),
+                "family": info.family,
+                "title": t_in(Locale::EnUs, info.caption_key),
+                "frames": info.frames,
+                "duration_ms": info.duration_ms,
+            })
+        })
+        .collect()
+}
+
 fn offered(response: &Value) -> &Value {
     &response["offered"]
 }
@@ -102,6 +119,7 @@ fn describe_before_a_start_offers_the_names_of_the_program() -> Result<(), Strin
     assert_eq!(names["themes"], json!(theme_names()), "{names}");
     assert_eq!(names["langs"], json!(lang_names()), "{names}");
     assert_eq!(names["options"], Value::Array(option_entries()), "{names}");
+    assert_eq!(names["wins"], Value::Array(win_entries()), "{names}");
     Ok(())
 }
 
