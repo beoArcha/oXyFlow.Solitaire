@@ -320,6 +320,18 @@ sources = [
 ]
 
 [[piece]]
+id = "valentine_5"
+origin = "traditional"
+work = "À la claire fontaine"
+arrangement = "neo-soul"
+country = "CA"
+first_print = { year = 1865, precision = "by" }
+note = "The author is unknown; the song is known in France as well. The tune is the one printed in Canada, with the variant that stands below it. The year is that of the print that was read."
+sources = [
+  { use = "melody", title = "Ernest Gagnon, Chansons populaires du Canada, Québec, 1865, p. 2", url = "https://archive.org/details/chansonspopulair00gagn" },
+]
+
+[[piece]]
 id = "drum_roll_1"
 origin = "own"
 
