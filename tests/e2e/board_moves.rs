@@ -3,7 +3,7 @@
 
 use oxysol_core::PileRef;
 use oxysol_tui::crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEventKind};
-use oxysol_tui::settings::WasteKey;
+use oxysol_tui::settings::{CarryNavigation, WasteKey};
 use oxysol_tui::{Screen, SoundCue};
 use tempfile::TempDir;
 
@@ -219,7 +219,9 @@ fn assert_refused_and_held(h: &mut Harness, mark: usize) {
 #[test]
 fn j_brd_03_a_refused_drop_keeps_the_card_and_escape_puts_it_back() {
     let folder = folder();
-    let mut h = klondike(&folder);
+    let mut h = klondike_with(&folder, |settings| {
+        settings.carry_navigation = CarryNavigation::EveryPile;
+    });
     let dealt = h.lines();
     let mark = h.cue_count();
     focus_tableau(&mut h, 3);

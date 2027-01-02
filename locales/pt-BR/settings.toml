@@ -42,6 +42,7 @@ auto_finish = "Conclusão automática"
 quick_move = "Jogada rápida"
 waste_key = "Carta do descarte (e)"
 wrong_drop = "Soltar errado"
+carry_navigation = "Ao carregar"
 no_moves_dialog = "Aviso quando não há jogadas"
 winnable_only = "Só partidas vencíveis"
 export_view = "Conteúdo"
@@ -165,6 +166,7 @@ auto_finish = "Quando a vitória é certa, as últimas cartas vão sozinhas para
 quick_move = "Uma tecla ou um clique duplo envia a carta ao melhor lugar."
 waste_key = "Para onde a tecla e envia a carta de cima do descarte."
 wrong_drop = "Uma carta arrastada e solta onde não pode ficar volta ao seu monte ou fica na mão, pronta para um clique em outro monte."
+carry_navigation = "Ao carregar uma carta, Esquerda, Direita, Tab e Shift+Tab passam só entre destinos válidos ou por todos os montes."
 no_moves_dialog = "Abre uma janela quando não há jogadas. Desligado: só o tabuleiro avisa."
 winnable_only = "Toda partida nova pode ser vencida. A busca pode levar alguns segundos."
 winnable_only_except = "{desc} Não em: {games}."
@@ -441,6 +443,10 @@ automatic = "Para o melhor monte"
 [wrong_drop]
 back = "Volta ao monte"
 stay_in_hand = "Fica na mão"
+
+[carry_navigation]
+targets_only = "Só destinos válidos"
+every_pile = "Todos os montes"
 
 [hint_knowledge]
 player = "O que você vê"

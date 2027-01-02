@@ -146,6 +146,29 @@ fn wrong_drop_goes_back_by_default_and_an_old_save_loads_it() {
 }
 
 #[test]
+fn carry_navigation_defaults_to_targets_only_and_an_old_save_loads_it() {
+    assert_eq!(
+        Settings::default().carry_navigation,
+        CarryNavigation::TargetsOnly
+    );
+    let old = toml::from_str::<Settings>("volume = 10");
+    assert!(matches!(
+        old,
+        Ok(ref s) if s.carry_navigation == CarryNavigation::TargetsOnly
+    ));
+    let every = Settings {
+        carry_navigation: CarryNavigation::EveryPile,
+        ..Settings::default()
+    };
+    let text = toml::to_string(&every).unwrap_or_default();
+    assert!(text.contains("carry_navigation = \"every_pile\""), "{text}");
+    let back = toml::from_str::<Settings>(&text);
+    assert!(matches!(back, Ok(ref s) if *s == every));
+    let unknown = toml::from_str::<Settings>("carry_navigation = \"diagonal\"");
+    assert!(unknown.is_err(), "{unknown:?}");
+}
+
+#[test]
 fn an_unknown_export_value_is_refused_like_any_other_unknown_setting() {
     let unknown_view = toml::from_str::<Settings>("export_view = \"mirror\"");
     let unknown_aura = toml::from_str::<Settings>("aura = \"mirror\"");

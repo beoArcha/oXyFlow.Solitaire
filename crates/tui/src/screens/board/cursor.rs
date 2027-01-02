@@ -3,6 +3,7 @@
 use oxysol_core::{Move, PileRef, PileSnapshot, Session, StockKind, Variant};
 use ratatui::layout::Rect;
 
+use super::choices::Choice;
 use crate::action::Nav;
 use crate::layout::BoardGeometry;
 use crate::widgets::focus::step;
@@ -241,6 +242,66 @@ pub(super) fn cycle_edge(
 pub(super) fn end_pile(variant: Variant, piles: &[PileSnapshot], last: bool) -> Option<PileRef> {
     let order = reading_order(variant, piles);
     if last { order.last() } else { order.first() }.copied()
+}
+
+fn screen_key(geometry: Option<&BoardGeometry>, pile: PileRef) -> (u16, u16, (u8, u8, u8)) {
+    let pos = geometry
+        .and_then(|placed| slot_of(placed, pile))
+        .map_or((u16::MAX, u16::MAX), |slot| (slot.y, slot.x));
+    (pos.0, pos.1, reading_key(pile))
+}
+
+/// Unique destination piles of `choices` (excluding `source`), ordered row by row from top to
+/// bottom and left to right within each row.
+pub(super) fn target_piles(
+    choices: &[Choice],
+    source: PileRef,
+    geometry: Option<&BoardGeometry>,
+) -> Vec<PileRef> {
+    let mut targets: Vec<PileRef> = choices
+        .iter()
+        .filter_map(|choice| choice.target)
+        .filter(|&pile| pile != source)
+        .collect();
+    targets.sort_by_key(|&pile| screen_key(geometry, pile));
+    targets.dedup();
+    targets
+}
+
+/// The legal target after `from` in screen reading order (`forward`) or before it, wrapping at
+/// both ends. Returns whether stepping from an existing target wrapped past the end of `targets`.
+/// From a pile that is not a target, moves in the key's direction to the nearest target after or
+/// before it (wrapping if needed) and reports `false` so `Tab` visits a target before any panel.
+pub(super) fn step_target(
+    targets: &[PileRef],
+    from: PileRef,
+    geometry: Option<&BoardGeometry>,
+    forward: bool,
+) -> Option<(PileRef, bool)> {
+    if targets.is_empty() {
+        return None;
+    }
+    if let Some(at) = targets.iter().position(|&pile| pile == from) {
+        let next = step(at, targets.len(), forward);
+        let wrapped = if forward { next <= at } else { next >= at };
+        return Some((targets[next], wrapped));
+    }
+    let origin = screen_key(geometry, from);
+    let next = if forward {
+        targets
+            .iter()
+            .copied()
+            .find(|&pile| screen_key(geometry, pile) > origin)
+            .or_else(|| targets.first().copied())
+    } else {
+        targets
+            .iter()
+            .rev()
+            .copied()
+            .find(|&pile| screen_key(geometry, pile) < origin)
+            .or_else(|| targets.last().copied())
+    };
+    next.map(|pile| (pile, false))
 }
 
 fn closest_matching(

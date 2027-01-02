@@ -7,6 +7,7 @@ mod belle_lucie;
 mod bottom_bar_aes;
 mod cache;
 mod canfield;
+mod carried_targets;
 mod commands;
 mod compressed;
 mod counters;

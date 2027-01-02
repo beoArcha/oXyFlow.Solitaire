@@ -98,12 +98,13 @@ pub(crate) mod sound {
 pub(crate) mod play {
     use oxysol_core::HintKnowledge;
 
-    use crate::settings::{HintMode, WasteKey, WrongDrop};
+    use crate::settings::{CarryNavigation, HintMode, WasteKey, WrongDrop};
 
     pub(crate) const AUTO_FINISH: bool = true;
     pub(crate) const QUICK_MOVE: bool = true;
     pub(crate) const WASTE_KEY: WasteKey = WasteKey::Automatic;
     pub(crate) const WRONG_DROP: WrongDrop = WrongDrop::Back;
+    pub(crate) const CARRY_NAVIGATION: CarryNavigation = CarryNavigation::TargetsOnly;
     pub(crate) const NO_MOVES_DIALOG: bool = true;
     pub(crate) const HINT_KNOWLEDGE: HintMode = HintMode::Player;
     pub(crate) const STOCK_MEMORY: u8 = HintKnowledge::DEFAULT_STOCK_MEMORY;
@@ -227,6 +228,7 @@ impl Default for Settings {
             quick_move: play::QUICK_MOVE,
             waste_key: play::WASTE_KEY,
             wrong_drop: play::WRONG_DROP,
+            carry_navigation: play::CARRY_NAVIGATION,
             no_moves_dialog: play::NO_MOVES_DIALOG,
             hint_mode: play::HINT_KNOWLEDGE,
             stock_memory: play::STOCK_MEMORY,

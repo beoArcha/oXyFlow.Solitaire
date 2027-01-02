@@ -174,6 +174,7 @@ impl BoardScreen {
         ctx: &ViewCtx<'_>,
     ) -> Effect {
         self.sync_hint_knowledge(ctx.settings);
+        self.drawn.carry_navigation = ctx.settings.carry_navigation;
         match action {
             Some(BoardInput::Command(BoardCommand::Guide)) if self.panel_unavailable() => {
                 self.open_guide_window()
