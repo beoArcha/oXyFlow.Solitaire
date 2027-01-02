@@ -1,7 +1,7 @@
 //! What the board does with one hint answer: the move it marks, the guide's no-win state, the
 //! dialog or status line, and the sound cue.
 
-use oxysol_core::{HintAnswer, Move};
+use oxysol_core::{HintAnswer, Move, PileRef, PileSnapshot, Session};
 
 use super::BoardScreen;
 use super::cursor::Cursor;
@@ -9,7 +9,6 @@ use super::status::{self, StatusNote};
 use crate::audio::SoundCue;
 use crate::dialog::DialogRequest;
 use crate::effect::Effect;
-use oxysol_core::{PileRef, PileSnapshot, Session};
 
 /// Keeps a pair removal with the stock oriented so the non-stock card comes first, matching what
 /// `Enter` picks up (choosing the stock with nothing in hand turns it).

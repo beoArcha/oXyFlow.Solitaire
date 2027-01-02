@@ -424,7 +424,7 @@ impl BoardScreen {
     }
 
     fn hint(&mut self) -> Effect {
-        if self.hint.is_none()
+        if self.hint_cycle.is_empty()
             && self.drawn.aids.hint_mode == HintMode::Full
             && self.winnable_available()
         {

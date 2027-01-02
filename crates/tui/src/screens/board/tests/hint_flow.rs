@@ -338,6 +338,69 @@ fn full_hint_second_press_cycles_without_reasking_the_solver() {
     assert_eq!(board(&h).shown_hint(), Some(hints[1]));
 }
 
+fn press_hint(h: &mut Harness) -> Effect {
+    use crate::action::{BoardCommand, BoardInput};
+    use crate::audio::AudioStatus;
+    use crate::glyphs::{GlyphMode, Glyphs};
+    use crate::test_support::TRUE_COLOR;
+    use crate::theme::{Theme, ThemeId};
+    use crate::view::ViewCtx;
+    use ratatui::crossterm::event::KeyEvent;
+
+    let settings = h.app.settings().clone();
+    let ctx = ViewCtx {
+        theme: &Theme::new(ThemeId::Dark, TRUE_COLOR.color),
+        glyphs: &Glyphs::new(GlyphMode::Unicode),
+        settings: &settings,
+        caps: &TRUE_COLOR,
+        audio_status: AudioStatus::Ready,
+        sound_styles: &[],
+        saved: None,
+        waiting_games: &[],
+        pointer: None,
+        now: h.now,
+        font: Default::default(),
+        notice: None,
+        latest_achievement: None,
+        playing_sample: None,
+        keys_covered: false,
+    };
+    let key = KeyEvent::from(KeyCode::Char('h'));
+    h.app
+        .board_mut()
+        .handle(&key, Some(BoardInput::Command(BoardCommand::Hint)), &ctx)
+}
+
+#[test]
+fn switching_hint_mode_clears_cycle_and_asks_solver_for_full() {
+    let (seed, prefix) = find_position_matching(KLONDIKE, |_, hints| hints.len() >= 2);
+    let mut h = resumed(KLONDIKE, seed, &prefix);
+    let player_hints = session(&h).hints();
+    assert!(player_hints.len() >= 2);
+
+    h.type_char('h');
+    assert_eq!(board(&h).shown_hint(), Some(player_hints[0]));
+
+    h.app.apply(Effect::Apply(Settings {
+        hint_mode: HintMode::Full,
+        ..Settings::default()
+    }));
+    h.lines();
+    assert!(board(&h).shown_hint().is_some());
+    assert_eq!(press_hint(&mut h), Effect::FullHint);
+
+    h.app.board_mut().show_best_move(player_hints[1]);
+    assert_eq!(board(&h).shown_hint(), Some(player_hints[1]));
+
+    h.app.apply(Effect::Apply(Settings {
+        hint_mode: HintMode::Player,
+        ..Settings::default()
+    }));
+    h.lines();
+    assert_eq!(press_hint(&mut h), Effect::None);
+    assert_eq!(board(&h).shown_hint(), Some(player_hints[0]));
+}
+
 #[test]
 fn hint_when_stuck_has_no_cycle_and_opens_no_moves_dialog() {
     let moves = hint_moves(PYRAMID, 0);
