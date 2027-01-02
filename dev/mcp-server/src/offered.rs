@@ -17,14 +17,25 @@ pub(crate) const NEW_GAME_TOOL: &str = "new_game";
 const OPTIONS_DESCRIPTION: &str =
     "The rule options of the game, by their saved names; each game takes only some of them.";
 
-/// The values the host offers for `new_game`: the allowed `game`, `theme` and `lang` values, and the
-/// rule options the games take.
+/// The values the host offers for `new_game` and `win`: the allowed `game`, `theme` and `lang`
+/// values, the rule options the games take, and the registered win celebrations.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct OfferedNames {
     pub games: Vec<String>,
     pub themes: Vec<String>,
     pub langs: Vec<String>,
     pub options: Vec<OfferedOption>,
+    pub wins: Vec<OfferedWin>,
+}
+
+/// One win celebration offered by the host's `describe` response.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) struct OfferedWin {
+    pub id: String,
+    pub family: String,
+    pub title: String,
+    pub frames: usize,
+    pub duration_ms: u64,
 }
 
 /// One rule option the host offers for the `options` argument of `new_game`.
@@ -175,6 +186,8 @@ struct WireOffered {
     themes: Vec<String>,
     langs: Vec<String>,
     options: Vec<WireOption>,
+    #[serde(default)]
+    wins: Vec<OfferedWin>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -212,6 +225,7 @@ impl From<&OfferedNames> for WireOffered {
                     games: option.games.clone(),
                 })
                 .collect(),
+            wins: offered.wins.clone(),
         }
     }
 }
@@ -234,8 +248,38 @@ impl From<WireOffered> for OfferedNames {
                     games: option.games,
                 })
                 .collect(),
+            wins: wire.wins,
         }
     }
+}
+
+/// Names accepted by the `kind` argument of `list_names`.
+const VALID_KINDS: &str = "wins, games, themes, langs, options";
+
+/// Serializes all offered names, or only the requested `kind`, into the response object of
+/// `list_names`.
+pub(crate) fn offered_fields(
+    offered: &OfferedNames,
+    kind: Option<&str>,
+) -> Result<serde_json::Map<String, Value>, String> {
+    let wire = WireOffered::from(offered);
+    let mut full = serde_json::to_value(wire)
+        .map_err(|err| format!("cannot serialize offered names: {err}"))?;
+    let Some(map) = full.as_object_mut() else {
+        return Err("offered names did not serialize as an object".to_owned());
+    };
+    let Some(raw_kind) = kind else {
+        return Ok(std::mem::take(map));
+    };
+    let normalized = raw_kind.trim().to_ascii_lowercase();
+    let Some(value) = map.remove(&normalized) else {
+        return Err(format!(
+            "unknown kind `{raw_kind}`; valid kinds are: {VALID_KINDS}"
+        ));
+    };
+    let mut single = serde_json::Map::new();
+    single.insert(normalized, value);
+    Ok(single)
 }
 
 /// Reads cached offered names from `path`, returning `Ok(None)` when the file does not exist.

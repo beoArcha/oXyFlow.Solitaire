@@ -22,11 +22,11 @@ use tokio::sync::Notify;
 
 use crate::error::McpError;
 use crate::managed::ManagedSession;
-use crate::offered::{NEW_GAME_TOOL, OfferedNames, apply_offered};
+use crate::offered::{NEW_GAME_TOOL, OfferedNames, apply_offered, offered_fields};
 use crate::summary::answer_text;
 use crate::tools::{
-    CaptureScreenshotArgs, GetLogsArgs, GetStateArgs, MAX_STEP_ACTIONS, NewGameArgs, StepArgs,
-    quit_command, screen_command,
+    CaptureScreenshotArgs, GetLogsArgs, GetStateArgs, ListNamesArgs, MAX_STEP_ACTIONS, NewGameArgs,
+    StepArgs, quit_command, screen_command,
 };
 
 const SERVER_NAME: &str = "oxysol-mcp";
@@ -128,8 +128,30 @@ impl OxysolServer {
     }
 
     #[tool(
+        name = "list_names",
+        description = "List the names the game accepts, taken from the game's own describe response: wins, games, themes, langs and options. Pass kind (\"wins\", \"games\", \"themes\", \"langs\" or \"options\") to return only one list, or omit it for all five. Works before the first new_game; if the game is still building and no cached list exists yet, it says so and asks to be called again. Each win entry gives its id, family, English title, frames count and duration_ms."
+    )]
+    async fn list_names(&self, Parameters(args): Parameters<ListNamesArgs>) -> CallToolResult {
+        let offered = match self.session.offered_names().await {
+            Ok(offered) => offered,
+            Err(response) => return error_result(response),
+        };
+        let fields = match offered_fields(&offered, args.kind.as_deref()) {
+            Ok(fields) => fields,
+            Err(message) => return error_result(error_response(&message)),
+        };
+        let mut response = serde_json::Map::new();
+        response.insert("ok".to_owned(), Value::Bool(true));
+        response.insert("frame_id".to_owned(), Value::Null);
+        response.insert("events".to_owned(), json!([]));
+        response.insert("warnings".to_owned(), json!([]));
+        response.extend(fields);
+        structured_result(Value::Object(response), false)
+    }
+
+    #[tool(
         name = "new_game",
-        description = "Start or restart the headless oXySol session (main menu or a dealt solitaire game) and return the state (screen, focus, overlay, game stats), the text frame, frame_id, events and warnings. All arguments are optional; cols and rows default to 120x40 cells."
+        description = "Start or restart the headless oXySol session (main menu or a dealt solitaire game) and return the state (screen, focus, overlay, game stats), the text frame, frame_id, events and warnings. All arguments are optional; cols and rows default to 120x40 cells. Set reduced_motion to true to show animations such as win celebrations already finished on their final static picture."
     )]
     async fn new_game(&self, Parameters(args): Parameters<NewGameArgs>) -> CallToolResult {
         self.call_bridge(args.into_bridge_command()).await
@@ -137,7 +159,7 @@ impl OxysolServer {
 
     #[tool(
         name = "step",
-        description = "Run one action or a short batch of 1 to 32 actions (key, play, mouse, action, resize, tick) on the session, in order, and return the latest state and warnings (and, when include_text is set, the text frame of the last action). Stops at the first failed action and reports its index in failed_action_index. A mouse action takes its place as target, the id of one of the targets listed in the state (state.targets, each with its id, kind and cell; the list holds for that frame), or as x and y, 0-based terminal cells (x = column, y = row); mouse actions are move, down, up, click, double_click, right_click, drag (from and to name its two targets, in place of x,y and to_x,to_y), scroll_up and scroll_down; a button held by down (button left, right or middle) makes move drag until up or new_game; the wheel zooms the board with the ctrl modifier; resize cols/rows are cells; tick ms is milliseconds of virtual time; an action opens a menu entry or a settings tab by an id from the state's actions list, by the same keys a player presses. play takes one move code from the legal_moves of get_state and plays it exactly as the player would (counters, sounds, save, undo and the win screen included); a code holds only for the position it was listed for, so ask get_state again after a move. A refused code is an error that changes nothing."
+        description = "Run one action or a short batch of 1 to 32 actions (key, play, win, mouse, action, resize, tick) on the session, in order, and return the latest state and warnings (and, when include_text is set, the text frame of the last action). Stops at the first failed action and reports its index in failed_action_index. A mouse action takes its place as target, the id of one of the targets listed in the state (state.targets, each with its id, kind and cell; the list holds for that frame), or as x and y, 0-based terminal cells (x = column, y = row); mouse actions are move, down, up, click, double_click, right_click, drag (from and to name its two targets, in place of x,y and to_x,to_y), scroll_up and scroll_down; a button held by down (button left, right or middle) makes move drag until up or new_game; the wheel zooms the board with the ctrl modifier; resize cols/rows are cells; tick ms is milliseconds of virtual time; an action opens a menu entry or a settings tab by an id from the state's actions list, by the same keys a player presses. play takes one move code from the legal_moves of get_state and plays it exactly as the player would (counters, sounds, save, undo and the win screen included); a code holds only for the position it was listed for, so ask get_state again after a move. A refused code is an error that changes nothing. win opens the real win screen for a celebration id over the running game without winning it (list valid ids with list_names using kind \"wins\"); it starts on frame 0 (or the finished picture when new_game set reduced_motion to true), advances with tick (ms in virtual milliseconds), skips while animating or closes once finished with key \"Esc\", and can be viewed with capture_screenshot. Any win refusal from the game (such as an unknown id with valid ids, no running game, small terminal or open window) is returned unchanged."
     )]
     async fn step(&self, Parameters(args): Parameters<StepArgs>) -> CallToolResult {
         if args.actions.is_empty() {

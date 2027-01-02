@@ -9,7 +9,7 @@ use tokio::runtime::Builder;
 use tokio::task::LocalSet;
 
 use crate::managed::{ManagedConfig, ManagedSession};
-use crate::offered::{OfferedNames, OfferedOption, OfferedValues, apply_offered};
+use crate::offered::{OfferedNames, OfferedOption, OfferedValues, OfferedWin, apply_offered};
 use crate::test_support::{
     BuildStep, FakeBehavior, FakeBuilder, FakeLauncher, FakeLauncherState, FakeReply, McpClient,
     built_game, standard_reply,
@@ -37,6 +37,13 @@ fn offered() -> OfferedNames {
                 games: vec!["made-up-game".to_owned()],
             },
         ],
+        wins: vec![OfferedWin {
+            id: "made_up_win".to_owned(),
+            family: "made_up_family".to_owned(),
+            title: "Made up win".to_owned(),
+            frames: 5,
+            duration_ms: 800,
+        }],
     }
 }
 
@@ -54,6 +61,15 @@ fn describe_reply() -> FakeReply {
                 { "name": "made_up_switch", "type": "bool", "games": ["made-up-game"] },
                 { "name": "made_up_choice", "type": "choice", "choices": ["one", "two"],
                   "games": ["made-up-game"] }
+            ],
+            "wins": [
+                {
+                    "id": "made_up_win",
+                    "family": "made_up_family",
+                    "title": "Made up win",
+                    "frames": 5,
+                    "duration_ms": 800
+                }
             ]
         },
         "events": [],
@@ -136,6 +152,7 @@ fn server_lists_tools_starts_a_game_and_quits() {
                 "get_logs",
                 "get_screen",
                 "get_state",
+                "list_names",
                 "new_game",
                 "quit",
                 "step"
@@ -778,4 +795,188 @@ fn capture_screenshot_forwards_pointer_only_when_set() {
 
     assert!(unmarked.get("pointer").is_none());
     assert_eq!(marked["pointer"], true);
+}
+
+#[test]
+fn new_game_and_step_forward_reduced_motion_and_win_actions() {
+    let args: NewGameArgs = serde_json::from_value(json!({ "reduced_motion": true })).unwrap();
+    let start_cmd = args.into_bridge_command();
+    assert_eq!(start_cmd["reduced_motion"], true);
+
+    let default_args: NewGameArgs = serde_json::from_value(json!({})).unwrap();
+    assert!(
+        default_args
+            .into_bridge_command()
+            .get("reduced_motion")
+            .is_none()
+    );
+
+    let win_action: StepAction =
+        serde_json::from_value(json!({ "kind": "win", "id": "made_up_win" })).unwrap();
+    assert_eq!(
+        win_action.into_bridge_command(true, false),
+        json!({
+            "cmd": "win",
+            "id": "made_up_win",
+            "include_state": true,
+            "include_text": false,
+        })
+    );
+}
+
+#[test]
+fn list_names_works_before_new_game_filters_by_kind_and_refuses_unknown_kind() {
+    run_local(async {
+        let behavior = Arc::new(|id: usize, cmd: &Value| {
+            if cmd["cmd"] == "describe" {
+                describe_reply()
+            } else {
+                standard_reply(id, cmd)
+            }
+        });
+        let mut harness = harness(behavior, Some(offered())).await;
+        harness.client.initialize().await;
+
+        let all = harness.client.call_tool("list_names", json!({})).await;
+        assert_eq!(all["result"]["isError"], false, "{all}");
+        let sc = &all["result"]["structuredContent"];
+        assert_eq!(sc["games"], json!(["made-up-game"]));
+        assert_eq!(sc["themes"], json!(["made-up-theme"]));
+        assert_eq!(sc["langs"], json!(["xx-XX"]));
+        assert_eq!(sc["wins"][0]["id"], "made_up_win");
+        assert!(commands_of(&harness.launcher, "start").is_empty());
+
+        let only_wins = harness
+            .client
+            .call_tool("list_names", json!({ "kind": "wins" }))
+            .await;
+        assert_eq!(only_wins["result"]["isError"], false, "{only_wins}");
+        let wins_sc = &only_wins["result"]["structuredContent"];
+        assert_eq!(wins_sc["wins"][0]["id"], "made_up_win");
+        assert!(wins_sc.get("games").is_none());
+        let wins_text = only_wins["result"]["content"][0]["text"].as_str().unwrap();
+        assert!(wins_text.contains("made_up_win"), "{wins_text}");
+
+        let bad_kind = harness
+            .client
+            .call_tool("list_names", json!({ "kind": "colors" }))
+            .await;
+        assert_eq!(bad_kind["result"]["isError"], true, "{bad_kind}");
+        let err = bad_kind["result"]["structuredContent"]["error"]
+            .as_str()
+            .unwrap();
+        assert!(
+            err.contains("unknown kind `colors`") && err.contains("wins"),
+            "{err}"
+        );
+
+        harness.client.call_tool("quit", json!({})).await;
+        harness.server.await.unwrap().unwrap();
+    });
+}
+
+#[test]
+fn list_names_reports_while_building_without_cached_offered() {
+    run_local(async {
+        let dir = tempfile::tempdir().unwrap();
+        let (release_tx, release_rx) = std::sync::mpsc::channel();
+        let builder = FakeBuilder::new(vec![BuildStep::WaitThen(
+            release_rx,
+            Box::new(BuildStep::Ready(built_game(1, None))),
+        )]);
+        let launcher = FakeLauncherState::new(Arc::new(standard_reply));
+        let session = Rc::new(ManagedSession::new(
+            Arc::clone(&builder) as _,
+            FakeLauncher::new(Arc::clone(&launcher)),
+            ManagedConfig {
+                offered_path: dir.path().join("offered.json"),
+                wait_limit: Duration::from_secs(2),
+                response_timeout: Duration::from_secs(2),
+            },
+            None,
+        ));
+        let (client_io, server_io) = tokio::io::duplex(64 * 1024);
+        let server = tokio::task::spawn_local(serve_managed_transport(session, server_io));
+        let mut client = McpClient::new(client_io);
+        client.initialize().await;
+
+        let waiting = client.call_tool("list_names", json!({})).await;
+        assert_eq!(waiting["result"]["isError"], true, "{waiting}");
+        let err = waiting["result"]["structuredContent"]["error"]
+            .as_str()
+            .unwrap();
+        assert!(
+            err.contains("the game is being built"),
+            "unexpected message: {err}"
+        );
+
+        release_tx.send(()).unwrap();
+        client.call_tool("quit", json!({})).await;
+        server.await.unwrap().unwrap();
+    });
+}
+
+#[test]
+fn old_offered_json_without_wins_still_loads_with_empty_wins() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("offered.json");
+    std::fs::write(
+        &path,
+        r#"{
+            "games": ["menu", "klondike_one"],
+            "themes": ["dark"],
+            "langs": ["en-US"],
+            "options": [{ "name": "golf_wrap", "type": "bool", "games": ["golf"] }]
+        }"#,
+    )
+    .unwrap();
+    let loaded = crate::offered::read_offered(&path)
+        .unwrap()
+        .expect("old offered.json loads");
+    assert_eq!(loaded.games, vec!["menu", "klondike_one"]);
+    assert!(loaded.wins.is_empty());
+}
+
+#[test]
+fn step_win_passes_unknown_id_refusal_unchanged() {
+    run_local(async {
+        let behavior = Arc::new(|id: usize, cmd: &Value| {
+            if cmd["cmd"] == "describe" {
+                describe_reply()
+            } else if cmd["cmd"] == "win" {
+                FakeReply::Json(json!({
+                    "frame_id": 0,
+                    "ok": false,
+                    "error": "unknown win `nope`; valid wins are: made_up_win",
+                    "events": [],
+                    "warnings": [],
+                }))
+            } else {
+                standard_reply(id, cmd)
+            }
+        });
+        let mut harness = harness(behavior, Some(offered())).await;
+        harness.client.initialize().await;
+        harness.client.call_tool("new_game", json!({})).await;
+
+        let refused = harness
+            .client
+            .call_tool(
+                "step",
+                json!({ "actions": [{ "kind": "win", "id": "nope" }] }),
+            )
+            .await;
+        assert_eq!(refused["result"]["isError"], true, "{refused}");
+        assert_eq!(
+            refused["result"]["structuredContent"]["error"],
+            "unknown win `nope`; valid wins are: made_up_win"
+        );
+        assert_eq!(
+            refused["result"]["structuredContent"]["failed_action_index"],
+            0
+        );
+
+        harness.client.call_tool("quit", json!({})).await;
+        harness.server.await.unwrap().unwrap();
+    });
 }

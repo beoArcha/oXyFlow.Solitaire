@@ -148,3 +148,73 @@ fn logs_show_one_labelled_line_per_entry_and_handle_empty_list() {
 fn empty_answer_falls_back_to_ok() {
     assert_eq!(answer_text(&json!({ "ok": true })), "ok");
 }
+
+#[test]
+fn win_state_is_named_with_frame_and_done_flag() {
+    let animating = json!({
+        "ok": true,
+        "frame_id": 2,
+        "state": {
+            "screen": "board",
+            "active_overlay": "win",
+            "win": { "id": "snowman_bow", "frame": 3, "frames": 19, "done": false }
+        },
+        "events": [],
+        "warnings": []
+    });
+    assert!(
+        answer_text(&animating).contains("win: snowman_bow (frame 3/19)"),
+        "{}",
+        answer_text(&animating)
+    );
+
+    let finished = json!({
+        "ok": true,
+        "frame_id": 3,
+        "state": {
+            "screen": "board",
+            "active_overlay": "win",
+            "win": { "id": "snowman_bow", "frame": 18, "frames": 19, "done": true }
+        },
+        "events": [],
+        "warnings": []
+    });
+    assert!(
+        answer_text(&finished).contains("win: snowman_bow (frame 18/19, done)"),
+        "{}",
+        answer_text(&finished)
+    );
+}
+
+#[test]
+fn list_names_summary_prints_wins_and_other_kinds() {
+    let answer = json!({
+        "ok": true,
+        "frame_id": Value::Null,
+        "events": [],
+        "warnings": [],
+        "wins": [{
+            "id": "drum_roll_1",
+            "family": "drum_roll",
+            "title": "Steady drum roll",
+            "frames": 20,
+            "duration_ms": 3800
+        }],
+        "games": ["menu", "klondike_one"],
+        "themes": ["dark"],
+        "langs": ["en-US"],
+        "options": [{ "name": "golf_wrap", "type": "bool", "games": ["golf"] }]
+    });
+    let text = answer_text(&answer);
+    assert!(
+        text.contains("wins: 1\n  drum_roll_1 (drum_roll, 20 frames, 3800 ms): Steady drum roll"),
+        "{text}"
+    );
+    assert!(text.contains("games: menu, klondike_one"), "{text}");
+    assert!(text.contains("themes: dark"), "{text}");
+    assert!(text.contains("langs: en-US"), "{text}");
+    assert!(text.contains("options: golf_wrap (bool)"), "{text}");
+
+    let empty_wins = json!({ "ok": true, "wins": [] });
+    assert_eq!(answer_text(&empty_wins), "wins: 0");
+}

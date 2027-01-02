@@ -360,3 +360,115 @@ fn end_of_input_stops_the_server_and_removes_the_private_program_folder() {
         );
     });
 }
+
+#[test]
+#[ignore = "needs the built game; cargo xtask check runs them"]
+fn list_names_and_win_actions_work_against_the_real_game() {
+    let program = game_program();
+    run_local(async move {
+        let dir = tempfile::tempdir().unwrap();
+        let steps = vec![
+            BuildStep::Ready(built(&program)),
+            BuildStep::Ready(built(&program)),
+            BuildStep::Ready(built(&program)),
+        ];
+        let (mut client, server) = start(&dir, steps).await;
+
+        let deadline = Instant::now() + DESCRIBE_TIMEOUT;
+        let mut wins_answer = Value::Null;
+        while Instant::now() < deadline {
+            wins_answer = client
+                .call_tool("list_names", json!({ "kind": "wins" }))
+                .await;
+            if wins_answer["result"]["isError"] == false {
+                break;
+            }
+            tokio::time::sleep(POLL_INTERVAL).await;
+        }
+        assert_eq!(wins_answer["result"]["isError"], false, "{wins_answer}");
+        let wins = wins_answer["result"]["structuredContent"]["wins"]
+            .as_array()
+            .expect("wins list");
+        assert!(
+            wins.iter().any(|w| w["id"] == "snowman_bow"),
+            "{wins_answer}"
+        );
+
+        let started = client
+            .call_tool("new_game", json!({ "game": "klondike", "seed": 12345 }))
+            .await;
+        assert_eq!(started["result"]["isError"], false, "{started}");
+
+        let opened = client
+            .call_tool(
+                "step",
+                json!({ "actions": [{ "kind": "win", "id": "snowman_bow" }] }),
+            )
+            .await;
+        assert_eq!(opened["result"]["isError"], false, "{opened}");
+        assert_eq!(
+            opened["result"]["structuredContent"]["state"]["win"]["frame"],
+            0
+        );
+        let opened_text = opened["result"]["content"][0]["text"].as_str().unwrap();
+        assert!(
+            opened_text.contains("win: snowman_bow (frame 0/"),
+            "{opened_text}"
+        );
+
+        let stepped = client
+            .call_tool(
+                "step",
+                json!({
+                    "actions": [
+                        { "kind": "tick", "ms": 2600 },
+                        { "kind": "key", "key": "Esc" }
+                    ]
+                }),
+            )
+            .await;
+        assert_eq!(stepped["result"]["isError"], false, "{stepped}");
+        assert_eq!(
+            stepped["result"]["structuredContent"]["state"]["win"]["done"],
+            true
+        );
+
+        let shot = client.call_tool("capture_screenshot", json!({})).await;
+        assert_eq!(shot["result"]["isError"], false, "{shot}");
+
+        let bad = client
+            .call_tool(
+                "step",
+                json!({ "actions": [{ "kind": "win", "id": "missing_win" }] }),
+            )
+            .await;
+        assert_eq!(bad["result"]["isError"], true, "{bad}");
+        let bad_err = bad["result"]["structuredContent"]["error"]
+            .as_str()
+            .unwrap();
+        assert!(bad_err.contains("snowman_bow"), "{bad_err}");
+
+        let reduced = client
+            .call_tool(
+                "new_game",
+                json!({ "game": "klondike", "seed": 12345, "reduced_motion": true }),
+            )
+            .await;
+        assert_eq!(reduced["result"]["isError"], false, "{reduced}");
+        let done_win = client
+            .call_tool(
+                "step",
+                json!({ "actions": [{ "kind": "win", "id": "paper_lanterns" }] }),
+            )
+            .await;
+        assert_eq!(done_win["result"]["isError"], false, "{done_win}");
+        assert_eq!(
+            done_win["result"]["structuredContent"]["state"]["win"]["done"],
+            true
+        );
+
+        let quit = client.call_tool("quit", json!({})).await;
+        assert_eq!(quit["result"]["isError"], false, "{quit}");
+        server.await.unwrap().unwrap();
+    });
+}

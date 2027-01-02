@@ -157,6 +157,28 @@ impl BuildCoordinator {
         }
     }
 
+    /// Returns the current build state without waiting.
+    pub(crate) fn current_status(&self) -> Option<BuildWait> {
+        let guard = lock_recover(&self.state);
+        match &guard.phase {
+            BuildPhase::Idle => None,
+            BuildPhase::Running { started } => Some(BuildWait::Building {
+                elapsed: started.elapsed(),
+            }),
+            BuildPhase::Finished {
+                id,
+                result: Ok(built),
+            } => Some(BuildWait::Ready {
+                id: *id,
+                built: built.clone(),
+            }),
+            BuildPhase::Finished {
+                result: Err(message),
+                ..
+            } => Some(BuildWait::Failed(message.clone())),
+        }
+    }
+
     /// Waits up to `wait_limit` for the current build without starting a new one.
     pub(crate) async fn wait_current(&self) -> BuildWait {
         let deadline = TokioInstant::now() + self.wait_limit;

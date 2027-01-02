@@ -70,6 +70,28 @@ impl ManagedSession {
         Rc::clone(&self.offered)
     }
 
+    /// Returns cached or freshly described names without blocking on an in-flight build.
+    pub(crate) async fn offered_names(&self) -> Result<OfferedNames, Value> {
+        if let Some(offered) = self.offered.borrow().clone() {
+            return Ok(offered);
+        }
+        match self.builds.current_status() {
+            Some(BuildWait::Building { elapsed }) => Err(building_error(elapsed)),
+            Some(BuildWait::Failed(message)) => Err(build_failed_error(&message, false)),
+            Some(BuildWait::Ready { .. }) => {
+                self.describe_latest_if_idle().await;
+                self.offered.borrow().clone().ok_or_else(|| {
+                    error_json(
+                        "the game is built, but its offered names are not ready yet; call list_names again",
+                    )
+                })
+            }
+            None => Err(error_json(
+                "no offered names are available yet; call list_names again once the build completes",
+            )),
+        }
+    }
+
     /// Starts the initial background build without blocking MCP startup.
     pub(crate) fn start_initial_build(&self) {
         self.builds.start_background();
