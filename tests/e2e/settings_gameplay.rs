@@ -420,7 +420,7 @@ fn theme_file() -> String {
 fn j_set_14_a_good_theme_file_is_the_last_theme() {
     for hand in Hand::BOTH {
         let folder = folder();
-        let mut h = with_theme_file(folder.path(), Some(&theme_file()), ThemeId::VeniceByNight);
+        let mut h = with_theme_file(folder.path(), Some(&theme_file()), ThemeId::ChocolateBox);
         assert!(h.modal().is_none());
         open_settings(&mut h, "Display");
         hand.step(&mut h, "Theme", true);
@@ -445,7 +445,7 @@ fn j_set_14_a_bad_theme_file_alerts_at_the_start_and_is_not_offered() {
         for hand in Hand::BOTH {
             let folder = folder();
             let theme = match text {
-                Some(_) => ThemeId::VeniceByNight,
+                Some(_) => ThemeId::ChocolateBox,
                 None => ThemeId::Custom,
             };
             let mut h = with_theme_file(folder.path(), text, theme);
@@ -459,9 +459,9 @@ fn j_set_14_a_bad_theme_file_alerts_at_the_start_and_is_not_offered() {
             open_settings(&mut h, "Display");
             let forward = text.is_some();
             let (shown, next) = if forward {
-                ("Venice by Night", "Dark")
+                ("Chocolate Box", "Dark")
             } else {
-                ("Dark", "Venice by Night")
+                ("Dark", "Chocolate Box")
             };
             assert_eq!(value(&mut h, "Theme"), shown);
             hand.step(&mut h, "Theme", forward);

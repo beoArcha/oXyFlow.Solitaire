@@ -106,7 +106,7 @@
 
 ## 主题 {#themes}
 
-全部十三种主题，使用的纸牌相同：
+全部十五种主题，使用的纸牌相同：
 
 ![深色主题](../img/zh/theme-dark.svg)
 
@@ -133,3 +133,7 @@
 ![里约白昼主题](../img/zh/theme-rio-by-day.svg)
 
 ![威尼斯之夜主题](../img/zh/theme-venice-by-night.svg)
+
+![玫瑰花园主题](../img/zh/theme-rose-garden.svg)
+
+![巧克力礼盒主题](../img/zh/theme-chocolate-box.svg)

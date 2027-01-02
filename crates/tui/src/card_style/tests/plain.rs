@@ -7,10 +7,18 @@ use std::path::Path;
 use ratatui::text::Span;
 use serde::Deserialize;
 
+use super::embedded;
+use crate::settings::GlyphMode;
 use crate::wgl4::is_wgl4;
 
-const EXISTING_BACKS: &[&str] = &["carnival", "lattice", "ornament", "snowman"];
-const SUIT_SYMBOLS: &[char] = &['♠', '♣', '♥', '♦', '◊'];
+const EXISTING_BACKS: &[&str] = &[
+    "carnival",
+    "lattice",
+    "ornament",
+    "snowman",
+    "valentines-day",
+];
+const SUIT_SYMBOLS: &[char] = &['♠', '♣', '♥', '♦', '◊', '♤', '♧', '♡', '♢'];
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -126,7 +134,7 @@ fn check_no_suits(key: &str, text: &str) {
     for ch in text.chars() {
         assert!(
             !SUIT_SYMBOLS.contains(&ch),
-            "{key}: contains suit symbol {ch:?} on a card back"
+            "{key}: contains suit symbol {ch:?}"
         );
     }
 }
@@ -158,7 +166,7 @@ fn plain_season_drawings_match_codepoints_keys() {
     assert!(missing_backs.is_empty(), "missing backs: {missing_backs:?}");
     assert!(extra_backs.is_empty(), "extra backs: {extra_backs:?}");
     assert_eq!(actual_pics.len(), 81);
-    assert_eq!(actual_backs.len(), 23);
+    assert_eq!(actual_backs.len(), 22);
 }
 
 #[test]
@@ -180,6 +188,34 @@ fn plain_season_drawings_satisfy_width_and_character_sets() {
         }
         for (row, text) in back.mosaic.ascii.iter().enumerate() {
             check_ascii(&format!("{key}.mosaic.ascii[{row}]"), text, 2);
+        }
+    }
+}
+
+/// On Valentine's Day a heart that looks like the sign of hearts could be read as a card.
+#[test]
+fn no_drawing_of_valentines_day_holds_the_sign_of_a_suit() {
+    let plain = load_plain();
+    let pictures: Vec<(&String, &PlainDrawing)> = plain
+        .pictures
+        .iter()
+        .filter(|(key, _)| season_of(key) == "valentines-day")
+        .collect();
+    assert_eq!(pictures.len(), 4);
+    for (key, drawing) in pictures {
+        check_no_suits(key, &drawing.unicode);
+        check_no_suits(key, &drawing.ascii);
+    }
+    let styles = embedded().styles;
+    let back = styles
+        .backs()
+        .iter()
+        .find(|back| back.id == "valentines-day")
+        .expect("the back of the season is embedded");
+    for mode in [GlyphMode::Font, GlyphMode::Unicode, GlyphMode::Ascii] {
+        check_no_suits(&back.id, back.tile(mode));
+        for row in back.mosaic_rows(mode) {
+            check_no_suits(&back.id, &row);
         }
     }
 }

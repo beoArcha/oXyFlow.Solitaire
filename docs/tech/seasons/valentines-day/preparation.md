@@ -145,12 +145,12 @@ of the wins**.
 - **Place:** the pictures stand beside the logo, in the question of the menu and in the settings, never on the table.
 - **Color:** the accent or the text color of the theme, never the red of the cards.
 
-| Picture | oXySol font | Unicode today | Unicode, decided | ASCII |
-|---|---|---|---|---|
-| Heart | pair of hearts | `♥♥` | `<3` | `<3` |
-| Arrow | arrow with a heart tip | `→♥` | `»►` | `->` |
-| Rose | rose | `¤/` | `¤/` | `@/` |
-| Letter | sealed envelope | `□♥` | `□•` | `[]` |
+| Picture | oXySol font | Unicode | ASCII |
+|---|---|---|---|
+| Heart | pair of hearts | `<3` | `<3` |
+| Arrow | arrow with a heart tip | `»►` | `->` |
+| Rose | rose | `¤/` | `@/` |
+| Letter | sealed envelope | `□•` | `[]` |
 
 ## The themes and the card back
 
@@ -162,13 +162,15 @@ of the wins**.
 | Focus | leaf green | pale pink |
 | Card back | sage green with dark green letters | pink with dark letters |
 
-- All pairs reach the contrast of the theme rules (text 4.5, graphics 3). 16 and 256 colors and the modes for color vision were not looked at yet; step 3 does that.
-- **The tile** (`tile.svg`) becomes a letter with a small heart under it. **The large drawing** (`mosaic.svg`) is seven hearts today and is drawn again with it; it is shown in the check of the card symbols (`graphics_check.rs`).
+- All pairs reach the contrast of the theme rules (text 4.5, graphics 3) in every color depth and every mode for color vision, and the real screens were looked at in all of them.
+- **256 colors:** there is no dark brown, so the cocoa table becomes dark gray; the raspberry table becomes a brick rose and the blush room a light gray. The sage is chosen so that it stays green.
+- **16 colors:** both tables are black, as in the other themes with a colored table, because no named rose or brown keeps the marks on the table readable. Rose Garden keeps green backs and a green focus, Chocolate Box pink ones.
+- **The tile** (`tile.svg`) is a letter with a small heart under it. **The large drawing** (`mosaic.svg`) is one large letter sealed with a heart, with small hearts above and below it; it is shown in the check of the card symbols (`graphics_check.rs`).
 - **The names** were searched for equal titles on 2027-01-02. *Rose Garden* is a [song by Joe South](https://en.wikipedia.org/wiki/Rose_Garden), best known from Lynn Anderson, a band of 1968 and several albums, and there is a game
   [Solitaire TriPeaks Rose Garden](https://apps.apple.com/us/app/-/id1506019173). *Chocolate Box* is a [song by Prince and one by Bros](https://en.wikipedia.org/wiki/Chocolate_box_(disambiguation)), a story by Agatha Christie is *The Chocolate Box*, and a
   [theme for the editor Typora](https://github.com/Beanie127/typora-ChocolateBox-theme) has the name. Both are ordinary words, and here they name a theme and not a game or a piece. Trademark registers were not searched.
 - A seal in the shape of a heart does not survive in one cell. In Unicode and ASCII the back is a pattern of dots or of `&`.
-- The pictures and both drawings of the back have their code points already (U+E420 to U+E427, U+E42B to U+E42F). The back still needs its `style.toml`, and the new drawings a run of `cargo xtask fonts`.
+- The pictures and both drawings of the back are at U+E420 to U+E427 and U+E42B to U+E42F. In the settings the back is called *Love letters*, and a player can choose it, like both themes, on any day.
 
 ## The plan
 

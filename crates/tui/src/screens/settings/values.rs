@@ -48,6 +48,8 @@ pub(super) const fn theme_key(theme: ThemeId) -> &'static str {
         ThemeId::MiamiDay => "settings.theme.miami_day",
         ThemeId::RioByDay => "settings.theme.rio_by_day",
         ThemeId::VeniceByNight => "settings.theme.venice_by_night",
+        ThemeId::RoseGarden => "settings.theme.rose_garden",
+        ThemeId::ChocolateBox => "settings.theme.chocolate_box",
         ThemeId::Custom => "settings.theme.custom",
     }
 }

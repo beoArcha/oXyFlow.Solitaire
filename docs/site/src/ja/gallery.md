@@ -106,7 +106,7 @@
 
 ## テーマ {#themes}
 
-13のテーマを、同じカードで示します:
+15のテーマを、同じカードで示します:
 
 ![ダークテーマ](../img/ja/theme-dark.svg)
 
@@ -133,3 +133,7 @@
 ![リオの昼テーマ](../img/ja/theme-rio-by-day.svg)
 
 ![ヴェネツィアの夜テーマ](../img/ja/theme-venice-by-night.svg)
+
+![バラ園テーマ](../img/ja/theme-rose-garden.svg)
+
+![チョコレートの箱テーマ](../img/ja/theme-chocolate-box.svg)

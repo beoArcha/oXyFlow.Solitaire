@@ -106,7 +106,7 @@ Si tu sistema pide movimiento reducido, las animaciones muestran su último foto
 
 ## Temas {#themes}
 
-Los trece temas, cada uno con las mismas cartas:
+Los quince temas, cada uno con las mismas cartas:
 
 ![El tema Oscuro](../img/es/theme-dark.svg)
 
@@ -133,3 +133,7 @@ Los trece temas, cada uno con las mismas cartas:
 ![El tema Río de día](../img/es/theme-rio-by-day.svg)
 
 ![El tema Venecia de noche](../img/es/theme-venice-by-night.svg)
+
+![El tema Jardín de rosas](../img/es/theme-rose-garden.svg)
+
+![El tema Caja de bombones](../img/es/theme-chocolate-box.svg)

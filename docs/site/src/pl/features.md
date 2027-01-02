@@ -45,7 +45,7 @@ stronie [Sterowanie](controls.md).
 
 ## Wygląd i dźwięk
 
-Dziewięć stylów awersów, trzynaście motywów, muzyka w sześciu gatunkach i czcionka kart: zobacz
+Dziewięć stylów awersów, piętnaście motywów, muzyka w sześciu gatunkach i czcionka kart: zobacz
 [Karty, motywy i dźwięk](looks.md).
 
 **Sezony:** gdy zaczyna się sezon, gra pyta, czy chcesz jego wygląd i muzykę. Jeden przełącznik na zakładce Sezony

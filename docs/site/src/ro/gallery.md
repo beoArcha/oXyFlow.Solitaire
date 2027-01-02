@@ -106,7 +106,7 @@ Dacă sistemul cere mișcare redusă, animațiile arată ultimul cadru în loc s
 
 ## Teme {#themes}
 
-Cele treisprezece teme, fiecare cu aceleași cărți:
+Cele cincisprezece teme, fiecare cu aceleași cărți:
 
 ![Tema Întunecat](../img/ro/theme-dark.svg)
 
@@ -133,3 +133,7 @@ Cele treisprezece teme, fiecare cu aceleași cărți:
 ![Tema Rio ziua](../img/ro/theme-rio-by-day.svg)
 
 ![Tema Veneția noaptea](../img/ro/theme-venice-by-night.svg)
+
+![Tema Grădina de trandafiri](../img/ro/theme-rose-garden.svg)
+
+![Tema Cutia cu bomboane](../img/ro/theme-chocolate-box.svg)

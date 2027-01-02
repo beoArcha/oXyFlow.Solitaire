@@ -106,7 +106,7 @@ Als je systeem om minder beweging vraagt, tonen de animaties hun laatste beeld i
 
 ## Thema's {#themes}
 
-De dertien thema's, elk met dezelfde kaarten:
+De vijftien thema's, elk met dezelfde kaarten:
 
 ![Het thema Donker](../img/nl/theme-dark.svg)
 
@@ -133,3 +133,7 @@ De dertien thema's, elk met dezelfde kaarten:
 ![Het thema Rio overdag](../img/nl/theme-rio-by-day.svg)
 
 ![Het thema Venetië 's nachts](../img/nl/theme-venice-by-night.svg)
+
+![Het thema Rozentuin](../img/nl/theme-rose-garden.svg)
+
+![Het thema Bonbondoos](../img/nl/theme-chocolate-box.svg)

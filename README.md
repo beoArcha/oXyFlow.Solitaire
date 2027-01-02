@@ -44,11 +44,11 @@ macOS. Every game plays from start to finish.
 - **Achievements.** 24 to earn, from your first game to every variant of a family and 500 wins. A short notice tells you
   when you earn one, the latest one stays in the corner when there is room, and the Achievements screen in the main menu
   lists them all with the date each was earned.
-- **Built for every pair of eyes.** A low-vision mode with 7:1 contrast and larger, bolder cards; thirteen themes,
+- **Built for every pair of eyes.** A low-vision mode with 7:1 contrast and larger, bolder cards; fifteen themes,
   including High contrast, and your own colors in a `theme.toml`; color-vision modes for protanopia, deuteranopia,
   tritanopia and monochrome; a four-color deck; and focus that is always marked by a symbol, never by color alone.
 - **Cards your way.** Nine face styles (International, French, German, Hungarian, Italian, Portuguese, Russian, Spanish
-  and Swiss), four back styles, table colors and textures, card face colors, four card sizes that follow the window, and an interface size (S, M, L,
+  and Swiss), five back styles, table colors and textures, card face colors, four card sizes that follow the window, and an interface size (S, M, L,
   XL) that scales cards, spacing, panels and windows together.
 - **Seasons.** When a season begins, the game asks whether you want its theme, card back, music and wins. One switch turns
   them on or off on any day, and your own settings come back untouched. There are two: Winter Holidays,

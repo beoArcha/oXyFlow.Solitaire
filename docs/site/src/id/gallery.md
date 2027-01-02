@@ -106,7 +106,7 @@ Jika sistem Anda meminta gerakan berkurang, animasi menunjukkan bingkai terakhir
 
 ## Tema {#themes}
 
-Ketiga belas tema, masing-masing dengan kartu yang sama:
+Kelima belas tema, masing-masing dengan kartu yang sama:
 
 ![Tema Gelap](../img/id/theme-dark.svg)
 
@@ -133,3 +133,7 @@ Ketiga belas tema, masing-masing dengan kartu yang sama:
 ![Tema Rio Siang](../img/id/theme-rio-by-day.svg)
 
 ![Tema Venesia Malam](../img/id/theme-venice-by-night.svg)
+
+![Tema Taman Mawar](../img/id/theme-rose-garden.svg)
+
+![Tema Kotak Cokelat](../img/id/theme-chocolate-box.svg)

@@ -12,7 +12,7 @@ gespeichertes Spiel bleiben.
 
 - **Neun Vorderseiten-Stile:** International, Französisch, Deutsch, Italienisch, Spanisch, Portugiesisch, Schweizer,
   Ungarisch und Russisch, jeder mit eigenen Farbzeichen oder Buchstaben auf Buben, Damen und Königen.
-- **Vier Rückseiten-Stile:** Gitter, Karneval, Ornament und Schneemänner. Die **Rückseitenfarbe** ist eine eigene Wahl.
+- **Fünf Rückseiten-Stile:** Gitter, Karneval, Ornament, Schneemänner und Liebesbriefe. Die **Rückseitenfarbe** ist eine eigene Wahl.
 - **Vorderseitenfarbe:** die Farbe des Designs, Weiß, Elfenbein, Hellgrau oder Dunkel.
 - **Vierfarbiges Deck:** Pik schwarz, Herz rot, Karo blau und Kreuz grün.
 - **Kartengröße:** `]` macht die Karten größer, `[` macht sie kleiner und `0` lässt das Spiel die Größe wählen, die
@@ -22,8 +22,8 @@ gespeichertes Spiel bleiben.
 
 ## Designs
 
-Ein Design ist eine Sammlung von Farben für das ganze Spiel. Es gibt dreizehn: Dunkel, Hell, Hoher Kontrast, Monokai,
-Dracula, Nord, Gruvbox, Schneefeiertage, Feuerwerksabend, Tokyo Night, Miami-Tag, Rio bei Tag und Venedig bei Nacht. Alle siehst du in den
+Ein Design ist eine Sammlung von Farben für das ganze Spiel. Es gibt fünfzehn: Dunkel, Hell, Hoher Kontrast, Monokai,
+Dracula, Nord, Gruvbox, Schneefeiertage, Feuerwerksabend, Tokyo Night, Miami-Tag, Rio bei Tag, Venedig bei Nacht, Rosengarten und Pralinenschachtel. Alle siehst du in den
 [Bildern](gallery.md#themes).
 
 Du kannst auch ein eigenes erstellen: Lege eine Datei namens `theme.toml` in den

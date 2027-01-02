@@ -11,7 +11,7 @@ standardvärdet genom att trycka på <kbd>Backsteg</kbd> på den raden eller kli
 
 - **Nio framsidestilar:** internationell, fransk, tysk, italiensk, spansk, portugisisk, schweizisk, ungersk och rysk,
   var och en med sina egna färgtecken eller bokstäver på knektar, damer och kungar.
-- **Fyra baksidestilar:** Gitter, Karneval, Ornament och Snögubbar. **Baksidans färg** är ett eget val.
+- **Fem baksidestilar:** Gitter, Karneval, Ornament, Snögubbar och Kärleksbrev. **Baksidans färg** är ett eget val.
 - **Framsidans färg:** temats färg, vit, elfenben, ljusgrå eller mörk.
 - **Kortlek med fyra färger:** svarta spader, röda hjärter, blå ruter och gröna klöver.
 - **Kortstorlek:** `]` gör korten större, `[` gör dem mindre och `0` låter spelet välja den storlek som får plats i
@@ -21,8 +21,8 @@ standardvärdet genom att trycka på <kbd>Backsteg</kbd> på den raden eller kli
 
 ## Teman
 
-Ett tema är en uppsättning färger för hela spelet. Det finns tretton: Mörkt, Ljust, Hög kontrast, Monokai, Dracula, Nord,
-Gruvbox, Snöiga helger, Fyrverkerikväll, Tokyo Night, Miami-dag, Rio på dagen och Venedig på natten. Alla finns i [bilderna](gallery.md#themes).
+Ett tema är en uppsättning färger för hela spelet. Det finns femton: Mörkt, Ljust, Hög kontrast, Monokai, Dracula, Nord,
+Gruvbox, Snöiga helger, Fyrverkerikväll, Tokyo Night, Miami-dag, Rio på dagen, Venedig på natten, Rosenträdgård och Chokladask. Alla finns i [bilderna](gallery.md#themes).
 
 Du kan också göra ditt eget: lägg en fil med namnet `theme.toml` i
 [spelets mapp](questions.md#files). Den visas då i listan som **Eget**, om dess färger är tillräckligt läsbara.

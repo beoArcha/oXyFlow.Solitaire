@@ -45,7 +45,7 @@ Seite [Steuerung](controls.md).
 
 ## Aussehen und Ton
 
-Neun Kartenstile, dreizehn Designs, Musik in sechs Genres und eine Kartenschrift: Sieh dir
+Neun Kartenstile, fünfzehn Designs, Musik in sechs Genres und eine Kartenschrift: Sieh dir
 [Karten, Designs und Ton](looks.md) an.
 
 **Saisons:** Wenn eine Saison beginnt, fragt das Spiel, ob du ihr Aussehen und ihre Musik möchtest. Ein Schalter auf dem

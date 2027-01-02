@@ -11,7 +11,7 @@ to udělá se všemi najednou; zůstanou jazyk, slabý zrak, oblíbené hry, sta
 
 - **Devět stylů líce:** mezinárodní, francouzský, německý, italský, španělský, portugalský, švýcarský, maďarský a
   ruský, každý s vlastními znaky barev nebo písmeny na klucích, dámách a králích.
-- **Čtyři styly rubu:** Mřížka, Karneval, Ornament a Sněhuláci. **Barva rubu** je samostatná volba.
+- **Pět stylů rubu:** Mřížka, Karneval, Ornament, Sněhuláci a Milostné dopisy. **Barva rubu** je samostatná volba.
 - **Barva líce:** podle motivu, bílá, slonovinová, světle šedá nebo tmavá.
 - **Čtyřbarevný balíček:** piky černé, srdce červená, káry modré a kříže zelené.
 - **Velikost karet:** `]` karty zvětší, `[` je zmenší a `0` nechá hru zvolit velikost, která se do okna vejde.
@@ -20,8 +20,8 @@ to udělá se všemi najednou; zůstanou jazyk, slabý zrak, oblíbené hry, sta
 
 ## Motivy
 
-Motiv je sada barev pro celou hru. Je jich třináct: Tmavý, Světlý, Vysoký kontrast, Monokai, Dracula, Nord,
-Gruvbox, Sněžné svátky, Silvestrovská noc, Tokyo Night, Miamský den, Rio ve dne a Benátky v noci. Všechny najdete na stránce
+Motiv je sada barev pro celou hru. Je jich patnáct: Tmavý, Světlý, Vysoký kontrast, Monokai, Dracula, Nord,
+Gruvbox, Sněžné svátky, Silvestrovská noc, Tokyo Night, Miamský den, Rio ve dne, Benátky v noci, Zahrada růží a Bonboniéra. Všechny najdete na stránce
 [Obrázky](gallery.md#themes).
 
 Můžete si udělat i vlastní motiv: vložte soubor s názvem `theme.toml` do

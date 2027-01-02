@@ -42,7 +42,7 @@ The other helpers can be changed or turned off in Settings, Gameplay. All keys a
 
 ## Look and sound
 
-Nine card styles, thirteen themes, music in six genres and a card font: see [Cards, themes and sound](looks.md).
+Nine card styles, fifteen themes, music in six genres and a card font: see [Cards, themes and sound](looks.md).
 
 **Seasons:** when a season begins, the game asks whether you want its look and its music. One switch on the tab Seasons in
 Settings turns them on or off on any day, and your own settings come back. See [Seasons](looks.md#seasons).

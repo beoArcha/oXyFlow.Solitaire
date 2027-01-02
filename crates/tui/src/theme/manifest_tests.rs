@@ -6,6 +6,10 @@ use super::{Palette, Theme, ThemeError, ThemeId, Token, UserTheme};
 use crate::caps::ColorDepth;
 use crate::settings::{CardBack, ColorVision, TableColour};
 
+mod valentines_day;
+
+use valentines_day::{expected_chocolate_box, expected_rose_garden};
+
 fn expected_dark() -> Palette {
     Palette {
         background: swatch(24, 28, 38, Color::Black),
@@ -412,6 +416,8 @@ fn every_builtin_toml_parses_passes_contrast_and_matches_previous_table_token_by
         (ThemeId::MiamiDay, expected_miami_day()),
         (ThemeId::RioByDay, expected_rio_by_day()),
         (ThemeId::VeniceByNight, expected_venice_by_night()),
+        (ThemeId::RoseGarden, expected_rose_garden()),
+        (ThemeId::ChocolateBox, expected_chocolate_box()),
     ];
     for (id, prev) in expected {
         let parsed = parse_palette(builtin_toml(id));
