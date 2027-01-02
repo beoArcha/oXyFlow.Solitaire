@@ -345,6 +345,14 @@ file = "music/valentine_2.mid"
 sha512 = "d03eb12314a32df6c035acbfbe5d32cbb501f9c3e26654ad74fb8f1fdc9211d69c69de6b8cc4e3947dbfcf1903a210aec7ff1a3415ee4981100bb48fd14d85d7"
 
 [[sound]]
+id = "valentine_3"
+kind = "music"
+title = "Feathers, Not Promises"
+tags = ["in-game", "valentine"]
+file = "music/valentine_3.mid"
+sha512 = "ebdb160525ff161629564af20e735d7e3aec0e516f147ac7ed5b0dea5f921bc7f47c59c55c5a32d4374e38712c25dfa22939b70041d08bd54efba5b9e36d3637"
+
+[[sound]]
 id = "valentine_5"
 kind = "music"
 title = "The Water Remembers Us"

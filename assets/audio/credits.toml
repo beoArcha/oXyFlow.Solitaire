@@ -320,6 +320,18 @@ sources = [
 ]
 
 [[piece]]
+id = "valentine_3"
+origin = "composer"
+work = "Carmen, Habanera (L'amour est un oiseau rebelle)"
+composer = { name = "Georges Bizet", born = 1838, died = 1875 }
+composed = { year = 1875, precision = "by" }
+note = "Bizet adapted the song El arreglito by Sebastián Yradier (1809–1865), printed in 1863, which he took for a folk song. The year is that of the first performance, 3 March 1875."
+sources = [
+  { use = "melody", title = "Vocal score, Paris, Choudens, pp. 45–50", url = "https://archive.org/details/carmenopraen4act00bize" },
+  { use = "facts", title = "English Wikipedia: the aria and the song of Yradier", url = "https://en.wikipedia.org/wiki/Habanera_(aria)" },
+]
+
+[[piece]]
 id = "valentine_5"
 origin = "traditional"
 work = "À la claire fontaine"
