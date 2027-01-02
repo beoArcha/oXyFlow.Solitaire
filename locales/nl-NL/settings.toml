@@ -42,6 +42,7 @@ auto_finish = "Automatisch voltooien"
 quick_move = "Snelle zet"
 waste_key = "Aflegkaart (e)"
 wrong_drop = "Verkeerd neerleggen"
+carry_navigation = "Bij dragen"
 no_moves_dialog = "Melding als er geen zet is"
 winnable_only = "Alleen winbare spellen"
 export_view = "Inhoud"
@@ -165,6 +166,7 @@ auto_finish = "Als de winst zeker is, gaan de laatste kaarten vanzelf naar huis.
 quick_move = "Eén toets of een dubbelklik stuurt een kaart naar haar beste plek."
 waste_key = "Waar de toets e de bovenste kaart van de aflegstapel heen stuurt."
 wrong_drop = "Een kaart die je sleept en neerlegt waar hij niet mag liggen, gaat terug naar zijn stapel of blijft in de hand, klaar voor een klik op een andere stapel."
+carry_navigation = "Terwijl je een kaart vasthoudt, springen Left, Right, Tab en Shift+Tab alleen tussen geldige doelen of langs alle stapels."
 no_moves_dialog = "Opent een venster als er geen zet meer is. Uit: alleen het bord zegt het."
 winnable_only = "Elk nieuw spel is te winnen. Zoeken kan enkele seconden duren."
 winnable_only_except = "{desc} Niet in: {games}."
@@ -441,6 +443,10 @@ automatic = "Naar de beste stapel"
 [wrong_drop]
 back = "Gaat terug"
 stay_in_hand = "Blijft in de hand"
+
+[carry_navigation]
+targets_only = "Alleen geldige doelen"
+every_pile = "Alle stapels"
 
 [hint_knowledge]
 player = "Wat je ziet"

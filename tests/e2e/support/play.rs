@@ -3,6 +3,7 @@
 use oxysol::storage::SqliteStorage;
 use oxysol_core::{MerciState, Move, PileRef};
 use oxysol_tui::crossterm::event::KeyCode;
+use oxysol_tui::settings::CarryNavigation;
 use oxysol_tui::{Modal, Outcome, Storage};
 use tempfile::TempDir;
 
@@ -186,7 +187,12 @@ pub(crate) fn assert_refuses(deal: &Deal, expected: &[(&str, &str)]) {
     for hand in Hand::BOTH {
         for (code, reason) in expected {
             let folder = folder();
-            let mut h = open_deal(folder.path(), deal, returning(|_| {}), usize::MAX);
+            let mut h = open_deal(
+                folder.path(),
+                deal,
+                returning(|settings| settings.carry_navigation = CarryNavigation::EveryPile),
+                usize::MAX,
+            );
             hand.refused(&mut h, deal, code, reason);
         }
     }

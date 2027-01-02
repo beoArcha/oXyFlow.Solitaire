@@ -805,7 +805,7 @@ From two reviews of the whole game without its settings, by Opus and Neon. The f
 - **Files:** `crates/tui/src/screens/board/**`, `crates/tui/src/board_entries/**`, `locales/**`, tests, `docs/tech/architecture/tui.md`
 - **Problem:** while a card is carried, arrows and Tab visit every pile. The hint names only the target, leaves the focus where it was, and shows the same move
   again on the next press.
-- **Scope:** while carrying, Left, Right and Tab go from target to target. The hint says from where to where, puts the focus on the card, and a further `h`
+- **Scope:** while carrying, Left, Right and Tab go from target to target by default, with a Gameplay setting (`CarryNavigation`: **Legal targets only**, default, or **Every pile** for the earlier behaviour, T-133). The hint says from where to where, puts the focus on the card, and a further `h`
   shows the next good move until a move is made. Messages after a move, a quick move and an undo say what moved and where to.
 - **Pull requests (estimate):** **a** from target to target; **b** the hint; **c** the messages.
 - **Acceptance:** a carried card reaches any target with one key per target; the hint followed by `Enter` picks the hinted card up in every game.

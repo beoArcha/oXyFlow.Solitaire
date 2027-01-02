@@ -77,6 +77,7 @@ pub(super) fn reset_field(field: Field, settings: &Settings, caps: &TerminalCaps
         Field::Priority => next.process_priority = defaults.process_priority,
         Field::WinnableOnly => next.winnable_only = defaults.winnable_only,
         Field::WrongDrop => next.wrong_drop = defaults.wrong_drop,
+        Field::CarryNavigation => next.carry_navigation = defaults.carry_navigation,
         Field::ExportView => next.export_view = defaults.export_view,
         Field::ExportFormat => next.export_format = defaults.export_format,
     }

@@ -42,6 +42,7 @@ auto_finish = "Automatisches Beenden"
 quick_move = "Schneller Zug"
 waste_key = "Ablagekarte (e)"
 wrong_drop = "Falsches Ablegen"
+carry_navigation = "Beim Tragen"
 no_moves_dialog = "Meldung, wenn kein Zug bleibt"
 winnable_only = "Nur lösbare Spiele"
 export_view = "Inhalt"
@@ -165,6 +166,7 @@ auto_finish = "Wenn der Sieg sicher ist, gehen die letzten Karten von selbst nac
 quick_move = "Eine Taste oder ein Doppelklick schickt eine Karte an ihren besten Platz."
 waste_key = "Wohin die Taste e die oberste Karte der Ablage schickt."
 wrong_drop = "Eine gezogene Karte, die losgelassen wird, wo sie nicht liegen darf, geht zurück auf ihren Stapel oder bleibt in der Hand, bereit für einen Klick auf einen anderen Stapel."
+carry_navigation = "Während eine Karte getragen wird, wechseln Left, Right, Tab und Shift+Tab nur zwischen gültigen Zielen oder über alle Stapel."
 no_moves_dialog = "Öffnet ein Fenster, wenn kein Zug bleibt. Aus: nur das Spielfeld sagt es."
 winnable_only = "Jedes neue Spiel ist lösbar. Die Suche kann einige Sekunden dauern."
 winnable_only_except = "{desc} Nicht in: {games}."
@@ -441,6 +443,10 @@ automatic = "Auf den besten Stapel"
 [wrong_drop]
 back = "Geht zurück"
 stay_in_hand = "Bleibt in der Hand"
+
+[carry_navigation]
+targets_only = "Nur gültige Ziele"
+every_pile = "Alle Stapel"
 
 [hint_knowledge]
 player = "Was du siehst"

@@ -46,6 +46,7 @@ pub enum Field {
     Priority,
     WinnableOnly,
     WrongDrop,
+    CarryNavigation,
     ExportView,
     ExportFormat,
     Sound(SoundField),
@@ -142,6 +143,7 @@ impl Field {
             | Field::Priority
             | Field::WinnableOnly
             | Field::WrongDrop
+            | Field::CarryNavigation
             | Field::ExportView
             | Field::ExportFormat
             | Field::GameOption(..)
@@ -186,6 +188,7 @@ impl Field {
             | Field::Priority
             | Field::WinnableOnly
             | Field::WrongDrop
+            | Field::CarryNavigation
             | Field::ExportView
             | Field::ExportFormat
             | Field::ResetAll
@@ -227,6 +230,7 @@ impl Field {
             | Field::Priority
             | Field::WinnableOnly
             | Field::WrongDrop
+            | Field::CarryNavigation
             | Field::ExportView
             | Field::ExportFormat
             | Field::ResetAll
@@ -278,6 +282,7 @@ impl Field {
             | Field::Priority
             | Field::WinnableOnly
             | Field::WrongDrop
+            | Field::CarryNavigation
             | Field::ExportView
             | Field::ExportFormat => false,
         }
@@ -315,6 +320,7 @@ impl Field {
             Field::Priority => "settings.row.priority",
             Field::WinnableOnly => "settings.row.winnable_only",
             Field::WrongDrop => "settings.row.wrong_drop",
+            Field::CarryNavigation => "settings.row.carry_navigation",
             Field::ExportView => "settings.row.export_view",
             Field::ExportFormat => "settings.row.export_format",
             Field::FullScreen => "settings.row.full_screen",

@@ -42,6 +42,7 @@ auto_finish = "Completamento auto"
 quick_move = "Mossa rapida"
 waste_key = "Carta dello scarto (e)"
 wrong_drop = "Posa sbagliata"
+carry_navigation = "Carta in mano"
 no_moves_dialog = "Avviso se non ci sono mosse"
 winnable_only = "Solo partite vincibili"
 export_view = "Contenuto"
@@ -165,6 +166,7 @@ auto_finish = "Quando la vittoria è certa, le ultime carte vanno a posto da sol
 quick_move = "Un tasto o un doppio clic manda una carta al suo posto migliore."
 waste_key = "Dove il tasto e manda la carta in cima allo scarto."
 wrong_drop = "Una carta trascinata e posata dove non può andare torna sulla sua pila oppure resta in mano, pronta per un clic su un'altra pila."
+carry_navigation = "Con una carta in mano, Left, Right, Tab e Shift+Tab passano solo tra le destinazioni valide o su tutte le pile."
 no_moves_dialog = "Apre una finestra quando non ci sono mosse. Disattivo: lo dice solo il tavolo di gioco."
 winnable_only = "Ogni nuova partita si può vincere. La ricerca può durare alcuni secondi."
 winnable_only_except = "{desc} Non in: {games}."
@@ -441,6 +443,10 @@ automatic = "Alla pila migliore"
 [wrong_drop]
 back = "Torna sulla pila"
 stay_in_hand = "Resta in mano"
+
+[carry_navigation]
+targets_only = "Solo mete valide"
+every_pile = "Tutte le pile"
 
 [hint_knowledge]
 player = "Ciò che vedi"

@@ -42,6 +42,7 @@ auto_finish = "Finalizar automáticamente"
 quick_move = "Jugada rápida"
 waste_key = "Carta del descarte (e)"
 wrong_drop = "Soltar en mal sitio"
+carry_navigation = "Al llevar una carta"
 no_moves_dialog = "Aviso si no quedan jugadas"
 winnable_only = "Solo partidas ganables"
 export_view = "Contenido"
@@ -165,6 +166,7 @@ auto_finish = "Cuando la victoria es segura, las últimas cartas van solas a su 
 quick_move = "Una tecla o un doble clic lleva una carta a su mejor sitio."
 waste_key = "Adónde envía la tecla e la carta superior del descarte."
 wrong_drop = "Una carta arrastrada y soltada donde no puede ir vuelve a su montón o se queda en la mano, lista para hacer clic en otro montón."
+carry_navigation = "Al llevar una carta, Left, Right, Tab y Shift+Tab saltan solo entre destinos válidos o por todos los montones."
 no_moves_dialog = "Abre una ventana si no quedan jugadas. Desactivado: solo lo dice el tablero."
 winnable_only = "Cada partida nueva se puede ganar. La búsqueda puede tardar unos segundos."
 winnable_only_except = "{desc} No en: {games}."
@@ -441,6 +443,10 @@ automatic = "Al mejor montón"
 [wrong_drop]
 back = "Vuelve"
 stay_in_hand = "Se queda en la mano"
+
+[carry_navigation]
+targets_only = "Solo destinos válidos"
+every_pile = "Todos los montones"
 
 [hint_knowledge]
 player = "Lo que ves"

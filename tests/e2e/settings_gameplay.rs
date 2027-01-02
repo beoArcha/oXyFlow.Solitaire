@@ -24,11 +24,12 @@ type Input = fn(&mut Harness);
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 
-const GAMEPLAY_ROWS: [&str; 10] = [
+const GAMEPLAY_ROWS: [&str; 11] = [
     "Auto-finish",
     "Quick move",
     "Waste card (e)",
     "Wrong drop",
+    "While carrying",
     "Hints may use",
     "Stock cards remembered",
     "Best move",

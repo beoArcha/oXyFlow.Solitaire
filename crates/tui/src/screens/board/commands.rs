@@ -4,6 +4,7 @@ use oxysol_core::{MerciState, Move, PileRef, PileSnapshot, PyramidKind, RestoreE
 
 use super::cursor::{
     Cursor, Dir, closest, focusable, free_pyramid_target, max_depth, needs_free_pyramid_focus,
+    step_target, target_piles,
 };
 use super::rows::beside;
 use super::{BoardScreen, status};
@@ -12,7 +13,7 @@ use crate::audio::SoundCue;
 use crate::dialog::DialogRequest;
 use crate::effect::Effect;
 use crate::layout::{self, BoardGeometry};
-use crate::settings::HintMode;
+use crate::settings::{CarryNavigation, HintMode};
 
 fn is_pyramid_game(variant: oxysol_core::Variant) -> bool {
     variant.rules().facts().pyramid == PyramidKind::Pyramid
@@ -184,13 +185,21 @@ impl BoardScreen {
             .is_some_and(|session| session.game().is_won())
     }
 
-    /// Moves the focus inside its pile or to the nearest pile. `Down` on the last card of a column
+    /// Moves the focus inside its pile or to the nearest pile. While carrying, `Left` and `Right`
+    /// step between legal targets in screen reading order. `Down` on the last card of a column
     /// with nothing below it takes the whole run, the quickest way to pick one up. `Left` and
-    /// `Right` go round the ends of a row.
+    /// `Right` go round the ends of a row when nothing is carried.
     fn navigate(&mut self, action: Nav) {
         let Some(dir) = Dir::from_nav(action) else {
             return;
         };
+        if matches!(dir, Dir::Left | Dir::Right)
+            && self.pick.is_some()
+            && self.drawn.carry_navigation == CarryNavigation::TargetsOnly
+        {
+            self.step_carried_target(dir == Dir::Right);
+            return;
+        }
         let piles = self.piles();
         let Some(current) = piles.iter().find(|s| s.pile == self.cursor.pile) else {
             return;
@@ -229,6 +238,20 @@ impl BoardScreen {
         } else if steps_inside && dir == Dir::Down {
             self.cursor.run_less(current);
         }
+    }
+
+    pub(super) fn step_carried_target(&mut self, forward: bool) {
+        let Some(pick) = self.pick.as_ref() else {
+            return;
+        };
+        let targets = target_piles(&pick.choices, pick.source, self.placed());
+        let Some((pile, _)) = step_target(&targets, self.cursor.pile, self.placed(), forward)
+        else {
+            self.set_message(status::NO_TARGETS);
+            self.cue(SoundCue::Illegal);
+            return;
+        };
+        self.cursor = Cursor { pile, depth: 1 };
     }
 
     fn adjust_depth(&mut self, deeper: bool) {
