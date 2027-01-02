@@ -15,7 +15,7 @@ Exit criteria:
 ## Map of the phase
 
 Every card with more than one pull request names them **a** to **n**; **n1…nn** stands for a number that is known only after an earlier part.
-The phase started after the stable 0.8.164. Lines do not wait for each other. A ✓ in the picture is a finished card (state of 2026-12-31); the status that counts is in
+The phase started after the stable 0.8.164. Lines do not wait for each other. A ✓ in the picture is a finished card (state of 2027-01-02); the status that counts is in
 [README.md](README.md).
 
 The arrows below lead from a card to the cards that wait for it. A thick arrow is the longest way to the release. Cards without an open dependency can start at once.
@@ -48,6 +48,7 @@ flowchart TD
     subgraph sound["Sound"]
         O229["✓ O-229<br/>five sliders"] --> O205["✓ O-205<br/>equalizer"]
         O206["✓ O-206<br/>seeking"] --> O207["✓ O-207<br/>speed"]
+        O295["✓ O-295<br/>origin of the music"] --> O300["O-300<br/>ids, three digits"]
     end
     subgraph code["Code, solver, terminal"]
         P817["✓ P8-17<br/>clean code"] --> O204["✓ O-204<br/>what was left"]
@@ -57,13 +58,14 @@ flowchart TD
         O211["O-211<br/>own key types"] --> O212["O-212<br/>terminal feature"]
     end
     subgraph tools["Developer tools for the wins"]
-        O296["O-296<br/>bridge: any win"] --> O297["O-297<br/>MCP: any win"] --> O298["O-298<br/>film strip"]
+        O296["✓ O-296<br/>bridge: any win"] --> O297["✓ O-297<br/>MCP: any win"] --> O298["✓ O-298<br/>film strip"]
         O297 --> O299["O-299<br/>its piece, on time"]
         P1104["P11-04<br/>MCP: sheets"] --> O299
     end
     O298 -. before step 4 .-> S
+    O300 -. before the menu pieces .-> S
     subgraph alone["On their own"]
-        A["open: O-260<br/>✓ O-259, O-294, O-262, O-293, O-198, O-201, O-208, O-213 to O-216, O-226, O-231, O-234,<br/>✓ O-281, O-282, O-285 to O-290, O-292, O-295, P10-02, P10-04"]
+        A["open: O-260<br/>✓ O-259, O-294, O-262, O-293, O-198, O-201, O-208, O-213 to O-216, O-226, O-231, O-234,<br/>✓ O-281, O-282, O-285 to O-290, O-292, P10-02, P10-04"]
     end
     O210 --> O263
     REV["Reviews side by side<br/>✓ O-266; open: O-265, O-267 to O-269"]
@@ -89,11 +91,11 @@ What the picture cannot show, such as cards that must not run side by side, is i
 | Leftovers | O-286, O-287, O-288, O-289, O-290 and O-292 on their own; O-288 before the first season card with a back |
 | Comfort | P10-01 → P10-03; O-259, O-260, O-262 on their own; O-210 → O-263 |
 | Settings | P10-02, O-226, O-231 and O-282 on their own; O-281 before O-277; O-280 is rejected |
-| Sound | O-229 → O-205; O-206 → O-207; O-208 and O-295 on their own; O-219 not beside O-205 to O-207 |
+| Sound | O-229 → O-205; O-206 → O-207; O-208 on its own; O-295 → O-300, which comes before the menu pieces of O-241; O-219 not beside O-205 to O-207 |
 | Terminal | O-211 → O-212; O-211 while no other card of `oxysol-tui` is open |
 | Code | P8-17 → O-204; O-199 → O-200 → O-203; O-198 and O-201 on their own |
 | Monte Carlo | O-228 → O-195 → O-275 and O-276 → O-277 → O-279; the parts of the solver O-278 follow the game they solve |
-| Developer tools | O-296 → O-297 → O-298 before the wins of O-241; P11-04 and O-297 → O-299 |
+| Developer tools | O-296 → O-297 → O-298 (done), which the wins of O-241 needed; P11-04 → O-299, which wait for the owner |
 | Solver and engine | O-193 → O-194; O-193 → O-202 → BF-01 |
 | **End of the phase** | O-265 to O-269 side by side → O-271 → O-270 → O-272 → O-273 → O-274 |
 
@@ -1097,7 +1099,11 @@ melody is taken, never the words or the work of a later editor. Its origin is na
 3. The other half and the pieces for the menu. In a season of one language this is one pull request together with the one before. The pieces of the wins are finished in step 4, with the animation they
    belong to.
 
-Every piece, our own ones too, gets its entry in `assets/audio/credits.toml` in the same pull request; a borrowed melody names there its original author or its country and the old print. For the full
+The full pieces are made one at a time (owner, 2027-01-02). Opus writes a piece and Neon reviews it, as often as needed until Neon has nothing left; then the owner listens, and only after that the next
+piece begins. For a borrowed melody the old print is first written down as text in ABC notation, which one small model does and another one checks against the picture. Opus arranges from that text, and a
+script compares the melody of the sheet with it. Valentine's Day tries this way with two pieces; if the text is not right often enough, the large model reads the print itself.
+
+The number in the id of a piece has three digits (T-132). Every piece, our own ones too, gets its entry in `assets/audio/credits.toml` in the same pull request; a borrowed melody names there its original author or its country and the old print. For the full
 pieces the rules of "Every piece" (`phase-07.md`) hold, except that a season may use an old melody. Each sheet is reviewed before it is built.
 
 #### Step 3 — Look
@@ -1130,7 +1136,7 @@ A pull request that gets too large for a review may be split; the card then says
 | Step | Opus makes | A small model makes, Opus checks | Neon tests |
 |---|---|---|---|
 | 1 | questions, proposals, motifs | — | sources, rights, holes and contradictions in the plan |
-| 2 | samples and sheets | the genre in the code, the texts, the credits | sheets, origins, the music settings in the running game |
+| 2 | samples and sheets | the old print as ABC text, the genre in the code, the texts, the credits | sheets, origins, the music settings in the running game |
 | 3 | colors and drawings | lists, tests, texts | both themes and the back in the running game, in every glyph and color mode |
 | 4 | sketches and animations | texts, settings, tests | one win played to its end in the running game, and the frames of every win in Unicode, ASCII and with reduced motion |
 | 5 | the last look at the whole | entry, texts, site | a day before the season, its first and last day, the day after, and a season that shares its days |
@@ -1164,6 +1170,12 @@ The days are tried with `date` at the start, and the day after with `tick` acros
 - **Pictures:** heart, arrow, rose, letter
 - **Scope:** steps 1 to 5 of "Every season"; international: 8 pieces for the game, 2 for the menu, 4 wins, 2 themes, 1 card back in both variants.
 - **Special:** the heart of the season must not be mistaken for the suit.
+- **Done:** step 1, the idea with its motifs and sources, in `docs/tech/seasons/valentines-day/preparation.md` (#1123); step 3, the themes Rose Garden and Chocolate Box and the card back Love letters (#1127).
+  The look went before the music, which takes longer. The owner accepted the titles of all 14 pieces.
+- **Under way:** step 2. The genre and the first two pieces, after Schubert's *Ständchen* and Chopin's *Fantaisie-Impromptu*, are accepted by the owner and wait on the branch `feat/O-241-valentine-music`
+  for the rest of their half. On that branch `credits.toml` also gets the field `arrangement`, which says that a piece is an arrangement and of what kind; it becomes required when the older pieces have it,
+  in a pull request of its own.
+- **Open:** six pieces for the game and two for the menu, step 4 with four wins and their pieces, step 5. Further pieces and step 4 start when the owner says so.
 - **Acceptance:** as in "Every season".
 
 ### O-242 — Season: Carnival
@@ -1293,7 +1305,7 @@ The days are tried with `date` at the start, and the day after with `tick` acros
 ## Developer tools for the wins (2027-01-02)
 
 The owner asked on 2027-01-02 for a way to open any win at once. Four cards and P11-04, which came from phase 11, make it. The rule for all of them: **what the dev bridge can do, the MCP server can do too**,
-each with a test and its place in the documents. Nothing of it is in the normal build, so no player meets it. O-296 to O-298 are needed before the wins of Valentine's Day (O-241, step 4).
+each with a test and its place in the documents. Nothing of it is in the normal build, so no player meets it. O-296 to O-298, which the wins of Valentine's Day need (O-241, step 4), are done; P11-04 and O-299 wait for the owner.
 
 ### O-296 — The dev bridge: any win screen by its id
 
@@ -1314,6 +1326,7 @@ each with a test and its place in the documents. Nothing of it is in the normal 
   - **Reduced motion** as a field of `start`, off by default. Today only the settings reach it.
   - **A scenario** with the first, a middle and the last picture of every win. A test fails when a win is missing in it.
 - **Out of scope:** the MCP server (O-297), several frames in one picture (O-298), the music (O-299).
+- **Pull request (done):** #1126
 - **Acceptance:** every win opens by its id in Unicode, in ASCII and with reduced motion, with and without `sound`; two runs give the same answers; tests for each refusal and for everything that must not
   change; the normal build holds nothing of it.
 
@@ -1329,6 +1342,7 @@ each with a test and its place in the documents. Nothing of it is in the normal 
     while the game is being built it says so. This is the first point of P11-05, which is struck out there.
   - The short text of an answer names the open win and its frame.
   - The sentence in "Every season" that the bridge cannot open a chosen win goes, and the test of Neon in step 4 covers every win.
+- **Pull request (done):** #1128
 - **Acceptance:** an agent without the repository finds the list, opens a win, moves it on and takes a screenshot; an unknown id gives the valid ones; an older `offered.json` without wins is still read.
 
 ### O-298 — The film strip of a win: several frames in one picture
@@ -1344,6 +1358,7 @@ each with a test and its place in the documents. Nothing of it is in the normal 
   - An animation with fewer frames gives all it has, and with reduced motion there is one.
   - The same as **SVG and as PNG**: a model sees a PNG but reads an SVG only as text. It works in the bridge and in the MCP server, where the PNG comes back as an image and the SVG as the path of its file.
   - Theme, colors, ASCII and language are those of the session. The session does not change: the strip is drawn beside it.
+- **Pull request (done):** #1129
 - **Acceptance:** the strip of every win in Unicode and ASCII; twice the same file; a wrong number of frames is refused with the valid ones; the size of the PNG with 16 frames and its time are in the pull request.
 
 ### O-299 — Which piece a win plays, and where it is
@@ -1378,6 +1393,30 @@ each with a test and its place in the documents. Nothing of it is in the normal 
   - Where a piece is at a moment is O-299.
 - **Acceptance:** a client gets from the id of a piece to its sheet and to the meaning of its lines without reading the repository; an unknown id and a
   path are refused with a clear error.
+
+## The ids of the music (2027-01-02)
+
+### O-300 — Three digits in the ids of the music
+
+- **Owner:** Small
+- **Priority:** P2. Owner request 2027-01-02 (T-132).
+- **Depends on:** O-295. Before the two new pieces for the main menu from O-241, which would be the tenth and the eleventh, and not beside another pull request that writes `manifest.toml` or `credits.toml`.
+- **Files:** `assets/audio/**`, `xtask/src/**`, `crates/{audio,tui}/src/**`, `crates/audio/tests/**`, `src/audio/**`, `docs/tech/architecture/mst.md`, tests
+- **Problem:** the manifest is sorted by id as text. With one digit `menu_10` comes before `menu_2`, so the order breaks at the tenth piece of a series. The menu has nine.
+- **The rule:**
+  - The id of a piece in a numbered series is `<series>_<number>`, in lower case, and the number always has **three digits**, from `001`: `menu_001`, `jazz_004`, `valentine_010`. Two digits would do today; three leave room for more than 99 pieces.
+  - The name of the `.mst` and of the `.mid` file is the id.
+  - A number belongs to its piece for good. A new piece gets the next number after the highest one, and the number of a piece that was removed is not given again.
+  - The number says nothing about the music. The title of the arrangement is in `manifest.toml`; the original, its author and the kind of arrangement are in `credits.toml`.
+  - The piece of a win keeps the id of its win, such as `snowman_bow` or `trumpets_1`, because the code, the dev bridge and the scenarios name the win by it. Effects keep their ids too.
+- **Scope:**
+  - Rename all pieces of the game and of the menu: `calm`, `carnival`, `electro`, `holiday`, `jazz`, `menu`, `pop`, and `valentine`, which is on the branch of O-241 until that is merged. Whoever merges second renames it.
+  - `cargo xtask mst check` refuses an id of the game or the menu that breaks the rule, and its message shows the right form.
+  - `mst.md` states the rule. The texts of finished cards in the older phases stay as they are.
+- **Out of scope:** titles, notes, and the field `arrangement` of the older pieces.
+- **Acceptance:** every `.mid` is byte for byte the one from before, under its new name, and its checksum in the manifest is the same; manifest and credits are in the order of the numbers; the order in which the
+  player window shows the pieces has not changed; nothing that the game stores for a player holds an old id, or it is still understood, with a test; tests of the check with one, two, three and four digits and
+  with the piece of a win.
 
 ## Leftovers of the first weeks (2026-12-28)
 
